@@ -55,6 +55,7 @@ Keyboard: WASD to move, J or Space to attack, 1 to 3 for abilities, Q for a poti
 ## Modes and bosses
 
 - Story heroes start with only the basic attack. Each quest and boss unlocks something: your three abilities, Life Leech, a fourth ability, Swiftness, a stronger first ability, Second Wind and Mastery.
+- Story: walk each winding road to the boss. A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.
 - Story: five stages. Talk to the guide, finish the quest, beat the boss, then return.
 - Survival: a new wave every 60 seconds, even if foes remain. Solo or up to four players.
 - A random boss every 10 waves. Clear every 20th wave for a 45 second vendor round.
