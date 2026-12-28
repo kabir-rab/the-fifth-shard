@@ -236,7 +236,6 @@ document.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=()=>input.q.pus
 $('#bagB').innerHTML=icon('hero');$('#leave').innerHTML=icon('leave');
 on('#talk',()=>{const p=V?.p.find(p=>p.id==myId),s=p&&nearShop(p);s?openShop(s):talk()});
 on('#leave',()=>dialog('Leave the game?',role=='host'?'You are the host, so this ends the game for everyone.':'Your wave run ends. Story progress is saved at the start of each stage.',[['Stay'],['Leave',()=>menu()]]));
-applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false)});on('#bagB',openChar);on('#cx',closeChar);
 applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false)});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);on('#cx',closeChar);
 let qOpen=false,qKey='';
 function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const have=ST[G.stage].q[0]=='kill'?G.kills:G.got,key=[G.stage,G.phase,have].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml(G.stage,G.phase,have,p.c);$('#qx').onclick=()=>toggleQuest(false)}

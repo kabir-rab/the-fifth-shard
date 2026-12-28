@@ -51,6 +51,15 @@ button{cursor:pointer}button:active{transform:scale(.94)}button:disabled{opacity
 .screen,.box,#shop,#quest{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 button{font-size:13px;transition:transform .15s,background-color .2s,border-color .2s,opacity .2s,box-shadow .2s}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.2)}}
+.ib{width:40px;height:40px;padding:0;display:grid;place-items:center;flex:none}.ib svg{width:20px;height:20px}
+#setbox{width:min(480px,100%);gap:6px;padding:0 12px 10px;text-align:left;font-size:12px}
+#setbox header,#quest header{display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:2;background:#1d1540;padding:8px 0}
+#setbox header h2,#quest header div{flex:1}#setbox h2,#quest h2{font-size:15px}
+.opt{display:flex;align-items:center;gap:10px;min-height:46px;flex:none;border-bottom:1px solid #ffffff14}.opt>svg{width:20px;height:20px;flex:none;color:#3ee6c4}.opt span{flex:1}
+.seg{display:flex;gap:4px}.seg button{padding:8px 10px;font-size:12px}.seg .on{background:#ff8a3d;color:#1d0d05}
+.opt input[type=range]{width:min(150px,32vw)}
+.snd button,.sw{width:50px;height:28px;padding:2px;border-radius:14px;flex:none}.sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:#2fbf9f}.sw.on i{transform:translateX(20px)}
+#top button{width:38px;height:38px;border-radius:10px}#top svg{width:20px;height:20px}
 #qbtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:54px;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;pointer-events:auto;color:#ffd21a}#qbtn svg{width:20px;height:20px}
 #quest{position:fixed;top:0;right:0;bottom:0;width:min(330px,62vw);overflow-y:auto;z-index:3;padding:0 max(14px,env(safe-area-inset-right)) 16px 14px;background:#120d24d9;border-left:1px solid #6d58b8;font-size:12px;line-height:1.5;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s}
 #quest.open{transform:none;visibility:visible}#quest header{background:#120d24}
