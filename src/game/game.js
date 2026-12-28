@@ -73,6 +73,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
   if(G.wave&&G.wave%20==0){if(clear){G.shopT=45;for(const p of P)if(p.down){p.down=false;p.hp=p.mhp/2}say('The vendors have arrived',null,3)}}else{if(clear&&G.timer>3)G.timer=3;if(G.timer<=0)newWave()}}}
  else if(G.phase=='quest'){
   if(G.en.length<5+G.stage&&(G.spawnT-=dt)<0){G.spawnT=1.2;G.pend.push(rnd(1)<.6?0:(rnd(G.stage+1)|0)%4)}
+  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){unlock(G.stage*2+1);G.phase='boss';G.pend=[];spawn(2,1+G.stage*.4,st.boss);autosave()}}
+ else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){if(G.stage<4)unlock(G.stage*2+2);G.phase='done';G.haz=[];G.pend=[];G.en=[];autosave();say('The boss has fallen. Speak to '+st.g,null,3)}
  if(!alive.length){G.over=true;ev({t:'over'})}}
 function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit})=>({id,k,x,z,r,hp,mhp,boss,name,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:''};
  if(G.mode=='story'){const s=ST[G.stage];const pl=Object.values(G.p)[0],next=G.phase=='quest'?G.stage*2+1:G.phase=='boss'&&G.stage<4?G.stage*2+2:0;o.obj='Stage '+(G.stage+1)+': '+s.n+'<br>'+(G.phase=='talk'?'Speak to '+s.g:G.phase=='quest'?s.q[2]+' '+Math.min(s.q[1],s.q[0]=='kill'?G.kills:G.got)+'/'+s.q[1]:G.phase=='boss'?'Defeat '+s.boss:'Return to '+s.g)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
@@ -193,9 +195,11 @@ function start(mode,who,stage=0){input.q=[];clearViews();ui('');$('#game').class
  G={mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,kills:0,got:0,spawnT:0,phase:'talk',over:false};
  Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
  if(mode=='story')enterStage();else setMap(G.map=mapId);hud()}
-function enterStage(){const s=ST[G.stage];setMap('crypt',s.f);Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],kills:0,got:0,phase:'talk',over:false});
+const PHASE={talk:'start',boss:'quest complete',done:'boss defeated'};
+function autosave(){const p=G.p.me;if(!p)return;G.cp={phase:G.phase,p:JSON.stringify(p)};save('story',{stage:G.stage,phase:G.phase,p});ev({t:'m',text:'Progress saved',col:0})}
+function enterStage(at='talk'){const s=ST[G.stage];setMap('crypt',s.f);Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],kills:0,got:0,phase:at,over:false});
  for(const p of Object.values(G.p)){p.u=p.u??G.stage*2;p.sw=false;p.cd=[0,0,0,0];p.x=0;p.z=5;p.slow=p.burn=0;p.down=false;p.mhp=stats(p).mhp;p.hp=p.mhp}
- G.cp=JSON.stringify(G.p.me);save('story',{stage:G.stage,p:G.p.me});
+ autosave();if(at=='boss')spawn(2,1+G.stage*.4,s.boss);
  if(npc)S.remove(npc);npc=hero('mage');npc.position.set(-3,0,0);label(npc,s.g,2.6);S.add(npc)}
 function talk(){if(!G||G.mode!='story')return;const p=G.p.me,s=ST[G.stage];
  if(G.phase=='talk')dialog(s.g,s.hi[0],[['Tell me more',()=>dialog(s.g,s.hi[1],[['Accept quest',()=>{G.phase='quest';if(s.q[0]=='relic')for(let i=0;i<s.q[1];i++)drop(rnd(36)-18,rnd(36)-18,3,'q')}],['Not yet']])],['Not yet']]);
@@ -212,7 +216,7 @@ function events(list){for(const e of list){
  if(e.t=='w'){const o=new THREE.Mesh(DISC,addm(0xff2020,.35)),i=new THREE.Mesh(DISC,addm(0xff6020,.5));for(const m of[o,i]){m.rotation.x=-Math.PI/2;m.position.set(e.x,.12,e.z)}anim(o,e.d,m=>m.scale.setScalar(e.r));anim(i,e.d,(m,q)=>m.scale.setScalar(e.r*q+.01))}
  if(e.t=='m'&&(!e.to||e.to==myId)){const d=document.createElement('div');d.textContent=e.text;d.style.color='#'+RAR[e.col||0][1].toString(16);$('#toast').append(d);setTimeout(()=>d.remove(),2200);while($('#toast').children.length>4)$('#toast').firstChild.remove()}
  if(e.t=='over'){save('best',Math.max(load('best',0),V.mode=='wave'?V.wave:0));
-  if(V.mode=='story')dialog('You have fallen','The stage starts again with the gear you brought in.',[['Try again',()=>{G.p.me=Object.assign(JSON.parse(G.cp),{in:G.p.me.in});enterStage()}],['Main menu',()=>menu()]]);
+  if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{G.p.me=Object.assign(JSON.parse(G.cp.p),{in:G.p.me.in});enterStage(G.cp.phase)}],['Main menu',()=>menu()]]);
   else{paused=false;dialog('Overrun at wave '+V.wave,'Your best is wave '+load('best',0)+'.',[['Main menu',()=>menu()]])}}}}
 
 // ---------- Input, HUD, loop ----------
