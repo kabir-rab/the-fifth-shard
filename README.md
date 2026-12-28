@@ -10,6 +10,12 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 2. To install it, choose **Add to Home screen** or **Install app** in your browser menu.
 3. Pick **Story**, **Survival, solo** or **Survival with friends**. To join a friend, scan their lobby QR code.
 
+## Install, saves and records
+
+- **Android and desktop Chrome or Edge:** choose **Get the app** on the menu.
+- **iPhone and iPad:** in Safari, tap Share, then **Add to Home Screen**.
+- Story auto-saves after each quest and boss. Survival records show on the map picker and character screen.
+
 ## The screen
 
 ![Game screen with numbered controls](public/help/controls.jpg)
