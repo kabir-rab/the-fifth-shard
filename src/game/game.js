@@ -21,7 +21,7 @@ function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x
  if(Math.random()>.2)return;const v=Math.random(),r=v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(['w','a','t']))}
 function hurt(e,d,p){if(e.hp<=0)return;if(e.shield>0)d*=.3;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);e.hp-=d;if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;loot(e);G.kills++;
- const xp=e.boss?150:[12,10,25,16][e.k];ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
+ if(e.boss)G.bk=(G.bk|0)+1;const xp=e.boss?150:[12,10,25,16][e.k];ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;p.hp-=d*(p.sh>0?.25:1);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
@@ -73,10 +73,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
   if(G.wave&&G.wave%20==0){if(clear){G.shopT=45;for(const p of P)if(p.down){p.down=false;p.hp=p.mhp/2}say('The vendors have arrived',null,3)}}else{if(clear&&G.timer>3)G.timer=3;if(G.timer<=0)newWave()}}}
  else if(G.phase=='quest'){
   if(G.en.length<5+G.stage&&(G.spawnT-=dt)<0){G.spawnT=1.2;G.pend.push(rnd(1)<.6?0:(rnd(G.stage+1)|0)%4)}
-  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){unlock(G.stage*2+1);G.phase='boss';G.pend=[];spawn(2,1+G.stage*.4,st.boss)}}
- else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){if(G.stage<4)unlock(G.stage*2+2);G.phase='done';G.haz=[];G.pend=[];G.en=[];say('The boss has fallen. Speak to '+st.g,null,3)}
  if(!alive.length){G.over=true;ev({t:'over'})}}
-function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit})=>({id,k,x,z,r,hp,mhp,boss,name,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,shop:G.shopT,ev:G.ev,mode:G.mode,obj:''};
+function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit})=>({id,k,x,z,r,hp,mhp,boss,name,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:''};
  if(G.mode=='story'){const s=ST[G.stage];const pl=Object.values(G.p)[0],next=G.phase=='quest'?G.stage*2+1:G.phase=='boss'&&G.stage<4?G.stage*2+2:0;o.obj='Stage '+(G.stage+1)+': '+s.n+'<br>'+(G.phase=='talk'?'Speak to '+s.g:G.phase=='quest'?s.q[2]+' '+Math.min(s.q[1],s.q[0]=='kill'?G.kills:G.got)+'/'+s.q[1]:G.phase=='boss'?'Defeat '+s.boss:'Return to '+s.g)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
@@ -161,7 +159,7 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join';let sel=me.c;
 
 // ---------- Multiplayer (host is the authority) ----------
 let mapId='crypt',seenMap='';
-const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card ${k==mapId?'sel':''}" data-map="${k}"><b>${m.n}</b>${m.d}</button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
+const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card ${k==mapId?'sel':''}" data-map="${k}"><b>${m.n}</b>${m.d}<br>${mapBest(k)}</button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
 function mapStep(){ui(`<h2>Pick a map</h2><div class="row">${mapCards()}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">Start</button></div>`);bindMaps(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>start('wave',{me}))}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>Object.values(conns).forEach(c=>send(c,d));
 function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui('<h2>Opening lobby…</h2><button id="back">Cancel</button>');on('#back',()=>menu());
@@ -206,6 +204,7 @@ function talk(){if(!G||G.mode!='story')return;const p=G.p.me,s=ST[G.stage];
  else dialog(s.g,'Stay sharp. '+s.q[2]+'.',[['On my way']])}
 const FXS={slash:'swing',num:'hit',frost:'frost',meteor:'meteor',heal:'heal',shield:'shield',fury:'fury',dash:'dash',spin:'swing'};
 function events(list){for(const e of list){
+ if(e.t=='over')track(V,myId);
  if(!e.to||e.to==myId)sfx(e.t=='f'?(e.cr&&e.k=='num'?'crit':FXS[e.k]):e.t=='w'?'warn':e.t=='u'?(e.name?'upgrade':'level'):e.t=='a'?'level':e.t=='over'?'lose':e.t=='s'?e.n:'');
  if(e.t=='a')dialog('Unlocked: '+reward(e.c,e.n),REWARD_TEXT[e.n-1],[['Continue']]);
  if(e.t=='f')e.k?effect(e):ring(e.x,e.z,e.r,e.c);
@@ -236,6 +235,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%20==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes`):V.obj)+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);e.style.opacity=w>0?.5:1});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
+ track(V,myId);
  if(charOpen)charInfo(p);
  if(shopOpen){if(!nearShop(p))closeShop();else{$('#gold').textContent='Your gold: '+p.gold;document.querySelectorAll('[data-buy]').forEach(b=>{const c=price(p,+b.dataset.buy);b.lastChild.textContent=c+'g';b.style.opacity=p.gold<c?.45:1})}}}
 let slow=0,last=performance.now(),netT=0,hudT=0,evBuf=[];
