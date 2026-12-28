@@ -242,7 +242,7 @@ function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const have=ST
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
- $('#me').innerHTML=`<b>${esc(p.name)}</b> ${p.down?'(down)':''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`${esc(q.name)}${bar(q.hp/q.mhp,'#ff9a2e')}`).join('');
+ $('#me').innerHTML=`<b>${esc(p.name)}</b> ${p.down?'(down)':''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`<div class="pt">${esc(q.name)}${bar(q.hp/q.mhp,'#ff9a2e')}</div>`).join('');
  const b=V.en.find(e=>e.boss);
  $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%20==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
