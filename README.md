@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="The Fifth Shard" width="520" style="background:#120d24"></p>
+
 # The Fifth Shard
 
 A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 2.4.0**
