@@ -19,3 +19,13 @@ export function recordsHtml(){
   return `<div class="rec"><b>Survival records</b><br>${s.runs} runs · ${s.waves} waves · ${s.kills} kills · ${s.bosses} bosses`
     +Object.entries(s.best).map(([m,b])=>`<br>${MAPS[m]?.n}: wave ${b.wave} (${b.hero} level ${b.level}, ${b.kills} kills, ${b.players}P)`).join('')+'</div>';
 }
+const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
+  macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua),
+  installed=()=>navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen) and (not (hover: hover))').matches;
+export const canInstall=()=>!installed()&&!!(globalThis.__install||ios||macSafari);
+export async function install(dialog){
+  const e=globalThis.__install;
+  if(e){e.prompt();await e.userChoice;globalThis.__install=null;$('#get')?.classList.add('hide');return}
+  dialog('Get the app',ios?'1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Choose <b>Add to Home Screen</b>, then <b>Add</b>.':'In Safari, open the <b>File</b> menu and choose <b>Add to Dock</b>.',[['Got it']]);
+}
+globalThis.addEventListener?.('pwa-ready',()=>$('#get')?.classList.toggle('hide',!canInstall()));

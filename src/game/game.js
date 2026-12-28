@@ -1,3 +1,4 @@
+import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
 import {sfx,music} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
 import {cfg,applyGfx} from './render.js';
