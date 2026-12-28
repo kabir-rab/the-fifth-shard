@@ -144,7 +144,7 @@ function stepFx(dt){FX=FX.filter(f=>{f.t+=dt*3;const s=.2+f.r*f.t;f.m.scale.set(
 // ---------- Survival maps (each is one merged mesh) ----------
 const stone=floor.material.map,grass=dataTex(128,(x,y)=>[170+((x*37^y*91)%64)+(((x>>4)+(y>>4))%2)*12,255]);grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(8,8);
 const scenery={};
-function build(id){const g=new THREE.Group(),forest=id=='forest';g.add(bake('map'+id,()=>{const l=[];
+function build(id){const g=new THREE.Group();g.userData.mapScenery=true;const forest=id=='forest';g.add(bake('map'+id,()=>{const l=[];
   for(let i=0;i<110;i++){const side=i%4,t=(i*7.3%50)-25,e=22.5+(i*3%7)*.6,x=side<2?t:side==2?e:-e,z=side<2?(side?e:-e):t,h=1+(i%5)*.25;
    if(forest)l.push([CYL,0x5a3a22,x,h*.7,z,.45,h*1.4,.45],[CONE,0x1f6b3a,x,h*1.7,z,2.4,h*1.6,2.4],[CONE,0x2f8a48,x,h*2.4,z,1.8,h*1.4,1.8]);
    else l.push([CONE,i%3?0x241a1c:0x3a2422,x,h,z,1.6,h*2.4,1.6,0,i,(i%3-1)*.2])}

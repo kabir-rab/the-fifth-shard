@@ -1,3 +1,4 @@
+import {layout,keepOnRoad,showStage,hideStage,marker,HINT} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
 import {sfx,music} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
@@ -13,14 +14,15 @@ let G=null,V=null,myId='me',role='solo',paused=false,npc=null;
 const stats=p=>{const c=CL[p.c],l=1+.12*(p.lv-1);return{dmg:c.dmg*l*(1+p.g.w/100),mhp:Math.round(c.hp*l+p.g.a),crit:.08+p.g.t/200}};
 function mkPlayer(id,name,c,i){const p={id,name,c,x:i*2-3,z:4,r:Math.PI,lv:1,xp:0,gold:0,pot:2,g:{w:0,a:0,t:0},b:{},gn:{w:'Starter weapon',a:'Plain clothes',t:'No charm'},cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,in:{x:0,z:0,a:0,q:[]}};p.hp=p.mhp=stats(p).mhp;return p}
 const power=p=>{const s=stats(p);return Math.round(s.dmg*(1+s.crit)/CL[p.c].rate+s.mhp/5)},ev=e=>G.ev.push(e),say=(text,to,col)=>ev({t:'m',text,to,col});
-function spawn(k,scale,boss){const a=rnd(6.28),e={id:++G.nid,k,x:clamp(Math.cos(a)*19,-20,20),z:clamp(Math.sin(a)*19,-20,20),boss,cd:2,slow:0,tele:0,n:0};
+function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.cos(a)*19,z:Math.sin(a)*19,idle,boss,cd:2,slow:0,tele:0,n:0};
  const n=Object.keys(G.p).length,m=MOB[k];
- e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?1+.04*G.wave+.001*G.wave*G.wave:.7+.3*scale);e.sp=boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008));e.name=boss||'';if(boss)Object.assign(e,{ab:BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
-function drop(x,z,r,slot){G.drops.push({id:++G.nid,x:clamp(x,-21,21),z:clamp(z,-21,21),r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
+ e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?1+.04*G.wave+.001*G.wave*G.wave:.7+.3*scale);e.sp=boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008));e.name=boss||'';if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
+function bound(o){if(G.mode=='story')keepOnRoad(G.L,o);else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21)}return o}
+function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(['w','a','t']))}
-function hurt(e,d,p){if(e.hp<=0)return;if(e.shield>0)d*=.3;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);e.hp-=d;if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
+function hurt(e,d,p){if(e.hp<=0)return;e.idle=false;if(e.shield>0)d*=.3;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);e.hp-=d;if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;loot(e);G.kills++;
  if(e.boss)G.bk=(G.bk|0)+1;const xp=e.boss?150:[12,10,25,16][e.k];ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
@@ -32,7 +34,7 @@ function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v
  if(type=='frost'){fx('frost',8);near(p,8).forEach(e=>{e.slow=4;hurt(e,s.dmg*v,p)})}
  if(type=='bomb'){const t=nearest(p,13)||p,at={x:t.x,z:t.z};fx('meteor',5,at);G.zones.push({...at,t:3.5,w:.35,own:p.id,hit:s.dmg*v})}
  if(type=='fan')for(let k=-3;k<=3;k++)shoot(p,p.r+k*.18,s.dmg*v);
- if(type=='dash'){fx('dash',2);p.x=clamp(p.x+Math.sin(p.r)*v,-21,21);p.z=clamp(p.z+Math.cos(p.r)*v,-21,21);p.sh=.6;fx('dash',2);near(p,3).forEach(e=>hurt(e,s.dmg*1.5,p))}
+ if(type=='dash'){fx('dash',2);p.x+=Math.sin(p.r)*v;p.z+=Math.cos(p.r)*v;bound(p);p.sh=.6;fx('dash',2);near(p,3).forEach(e=>hurt(e,s.dmg*1.5,p))}
  if(type=='shield'){p.sh=v;fx('shield',2)}
  if(type=='fury'){p.fr=v;fx('fury',2)}
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
@@ -51,14 +53,14 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
  for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
   for(const q of p.in.q.splice(0))q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
-  if(m>.15){const k=c.sp*(p.u>=6?1.15:1)*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x=clamp(p.x+p.in.x*k,-21,21);p.z=clamp(p.z+p.in.z*k,-21,21);p.r=Math.atan2(p.in.x,p.in.z)}
+  if(m>.15){const k=c.sp*(p.u>=6?1.15:1)*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const t=nearest(p,c.rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'?c.rng:2,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<c.rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p))}}
   G.drops=G.drops.filter(d=>dist(p,d)>1.3||(take(p,d),false))}
  hazards(dt,alive);
  for(const f of G.zones){f.t-=dt;if((f.w-=dt)>0)continue;f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});const o=G.p[f.own];if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.burn=2.5;e.by=f.own})}
  G.zones=G.zones.filter(f=>f.t>0);
- for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
+ for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;if(e.idle){if(alive.some(p=>dist(p,e)<(e.boss?14:11)))e.idle=false;else continue}bound(e);const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
   e.slow-=dt;e.cd-=dt;e.r=a;const sp=e.sp*(e.slow>0?.4:1),sh=!e.boss&&MOB[e.k].shoot;
   if(e.boss){e.shield-=dt;e.fury-=dt;if(e.go&&e.wait<=dt){e.x=e.go.x;e.z=e.go.z;e.go=null}if(e.wait>0){e.wait-=dt;continue}}
   if(d>(sh?8:e.boss?(e.kit[0]=='ranger'||e.kit[0]=='mage'?8:2.8):1.2)){e.x+=Math.sin(a)*sp*dt;e.z+=Math.cos(a)*sp*dt}
@@ -73,8 +75,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%20==0){if(clear){G.shopT=45;for(const p of P)if(p.down){p.down=false;p.hp=p.mhp/2}say('The vendors have arrived',null,3)}}else{if(clear&&G.timer>3)G.timer=3;if(G.timer<=0)newWave()}}}
  else if(G.phase=='quest'){
-  if(G.en.length<5+G.stage&&(G.spawnT-=dt)<0){G.spawnT=1.2;G.pend.push(rnd(1)<.6?0:(rnd(G.stage+1)|0)%4)}
-  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){unlock(G.stage*2+1);G.phase='boss';G.pend=[];spawn(2,1+G.stage*.4,st.boss);autosave()}}
+  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){unlock(G.stage*2+1);G.phase='boss';G.pend=[];G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);say('Quest complete! Head to the end of the road',null,1);spawn(2,1+G.stage*.4,st.boss);autosave()}}
  else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){if(G.stage<4)unlock(G.stage*2+2);G.phase='done';G.haz=[];G.pend=[];G.en=[];autosave();say('The boss has fallen. Speak to '+st.g,null,3)}
  if(!alive.length){G.over=true;ev({t:'over'})}}
 function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit})=>({id,k,x,z,r,hp,mhp,boss,name,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:''};
@@ -95,7 +96,7 @@ function closeShop(){shopOpen=null;$('#shop').classList.add('hide')}
 
 // ---------- Bosses: class kits plus signature moves ----------
 function hazard(x,z,r,t,dmg,kind){G.haz.push({x,z,r,t,dmg,kind});ev({t:'w',x,z,r,d:t})}
-function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.x,t.z-e.z),D=e.dmg,fx=(k,r,o=e,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),to=(x,z)=>{e.x=clamp(x,-20,20);e.z=clamp(z,-20,20)};
+function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.x,t.z-e.z),D=e.dmg,fx=(k,r,o=e,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),to=(x,z)=>{e.x=x;e.z=z;bound(e)};
  say(e.name+': '+m,null,2);
  if(m=='Cleave'){hazard(e.x,e.z,5,.9,D*1.4);e.wait=.9}
  if(m=='Bulwark'){e.shield=4;fx('shield',3)}
@@ -140,7 +141,7 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
+function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
 function menu(msg){reset();setMap();
  ['knight','ranger','mage','rogue'].forEach((k,i)=>sync('menu'+k,()=>hero(k),{x:i*2.4-3.6,z:0}));
  ui(`<div class="menu screen"><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">Story</button><button id="solo">Survival, solo</button><button id="multi">Survival with friends</button><button id="menuSet">${icon('gear')} Settings and help</button><button id="get" class="${canInstall()?'':'hide'}">Get the app</button><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
@@ -199,15 +200,15 @@ function start(mode,who,stage=0){input.q=[];clearViews();ui('');$('#game').class
  if(mode=='story')enterStage();else setMap(G.map=mapId);hud()}
 const PHASE={talk:'start',boss:'quest complete',done:'boss defeated'};
 function autosave(){const p=G.p.me;if(!p)return;G.cp={phase:G.phase,p:JSON.stringify(p)};save('story',{stage:G.stage,phase:G.phase,p});ev({t:'m',text:'Progress saved',col:0})}
-function enterStage(at='talk'){const s=ST[G.stage];setMap('crypt',s.f);Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],kills:0,got:0,phase:at,over:false});
- for(const p of Object.values(G.p)){p.u=p.u??G.stage*2;p.sw=false;p.cd=[0,0,0,0];p.x=0;p.z=5;p.slow=p.burn=0;p.down=false;p.mhp=stats(p).mhp;p.hp=p.mhp}
- autosave();if(at=='boss')spawn(2,1+G.stage*.4,s.boss);
- if(npc)S.remove(npc);npc=hero('mage');npc.position.set(-3,0,0);label(npc,s.g,2.6);S.add(npc)}
+function enterStage(at='talk'){const s=ST[G.stage];const L=showStage(G.stage,s.f);G.L=L;const from=at=='talk'?L.start:L.entrance;G.giver=at=='talk'?L.giver:L.meet;SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],kills:0,got:0,phase:at,over:false});
+ for(const p of Object.values(G.p)){p.u=p.u??G.stage*2;p.sw=false;p.cd=[0,0,0,0];p.x=from.x;p.z=from.z;p.slow=p.burn=0;p.down=false;p.mhp=stats(p).mhp;p.hp=p.mhp}
+ if(at=='talk')L.camps.forEach((c,i)=>{for(let n=0;n<4+(G.stage>>1);n++)spawn((i+n)%(G.stage?Math.min(4,G.stage+2):2),1+G.stage*.35,null,c,true)});autosave();if(at=='boss')spawn(2,1+G.stage*.4,s.boss);
+ if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.g,2.6);S.add(npc)}
 function talk(){if(!G||G.mode!='story')return;const p=G.p.me,s=ST[G.stage];
- if(G.phase=='talk')dialog(s.g,s.hi[0],[['Tell me more',()=>dialog(s.g,s.hi[1],[['Accept quest',()=>{G.phase='quest';if(s.q[0]=='relic')for(let i=0;i<s.q[1];i++)drop(rnd(36)-18,rnd(36)-18,3,'q')}],['Not yet']])],['Not yet']]);
+ if(G.phase=='talk')dialog(s.g,s.hi[0],[['Tell me more',()=>dialog(s.g,s.hi[1],[['Accept quest',()=>{G.phase='quest';if(s.q[0]=='relic')for(const r of G.L.relics.slice(0,s.q[1]))drop(r.x,r.z,3,'q')}],['Not yet']])],['Not yet']]);
  else if(G.phase=='done'){if(G.stage==4)return dialog('The Ember is whole',`Light returns to the valley. ${esc(p.name)}, level ${p.lv}, will be remembered.`,[['Main menu',()=>{save('story',null);menu()}]]);
   dialog(s.g,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;enterStage()}]])}
- else dialog(s.g,'Stay sharp. '+s.q[2]+'.',[['On my way']])}
+ else if(G.phase=='quest')dialog(s.g,`Remember: ${s.q[2].toLowerCase()}. You have ${s.q[0]=='kill'?G.kills:G.got} of ${s.q[1]}.<br><br><b>Hint:</b> ${HINT[G.stage]}`,[['On my way']]);else dialog(s.g,`✓ <b>Quest complete.</b> Well done. ${s.boss} waits just ahead.`,[['I am ready']])}
 const FXS={slash:'swing',num:'hit',frost:'frost',meteor:'meteor',heal:'heal',shield:'shield',fury:'fury',dash:'dash',spin:'swing'};
 function events(list){for(const e of list){
  if(e.t=='over')track(V,myId);
@@ -267,7 +268,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
  stepFx(dt);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
- const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,{x:-3,z:0})<3;
+ const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
+ if(npc&&G)marker(npc,G.phase);
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  R.render(S,cam);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
