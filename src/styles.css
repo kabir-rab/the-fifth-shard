@@ -42,3 +42,4 @@ button{cursor:pointer}button:active{transform:scale(.94)}button:disabled{opacity
 @media(orientation:portrait){#rot{display:flex}}
 #root{display:contents}[data-map]{padding:6px 10px}.slot img{width:56px;height:56px;flex:none;background:radial-gradient(#4a3a80,#0000 70%);border-radius:8px}
 #setbox{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;text-align:center}.help{text-align:left;font-size:12px}.help *{touch-action:pan-y}.help img{width:100%;border-radius:8px}.help ul,.help ol{padding-left:20px;margin-bottom:8px}
+.snd{display:flex;gap:10px;align-items:center}.snd button{width:140px;flex:none}.snd input{flex:1;padding:0;border:0;background:none;height:36px;accent-color:#ff8a3d;touch-action:none}#menuSet svg{vertical-align:middle;width:18px;height:18px}
