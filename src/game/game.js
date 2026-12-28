@@ -1,3 +1,4 @@
+import {sfx,music} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
 import {cfg,applyGfx} from './render.js';
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ function mkPlayer(id,name,c,i){const p={id,name,c,x:i*2-3,z:4,r:Math.PI,lv:1,xp:
 const power=p=>{const s=stats(p);return Math.round(s.dmg*(1+s.crit)/CL[p.c].rate+s.mhp/5)},ev=e=>G.ev.push(e),say=(text,to,col)=>ev({t:'m',text,to,col});
 function spawn(k,scale,boss){const a=rnd(6.28),e={id:++G.nid,k,x:clamp(Math.cos(a)*19,-20,20),z:clamp(Math.sin(a)*19,-20,20),boss,cd:2,slow:0,tele:0,n:0};
  const n=Object.keys(G.p).length,m=MOB[k];
- e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?1+.04*G.wave+.001*G.wave*G.wave:.7+.3*scale);e.sp=boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008));e.name=boss||'';if(boss)Object.assign(e,{ab:BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss)say(boss+' has arrived',null,3);return e}
+ e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?1+.04*G.wave+.001*G.wave*G.wave:.7+.3*scale);e.sp=boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008));e.name=boss||'';if(boss)Object.assign(e,{ab:BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
 function drop(x,z,r,slot){G.drops.push({id:++G.nid,x:clamp(x,-21,21),z:clamp(z,-21,21),r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
@@ -24,7 +25,7 @@ function hurt(e,d,p){if(e.hp<=0)return;if(e.shield>0)d*=.3;const crit=Math.rando
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;p.hp-=d*(p.sh>0?.25:1);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
-function shoot(p,a,d,foe){G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c})}
+function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c})}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
  if(type=='nova'){fx('spin',5,p,CL[p.c].col);near(p,5).forEach(e=>hurt(e,s.dmg*v,p))}
  if(type=='frost'){fx('frost',8);near(p,8).forEach(e=>{e.slow=4;hurt(e,s.dmg*v,p)})}
@@ -36,14 +37,14 @@ function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
 function potion(p){if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*.5);ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
 function take(p,d){if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+ST[G.stage].q[1],null,1);return}
- if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;say('+'+n+' gold',p.id,3);return}
+ if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
  const val=Math.round((d.r+1)*(d.slot=='a'?20:9)+rnd(8)+Math.min(G.wave+G.stage*4,40));
  if(val>p.g[d.slot]){const was=power(p);p.g[d.slot]=val;if(d.slot=='a')p.ar=d.r;if(d.slot=='t')p.tr=d.r;if(d.slot=='w'){p.wv=d.v;p.wr=d.r}p.gn[d.slot]=RAR[d.r][0]+' '+(d.slot=='w'?WN[p.c][d.v]:pick(GEAR[d.slot]));p.mhp=stats(p).mhp;ev({t:'u',to:p.id,x:p.x,z:p.z,c:RAR[d.r][1],col:d.r,name:p.gn[d.slot],a:was,b:power(p)})}else{p.gold+=5*(d.r+1);say('Sold a weaker item for '+5*(d.r+1)+' gold',p.id,0)}}
 function newWave(){G.wave++;G.timer=60;const w=G.wave,n=Math.round((5+w*1.5)*(.6+.4*Object.keys(G.p).length));
  for(let i=0;i<n;i++)G.pend.push(rnd(1)<.5?0:w>2&&rnd(1)<.4?1:w>4&&rnd(1)<.4?2:w>3?3:0);
  for(const p of Object.values(G.p)){p.slow=p.burn=0;if(p.down){p.down=false;p.hp=p.mhp/2}else p.hp=Math.min(p.mhp,p.hp+p.mhp*.2)}
- if(w%10==0)spawn(2,1+w*.07+w*w*.003,pick(BOSSES));say('Wave '+w,null,1)}
+ if(w%10==0)spawn(2,1+w*.07+w*w*.003,pick(BOSSES));ev({t:'s',n:'wave'});say('Wave '+w,null,1)}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.c})}}
 function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[G.stage];
  for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
@@ -203,7 +204,9 @@ function talk(){if(!G||G.mode!='story')return;const p=G.p.me,s=ST[G.stage];
  else if(G.phase=='done'){if(G.stage==4)return dialog('The Ember is whole',`Light returns to the valley. ${esc(p.name)}, level ${p.lv}, will be remembered.`,[['Main menu',()=>{save('story',null);menu()}]]);
   dialog(s.g,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;enterStage()}]])}
  else dialog(s.g,'Stay sharp. '+s.q[2]+'.',[['On my way']])}
+const FXS={slash:'swing',num:'hit',frost:'frost',meteor:'meteor',heal:'heal',shield:'shield',fury:'fury',dash:'dash',spin:'swing'};
 function events(list){for(const e of list){
+ if(!e.to||e.to==myId)sfx(e.t=='f'?(e.cr&&e.k=='num'?'crit':FXS[e.k]):e.t=='w'?'warn':e.t=='u'?(e.name?'upgrade':'level'):e.t=='a'?'level':e.t=='over'?'lose':e.t=='s'?e.n:'');
  if(e.t=='a')dialog('Unlocked: '+reward(e.c,e.n),REWARD_TEXT[e.n-1],[['Continue']]);
  if(e.t=='f')e.k?effect(e):ring(e.x,e.z,e.r,e.c);
  if(e.t=='u'){pillar(e.x,e.z,e.c);if(e.name&&e.to==myId){const u=$('#up');u.innerHTML=`<b style="color:#${e.c.toString(16).padStart(6,'0')}">${e.name}</b><br>Power ${e.a} → ${e.b} <b style="color:#5dff9a">▲ ${e.b-e.a}</b>`;u.classList.remove('hide');clearTimeout(u.t);u.t=setTimeout(()=>u.classList.add('hide'),2800)}}
@@ -257,7 +260,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
- stepFx(dt);
+ stepFx(dt);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,{x:-3,z:0})<3;
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}

@@ -12,6 +12,6 @@ export default defineConfig({
       display: 'fullscreen', orientation: 'landscape', background_color: '#120d24', theme_color: '#120d24',
       icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' }))
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,webmanifest}'], runtimeCaching: [{ urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate' }] }
+    workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,mp3,webmanifest}'], maximumFileSizeToCacheInBytes: 6000000, runtimeCaching: [{ urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate' }] }
   })]
 });
