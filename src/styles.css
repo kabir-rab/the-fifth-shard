@@ -51,6 +51,12 @@ button{cursor:pointer}button:active{transform:scale(.94)}button:disabled{opacity
 .screen,.box,#shop,#quest{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 button{font-size:13px;transition:transform .15s,background-color .2s,border-color .2s,opacity .2s,box-shadow .2s}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.2)}}
+#qbtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:54px;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;pointer-events:auto;color:#ffd21a}#qbtn svg{width:20px;height:20px}
+#quest{position:fixed;top:0;right:0;bottom:0;width:min(330px,62vw);overflow-y:auto;z-index:3;padding:0 max(14px,env(safe-area-inset-right)) 16px 14px;background:#120d24d9;border-left:1px solid #6d58b8;font-size:12px;line-height:1.5;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s}
+#quest.open{transform:none;visibility:visible}#quest header{background:#120d24}
+#quest h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#b9a6ff;margin:12px 0 4px}
+#quest ul{list-style:none}.steps li::before{content:'○ '}.steps .ok{opacity:.6}.steps .ok::before{content:'✓ ';color:#3dff7a}.steps .now{color:#ffd21a;font-weight:700}.steps .now::before{content:'▶ '}
+.loot li{display:flex;gap:8px;align-items:center;border:1px solid var(--c);border-radius:10px;padding:6px 8px;margin-bottom:5px}.loot svg{flex:none;color:var(--c)}.loot div{flex:1}.loot b{display:block;color:var(--c)}.loot small{opacity:.8}.loot em{color:#3dff7a;font-style:normal;font-weight:700}
 @keyframes fadein{from{opacity:0}}@keyframes popin{from{opacity:0;scale:.94;translate:0 10px}}
 .screen{animation:fadein .25s}.box{animation:popin .25s ease-out}#shop,#up,#toast div,#talk{animation:popin .25s ease-out}.card{animation:popin .3s backwards}.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

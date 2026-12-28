@@ -61,6 +61,10 @@ Keyboard: WASD to move, J or Space to attack, 1 to 3 for abilities, Q for a poti
 - A random boss every 10 waves. Clear every 20th wave for a 45 second vendor round.
 - Move out of red circles before they fill.
 
+## Quest log
+
+In story mode, tap the scroll button on the right to see your objectives and rewards. The game pauses while it is open.
+
 ## Settings and help
 
 Tap the gear in game, or **Settings and help** on the menu, to change graphics quality, damage numbers and full screen. If the game stutters, choose Low.

@@ -1,3 +1,4 @@
+import {questHtml,questGold,QUEST_ITEM} from './quest.js';
 import {layout,keepOnRoad,showStage,hideStage,marker,HINT} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
 import {sfx,music} from './audio.js';
@@ -48,6 +49,7 @@ function newWave(){G.wave++;G.timer=60;const w=G.wave,n=Math.round((5+w*1.5)*(.6
  for(let i=0;i<n;i++)G.pend.push(rnd(1)<.5?0:w>2&&rnd(1)<.4?1:w>4&&rnd(1)<.4?2:w>3?3:0);
  for(const p of Object.values(G.p)){p.slow=p.burn=0;if(p.down){p.down=false;p.hp=p.mhp/2}else p.hp=Math.min(p.mhp,p.hp+p.mhp*.2)}
  if(w%10==0)spawn(2,1+w*.07+w*w*.003,pick(BOSSES));ev({t:'s',n:'wave'});say('Wave '+w,null,1)}
+function questReward(){const[slot,r]=QUEST_ITEM[G.stage];for(const p of Object.values(G.p)){p.gold+=questGold(G.stage);take(p,{slot,r,v:rnd(3)|0})}}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.c})}}
 function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[G.stage];
  for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
@@ -75,7 +77,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%20==0){if(clear){G.shopT=45;for(const p of P)if(p.down){p.down=false;p.hp=p.mhp/2}say('The vendors have arrived',null,3)}}else{if(clear&&G.timer>3)G.timer=3;if(G.timer<=0)newWave()}}}
  else if(G.phase=='quest'){
-  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){unlock(G.stage*2+1);G.phase='boss';G.pend=[];G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);say('Quest complete! Head to the end of the road',null,1);spawn(2,1+G.stage*.4,st.boss);autosave()}}
+  if((st.q[0]=='kill'?G.kills:G.got)>=st.q[1]){questReward();unlock(G.stage*2+1);G.phase='boss';G.pend=[];G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);say('Quest complete! Head to the end of the road',null,1);spawn(2,1+G.stage*.4,st.boss);autosave()}}
  else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){if(G.stage<4)unlock(G.stage*2+2);G.phase='done';G.haz=[];G.pend=[];G.en=[];autosave();say('The boss has fallen. Speak to '+st.g,null,3)}
  if(!alive.length){G.over=true;ev({t:'over'})}}
 function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit})=>({id,k,x,z,r,hp,mhp,boss,name,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:''};
@@ -141,7 +143,7 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
+function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
 function menu(msg){reset();setMap();
  ['knight','ranger','mage','rogue'].forEach((k,i)=>sync('menu'+k,()=>hero(k),{x:i*2.4-3.6,z:0}));
  ui(`<div class="menu screen"><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">Story</button><button id="solo">Survival, solo</button><button id="multi">Survival with friends</button><button id="menuSet">${icon('gear')} Settings and help</button><button id="get" class="${canInstall()?'':'hide'}">Get the app</button><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
@@ -235,14 +237,19 @@ $('#bagB').innerHTML=icon('hero');$('#leave').innerHTML=icon('leave');
 on('#talk',()=>{const p=V?.p.find(p=>p.id==myId),s=p&&nearShop(p);s?openShop(s):talk()});
 on('#leave',()=>dialog('Leave the game?',role=='host'?'You are the host, so this ends the game for everyone.':'Your wave run ends. Story progress is saved at the start of each stage.',[['Stay'],['Leave',()=>menu()]]));
 applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false)});on('#bagB',openChar);on('#cx',closeChar);
+applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false)});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);on('#cx',closeChar);
+let qOpen=false,qKey='';
+function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const have=ST[G.stage].q[0]=='kill'?G.kills:G.got,key=[G.stage,G.phase,have].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml(G.stage,G.phase,have,p.c);$('#qx').onclick=()=>toggleQuest(false)}
+function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  $('#me').innerHTML=`<b>${esc(p.name)}</b> ${p.down?'(down)':''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`${esc(q.name)}${bar(q.hp/q.mhp,'#ff9a2e')}`).join('');
  const b=V.en.find(e=>e.boss);
- $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%20==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes`):V.obj)+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
+ $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%20==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);e.style.opacity=w>0?.5:1});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
  track(V,myId);
+ $('#qbtn').classList.toggle('hide',V.mode!='story');if(qOpen)drawQuest();
  if(charOpen)charInfo(p);
  if(shopOpen){if(!nearShop(p))closeShop();else{$('#gold').textContent='Your gold: '+p.gold;document.querySelectorAll('[data-buy]').forEach(b=>{const c=price(p,+b.dataset.buy);b.lastChild.textContent=c+'g';b.style.opacity=p.gold<c?.45:1})}}}
 let slow=0,last=performance.now(),netT=0,hudT=0,evBuf=[];
