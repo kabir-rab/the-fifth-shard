@@ -73,6 +73,8 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Story map:** shows your stars. Replay any stage you have reached.
 - **Stars:** one for clearing a stage, one for finding both the chest and the lost page, and one for never falling.
 - **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
+- **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn every Heroic star and a **secret hero** wakes.
+- **Chapters:** swipe left or right, or use the arrows and dots.
 - **Boss scenes:** tap to continue, or **Skip**.
 
 ### On the road
@@ -120,21 +122,38 @@ To help a fallen friend, stand beside them for 3 seconds.
 - **XP** is shared by the team. Each level adds 12% of your hero's base damage and health.
 - **Power** sums up your damage and health.
 - **Loot** comes in Common, Rare, Epic and Legendary. Bosses drop the best.
-- **Gold** buys potions, healing and upgrades from the Apothecary and Smithy.
+- **Gold** buys potions and healing from the Apothecary, upgrades from the Smithy, and work at the Rune Forge.
+
+## The Rune Forge
+
+The third stall. It is open in the story and during survival's vendor round.
+
+| Tab | What it does |
+|---|---|
+| Enhance | Strengthen the weapon, armour or charm you wear, up to +5 |
+| Forge weapon | Make a new Rare, Epic or Legendary weapon in the design you pick |
+| Refine dust | Turn 5 of one dust into 1 of the next |
+
+| Material | Comes from |
+|---|---|
+| Pale, Azure, Violet, Ember dust | Destroying Common, Rare, Epic, Legendary gear |
+| Iron scrap, bone shard | Foes and chests |
+| Soul gem | Elites, chests and bosses |
+| Boss core | Bosses |
 
 ## Your bag
 
-- Tap an item to **equip** it, or **destroy** it for enchanting dust (saved for a future version).
+- Tap an item to **equip** it, or **destroy** it for dust to use at the Rune Forge.
 - **Auto-equip best** is on to start with.
 - **Auto-sell** sells the rarities you pick when you speak to a vendor. It never sells anything stronger than what you wear.
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
-- Lost pages and potions are under **Misc**.
+- Potions, dust, materials and lost pages are under **Misc**.
 
 ## Your profile
 
 Tap your hero or name on the main menu.
 
-- Choose the **hero, cape, title, pose and backdrop** that stand for you, and edit your name.
+- Choose the **hero, cape, title, pose, backdrop and pet** that stand for you, and edit your name.
 - The look wears the gear from your saved story, and stays the same whichever hero you play.
 - It appears on the main menu, your stats and your share picture, and co-op picks that hero for you when it is free.
 - On the main menu, drag your hero to turn it and tap to see it move.

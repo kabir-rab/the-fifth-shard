@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.9.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.10.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -44,12 +44,12 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
 | Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Profile), three tiles (Story, Survival, Co-op), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it, corner icons for help, install and settings, offline status, version |
 | Name (step 1) | Name, up to 12 characters, remembered |
-| Hero (step 2) | Stats bars on the left, abilities on the right, four portraits below, 3D preview. In co-op, taken heroes are disabled |
+| Hero (step 2) | Stats bars on the left, abilities on the right, a portrait per hero below (the secret one as ??? until earned), 3D preview. In co-op, taken heroes are disabled |
 | Story choice | Normal or Heroic, only after the story has been finished once |
 | Story map | Five chapter columns with a node per stage and its stars; continue, replay, new game |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
 | Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start |
-| Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop on the right. Changes save at once; locked choices say how to earn them |
+| Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop, Pet on the right. Changes save at once; locked choices say how to earn them |
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
 | Bag | Tabs Weapons, Armour, Charms, Misc; grid and detail panel; auto options |
@@ -99,11 +99,29 @@ The player earns numbered rewards from the chapter data (`unlock`): 1 to 3 the c
 
 Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weapons come in three designs per class.
 
-**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Auto-sell (default Common only) sells chosen rarities when the player speaks to a vendor, never anything stronger than what is worn. Sale price 5 × (rarity index + 1). Destroying gives 1, 3, 8 or 20 dust. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Misc holds potions, dust and lost pages that can be reread.
+**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Auto-sell (default Common only) sells chosen rarities when the player speaks to a vendor, never anything stronger than what is worn. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Enhanced gear is never auto-sold. Misc holds potions, dust, materials and lost pages that can be reread.
 
 **Worn gear shows** on the model: weapon glow and colour by rarity; cape, helmet or hat tinted by armour tier (Ranger and Rogue gain a cap); a charm effect.
 
-**Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round.
+**Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round. Each stall and its keeper look different (striped awning and cauldron; furnace and anvil; stone dais, pillars and crystals), and each shop window has its own style.
+
+**Materials:** a normal foe drops bone (9%) or iron (6%); an elite or ringed foe drops a soul gem (35%) or iron; a boss drops a core, a gem and iron; a chest gives 2 iron and a gem to whoever breaks it.
+
+**Rune Forge** (third stall):
+
+| Work | Cost | Result |
+|---|---|---|
+| Forge Rare | 6 Azure dust, 3 iron, 80 gold | New weapon, chosen design |
+| Forge Epic | 8 Violet dust, 5 iron, 1 gem, 180 gold | |
+| Forge Legendary | 10 Ember dust, 8 iron, 2 gems, 1 core, 400 gold | |
+| Enhance level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour or +4 charm; maximum +5 |
+| Refine | 5 of one dust | 1 of the next |
+
+A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.
+
+**Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, picks up coins, potions and materials within 4.5 units; can be switched off in Profile). Three stars on every Heroic stage unlocks the Reaver, shown until then as "???".
+
+**Story map:** chapter cards snap to the centre; swipe from anywhere on them, or use arrows, dots or mouse drag. It opens on the current chapter.
 
 ## 7. Story
 
@@ -268,7 +286,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 14. Acceptance checks
 
 1. A new player can finish the tutorial and stage 1 on a phone without reading anything outside the game.
-2. All four heroes can finish all 20 stages, on Normal and Heroic.
+2. All four heroes, and the Reaver, can finish all 20 stages, on Normal and Heroic.
 3. Every boss scene returns control, whether watched or skipped.
 4. A closed and reopened game continues from the last save, and older saves still load.
 5. Two phones on different networks can join a lobby and play, with a relay configured.
@@ -291,7 +309,8 @@ const CL={
  knight:{n:'Knight',d:'Tough melee defender',col:0x4aa3ff,hp:170,dmg:22,rng:2.8,rate:.55,sp:6,sk:[['Cleave','nova',5,2.2],['Bulwark','shield',12,4],['Rally','heal',15,.35]]},
  ranger:{n:'Ranger',d:'Fast long-range archer',col:0x55d66b,hp:125,dmg:19,rng:11,rate:.45,sp:7,sk:[['Volley','fan',5,1.4],['Roll','dash',4,6],['Frenzy','fury',14,6]]},
  mage:{n:'Mage',d:'Area spells and frost',col:0xb06cff,hp:130,dmg:30,rng:10,rate:.7,sp:6,sk:[['Meteor','bomb',6,3],['Frost ring','frost',9,1],['Mend','heal',14,.4]]},
- rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]}};
+ rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]},
+ reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]}};
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
 {hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
@@ -308,7 +327,7 @@ const BK={'Gravemaw':{c:['knight'],more:['Shockwave','Raise Guard'],ab:['Cleave'
 'The Ashen King':{c:['knight','mage','rogue'],more:['Shockwave','Cross Slam','Raise Guard'],ab:['Cleave','Meteor','Shadow Step','Arrow Rain','Cinder Brood','Quake'],col:0x4a3a3a}};
 const MAPS={crypt:{n:'Sunken Crypt',d:'Torchlit stone arena',floor:0x6a5c90,bg:0x120d24},forest:{n:'Whisperwood',d:'Moonlit forest clearing',floor:0x4f8a46,bg:0x0c1f1a},ember:{n:'Ember Wastes',d:'Black rock and lava',floor:0x7a4438,bg:0x240c0a}};
 // Story unlocks. p.u counts rewards earned; survival heroes have no p.u and keep their three class abilities
-const EXTRA={knight:['Judgement','bomb',12,3],ranger:['Frost trap','frost',11,1.2],mage:['Arcane burst','nova',8,2.4],rogue:['Knife fan','fan',7,1.3]};
+const EXTRA={knight:['Judgement','bomb',12,3],ranger:['Frost trap','frost',11,1.2],mage:['Arcane burst','nova',8,2.4],rogue:['Knife fan','fan',7,1.3],reaver:['Earthsplitter','bomb',9,3.6]};
 const unlocked=(p,i)=>p.u==null?i<3||!!p.x4:p.u>=[1,2,3,5][i];
 const reward=(c,n)=>[CL[c].sk[0][0],CL[c].sk[1][0],CL[c].sk[2][0],'Life Leech',EXTRA[c][0],'Swiftness','Empowered '+CL[c].sk[0][0],'Second Wind','Mastery'][n-1];
 const REWARD_TEXT=['New ability','New ability','New ability','Heal for 4% of the damage you deal','A new fourth ability','Move 15% faster','50% stronger with a shorter cooldown','Once per stage, get back up after falling','All cooldowns 20% shorter'];
@@ -319,7 +338,7 @@ const WEAR=[0,0x2fd1a5,0x3f8cff,0xb45cff,0xff9a2e];
 ## A.2 Shops and foe XP
 
 ```js
-const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
+const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]},{n:'Rune Forge',x:0,z:9,c:0xb06cff,items:[],forge:true}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
 const XP=[12,10,25,16,16,18,25,20,20]; // by foe, same order as A.1; a boss gives 150
 ```
 
@@ -341,6 +360,13 @@ export const MAX_STACK=3;
 export const MAPMOB={crypt:4,forest:5,ember:8}; // bone archer, thorn creature, cinder imp
 export const SPECIAL={3:'elite',6:'shrine',8:'rush'}; // by the last digit of the wave
 export const SPECIAL_NAME={elite:'Elite pack',shrine:'Hold the shrine',rush:'Treasure rush'};
+export const TWISTS={
+  nopotion:['No potions','Potions are disabled'],
+  swarm:['Swarm','Half as many foes again, each a little weaker'],
+  glass:['Glass cannon','You deal and take 40% more damage'],
+  fast:['Stampede','Foes move 30% faster'],
+  boss:['Big game','A boss every 5 waves']};
+
 export const TWISTS={
   nopotion:['No potions','Potions are disabled'],
   swarm:['Swarm','Half as many foes again, each a little weaker'],
@@ -384,6 +410,8 @@ export function catalogue(chapterNames){
     once('heroic','story','shield','Heroic Heart','Finish a chapter on Heroic','gold','heroic'),
     once('kingh','story','crown','King of Kings','Defeat the Ashen King on Heroic','ember','kingh'),
     once('neverfell','story','shield','Never Fallen','Finish every stage of a chapter without falling','gold','neverfell'),
+    once('pet','story','heart','Warm Company','Finish Heroic mode and gain a companion','gold','kingh'),
+    once('reaver','story','star','The Reaver Wakes','Earn every Heroic star and wake a secret hero','ember','secret',1,true),
     once('nopot','story','flask','Iron Will','Beat the Ashen King without a potion','ember','nopot'),
     grow('stars','story','star','Star Seeker','Earn # stage stars','stars',[10,20,30,40,50,60],0),
     grow('pages','story','book','Page Turner','Find # lost pages','pages',[5,10,15,20],0),
@@ -429,6 +457,10 @@ export const CAPES=[['As worn',null,0],['Crimson',0xd42a3a,100],['Emerald',0x1fb
 
 ```js
 export const QUIPS={
+  reaver:{wave:['This is my friendly wave. The axe is also waving.','I waved. Nothing broke. Personal best.'],
+    hi:['Hello. I have been asleep for a very long time. Is it still Tuesday?','Greetings. You must have collected a lot of stars to see me.'],
+    joke:['I tried knocking once. The door is still recovering.','Anger management? I manage to be angry just fine.','My axe has two hands because it needs a hug.'],
+    fight:['ONE swing. I am being generous.','Good. I was getting polite.']},
   knight:{wave:['I would wave both arms, but one is busy being noble.','This gauntlet weighs a lot. Please wave back quickly.'],
     hi:['Hail! I have rehearsed that in the armour all morning.','Greetings. Stand behind me. No, further behind.'],
     joke:['Why do knights never win at cards? The king is always in check.','I polish my armour so the monsters can see themselves lose.','My shield and I are very close. It has my front.'],
@@ -451,6 +483,7 @@ const LINES={
  'Scout Perrin':['Lost? It is a road. It has one job.','You keep coming back. Is it the hat?','I scout ahead. You scout me, apparently.','My lanterns do not find themselves. I checked.'],
  'Smith Brannoc':['I can fix a sword. I cannot fix indecision.','Hover any longer and I will forge you a hobby.','My anvil is better company. It also hits back less.','You want a chat? That costs extra.'],
  'Scholar Ilse':['I have catalogued your visits. It is a worrying number.','Some people read. You pace.','Fascinating. The hero has forgotten which way is forward.','Footnote twelve: subject returns again. Why?'],
+ 'Rune Forge':['Do not lick the crystals.','Dust in, legend out.','I can fix a sword. Your aim is another matter.','Five small dusts make one bigger dust. Magic is mostly counting.'],
  Apothecary:['No refunds. Especially for the dead.','The green one is soup. Tell no one.','Window shopping? I do not even have a window.','Side effects include surviving.'],
  Smithy:['I sell swords, not courage. Courage is out of stock.','Touch it, you bought it.','Browsing is free. Breathing on the anvil is not.','That blade looks tired. So do you.'],
  other:['I give the quests. You do the walking.','Still here? The road is that way.','Staring will not finish it any faster.','I would help, but someone has to stand right here.'],
@@ -477,7 +510,7 @@ tutorial // 1 once done
 name, hero, diff, cfg, bag  // preferences
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
-ach      // counts, levels reached, titles, pages, chosen title, cape and look (av)
+ach      // counts, levels reached, titles, pages, chosen title, cape, look (av) and pet
 ```
 
 ## A.10 Story

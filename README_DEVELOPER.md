@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.9.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.10.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -54,6 +54,8 @@ src/
     progress.js         this device's counts and unlocks
     card.js             stats card encoding for share and scan
     avatar.js           the player's chosen look (pure)
+    craft.js            forge, enhance and refine rules (pure)
+    stalls.js, pet.js   the three stalls and the companion
     records.js          survival records and the install button
     render.js, models.js, scenery.js, assets.js    3D
     story.js, campaign.js, king.js, tutorial.js, arena.js
