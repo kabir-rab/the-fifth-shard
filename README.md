@@ -99,7 +99,7 @@ Every stage has one, off to the side of the road. It is optional.
 | Puzzle | How to solve it |
 |---|---|
 | Light the stones | Stepping on a stone flips it and the ones beside it. Light them all |
-| Match the colours | Stepping on a stone turns it and the next one. Match the board |
+| Match the colours | Each stone's floor shows the colour it needs. Stepping on a stone changes it and the next one down (the last one changes the first): red, blue, gold, red |
 | Count | Stones add their numbers. Make the board's total exactly; going over starts again |
 
 Solving pays 4 dust, 2 iron, a soul gem and some gold. Later chapters pay rarer dust and more gold.

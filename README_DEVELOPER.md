@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.11.2.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.11.3.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 

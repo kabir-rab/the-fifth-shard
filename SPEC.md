@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.11.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.11.3.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -188,7 +188,7 @@ A new story opens the tutorial page, which leads to the lessons or straight to s
 One optional puzzle per stage, 14 units to the side of the seventh road point, on whichever side is farther from the road, with a sign at the road's edge and a board beside the stones. A stone is pressed when the hero steps within 1.35 units, and again only after stepping off. Kind rotates by stage number; size and difficulty follow the chapter.
 
 - **Lights:** 3 stones (chapters 1–2) or 4. A press flips that stone and its neighbours. All lit wins.
-- **Colours:** 3 or 4 stones, three colours. A press advances that stone and the next, wrapping round. The board shows the goal.
+- **Colours:** 3 or 4 stones, three colours. A press advances that stone and the next, wrapping round, in the order red, blue, gold. Each stone's floor disc shows its goal colour.
 - **Count:** stones 1,2,3 or 1,3,4,5. Presses add up; hit the target exactly, and going over resets to zero.
 
 Lights and colours are dealt by scrambling the answer, so one always exists. Reward, once per visit to the stage and saved with it: 4 dust of rarity 1,1,2,2,3 by chapter, 2 iron, 1 soul gem and 40 × chapter number gold.

@@ -504,10 +504,11 @@ function puzzle(kind,level,at,across,done){
   thing('board',b.x,b.z,{kind});paintPuzzle();
 }
 function paintPuzzle(){const pz=G.pz;for(const o of G.things){
-  if(o.type=='stone')o.v=pz.kind=='count'?pz.v[o.i]:pz.solved&&pz.kind=='lights'?1:pz.v[o.i];
-  if(o.type=='board'){o.txt=Z.boardText(pz);o.goal=pz.kind=='colours'?pz.goal.join(''):''}}}
+  if(o.type=='stone'){o.v=pz.v[o.i];if(pz.kind=='colours')o.aim=pz.goal[o.i]}
+  if(o.type=='board')o.txt=Z.boardText(pz)}}
 function puzzleTick(p,o){
-  if(o.type=='board'){if(!o.told&&near(p,o,9)&&!G.pz.solved){o.told=true;say(Z.HOW[G.pz.kind],null,1)}return}
+  if(o.type=='board'){ // the rule is repeated each time the hero comes back
+    if(!near(p,o,14))o.told=false;else if(!o.told&&near(p,o,9)&&!G.pz.solved){o.told=true;say(Z.HOW[G.pz.kind],null,1)}return}
   const on=near(p,o,1.35);
   if(on&&!o.in){const r=Z.press(G.pz,o.i);if(r){paintPuzzle();ev({t:'s',n:r=='over'?'warn':'coin'});
     if(r=='over')say('Too many. Start the count again',null,0);
@@ -834,7 +835,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id,makePet,at);movePet(m,at,t,String(p.id).length)}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
-  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.txt,o.goal].join(),()=>thingMesh(o),o);
+  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.txt,o.aim].join(),()=>thingMesh(o),o);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}

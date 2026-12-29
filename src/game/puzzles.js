@@ -3,7 +3,7 @@ export const KINDS=['lights','colours','count'];
 export const COLOURS=[0xff5a6a,0x4a9dff,0xffd21a],COLOUR_NAMES=['red','blue','gold'];
 export const HOW={
   lights:'Light every stone. Stepping on one flips it and the stones beside it.',
-  colours:'Match the colours on the board. Stepping on a stone turns it and the one after it.',
+  colours:'Make each crystal match its floor. Stepping on one changes it and the next one down.',
   count:'Step on stones to add their numbers. Make the total on the board exactly.'};
 
 // One move on the stone values, without judging it
@@ -37,6 +37,6 @@ export function press(pz,i){
   return(pz.solved=same(pz.v,pz.goal))?'solved':'turn';
 }
 // What the board beside the stones says
-export const boardText=pz=>pz.solved?'Solved':pz.kind=='count'?`Make ${pz.target} · now ${pz.total}`:pz.kind=='lights'?'Light them all':'Match';
+export const boardText=pz=>pz.solved?'Solved':pz.kind=='count'?`Make ${pz.target} · now ${pz.total}`:pz.kind=='lights'?'Light them all':'Match each floor';
 // Solving a stage's puzzle pays in dust of the chapter's rarity
 export const prize=chapter=>({dust:Math.min(3,1+(chapter>>1)),amount:4,iron:2,gem:1,gold:40*(chapter+1)});
