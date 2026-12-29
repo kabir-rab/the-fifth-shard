@@ -134,6 +134,7 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .clearing #obj,.clearing #toast{visibility:hidden}
 
 /* One back arrow, top left, on every screen */
+.why{max-width:420px;text-align:center;line-height:1.5}
 #ui button.backb,#ui.pick>button.backb{position:fixed;top:8px;left:max(10px,env(safe-area-inset-left));width:40px;height:40px;padding:0;margin:0;border-radius:10px;display:grid;place-items:center;flex:none;animation:none;z-index:2}
 .backb svg{width:22px;height:22px}
 #dlg .box:has(.backb){position:relative;padding-top:52px}

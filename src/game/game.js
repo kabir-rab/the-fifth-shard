@@ -14,6 +14,7 @@ import {openSettings,closeSettings} from './settings.js';
 import {cfg,applyGfx} from './render.js';
 import * as THREE from 'three';
 import Peer from 'peerjs';
+import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
 import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers} from './data.js';
 import {IC,icon,WIC} from './icons.js';
@@ -224,7 +225,7 @@ const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${l
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>b[0]=='Back'?`<button data-i="${i}" class="backb" aria-label="Back" title="Back">${icon('back')}</button>`:`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
+function reset(){G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
@@ -273,8 +274,15 @@ function mapStep(){const d=dailyFor(),day=new Date(d.date+'T12:00Z').toLocaleDat
  bindMaps(mapStep);bindDiff(mapStep);document.querySelector('.mcard.sel')?.scrollIntoView({inline:'nearest',block:'nearest'});
  on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.map=mapId}Object.values(conns).forEach(c=>send(c,d))};
-function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
- peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
+let netTry=0,hasRelay=false; // netTry goes up whenever an attempt is abandoned
+async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
+ const mine=++netTry,{options,relay}=await peerOptions();if(mine!==netTry)return;hasRelay=relay;
+ const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:me.name,c:me.c}};
+ const fail=type=>menu('Could not open a lobby ('+type+'). Check your connection.'),timer=setTimeout(()=>{if(peer===p&&!opened)fail('no answer')},20000);
+ p.on('open',()=>{clearTimeout(timer);if(!opened){opened=true;lobbyScreen()}});
+ // once the lobby is up, a dropped server link is repaired rather than closing the game
+ p.on('error',e=>{if(peer===p&&!opened){clearTimeout(timer);fail(e.type)}});
+ p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
  peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId,map:mapId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
    if(d.t=='set'&&!G){const name=String(d.name).slice(0,12),others=Object.entries(lobby).filter(x=>x[0]!=id).map(x=>x[1]);
@@ -287,7 +295,7 @@ function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random(
 import {lobbyHtml,placeSlots,slotX} from '../ui/lobby.js';
 let sheet=null,fan=false; // kept here so an open panel survives the lobby redrawing when someone joins
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- ui(lobbyHtml({back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n,maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
+ ui(lobbyHtml({back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n+(hasRelay?'':' · Direct only'),maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
  inLobby=true;$('#ui').classList.add('arena','lobby');setMap(h?mapId:lobbyMap);placeSlots();
  if(h){const share=()=>{cast({t:'lobby',l:lobby});lobbyScreen()};bindMaps(share);bindDiff(share);
   const show=v=>{sheet=v;$('#mapSheet').classList.toggle('hide',v!='map');$('#qrSheet').classList.toggle('hide',v!='qr')};
@@ -301,16 +309,29 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
 let emotes={};
 function hostEmote(id,e){const p=lobby[id],now=performance.now();if(!p?.c||!EMOTES[e]||now-(emotes[id]?.at||-1e9)<1500)return;const n=rnd(60)|0;cast({t:'emote',id,e,n});playEmote(id,e,n)}
 function playEmote(id,e,n){const p=lobby[id];if(!p?.c||!EMOTES[e])return;const name=EMOTES[e][0],lines=QUIPS[p.c][name];emotes[id]={e:name,at:performance.now(),fresh:true};speak('lb'+id,lines[n%lines.length],3.2);sfx(name=='fight'?'fury':name=='joke'?'coin':'click')}
-function join(code){sheet=null;fan=false;role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
- peer=new Peer();peer.on('error',e=>menu('Could not reach that lobby ('+e.type+').'));
- peer.on('open',()=>{hostConn=peer.connect(code);
+function joinFailed(code,why){netTry++;const old=peer;peer=null;hostConn=null;old?.destroy();
+ ui(`${backArrow()}<h2>Could not join</h2><div class="why">${why}</div><div class="row"><button class="primary" id="retry">Try again</button></div>`);
+ on('#back',()=>menu());on('#retry',()=>{menu();join(code)})}
+async function join(code){sheet=null;fan=false;role='client';room=code;
+ const status=t=>{ui(backArrow('Cancel')+`<h2>Joining</h2><div>${t}</div>`);on('#back',()=>menu())};status('Reaching the matching server…');
+ const mine=++netTry,{options,relay}=await peerOptions();if(mine!==netTry)return;hasRelay=relay;
+ let stage='server',joined=false;const p=peer=new Peer(options),live=()=>peer===p;
+ const noRoute=()=>joinFailed(code,'The host was found, but the two phones could not connect to each other.<br>'+(relay?'Check both have a working internet connection, then try again.':'No relay server is set up yet. For now, try with one phone connected to the other\'s hotspot.'));
+ const timer=setTimeout(()=>{if(!live()||joined)return;stage=='server'?joinFailed(code,'The matching server did not answer. Check your internet connection.'):noRoute()},20000);
+ p.on('error',e=>{if(!live()||joined)return;clearTimeout(timer);
+  e.type=='peer-unavailable'?joinFailed(code,'That lobby is no longer open. Keep the game on screen on the host phone, then scan the new code.'):e.type=='webrtc'||e.type=='negotiation-failed'?noRoute():joinFailed(code,'Could not reach the lobby ('+e.type+').')});
+ p.on('open',()=>{if(!live()||hostConn)return;stage='host';status('Connecting to the host…');hostConn=p.connect(code,{reliable:true});
+  hostConn.on('error',()=>{if(live()&&!joined){clearTimeout(timer);noRoute()}});
+  hostConn.on('data',()=>{joined=true;clearTimeout(timer)});
   hostConn.on('data',d=>{if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
    if(d.t=='full')return menu('That game is full or already running.');
    if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}
    if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
    if(d.t=='s'){V=d.s;if(V.map&&V.map!=seenMap)setMap(seenMap=V.map);events(V.ev)}});
-  const hc=hostConn;hc.on('close',()=>hostConn===hc&&menu('The host ended the game.'))})}
+  const hc=hostConn;hc.on('close',()=>{if(hostConn!==hc)return;clearTimeout(timer);joined?menu('The host ended the game.'):noRoute()})})}
+
+addEventListener('visibilitychange',()=>{if(!document.hidden&&role=='host'&&peer?.disconnected&&!peer.destroyed)peer.reconnect()});
 
 // ---------- Game flow ----------
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
