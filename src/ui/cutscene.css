@@ -1,0 +1,11 @@
+#game.cine>*:not(#cine){visibility:hidden}
+#cine{position:fixed;inset:0;z-index:8;pointer-events:auto;cursor:pointer}
+#cine .cbar{position:absolute;left:0;right:0;background:#07040f;display:block}
+#cine .top{top:0;height:11%;animation:cinetop .5s ease-out}
+#cine .talk{bottom:0;min-height:27%;padding:10px max(24px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:linear-gradient(#07040fcc,#07040f);border-top:2px solid var(--c,#ffd040);text-align:center;animation:cinebot .5s ease-out}
+#cine[data-who=king]{--c:#ff6a2a}#cine[data-who=npc]{--c:#3ee6c4}
+#cine b{font:800 15px Unbounded,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--c)}
+#cine p{margin:6px auto 2px;max-width:560px;font-size:15px;line-height:1.45;min-height:3em}
+#cine small{font-size:10px;color:#b9b0e0;animation:fadein 1s infinite alternate}
+#cine .skip{position:absolute;top:calc(11% + 8px);right:max(12px,env(safe-area-inset-right));margin:0;padding:7px 16px;font-size:12px;background:#07040fcc}
+@keyframes cinetop{from{transform:translateY(-100%)}}@keyframes cinebot{from{transform:translateY(100%)}}

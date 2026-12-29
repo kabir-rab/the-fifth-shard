@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.20.1**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.21.0**
 
 ## Start playing
 
@@ -55,6 +55,11 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 - Story, Survival and Co-op are the three tiles. How to play, download and settings are the corner icons.
 - The cog in the top corner opens Settings. In game, the cog also leads to this help.
 - A download icon appears beside the cog when the game can be installed.
+
+## Story bosses
+
+- The bosses of stages 2 to 5 have more health, hit harder and use abilities more often. Those of stages 2 to 4 learn extra moves and call for help at half health.
+- The Ashen King speaks with Elder Mira before the fight (tap to continue, or **Skip**). He starts with one shard's powers and wakes another at 75%, 50% and 25% health.
 
 ## Tutorial
 
