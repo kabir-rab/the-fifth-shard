@@ -2,6 +2,7 @@
 import {load,save} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
+import {HEROES,POSES,BACKS,gearFrom} from './avatar.js';
 import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
 export const list=A.catalogue(CHAPTERS.map(c=>c.name));
 const chapterIds=CHAPTERS.map((c,i)=>LEVELS.filter(l=>l.chapter==i).map(l=>l.id));
@@ -10,7 +11,7 @@ let state=null,queue=[],earnedNow=[],run=null;
 function get(){
   if(state)return state;
   const old=load('ach',null);
-  state={c:{},pages:[],safe:[],heroes:[],flags:{},got:{},titles:[],unseen:[],title:'',form:0,cape:0,...old};
+  state={c:{},pages:[],safe:[],heroes:[],flags:{},got:{},titles:[],unseen:[],title:'',form:0,cape:0,av:{},...old};
   // Someone who played before this update is credited with what their saves already show
   if(!old){
     const s=migrate(load('story'));
@@ -77,3 +78,12 @@ export function markSeen(){get().unseen=[];keep()}
 export const titles=()=>{get();return state.titles};
 export const worn=()=>{const s=get();return{tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0}};
 export function wear(change){Object.assign(get(),change);keep()}
+
+// The player's chosen look. Until they pick a hero it follows whichever they last played.
+export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};
+export const avatarAsked=()=>!!get().av?.asked;
+export function avatar(lastHero,story){
+  const a=get().av||{},back=BACKS.find(b=>b[0]==a.bg);
+  return{c:HEROES.includes(a.c)?a.c:lastHero,pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,...gearFrom(story)};
+}
+export const avatarHero=()=>HEROES.includes(get().av?.c)?get().av.c:'';

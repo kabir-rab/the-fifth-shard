@@ -6,11 +6,13 @@ const ART={
   multi:'<path d="M0 100V68q90-28 180 0v32z" fill="#174239"/>'+[[40,52,'#4aa3ff'],[74,40,'#b06cff'],[110,42,'#55d66b'],[144,54,'#ff5d8f']].map(([x,y,c])=>`<g transform="translate(${x},${y})" fill="${c}"><circle r="11"/><path d="M-16 40q0-28 16-28t16 28z"/></g>`).join('')};
 const line=(d,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const medal=line('M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8','#ffd257'),bars=line('M4 20h16M6 20v-7M12 20V5M18 20v-10','#3ee6c4');
+const PENCIL=line('M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4','#3ee6c4');
 const tile=(id,art,title,sub,extra,main)=>`<button id="${id}" class="tile ${main?'lead':''}"><svg viewBox="22 0 140 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[art]}</svg><b>${title}</b><small>${sub}</small><em>${extra}</em></button>`;
-export const menuHtml=({msg,save,stages,name,title='',news=0,heroName,best,kills,version,offline,install})=>`<div class="home">
+export const menuHtml=({msg,save,stages,name,title='',news=0,heroName,level,best,kills,version,offline,install})=>`<div class="home">
 <header><img class="brand" src="./logo.svg" alt="The Fifth Shard"><div class="say ${msg?'alert':''}">${msg||'Reclaim the five shards, or outlast the waves.'}</div></header>
 <div id="corner"><button id="how" aria-label="How to play" title="How to play">${icon('help')}</button><button id="get" class="${install?'':'hide'}" aria-label="Download the app" title="Download the app">${icon('download')}</button><button id="menuSet" aria-label="Settings" title="Settings">${icon('gear')}</button></div>
+<div class="hstage" data-stage><button id="editMe" aria-label="Edit your profile" title="Edit your profile">${PENCIL}</button></div>
 <nav class="tiles">${tile('story','story','Story',stages+' stages, one shard at a time',save?'▶ Continue: stage '+(save.stage+1):'Begin your journey',true)}${tile('solo','solo','Survival','Solo waves and the daily',best?'Best: wave '+best:'Set your first record')}${tile('multi','multi','Co-op','Up to four friends','Scan to join')}</nav>
-<div class="plate"><b>${title}${name}</b><small>${heroName}${save?' · Level '+save.p.lv:''}</small></div>
+<button class="plate" id="plate"><b>${title}${name}</b><small>${heroName}${level?' · Level '+level:''}</small></button>
 <nav class="mbtns"><button id="mAch" aria-label="Achievements">${medal}<span>Achievements</span>${news?`<em>${news>9?'9+':news}</em>`:''}</button><button id="mStats" aria-label="Stats">${bars}<span>Stats</span></button></nav>
 <footer><small id="off">${offline}</small><small>${version} · ${kills} survival kills</small></footer></div>`;

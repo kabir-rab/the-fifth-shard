@@ -16,6 +16,8 @@ import {CAPES,TITLES,titleName} from './achievements.js';
 import * as C from './card.js';
 import {achievementsScreen,statsScreen,playerScreen,pumpBanner,earnedHtml,titleHtml} from '../ui/achieve.js';
 import {blockArena,showArena} from './arena.js';
+import {outfit} from '../ui/portrait.js';
+import {profileScreen} from '../ui/profile.js';
 import {morph} from '../ui/morph.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
@@ -290,13 +292,32 @@ let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play off
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
- const saved=saveData(),kind=CL[load('hero')]?load('hero'):CL[saved?.p.c]?saved.p.c:'knight';
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
- picking=kind; // the last hero played stands beside the tiles
+ const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),heroName:CL[kind].n,level:saved?.p.c==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
+ const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
+ on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
 // What the achievement and stats screens need to know about this player
-const go={menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
+// The player's own hero in 3D, on the title and profile screens
+let heroAct={e:'',at:0,fresh:false},turn=0;
+const play=e=>{heroAct={e:e=='stand'?'':e,at:performance.now(),fresh:true}};
+const showLook=look=>{picking=look;setMap(look.bg)};
+// drag to turn the hero, tap to make them move
+function turnable(el,tap){let from=null,moved=0;
+ el.onpointerdown=e=>{if(e.target.closest('button'))return;from=e.clientX;moved=0;el.setPointerCapture?.(e.pointerId)};
+ el.onpointermove=e=>{if(from==null)return;turn+=(e.clientX-from)*.02;moved+=Math.abs(e.clientX-from);from=e.clientX};
+ el.onpointerup=()=>{if(from!=null&&moved<8)tap();from=null};el.onpointercancel=()=>from=null}
+function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp].join(),()=>outfit(l),{x:0,z:0});
+ if(l.pose!='stand'&&performance.now()-heroAct.at>7000)play(l.pose);
+ const k=(performance.now()-heroAct.at)/1000;m.rotation.set(0,turn+Math.sin(t*.7)*.12,0);
+ if(heroAct.fresh){heroAct.fresh=false;m.userData.emote?.(heroAct.e,EMOTE_TIME)}
+ if(heroAct.e&&k<EMOTE_TIME)emotePose(m,heroAct.e,k)}
+// Fit the hero into the space a screen leaves for it
+function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.PI/180),d=2.5*innerHeight/(2*tan*Math.max(60,r.height)),unit=2*d*tan/innerHeight,
+ x=-(r.left+r.width/2-innerWidth/2)*unit,y=1.1+(r.top+r.height/2-innerHeight/2)*unit;cam.position.set(x,y,d);cam.lookAt(x,y,0)}
+const go={play,turnable,show:showLook,story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -328,7 +349,8 @@ function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
-function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);let sel=me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
+function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
+ let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
  ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,go:mp?'Join lobby':'Start'}));
  $('#ui').classList.add('pick');
  const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
@@ -743,7 +765,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
- if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});capeOn(m,P.worn().cp);m.rotation.y=Math.sin(t*.9)*.5}
+ if(picking?.c)drawLook(t);
+ else if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});capeOn(m,P.worn().cp);m.rotation.y=Math.sin(t*.9)*.5}
  if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
@@ -756,6 +779,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
  if(G?.cine){const c=G.cine,{pos,look}=frameAt(c.shot,(performance.now()-c.at)/1000,c.cast);cam.position.set(...pos);cam.lookAt(...look)}
+ else if(picking?.c&&$('#ui [data-stage]'))frameStage($('#ui [data-stage]'));
  else if(picking&&$('#ui').classList.contains('pick')){cam.position.set(0,1.9,5.4);cam.lookAt(0,.55,0)}
  else if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
  else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}

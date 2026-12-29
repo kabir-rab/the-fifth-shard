@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.8.2.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.9.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -53,6 +53,7 @@ src/
     achievements.js     achievement, title and cape rules (pure)
     progress.js         this device's counts and unlocks
     card.js             stats card encoding for share and scan
+    avatar.js           the player's chosen look (pure)
     records.js          survival records and the install button
     render.js, models.js, scenery.js, assets.js    3D
     story.js, campaign.js, king.js, tutorial.js, arena.js
@@ -79,7 +80,7 @@ scripts/                build checks
 |---|---|
 | `scripts/check-levels.mjs` | Story data is complete and playable |
 | `scripts/check-inventory.mjs` | Bag rules |
-| `scripts/check-achievements.mjs` | Goals, titles, and share cards, including hostile input |
+| `scripts/check-achievements.mjs` | Goals, titles, saved looks, and share cards including hostile input |
 
 The repository has no browser or gameplay tests. Play the changed parts by hand before merging.
 

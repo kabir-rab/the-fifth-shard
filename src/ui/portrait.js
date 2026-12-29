@@ -1,6 +1,9 @@
 // Small head-and-shoulders pictures of the 3D heroes, for menus and the in-game display
 import * as THREE from 'three';
-import {hero} from '../game/render.js';
+import {hero,arm,dress} from '../game/render.js';
+import {asPlayer} from '../game/avatar.js';
+import {CAPES} from '../game/achievements.js';
+import {pose as emotePose} from '../game/emotes.js';
 const cache={},waiting={};
 let studio;
 export function portrait(kind){
@@ -26,3 +29,34 @@ export function portrait(kind){
   return '';
 }
 export const face=(kind,cls='')=>{const src=portrait(kind);return `<img class="face ${cls}" data-portrait="${kind}" alt="" onerror="this.removeAttribute('src')"${src?` src="${src}"`:''}>`};
+
+// A hero dressed as a saved look
+export function outfit(look){
+  const h=hero(look.c);
+  h.userData.cape?.(CAPES[look.cp]?.[1]??null);
+  arm(h,[look.c,look.wv,look.w]);dress(h,asPlayer(look));
+  return h;
+}
+// Full-body pictures for the stats screen and the share card, one at a time on their own canvas
+const figures={};
+export function figure(look){
+  const key=Object.values(look).join();
+  return figures[key]||(figures[key]=new Promise(done=>{
+    try{
+      const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,3/4,.1,30),light=new THREE.DirectionalLight(0xffd2a8,.8);
+      r.setSize(300,400,false);cam.position.set(0,1.5,5.4);cam.lookAt(0,1.2,0);light.position.set(3,5,4);sc.add(light,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));
+      const h=outfit(look),standing=look.pose=='stand';sc.add(h);
+      let frames=0;
+      // let the model settle, start the pose, and keep the picture part way through it
+      const step=()=>{try{
+        if(frames==5&&!standing)h.userData.emote?.(look.pose,2.2);
+        h.position.y=0;h.rotation.set(0,.2,0);
+        if(frames>5&&!standing)emotePose(h,look.pose,(frames-5)*.045);
+        r.render(sc,cam);
+        if(++frames<(standing?7:17))return void setTimeout(step,45);
+        done(r.domElement.toDataURL());sc.remove(h);r.dispose();r.forceContextLoss?.();
+      }catch{delete figures[key];done('')}};
+      setTimeout(step,45);
+    }catch{delete figures[key];done('')}
+  }));
+}

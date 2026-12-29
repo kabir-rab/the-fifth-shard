@@ -1,11 +1,14 @@
 // A player's stats packed into a link, so one phone can show another's with no server.
 // Whatever is scanned comes from a stranger: every field is checked before it is used.
 import {TITLES,CAPES,catalogue,maxLevel} from './achievements.js';
+import {POSES,BACKS} from './avatar.js';
 const HEROES=['knight','ranger','mage','rogue'],ids=new Map(catalogue(['','','','','']).map(a=>[a.id,a]));
 const NUM=['level','points','best','waves','foes','bosses','stars','revives','earned'];
+// pose and backdrop by number, then weapon design and gear tiers
+const lookOf=l=>[Math.max(0,POSES.findIndex(p=>p[0]==l?.pose)),Math.max(0,BACKS.findIndex(b=>b[0]==l?.bg)),l?.wv|0,l?.w|0,l?.a|0,l?.t|0];
 const num=n=>Number.isFinite(+n)?Math.max(0,Math.min(1e9,Math.floor(+n))):0;
 export function encode(c){
-  const data=[1,c.name,c.hero,c.title||'',c.form|0,c.cape|0,NUM.map(k=>c[k]|0),(c.badges||[]).map(([id,l])=>[id,l])];
+  const data=[1,c.name,c.hero,c.title||'',c.form|0,c.cape|0,NUM.map(k=>c[k]|0),(c.badges||[]).map(([id,l])=>[id,l]),lookOf(c.look)];
   let bin='';for(const b of new TextEncoder().encode(JSON.stringify(data)))bin+=String.fromCharCode(b);
   return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
@@ -17,6 +20,8 @@ export function decode(text){
     const c={name:d[1].replace(/[\u0000-\u001f\u007f]/g,'').slice(0,12)||'Hero',hero:d[2],title:Object.hasOwn(TITLES,d[3])?d[3]:'',form:d[4]?1:0,cape:CAPES[d[5]]?d[5]|0:0};
     NUM.forEach((k,i)=>c[k]=num(d[6]?.[i]));
     c.badges=(Array.isArray(d[7])?d[7]:[]).slice(0,5).filter(b=>Array.isArray(b)&&ids.has(b[0])).map(([id,l])=>[id,Math.max(1,Math.min(maxLevel(ids.get(id)),num(l),999))]);
+    const [p,b,wv,w,a,t]=Array.isArray(d[8])?d[8].map(num):[],up=(n,max)=>Math.min(max,n|0);
+    c.look={c:c.hero,cp:c.cape,pose:(POSES[p|0]||POSES[0])[0],bg:(BACKS[b|0]||BACKS[0])[0],wv:up(wv,2),w:up(w,4),a:up(a,4),t:up(t,4)};
     return c;
   }catch{return null}
 }

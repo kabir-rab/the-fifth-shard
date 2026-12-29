@@ -130,6 +130,15 @@ To help a fallen friend, stand beside them for 3 seconds.
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
 - Lost pages and potions are under **Misc**.
 
+## Your profile
+
+Tap your hero or name on the main menu.
+
+- Choose the **hero, cape, title, pose and backdrop** that stand for you, and edit your name.
+- The look wears the gear from your saved story, and stays the same whichever hero you play.
+- It appears on the main menu, your stats and your share picture, and co-op picks that hero for you when it is free.
+- On the main menu, drag your hero to turn it and tap to see it move.
+
 ## Achievements, titles and stats
 
 - **Achievements** and **Stats** sit under your name on the main menu.

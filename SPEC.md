@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.8.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.9.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -42,13 +42,14 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Screen | Contents |
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
-| Main menu | Logo, last hero in 3D, three tiles (Story, Survival, Co-op), name plate with title, Achievements (with new-count badge) and Stats under it, corner icons for help, install and settings, offline status, version |
+| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Profile), three tiles (Story, Survival, Co-op), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it, corner icons for help, install and settings, offline status, version |
 | Name (step 1) | Name, up to 12 characters, remembered |
 | Hero (step 2) | Stats bars on the left, abilities on the right, four portraits below, 3D preview. In co-op, taken heroes are disabled |
 | Story choice | Normal or Heroic, only after the story has been finished once |
 | Story map | Five chapter columns with a node per stage and its stars; continue, replay, new game |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
 | Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start |
+| Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop on the right. Changes save at once; locked choices say how to earn them |
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
 | Bag | Tabs Weapons, Armour, Charms, Misc; grid and detail panel; auto options |
@@ -239,9 +240,10 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
+- **Profile:** hero (the last one played until chosen), cape, title, pose (Stand, Wave, Hi, Joke, Fight) and backdrop (two arenas free, the third at 300 ★). The look wears the saved story hero's weapon and gear tiers. Co-op preselects its hero if free. The first Share offers the profile once, with Skip.
 - **Stats screen:** survival and story totals, with Share and Scan.
-- **Share:** a 1200 × 720 picture with avatar, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
-- **Card code:** the page address with `?card=` and base64url JSON. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
+- **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
+- **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
 - **Scan:** camera with BarcodeDetector where supported; otherwise tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures.
 - Players updating from an older version are credited with what their saves already show.
 
@@ -475,7 +477,7 @@ tutorial // 1 once done
 name, hero, diff, cfg, bag  // preferences
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
-ach      // counts, levels reached, titles, pages, chosen title and cape
+ach      // counts, levels reached, titles, pages, chosen title, cape and look (av)
 ```
 
 ## A.10 Story

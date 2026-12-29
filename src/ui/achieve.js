@@ -5,8 +5,10 @@ import {$,CL,esc,load,save} from '../game/data.js';
 import * as A from '../game/achievements.js';
 import * as P from '../game/progress.js';
 import * as C from '../game/card.js';
+import {BACKS} from '../game/avatar.js';
 import {stats} from '../game/records.js';
-import {face,portrait} from './portrait.js';
+import {face,figure} from './portrait.js';
+import {profileScreen} from './profile.js';
 
 const fmt=n=>(n|0).toLocaleString('en-GB'),hex=c=>'#'+c.toString(16).padStart(6,'0');
 // The badge colours are defined once for the whole page, outside anything that can be hidden
@@ -58,46 +60,34 @@ export function achievementsScreen(ui,back,go){
   P.check();
   const values=P.values(),got=P.got(),shown=P.list.filter(a=>tab=='all'||a.cat==tab)
     .sort((a,b)=>((got[b.id]|0)>0)-((got[a.id]|0)>0));
-  ui(`<div class="screen ach">${head(back,'Achievements',`<span class="pts">★ ${fmt(P.points())}</span><button id="aTitles">Titles</button><button id="aShare" class="primary">Share</button>`)}
+  ui(`<div class="screen ach">${head(back,'Achievements',`<span class="pts">★ ${fmt(P.points())}</span><button id="aTitles">Titles and capes</button><button id="aShare" class="primary">Share</button>`)}
 <nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="agrid" data-anim="${tab}">${shown.map(a=>card(a,values,got)).join('')}</div></div>`);
   P.markSeen();
   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{tab=b.dataset.cat;achievementsScreen(ui,back,go)});
-  $('#back').onclick=go.menu;$('#aTitles').onclick=()=>titlesScreen(ui,back,go);$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
-}
-export function titlesScreen(ui,back,go){
-  P.check();
-  const have=P.titles(),w=P.worn(),pts=P.points(),name=go.name();
-  const rows=[['','No title','#fff','Just your name'],...Object.entries(A.TITLES).map(([k,t])=>[k,t.names.join(' / '),t.color,t.how])].map(([k,n,c,how])=>{
-    const open=!k||have.includes(k),on=w.tt==k;
-    return `<button class="trow${on?' on':''}" data-title="${k}" ${open?'':'disabled'}><b style="color:${open?c:'#8d84bd'}">${n}</b><small>${how}</small><em>${on?'Wearing':open?'Wear':'Locked'}</em></button>`;
-  }).join('');
-  const capes=A.CAPES.map(([n,c,cost],i)=>`<button class="cape${w.cp==i?' on':''}" data-cape="${i}" ${pts>=cost?'':'disabled'} style="--c:${c==null?'#6a55b0':hex(c)}"><i></i><span>${n}</span><small>${pts>=cost?(w.cp==i?'On':'Wear'):cost+' ★'}</small></button>`).join('');
-  ui(`<div class="screen ach">${head(back,'Titles and capes',`<span class="pts">★ ${fmt(pts)}</span>`)}
-<div class="tcols"><div class="tlist">${rows}</div><div class="tside"><small>How friends see you</small><p>${titleHtml(w.tt,w.f)}${esc(name)}</p>
-${A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''}<small>Cape colour</small><div class="capes">${capes}</div></div></div></div>`);
-  const again=()=>titlesScreen(ui,back,go);
-  document.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{P.wear({title:b.dataset.title});again()});
-  document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{P.wear({form:+b.dataset.form});again()});
-  document.querySelectorAll('[data-cape]').forEach(b=>b.onclick=()=>{P.wear({cape:+b.dataset.cape});again()});
-  $('#back').onclick=()=>achievementsScreen(ui,back,go);
+  $('#back').onclick=go.menu;$('#aTitles').onclick=()=>profileScreen(ui,away(back,()=>achievementsScreen(ui,back,go)),go,{tab:'title'});$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
 }
 // This player's numbers, in the shape that is shared
 export function myCard(go){
   const v=P.values(),w=P.worn(),t=stats(),got=P.got(),kind=go.hero();
-  const badges=P.list.filter(a=>got[a.id]).map(a=>[a.id,got[a.id],A.TIERS[A.tierOf(a,got[a.id])][2]]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,5).map(([id,l])=>[id,l]);
-  return{name:go.name(),hero:kind,title:w.tt,form:w.f,cape:w.cp,level:go.level(),points:P.points(),best:Math.max(load('best',0),...Object.values(t.best||{}).map(b=>b.wave|0)),waves:v.waves,foes:v.foes,bosses:v.bosses,stars:v.stars,revives:v.revives,earned:P.earnedCount(),badges};
+  const look=P.avatar(kind,go.story()),badges=P.list.filter(a=>got[a.id]).map(a=>[a.id,got[a.id],A.TIERS[A.tierOf(a,got[a.id])][2]]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,5).map(([id,l])=>[id,l]);
+  return{name:go.name(),hero:look.c,look,title:w.tt,form:w.f,cape:w.cp,level:go.level(),points:P.points(),best:Math.max(load('best',0),...Object.values(t.best||{}).map(b=>b.wave|0)),waves:v.waves,foes:v.foes,bosses:v.bosses,stars:v.stars,revives:v.revives,earned:P.earnedCount(),badges};
 }
 const tile=(value,label,color='#fff')=>`<div class="tile2"><b style="color:${color}">${value}</b><small>${label}</small></div>`;
 export function statsScreen(ui,back,go){
   P.check();
   const v=P.values(),c=myCard(go),t=stats(),chapters=Object.keys(v).filter(k=>/^ch\d/.test(k)).filter(k=>v[k]>=4).length;
   const maps=Object.entries(t.best||{}).map(([m,b])=>`<li>${go.mapName(m)}: wave ${b.wave|0} <small>${esc(b.hero)} level ${b.level|0}, ${b.players|0}P</small></li>`).join('');
-  ui(`<div class="screen ach">${head(back,'Stats',`<button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
-<div class="scols"><div class="who">${face(c.hero,'big')}<p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
+  ui(`<div class="screen ach">${head(back,'Stats',`<button id="sEdit">Profile</button><button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
+<div class="scols"><div class="who"><img class="fig" id="fig" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
 <div class="nums"><h4 style="color:#ff8a7a">Survival</h4><div class="tiles2">${tile(c.best,'Best wave','#3ee6c4')+tile(fmt(c.waves),'Waves cleared')+tile(fmt(c.foes),'Foes defeated')+tile(fmt(c.bosses),'Bosses beaten')+tile(fmt(t.runs),'Runs')+tile(fmt(v.elites),'Elites')+tile(fmt(v.chests),'Chests broken')+tile(fmt(c.revives),'Friends revived','#5dff9a')}</div>
 <h4 style="color:#6fc8ff">Story</h4><div class="tiles2">${tile(v.king+' / 20','Stages','#6fc8ff')+tile(c.stars+' / 60','Stars','#ffd257')+tile(chapters+' / 5','Chapters')+tile(v.pages+' / 20','Lost pages','#8fe9ff')}</div>${maps?`<h4>Best by arena</h4><ul class="maps2">${maps}</ul>`:''}</div></div></div>`);
   $('#back').onclick=go.menu;$('#sScan').onclick=()=>scanScreen(ui,back,go);$('#sShare').onclick=()=>shareScreen(ui,back,go,()=>statsScreen(ui,back,go));
+  $('#sEdit').onclick=()=>profileScreen(ui,away(back,()=>statsScreen(ui,back,go)),go);
+  showFigure('#fig',c.look);
 }
+const showFigure=(id,look)=>figure(look).then(src=>{const e=$(id);if(e&&src)e.src=src});
+// the back arrow as markup, carrying where it leads
+const away=(back,to)=>Object.assign(()=>to(),{toString:()=>back,to});
 
 // ---------- The picture card ----------
 const cardUrl=c=>location.href.split(/[?#]/)[0]+'?card='+C.encode(c);
@@ -108,14 +98,16 @@ export async function drawCard(c,url){
   const text=(s,px,py,size,color='#fff',weight=800,align='left',max)=>{x.font=`${weight} ${size}px Sora, system-ui, sans-serif`;x.fillStyle=color;x.textAlign=align;x.fillText(s,px,py,max)};
   const bg=x.createRadialGradient(260,0,60,400,200,1100);bg.addColorStop(0,'#46307e');bg.addColorStop(1,'#120d24');x.fillStyle=bg;x.fillRect(0,0,1200,720);
   x.strokeStyle='#ffd257';x.lineWidth=6;box(18,18,1164,684,44);x.stroke();
-  const pic=await image(portrait(c.hero)||'');
-  x.save();x.beginPath();x.arc(130,135,78,0,7);x.fillStyle='#3b2a70';x.fill();x.clip();
-  if(pic)x.drawImage(pic,52,57,156,156);else text(c.name[0]||'?',130,165,84,'#fff',800,'center');
-  x.restore();x.strokeStyle='#ffd257';x.lineWidth=5;x.beginPath();x.arc(130,135,78,0,7);x.stroke();
-  let nx=240;const t=A.TITLES[c.title];
+  const pic=await image(await figure(c.look));
+  // the player, full length, on their backdrop
+  const tone=BACKS.find(q=>q[0]==c.look.bg)?.[3]||BACKS[0][3],glow=x.createLinearGradient(0,40,0,380);glow.addColorStop(0,tone);glow.addColorStop(1,'#1c1538');
+  box(825,40,330,340,28);x.fillStyle=glow;x.fill();
+  x.beginPath();x.ellipse(990,352,96,17,0,0,7);x.strokeStyle='#3ee6c4';x.lineWidth=4;x.stroke();
+  if(pic)x.drawImage(pic,862,40,255,340);else text(c.name[0]||'?',990,240,120,'#fff',800,'center');
+  let nx=60;const t=A.TITLES[c.title];
   if(t){const s=A.titleName(c.title,c.form)+' ';text(s,nx,125,58,t.color);nx+=x.measureText(s).width}
-  text(c.name,nx,125,58,'#fff',800,'left',1150-nx);
-  text(`THE FIFTH SHARD  ·  ★ ${fmt(c.points)}  ·  ${CL[c.hero].n} level ${c.level}`,240,180,28,'#ffd257');
+  text(c.name,nx,125,58,'#fff',800,'left',800-nx);
+  text(`THE FIFTH SHARD  ·  ★ ${fmt(c.points)}  ·  ${CL[c.hero].n} level ${c.level}`,60,180,28,'#ffd257',800,'left',740);
   c.badges.forEach(([id,level],i)=>{
     const a=P.list.find(q=>q.id==id),[c1,c2]=A.TIERS[A.tierOf(a,level)],cx=60+i*148,cy=255;
     const hexagon=(pts,fill)=>{x.beginPath();pts.forEach(([px,py],n)=>x[n?'lineTo':'moveTo'](cx+px*2,cy+py*2));x.closePath();x.fillStyle=fill;x.fill()};
@@ -128,15 +120,16 @@ export async function drawCard(c,url){
   [[c.best,'Best wave','#3ee6c4'],[fmt(c.foes),'Foes defeated','#fff'],[c.stars+' / 60','Story stars','#ffd257'],[fmt(c.waves),'Waves cleared','#fff'],[fmt(c.bosses),'Bosses beaten','#fff'],[fmt(c.revives),'Friends revived','#5dff9a']].forEach(([v,label,color],i)=>{
     const px=60+(i%3)*244,py=430+(i/3|0)*128;box(px,py,228,112,20);x.fillStyle='#1c1538';x.fill();text(String(v),px+22,py+58,42,color,800,'left',190);text(label,px+22,py+92,22,'#b9a8ff',400)});
   const qr=await image(await QRCode.toDataURL(url,{width:330,margin:2}));
-  if(qr)x.drawImage(qr,825,330,330,330);
-  text('Scan to see my stats',990,690,24,'#d9d2ff',400,'center');
+  if(qr)x.drawImage(qr,848,392,284,284);
+  text('Scan to see my stats',990,694,20,'#d9d2ff',400,'center');
   return cv;
 }
 export async function shareScreen(ui,back,go,prev){
+  // the first time, offer to choose a look before it goes out
+  if(!P.avatarAsked()){const on=()=>shareScreen(ui,back,go,prev);return profileScreen(ui,away(back,prev),go,{next:on})}
   const c=myCard(go),url=cardUrl(c);
   ui(`<div class="screen ach">${head(back,'Share your card')}<div class="share"><div id="pic"><p>Drawing your card…</p></div><div class="sbtns"><button id="shImg" class="primary" disabled>Share image</button><button id="svImg" disabled>Save image</button><button id="shQr" disabled>Show code full screen</button><small id="shNote">Share image opens your phone's share menu: WhatsApp, Messages and other apps.</small></div></div></div>`);
   $('#back').onclick=prev;
-  portrait(c.hero);for(let i=0;i<12&&!portrait(c.hero);i++)await new Promise(r=>setTimeout(r,60));
   try{
     const cv=await drawCard(c,url),src=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png')),code=await QRCode.toDataURL(url,{width:600,margin:2});
     if(!$('#pic'))return;
@@ -179,7 +172,8 @@ export function playerScreen(ui,back,go,c,prev){
   const rows=[['Best wave','best'],['Waves cleared','waves'],['Foes defeated','foes'],['Bosses beaten','bosses'],['Story stars','stars'],['Friends revived','revives']]
     .map(([n,k])=>`<tr><th>${n}</th><td class="${c[k]>me[k]?'win':''}">${fmt(c[k])}</td><td class="${me[k]>c[k]?'win':''}">${fmt(me[k])}</td></tr>`).join('');
   const cape=A.CAPES[c.cape][1];
-  ui(`<div class="screen ach">${head(back,'Player card',`<button id="again">Scan another</button>`)}<div class="scols"><div class="who other"${cape==null?'':` style="border-color:${hex(cape)}"`}>${face(c.hero,'big')}<p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} achievements</small><div>${c.badges.slice(0,3).map(([id,l])=>medal(P.list.find(a=>a.id==id),l,36)).join('')}</div></div>
+  ui(`<div class="screen ach">${head(back,'Player card',`<button id="again">Scan another</button>`)}<div class="scols"><div class="who other"${cape==null?'':` style="border-color:${hex(cape)}"`}><img class="fig" id="theirs" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} achievements</small><div>${c.badges.slice(0,3).map(([id,l])=>medal(P.list.find(a=>a.id==id),l,36)).join('')}</div></div>
 <div class="nums"><table class="versus"><tr><td></td><th>${esc(c.name)}</th><th>You</th></tr>${rows}</table></div></div></div>`);
   $('#back').onclick=prev;$('#again').onclick=()=>scanScreen(ui,back,go);
+  showFigure('#theirs',c.look);
 }
