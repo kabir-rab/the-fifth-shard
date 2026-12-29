@@ -5,7 +5,7 @@ import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {KING,toughen,bossPhase,dressKing} from './king.js';
 import {playCutscene,stopCutscene,skipCutscene} from '../ui/cutscene.js';
 import {TIP,thingMesh} from './campaign.js';
-import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,STORY_XP} from '../story/index.js';
+import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp} from '../story/index.js';
 import {SMASH} from '../story/rules.js';
 import {chaptersHtml} from '../ui/chapters.js';
 import {blockArena,showArena} from './arena.js';
@@ -45,7 +45,7 @@ function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting(
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
- if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*STORY_XP):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
+ if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);

@@ -10,7 +10,8 @@ export const LEVELS=CHAPTERS.flatMap((c,i)=>c.levels.map(l=>({...l,chapter:i})))
 // What waits at the end of a stage, for objectives and the quest log
 export const foe=l=>l.finale?.name||(Array.isArray(l.boss)?'the '+l.boss.length+' shard guardians':l.boss);
 // Heroes should not outgrow the road: the more stages there are, the less XP each foe is worth
-export const STORY_XP=Math.min(1,Math.max(.4,9/LEVELS.length));
+// The first three stages pay in full so a new hero finds their feet.
+export const storyXp=i=>i<3?1:Math.min(1,Math.max(.4,9/LEVELS.length));
 export const levelIndex=id=>Math.max(0,LEVELS.findIndex(l=>l.id==id));
 
 // The five stages of version 3, which saved progress and stars by number
