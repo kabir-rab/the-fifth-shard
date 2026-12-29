@@ -2,22 +2,23 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 4.8.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. **Version 4.8.1**
+
+**[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
 ## Start playing
 
-1. Open the game link and turn your phone sideways.
-2. Pick **Story**, **Survival** or **Co-op**. To join a friend, scan their lobby QR code. Tap **Ready up** when you're set, or **Emote** to wave, joke or fight while you wait. The host can start at any time.
-3. New to it? Choose **Play tutorial**, or tap the **?** on the menu.
+1. Open the game and turn your phone sideways.
+2. Pick **Story**, **Survival** or **Co-op**.
+3. Enter a name and choose a hero.
+4. New to it? Choose **Play tutorial**, or tap **?** on the menu.
 
-## Install the app
+### Install it (optional)
 
-- **Android and desktop Chrome or Edge:** tap the download icon in the top corner of the menu.
+- **Android, and Chrome or Edge on a computer:** tap the download icon at the top of the menu.
 - **iPhone and iPad:** in Safari, tap Share, then **Add to Home Screen**.
 
-## Leaving the game
-
-The Back button closes the open panel, or asks before you leave a run, a lobby or the game.
+Once the menu says it is ready to play offline, story and solo survival work without a connection. Co-op needs the internet.
 
 ## The screen
 
@@ -25,153 +26,126 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 1. Your level, Power, gold, health and XP, with teammates below
 2. Wave number, countdown and foes left (survival)
-3. Drag here to move
+3. Drag on the left side to move
 4. Attack (hold)
 5. Abilities and potion, in an arc around Attack
-6. Settings, character screen and leave
+6. Settings, character screen, bag and leave
 7. Quest log (story)
 
-## Achievements, titles and stats
+Your phone's Back button closes the open panel, or asks before you leave.
 
-- **Achievements** and **Stats** sit under your name on the main menu.
-- Growing goals have no end: for example **Tide Turner** gains a level every 25 waves.
-- Each level earns ★ (10 Bronze, 20 Silver, 40 Gold, 60 Ember). ★ unlocks cape colours.
-- The hardest goals unlock **titles** worn before your name, such as *Slayer*.
-- **Share** makes a picture card with a code. **Scan a player** reads another card and compares. Where a browser cannot scan in the game (such as iPhone Safari), use the Camera app.
-- Progress is kept on each device. Stats in a shared code come from the sender's phone, so they are for fun rather than proof.
-
-## Keyboard
+### Keyboard
 
 | Action | Key |
 |---|---|
 | Move | WASD or arrows |
 | Attack (hold) | J or Space |
-| Abilities | 1, 2, 3 |
-| Fourth ability (story) | 4 |
+| Abilities | 1, 2, 3, and 4 for the fourth |
 | Potion | Q |
-| Inventory | I |
-| Close inventory or character screen | Escape |
+| Bag | I |
+| Close bag or character screen | Escape |
 
 ## Heroes
 
-| Hero | Style | Abilities | Fourth ability (solo story, survival wave 15) |
+| Hero | Style | Abilities | Fourth ability |
 |---|---|---|---|
 | Knight | Tough melee defender | Cleave, Bulwark (shield), Rally (team heal) | Judgement |
 | Ranger | Fast long-range archer | Volley, Roll, Frenzy | Frost trap |
 | Mage | Area spells and frost | Meteor, Frost ring, Mend (team heal) | Arcane burst |
 | Rogue | Quick strikes, big crits | Shadow step, Blade storm, Frenzy | Knife fan |
 
-## Main menu
-
-- Story, Survival and Co-op are the three tiles. How to play, download and settings are the corner icons.
-- The cog in the top corner opens Settings. In game, the cog also leads to this help.
-- A download icon appears beside the cog when the game can be installed.
-
-## Story bosses
-
-- Each of the five chapters ends with a boss who has words with your guide before you can fight (tap to continue, or **Skip**).
-- Bosses grow tougher through the story, learn extra moves and call for help at half health.
-- At the Gate of Embers you face three earlier bosses one after another.
-- The Ashen King starts with one shard's powers and wakes another at 75%, 50% and 25% health.
-
-## Tutorial
-
-- Starting a new story offers a 12-step practice road. Skip it at any time.
+In the story you start with no abilities and earn them as you go. In survival you start with three and gain the fourth at wave 15.
 
 ## Story
 
-- Twenty stages in five chapters. Walk the winding road, finish a chain of three quests, beat what waits at the end, then talk to your guide.
-- The **story map** shows every chapter and your stars. Replay any stage you have reached.
-- Quests include breaking graves, cages and banners, outrunning fire and snow, lighting braziers in order and surviving the bell tower.
-- Progress from version 3 is kept: you carry on at the start of the matching chapter.
-- Level designers: the stages are data in `src/story/`. See the README there to add more.
-- A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.
-- Finish the story to open Heroic mode. A new story then asks **Normal or Heroic**. Heroic mobs are tougher and hit harder, and bosses cast faster and drain your life.
-- Beating a boss plays **Stage Clear** with your stars.
-- Bosses get new moves in story mode, and grow enraged below 40% health.
-- People you escort or spare thank you. Townsfolk speak in bubbles, and get cheekier if you keep visiting.
-- Stars: one for clearing a stage, one for both the chest and lost page, one for never falling.
+**Twenty stages in five chapters.** On each stage, walk the winding road, finish a chain of three quests, beat what waits at the end, then talk to your guide.
 
-## Things you will find
+| Chapter | Name | Its boss |
+|---|---|---|
+| 1 | The Waking Dead | Gravemaw |
+| 2 | Lanterns in the Green | Mother Cinder |
+| 3 | The Frozen Road | Sable Arrow |
+| 4 | What the Water Kept | Nyx the Unseen |
+| 5 | Crown of Ash | The Ashen King |
 
-- Campfire: heals you, saves, and is where you restart.
-- Brazier: stand beside it until it catches.
-- Gate: opens when you finish the current objective.
-- Chest: attack it three times to break it open for gold and gear.
-- Lost page: walk up to read it.
-- Stalls: walk up and tap Shop.
-- Red circle: move out before it fills.
+- **Markers:** a yellow **!** means a quest is waiting, a silver **?** means it is in progress (talk for a hint), and a green tick means it is done.
+- **Saving:** the game saves after each objective, campfire and boss. If you fall, you restart from the last save.
+- **Story map:** shows your stars. Replay any stage you have reached.
+- **Stars:** one for clearing a stage, one for finding both the chest and the lost page, and one for never falling.
+- **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
+- **Boss scenes:** tap to continue, or **Skip**.
 
-## Unlocks in solo story
+### On the road
 
-- You start with only the basic attack and a potion.
-- Quests and bosses unlock your three abilities, Life Leech, a fourth ability, Swiftness, a stronger first ability, Second Wind and Mastery.
-- Abilities arrive after stages 1, 3 and 6, the fourth after stage 12, and upgrades after stages 8, 14, 16, 18 and 19.
+| You see | What to do |
+|---|---|
+| Campfire | Walk up to heal and save |
+| Brazier | Stand beside it until it lights. Some must be lit in the order shown |
+| Gate | Finish the current objective to open it |
+| Grave, cage, nest, banner | Attack until it breaks |
+| Chest | Attack it until it breaks |
+| Lost page | Walk up to read it |
+| Fire or snow closing in | Run for the green light |
+| Red circle | Move out before it fills |
+| Stall | Walk up and tap **Shop** |
 
 ## Survival
 
-- A new wave every 60 seconds, even if foes remain. Solo or up to four players.
-- Every 10 waves is a stage, ending with a random boss. Clear it for **Stage Clear**, a reward (an item, an extra perk or potions) and a 45 second vendor round.
-- **Normal, Heroic or Nightmare:** pick one, two or three skulls on the **Usual play** tab (the host picks under **Change map and difficulty** in the lobby). Each has its own records.
-- **Elite traits** from wave 12, shown by a ring: blue is shielded, yellow swift, orange explodes on death, purple drains health.
-- **Map twists** every five waves from wave 9: break the open graves in the Crypt, dodge vines and fog in Whisperwood, keep off spreading lava in Ember Wastes.
-- The countdown turns red in the last 10 seconds if foes remain.
-- Every 5 waves, pick one of three perks. Solo waits for you; with friends it picks itself after 10 seconds.
-- Your fourth ability unlocks at wave 15, and foes get tougher from there.
-- Chests appear every third wave, usually guarded. Attack one to share gold with the team and win gear.
-- Each map has its own foe: bone archers in the Crypt, thorn creatures in Whisperwood, burning imps in Ember Wastes.
-- Special waves from wave 6: an elite pack (waves ending 3), hold the shrine (ending 6) and a treasure rush (ending 8).
-- With friends, stand beside a downed player for 3 seconds to revive them.
-- Daily challenge (solo, its own tab beside Usual play): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
-- When you fall, a summary shows damage, kills and revives.
+A new wave arrives every 60 seconds, **even if foes are still standing**. See how far you can get.
 
-## Levels and scoring
+- **Maps:** Sunken Crypt, Whisperwood and Ember Wastes.
+- **Difficulty:** Normal, Heroic or Nightmare, each with its own records.
+- **Bosses:** every 10th wave. Beat it to choose a reward, then shop for 45 seconds.
+- **Perks:** pick one of three every 5 waves. Each can be taken three times.
+- **Special waves:** elite packs, hold the shrine and treasure rush.
+- **Map dangers:** open graves, vines and fog, or spreading lava.
+- **Elites:** from wave 12, coloured rings mark foes that are shielded, swift, volatile or draining.
+- **Daily challenge:** the same map, twist and waves for everyone that day.
 
-- Every foe gives XP to the whole team: 10 to 25, or 150 for a boss.
-- The next level needs your level × 60 XP. Each level adds 12% of base damage and health.
-- Power sums up your strength: average damage per second (with crits) plus a fifth of your health.
-- Your survival score is the best wave you reach.
+## Co-op
 
-## Loot and shops
+Two to four players, each with a different hero.
 
-- Loot is Common, Rare, Epic or Legendary. Bosses drop Epic or Legendary.
-- Open your **inventory** with the bag button (or **I**). Tabs hold weapons, armour, charms and misc items, with 40 slots per gear tab and alike items stacked.
-- Tap an item to **equip** or **destroy** it. Destroying gives enchanting dust, kept for a future version.
-- **Auto-equip best** is on to start with. Turn it off in the inventory or on the character screen to choose for yourself.
-- **Auto-sell** sells the rarities you pick when you speak to a vendor (Common to start with). Gear stronger than what you wear is never sold.
-- If a tab is full, the weakest item is sold to make room.
-- Upgrades show on your hero: armour recolours your cape and helmet or hat (Ranger and Rogue gain a cap), weapons take the same colour, and a charm orbits you. Teal is common, blue rare, purple epic, orange legendary.
-- Vendors sell potions, healing and upgrades. Each gear upgrade costs more than the last.
+1. One player picks **Co-op** and becomes the host.
+2. Friends scan the **Join code** on the host's screen, or open the copied link.
+3. Tap **Ready up**. **Emote** lets you wave, joke or show off while you wait.
+4. The host picks the map and difficulty, then starts.
 
-## Saving and offline
+To help a fallen friend, stand beside them for 3 seconds.
 
-- Each time the game opens with a connection, it checks for a new version and installs it on the loading screen.
-- Story auto-saves after each objective, campfire and boss.
-- Open the game once online and wait for Ready to play offline. Story and solo survival then work without a connection.
+**Can't connect?** Keep the game on screen on the host's phone and scan the newest code. If your networks block the connection, connect one phone to the other's hotspot.
 
-## Settings and sound
+## Getting stronger
 
-Change graphics quality, damage numbers, music and effects volume, and full screen. If the game stutters, choose Low. To use your own audio, see `public/audio/README.txt`.
+- **XP** is shared by the team. Each level adds 12% of your hero's base damage and health.
+- **Power** sums up your damage and health.
+- **Loot** comes in Common, Rare, Epic and Legendary. Bosses drop the best.
+- **Gold** buys potions, healing and upgrades from the Apothecary and Smithy.
 
-## For developers
+## Your bag
 
-`npm install`, then `npm run dev`. To publish, set **Settings → Pages → Source** to **GitHub Actions** and push to `main`.
+- Tap an item to **equip** it, or **destroy** it for enchanting dust (saved for a future version).
+- **Auto-equip best** is on to start with.
+- **Auto-sell** sells the rarities you pick when you speak to a vendor. It never sells anything stronger than what you wear.
+- Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
+- Lost pages and potions are under **Misc**.
 
-## Credits
+## Achievements, titles and stats
 
-Characters, weapons, animations and scenery: [KayKit](https://www.kaylousberg.com) Adventurers, Skeletons, Forest Nature, Dungeon and Medieval Hexagon packs by Kay Lousberg, CC0.
+- **Achievements** and **Stats** sit under your name on the main menu.
+- Growing goals have no end: **Tide Turner** gains a level every 25 waves.
+- Each level earns ★: Bronze 10, Silver 20, Gold 40, Ember 60. ★ unlocks cape colours.
+- The hardest goals unlock **titles** shown before your name, such as *Slayer*.
+- **Share** makes a picture with a code. **Scan a player** reads someone else's and compares. If your browser can't scan in the game (such as on iPhone), use the Camera app.
+- Progress is kept on your device. Clearing your browser data removes it.
 
-## Licence
+## Settings
 
-[MIT](LICENSE)
+Change graphics quality, damage numbers, music and effects volume, vibration and full screen. **If the game stutters, choose Low.**
 
-## Co-op connection
+## Credits and licence
 
-Phones first try to connect directly. Some Wi-Fi and most mobile networks block this, so they need a relay (TURN) server.
+Characters, weapons, animations and scenery are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). The game is released under the [MIT licence](LICENSE).
 
-1. Make a free account at [Metered Open Relay](https://www.metered.ca/tools/openrelay/) (20 GB of relay traffic a month).
-2. In the dashboard, create a TURN credential, show its **API key** and note your domain (`yourname.metered.live`).
-3. Open `seal.html` on your live site (`https://<you>.github.io/<repo>/seal.html`), enter both and copy the result.
-4. Paste it over the contents of `public/relay.json`, then commit.
-
-The key is scrambled so it can't be read by glancing at the code, but a determined person can still recover it. Use a credential made only for this game, and never the account's **Secret key**. Without it, the lobby shows **Direct only**.
+---
+Building or changing the game? See the [developer guide](README_DEVELOPER.md) and the [specification](SPEC.md).
