@@ -7,7 +7,7 @@ import {playCutscene,stopCutscene,skipCutscene} from '../ui/cutscene.js';
 import {TIP,thingMesh} from './campaign.js';
 import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp} from '../story/index.js';
 import {SMASH} from '../story/rules.js';
-import {chaptersHtml} from '../ui/chapters.js';
+import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
 import {invHtml} from '../ui/inventory.js';
@@ -334,6 +334,7 @@ function storyMap(){
   const s=saveData();if(!s)return newStory();
   const now=levelIndex(s.level);
   ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow()}));
+  wireChapters($('#ui .cmap'),LEVELS[now].chapter);
   on('#back',()=>menu());on('#cont',()=>playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const i=+b.dataset.level;
     if(i==now)return playStage(s,i);

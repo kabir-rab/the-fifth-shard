@@ -8,5 +8,24 @@ export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back})=>{
     return `<section class="chap${i-c.levels.length>reach?' locked':''}"><h3><small>Chapter ${ci+1}</small>${c.name}</h3>${nodes}</section>`}).join('');
   return `<div class="screen cmap">${back}<header><h2>Your story${hard?' <em>Heroic</em>':''}</h2><small>Level ${level} hero · ★ ${got} of ${levels.length*3}</small></header>
   <div class="chaps">${cards}</div>
+  <nav class="cpages"><button class="cnav" data-step="-1" aria-label="Previous chapter">‹</button>${chapters.map((c,n)=>`<button class="cdot" data-chap="${n}" aria-label="Chapter ${n+1}: ${c.name}"></button>`).join('')}<button class="cnav" data-step="1" aria-label="Next chapter">›</button></nav>
   <footer><button id="newS">New game</button><button id="cont" class="primary">Continue: stage ${now+1}</button></footer></div>`;
 };
+// Swiping, the arrows, the dots and dragging with a mouse. Opens on the chapter being played.
+export function wireChapters(root,current){
+  const row=root.querySelector('.chaps'),cards=[...row.children],dots=[...root.querySelectorAll('[data-chap]')];
+  const at=()=>{const mid=row.getBoundingClientRect().left+row.clientWidth/2;let best=0,d=1e9;cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),e=Math.abs(r.left+r.width/2-mid);if(e<d){d=e;best=i}});return best};
+  const go=(i,smooth=true)=>{const c=cards[Math.max(0,Math.min(cards.length-1,i))],r=c.getBoundingClientRect(),b=row.getBoundingClientRect();row.scrollBy({left:r.left+r.width/2-b.left-b.width/2,behavior:smooth?'smooth':'auto'})};
+  const mark=()=>{const i=at();dots.forEach((d,n)=>d.classList.toggle('on',n==i));root.querySelector('[data-step="-1"]').disabled=i==0;root.querySelector('[data-step="1"]').disabled=i==cards.length-1};
+  root.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(at()+ +b.dataset.step));
+  dots.forEach(d=>d.onclick=()=>go(+d.dataset.chap));
+  row.onscroll=mark;
+  // a mouse has no swipe, so let it drag; a drag must not also press the stage under it
+  let from=null,moved=0;
+  row.onpointerdown=e=>{if(e.pointerType!='mouse')return;from=e.clientX;moved=0;row.style.scrollSnapType='none'};
+  row.onpointermove=e=>{if(from==null)return;if(!e.buttons)return end();const d=e.clientX-from;from=e.clientX;moved+=Math.abs(d);row.scrollLeft-=d};
+  const end=()=>{if(from==null)return;from=null;row.style.scrollSnapType='';if(moved>6)go(at())};
+  row.onpointerup=row.onpointerleave=end;
+  row.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true);
+  go(current,false);mark();
+}

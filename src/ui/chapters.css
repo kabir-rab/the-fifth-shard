@@ -3,11 +3,18 @@
 .cmap h2{margin:0}
 .cmap h2 em{font-style:normal;color:#ff5a4a;font-size:.7em}
 .cmap header small{color:#b9a8ff}
-.cmap .chaps{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;padding:2px 4px 8px;touch-action:pan-x;scroll-snap-type:x proximity}
-.cmap .chap{flex:0 0 230px;display:flex;flex-direction:column;gap:4px;padding:6px 8px;background:#1c1538cc;border:1px solid #6a55b0;border-radius:4px 16px 4px 16px;overflow-y:auto;touch-action:pan-x pan-y;scroll-snap-align:start}
-.cmap .chap:first-child{margin-left:auto}
-.cmap .chap:last-child{margin-right:auto}
+.cmap .chaps{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;padding:2px calc(50% - 125px) 6px;scroll-snap-type:x mandatory;overscroll-behavior:contain;cursor:grab;scrollbar-width:none}
+.cmap .chaps::-webkit-scrollbar{display:none}
+/* a swipe must work wherever it starts, so everything inside allows both directions */
+.screen.cmap .chaps,.screen.cmap .chaps *{touch-action:pan-x pan-y}
+.cmap .chap{flex:0 0 250px;display:flex;flex-direction:column;gap:4px;padding:6px 8px;background:#1c1538cc;border:1px solid #6a55b0;border-radius:4px 16px 4px 16px;overflow-y:auto;scroll-snap-align:center}
 .cmap .chap.locked{opacity:.55}
+.cmap .cpages{flex:none;display:flex;justify-content:center;align-items:center;gap:8px}
+#ui .cmap .cpages button{margin:0;min-width:0}
+#ui .cmap .cnav{width:40px;height:28px;padding:0;font-size:20px;line-height:1}
+#ui .cmap .cnav:disabled{opacity:.3}
+#ui .cmap .cdot{width:12px;height:12px;padding:0;border-radius:50%;background:#3b2a70}
+#ui .cmap .cdot.on{background:#3ee6c4;box-shadow:0 0 8px #3ee6c4}
 .cmap h3{position:sticky;top:-6px;z-index:1;margin:-6px -8px 0;padding:5px 8px 3px;background:#1c1538;font-size:13px;line-height:1.15}
 .cmap h3 small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffd36a}
 .cmap .node{flex:none;display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:2px 8px;text-align:left}
