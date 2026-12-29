@@ -465,16 +465,17 @@ function events(list){for(const e of list){
  if(e.t=='over'){if(e.sum?.daily)saveDaily(e.sum.wave);else if(V.mode=='wave')save(bestKey(V.diff),Math.max(load(bestKey(V.diff),0),V.wave));
   if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=c.stage;enterStage(c)}],['Main menu',()=>menu()]]);
   else{paused=false;summary(e.sum)}}}}
-function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,record=s.wave>before;
- const rows=s.players.map(p=>`<tr><td>${esc(p.name)} <small>${CL[p.c].n}</small></td><td>${p.dmg}</td><td>${p.kills}</td><td>${p.rev}</td></tr>`).join('');
- dialog('Overrun at wave '+s.wave,`${record?'<div class="badge">★ New record'+(d?' for today':'')+'</div>':'Your best'+(d?' today':'')+' is wave '+before+'.'}${d?'<div><small>Daily challenge: '+TWISTS[d.twist][0]+'</small></div>':''}${s.diff&&s.diff!='normal'?'<div><small style="color:'+DIFF[s.diff].col+'">'+DIFF[s.diff].n+' difficulty</small></div>':''}<table class="sum"><tr><th>Hero</th><th>Damage</th><th>Kills</th><th>Revives</th></tr>${rows}</table>`,
-  [...(role=='solo'?[['Play again',()=>{reset();pendingDaily=d;start('wave',{me})}]]:[]),['Main menu',()=>menu()]])}
+import {resultsHtml,countUp} from '../ui/results.js';
+function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,hard=s.diff&&s.diff!='normal';
+ dialog('Overrun at wave '+s.wave,resultsHtml({wave:s.wave,record:s.wave>before,before,daily:d,dailyName:d?TWISTS[d.twist][0]:'',diffName:hard?DIFF[s.diff].n:'',diffCol:hard?DIFF[s.diff].col:'',players:s.players}),
+  [...(role=='solo'?[['Play again',()=>{reset();pendingDaily=d;start('wave',{me})}]]:[]),['Main menu',()=>menu()]]);
+ countUp($('#dlg'))}
 // Perk cards sit at the top; solo waits for the choice, groups keep fighting
 let perkKey='';
 function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?.offer,show=!!o||!!rw&&!clearing;e.classList.toggle('hide',!show);$('#game').classList.toggle('picking',show);
  if(!show){perkKey='';return}
  if(rw){const key='rw'+V.wave;if(key!=perkKey){perkKey=key;const[r,dry]=rw,list=[[WIC[p.c],RAR[r][0]+' item','Upgrades your weakest slot'],['nova','Extra perk','Pick one more'],dry?['coin','Gold','Spend it with the vendors']:['potion','3 potions','Stock up']];
-   e.innerHTML=`<b>Boss reward</b><small></small><div>${list.map(([ic,n,d],i)=>`<button data-rw="${i}">${icon(ic)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+   e.innerHTML=`<b>Boss reward</b><small></small><div>${list.map(([ic,n,d],i)=>`<button data-rw="${i}" ${i?'':`style="--glow:#${RAR[r][1].toString(16).padStart(6,'0')}"`}>${icon(ic)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
    e.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{if(role=='solo'&&G){G.p.me.in.q.length=0;chooseReward(G.p.me,+b.dataset.rw)}else input.q.push(30+ +b.dataset.rw);e.classList.add('hide')})}
   e.querySelector('small').textContent=role=='solo'?'':' Picks the item in '+Math.max(0,Math.ceil(p.rwT))+'s';return}const key=o.join()+V.wave;
  if(key!=perkKey){perkKey=key;const ranged=CL[p.c].rng>5;
