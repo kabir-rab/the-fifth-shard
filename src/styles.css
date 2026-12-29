@@ -135,3 +135,23 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .overrun{color:#ff4d5e;font-size:15px;animation:overrun .5s infinite alternate}
 @keyframes overrun{to{opacity:.35;transform:scale(1.08)}}
 .clearing #obj,.clearing #toast{visibility:hidden}
+
+/* One back arrow, top left, on every screen */
+#ui button.backb,#ui.pick>button.backb{position:fixed;top:8px;left:max(10px,env(safe-area-inset-left));width:40px;height:40px;padding:0;margin:0;border-radius:10px;display:grid;place-items:center;flex:none;animation:none;z-index:2}
+.backb svg{width:22px;height:22px}
+#dlg .box:has(.backb){position:relative;padding-top:52px}
+#dlg .backb{position:absolute;top:8px;left:8px;width:36px;height:36px;padding:0;display:grid;place-items:center}
+.lobbytop{align-items:flex-start;width:100%;justify-content:space-between;padding-left:50px}
+/* Survival selection */
+.pick2{display:flex;gap:10px;align-items:stretch;justify-content:center;width:min(690px,100%)}
+.pick2 section{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid #6a5ab0;border-radius:14px;background:#1d1540d9;text-align:left}
+.pick2 .usual{flex:1 1 440px}.pick2 .daily{flex:0 1 210px;border-color:#ffd21a;box-shadow:0 0 14px #ffd21a33;align-items:stretch}
+.pick2 h3{display:flex;gap:8px;align-items:center;margin:0;font-size:15px}.pick2 h3 svg{width:18px;height:18px;color:#3ee6c4}.pick2 .daily h3 svg{color:#ffd21a}
+.pick2 label{font-size:11px;font-weight:700;color:#b9b0e0}
+.maps{display:flex;gap:6px;justify-content:center}
+#ui .maps .card{flex:1;width:auto;max-width:150px;padding:7px 8px;border-left:5px solid var(--m)}#ui .maps .card b{font-size:12px}#ui .maps .card small{display:block;font-size:10px}
+.diffs{justify-content:center}.pick2 .diffs button{flex:1}.diffs button{border-color:var(--c);color:var(--c)}.diffs .on{background:var(--c);color:#120d24;font-weight:800}
+.pick2 .dt{font-size:11px;min-height:14px}.pick2 #next{width:100%}
+.daily em{font-style:normal;font-size:11px;color:#ffd21a}.daily b{font-size:14px}.daily small{font-size:11px;line-height:1.35}.daily .bt{color:#3ee6c4}
+.daily .tw{align-self:flex-start;background:#ffd21a;color:#1d0d05;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
+.daily button{margin-top:auto;border-color:#ffd21a}

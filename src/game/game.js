@@ -217,7 +217,9 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
 // ---------- Screens ----------
 let inLobby=false,picking=null;const ui=h=>{inLobby=false;picking=null;$('#ui').classList.remove('pick');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
+// Every way back is the same arrow in the top corner; the Back button on the phone presses it too
+const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${label}" title="${label}">${icon('back')}</button>`;
+function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>b[0]=='Back'?`<button data-i="${i}" class="backb" aria-label="Back" title="Back">${icon('back')}</button>`:`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
 function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
@@ -236,29 +238,33 @@ screen.orientation?.addEventListener?.('change',()=>{if(screen.orientation.type.
 const steps=n=>`<small>Step ${n} of 3: ${['Name','Hero','Lobby'][n-1]}</small>`;
 // Once Heroic is unlocked, a new story asks which way to play it
 function newStory(){pendingHard=false;if(!load('beaten'))return nameStep('story');const all=load('stars',{}),total=h=>ST.reduce((n,_,i)=>n+(all[h+i]||0),0);
- ui(`<div class="menu screen"><h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of 15</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h')} of 15</em></button></div><button id="back">Back</button></div>`);
+ ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of 15</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h')} of 15</em></button></div></div>`);
  const go=h=>{pendingHard=h;nameStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
 function nameStep(mode,err){const mp=mode=='host'||mode=='join';
- ui(`${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">Choose hero</button></div>`);
+ ui(`${backArrow()}${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button class="primary" id="next">Choose hero</button></div>`);
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);let sel=me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(`<div id="who"></div>${mp?steps(2):''}<h2>Pick your hero</h2><div class="row">${Object.entries(CL).map(([k,c])=>`<button class="card ${sel==k?'sel':''}" data-k="${k}" ${free(k)?'':'disabled'}><b>${c.n}</b>${free(k)?c.d:'Taken'}<br><small>${c.sk.map(s=>s[0]).join(', ')}</small></button>`).join('')}</div><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">${mp?'Join lobby':'Start'}</button></div>`);
+ ui(`${backArrow()}<div id="who"></div>${mp?steps(2):''}<h2>Pick your hero</h2><div class="row">${Object.entries(CL).map(([k,c])=>`<button class="card ${sel==k?'sel':''}" data-k="${k}" ${free(k)?'':'disabled'}><b>${c.n}</b>${free(k)?c.d:'Taken'}<br><small>${c.sk.map(s=>s[0]).join(', ')}</small></button>`).join('')}</div><div>${err||''}</div><div class="row"><button class="primary" id="next">${mp?'Join lobby':'Start'}</button></div>`);
  $('#ui').classList.add('pick');
  const show=()=>{picking=sel;$('#who').innerHTML=sel?`<b>${CL[sel].n}</b><small>${CL[sel].d}</small>`:''};show();
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>nameStep(mode));
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
-  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui('<h2>Joining…</h2><button id="back">Cancel</button>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
+  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
 
 // ---------- Multiplayer (host is the authority) ----------
 let mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
-const diffBtn=()=>`<button id="diff" style="border-color:${DIFF[diffId].col};color:${DIFF[diffId].col}">${DIFF[diffId].n}</button>`,bindDiff=again=>on('#diff',()=>{const k=Object.keys(DIFF);diffId=k[(k.indexOf(diffId)+1)%3];save('diff',diffId);again()});
-const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card ${k==mapId?'sel':''}" data-map="${k}"><b>${m.n}</b>${m.d}<br>${mapBest(k,diffId)}</button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
-function mapStep(){ui(`<h2>Pick a map</h2><div class="row">${mapCards()}</div><small>Tap the coloured button to change difficulty</small><div class="row"><button id="back">Back</button>${diffBtn()}<button class="primary" id="next">Start</button><button id="daily">Daily challenge</button></div>`);bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>{pendingDaily=null;start('wave',{me})});
- on('#daily',()=>{const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest();dialog('Daily challenge, '+d.date,`<b>${MAPS[d.map].n}</b><br><b>${tn}:</b> ${td}<br>Same waves, bosses and perk choices for everyone today.<br>${best?'Your best today: wave '+best:'Not played yet today'}`,[['Start',()=>{pendingDaily=d;start('wave',{me})}],['Back']])})}
+const DIFF_TEXT={normal:'The standard run.',heroic:'Tougher foes that hit harder, with more elites.',nightmare:'The hardest: huge hits, many elites, fast bosses.'};
+const diffSeg=()=>`<div class="seg diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${k==diffId?'on':''}" style="--c:${d.col}">${d.n}</button>`).join('')}</div>`,bindDiff=again=>document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diffId=b.dataset.diff;save('diff',diffId);again()});
+const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card map ${k==mapId?'sel':''}" data-map="${k}" style="--m:#${m.floor.toString(16).padStart(6,'0')}"><b>${m.n}</b><small>${mapBest(k,diffId)}</small></button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
+function mapStep(){const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest(),day=new Date(d.date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+ ui(`${backArrow()}<h2>Solo survival</h2><div class="pick2">
+<section class="usual"><h3>${icon('hero')}Usual play</h3><label>1. Map</label><div class="maps">${mapCards()}</div><label>2. Difficulty</label>${diffSeg()}<small class="dt">${DIFF_TEXT[diffId]}</small><button class="primary" id="next">Start run</button></section>
+<section class="daily"><h3>${icon('quest')}Daily challenge</h3><em>${day}</em><b>${MAPS[d.map].n}</b><span class="tw">${tn}</span><small>${td}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small><button id="daily">Play daily</button></section></div>`);
+ bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby')d.diff=diffId;Object.values(conns).forEach(c=>send(c,d))};
-function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui('<h2>Opening lobby…</h2><button id="back">Cancel</button>');on('#back',()=>menu());
+function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
  peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
@@ -269,11 +275,11 @@ function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(
   c.on('close',()=>{if(!conns[c.peer])return;delete conns[c.peer];delete lobby[c.peer];if(G){delete G.p[c.peer];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}})})}
 const roster=()=>Object.values(lobby).map(p=>p.c?`<div><b>${esc(p.name)}</b>, ${CL[p.c].n}</div>`:'<div>A player is choosing a hero…</div>').join('');
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- ui(`<div class="row" style="align-items:flex-start;width:100%;justify-content:space-between"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="row">${mapCards()}</div>`:''}<div class="row"><button id="back">Leave lobby</button>${h?'<button id="copy">Copy link</button>${diffBtn()}<button class="primary" id="go">Start game</button>':''}</div>`);
+ ui(`${backArrow('Leave lobby')}<div class="row lobbytop"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="maps">${mapCards()}</div>${diffSeg()}`:''}<div class="row">${h?'<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>':''}</div>`);
  inLobby=true;bindMaps(lobbyScreen);if(h)bindDiff(()=>{cast({t:'lobby',l:lobby});lobbyScreen()});
  if(h)QRCode.toDataURL(url,{width:110,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`});
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
-function join(code){role='client';room=code;ui('<h2>Finding the lobby…</h2><button id="back">Cancel</button>');on('#back',()=>menu());
+function join(code){role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
  peer=new Peer();peer.on('error',e=>menu('Could not reach that lobby ('+e.type+').'));
  peer.on('open',()=>{hostConn=peer.connect(code);
   hostConn.on('data',d=>{if(d.t=='full')return menu('That game is full or already running.');

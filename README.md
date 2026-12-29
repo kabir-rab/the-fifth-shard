@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.10.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.11.0**
 
 ## Start playing
 
@@ -90,7 +90,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 - A new wave every 60 seconds, even if foes remain. Solo or up to four players.
 - Every 10 waves is a stage, ending with a random boss. Clear it for **Stage Clear**, a reward (an item, an extra perk or potions) and a 45 second vendor round.
-- **Normal, Heroic or Nightmare:** tap the coloured button on the map screen (the host picks in multiplayer). Each has its own records.
+- **Normal, Heroic or Nightmare:** pick it under **Usual play** on the selection screen (the host picks in the lobby). Each has its own records.
 - **Elite traits** from wave 12, shown by a ring: blue is shielded, yellow swift, orange explodes on death, purple drains health.
 - **Map twists** every five waves from wave 9: break the open graves in the Crypt, dodge vines and fog in Whisperwood, keep off spreading lava in Ember Wastes.
 - The countdown turns red in the last 10 seconds if foes remain.
@@ -100,7 +100,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 - Each map has its own foe: bone archers in the Crypt, thorn creatures in Whisperwood, burning imps in Ember Wastes.
 - Special waves from wave 6: an elite pack (waves ending 3), hold the shrine (ending 6) and a treasure rush (ending 8).
 - With friends, stand beside a downed player for 3 seconds to revive them.
-- Daily challenge (solo, on the map picker): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
+- Daily challenge (solo, its own panel beside Usual play): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
 - When you fall, a summary shows damage, kills and revives.
 
 ## Levels and scoring
