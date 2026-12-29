@@ -33,5 +33,6 @@ for(const l of LEVELS){
   for(const n of Object.values(l.unlock||{}))need(n>=1&&n<=9,id,'unlocks are numbered 1 to 9');
   if(l.talk)need(l.boss&&l.talk.every(([who,line])=>(who=='boss'||who=='guide')&&text(line)),id,'talk needs a boss, and lines from boss or guide');
 }
+for(const c of CHAPTERS)need(c.levels.some(l=>l.talk),c.name,'every chapter needs one boss scene (talk)');
 if(bad.length){console.error('Story levels are not ready:\n  '+bad.join('\n  '));process.exit(1)}
 console.log(`Story levels OK: ${LEVELS.length} stages in ${CHAPTERS.length} chapters`);

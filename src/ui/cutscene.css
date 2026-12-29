@@ -9,3 +9,14 @@
 #cine small{font-size:10px;color:#b9b0e0;animation:fadein 1s infinite alternate}
 #cine .skip{position:absolute;top:calc(11% + 8px);right:max(12px,env(safe-area-inset-right));margin:0;padding:7px 16px;font-size:12px;background:#07040fcc}
 @keyframes cinetop{from{transform:translateY(-100%)}}@keyframes cinebot{from{transform:translateY(100%)}}
+.cbar.talk{transition:transform .35s}
+#cine[data-who=title] .talk{transform:translateY(100%)}
+#cine[data-who=title]{--c:#ffd040}
+#cine .cfade{position:absolute;inset:0;background:#07040f;opacity:0;pointer-events:none}
+#cine .cfade.on{animation:cinefade .55s ease-out}
+#cine .ctitle{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:17%;display:none;pointer-events:none;text-shadow:0 2px 12px #000,0 0 3px #000}
+#cine[data-who=title] .ctitle.on{display:block;animation:cinetitle .9s .2s cubic-bezier(.2,.8,.2,1) both}
+#cine .ctitle small{display:block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#ffd040;animation:none}
+#cine .ctitle h2{margin:4px 0 0;font:800 30px/1.1 Unbounded,sans-serif;text-transform:uppercase;border-left:4px solid #ffd040;padding-left:12px}
+@keyframes cinefade{from{opacity:.85}to{opacity:0}}
+@keyframes cinetitle{from{opacity:0;transform:translateX(-40px)}}

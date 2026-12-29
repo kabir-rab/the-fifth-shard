@@ -34,7 +34,7 @@ export default {name:'What the Water Kept',levels:[
    choice:['The old bell keeper\'s ghost asks you to ring his hours once more.','Ring them for him','Pry the silver from his desk'],
    thanks:['The bell keeper',null,'Twelve soft notes, and the air feels lighter. Somewhere, a shift has finally ended.'],
    reward:{item:['w',3],gold:215}},
-  {id:'archive',name:'The Drowned Archive',power:3,
+  {id:'archive',epithet:'Silent Guardian of the Archive',name:'The Drowned Archive',power:3,
    road:[[0,4],[-4,-20],[-24,-28],[-24,-52],[0,-56],[22,-64],[20,-90],[-2,-96],[0,-128]],theme:'water',floor:0x1f4a55,
    guide:{name:'Scholar Ilse',model:'hooded'},
    hi:['I was wrong to send my students here. Their journals are still inside.','Find five pages. They name the thing that guards the shard.'],

@@ -8,6 +8,7 @@ import {TIP,thingMesh} from './campaign.js';
 import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp} from '../story/index.js';
 import {SMASH} from '../story/rules.js';
 import {chaptersHtml} from '../ui/chapters.js';
+import {blocking,frameAt,script} from '../ui/director.js';
 import {blockArena,showArena} from './arena.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
@@ -460,14 +461,24 @@ function enterStage(load){
   gates();if(G.phase=='quest')startStep();if(G.phase=='boss')finale();
   autosave();
 }
-// Some bosses have words with the guide before they can be fought. Shown once.
+// Each chapter's boss has words with the guide first: a short film, shown once
 function startTalk(e){
-  const game=G;G.cine={focus:'boss'};paused=true;atk=false;joy=null;for(const k in keys)keys[k]=0;closeShop();toggleQuest(false);clearBubbles();
-  npc.position.set(e.x-4,0,e.z+4.5);npc.rotation.y=Math.atan2(e.x-npc.position.x,e.z-npc.position.z);e.r=Math.atan2(npc.position.x-e.x,npc.position.z-e.z);
-  const lines=G.lv.talk.map(([who,line])=>[who=='boss'?'king':'npc',line.replaceAll('{name}',G.p.me.name)]);
-  playCutscene($('#game'),lines,{names:{king:e.boss,npc:G.lv.guide.name},onLine:who=>{game.cine.focus=who=='king'?'boss':'npc'},onEnd:()=>{
-    if(G!==game)return;G.cine=null;paused=false;G.flags.spoke=1;e.idle=false;e.cd=2.5;npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
-    ev({t:'f',k:'fury',x:e.x,z:e.z,r:7});ev({t:'s',n:'boss'});say(e.boss+' rises to fight!',null,3);autosave()}});
+  const game=G,p=G.p.me,was={x:p.x,z:p.z,r:p.r},cast=blocking(e,G.L.pts[7]),face=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
+  paused=true;atk=false;joy=null;for(const k in keys)keys[k]=0;closeShop();toggleQuest(false);clearBubbles();
+  npc.position.set(cast.g.x,0,cast.g.z);npc.rotation.y=face(cast.g,cast.b);p.x=cast.h.x;p.z=cast.h.z;p.r=face(cast.h,cast.b);e.r=face(cast.b,cast.h);
+  G.cine={cast,shot:'establish',at:performance.now()};
+  // a gesture: the boss swings, the guide or hero acts
+  const roar=()=>{e.atk=.5;setTimeout(()=>{e.atk=0},500);ring(e.x,e.z,7,0xff6a2a);burst(e.x,e.z,0xff8a3a,30,4,6,8,1);sfx('boss')};
+  playCutscene($('#game'),script({level:G.lv,chapter:CHAPTERS[G.lv.chapter],boss:e.boss,hero:p.name}),{names:{king:e.boss,npc:G.lv.guide.name},
+    onBeat:beat=>{game.cine.shot=beat.shot;game.cine.at=performance.now();
+      e.r=face(cast.b,beat.who=='npc'?cast.g:cast.h);
+      if(beat.fx)roar();else if(beat.who=='king'){e.atk=.5;setTimeout(()=>{e.atk=0},500)}
+      if(beat.who=='npc')npc.userData.emote?.('joke',1.5);
+      if(beat.shot=='heroClose')views.get('p'+p.id)?.userData.emote?.('fight',2)},
+    onEnd:()=>{
+      if(G!==game)return;blend={at:performance.now(),pos:cam.position.clone(),turn:cam.quaternion.clone()};
+      G.cine=null;paused=false;G.flags.spoke=1;e.idle=false;e.atk=0;e.cd=2.5;Object.assign(p,was);npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
+      ev({t:'f',k:'fury',x:e.x,z:e.z,r:7});ev({t:'s',n:'boss'});say(e.boss+' rises to fight!',null,3);autosave()}});
 }
 function storyTick(dt,alive){
   const p=alive[0];
@@ -653,10 +664,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(role=='host'&&(netT+=dt)>.08){netT=0;cast({t:'s',s:{...V,ev:evBuf}});evBuf=[]}else if(role=='solo')evBuf=[];
   if(out.length)events(out)}
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
- let focus=null;const cineLook={x:0,y:2,z:0};
+ let focus=null,blend=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
-  for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
+  for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':''),()=>thingMesh(o),o);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
@@ -674,17 +685,17 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
  stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
- if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
+ if(npc&&G){marker(npc,G.tut!=null?'talk':G.phase);npc.userData.mark.visible=!G.cine}
  drawTut();
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
- if(G?.cine&&npc){const king=V?.en.find(e=>e.boss),at=G.cine.focus=='boss'&&king?{x:king.x,z:king.z,y:2.6,d:10,h:3.6}:{x:npc.position.x,z:npc.position.z,y:1.6,d:7,h:3},k=Math.min(1,dt*3);
-  cineLook.x+=(at.x-cineLook.x)*k;cineLook.y+=(at.y-cineLook.y)*k;cineLook.z+=(at.z-cineLook.z)*k;
-  cam.position.x+=(at.x+(G.cine.focus=='boss'?-2.5:2.5)-cam.position.x)*k;cam.position.y+=(at.h-cam.position.y)*k;cam.position.z+=(at.z+at.d-cam.position.z)*k;cam.lookAt(cineLook.x,cineLook.y-.6,cineLook.z)}
+ if(G?.cine){const c=G.cine,{pos,look}=frameAt(c.shot,(performance.now()-c.at)/1000,c.cast);cam.position.set(...pos);cam.lookAt(...look)}
  else if(picking&&$('#ui').classList.contains('pick')){cam.position.set(0,1.9,5.4);cam.lookAt(0,.55,0)}
  else if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
  else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}
  else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
+ // glide back from the film camera to the playing one
+ if(blend){const k=(performance.now()-blend.at)/1000;if(k>=1||!G||G.cine)blend=null;else{const u=k*k*(3-2*k),to=cam.quaternion.clone();cam.position.lerpVectors(blend.pos,cam.position.clone(),u);cam.quaternion.copy(blend.turn).slerp(to,u)}}
  R.render(S,cam);talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
 menu();requestAnimationFrame(loop);
 const code=new URLSearchParams(location.search).get('join');if(code){join(code);history.replaceState(0,'',location.pathname)}

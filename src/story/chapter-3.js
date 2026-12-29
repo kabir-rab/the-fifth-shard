@@ -33,7 +33,7 @@ export default {name:'The Frozen Road',levels:[
    choice:['A mountain goat is wedged between two rocks.','Free the goat','Take the pack frozen beside it'],
    thanks:['The freed goat',null,'The goat bleats, headbutts your shin by way of thanks, and climbs out of sight.'],
    reward:{item:['t',2],gold:150}},
-  {id:'frost',name:'Frostgate Pass',power:2,
+  {id:'frost',epithet:'Huntress of the Kept Summer',name:'Frostgate Pass',power:2,
    road:[[0,4],[12,-10],[-10,-28],[-14,-48],[10,-58],[14,-78],[-8,-88],[-10,-108],[8,-128]],theme:'frost',floor:0x40566e,
    guide:{name:'Smith Brannoc',model:'barbarian'},
    hi:['The pass crawls with raiders.','Break their line and their warlord comes out to meet you.'],

@@ -34,7 +34,7 @@ export default {name:'The Waking Dead',levels:[
    choice:['A trapped grave robber calls from behind a grate.','Free him','Take his loot sack'],
    thanks:['Grave robber','ranger','I am retiring. Today. Possibly to a village with no basement.'],
    reward:{item:['w',1],gold:40},unlock:{boss:2}},
-  {id:'crypt',name:'The Sunken Crypt',power:0,
+  {id:'crypt',epithet:'Warden of the First Shard',name:'The Sunken Crypt',power:0,
    road:[[0,4],[0,-16],[15,-28],[16,-46],[-2,-56],[-17,-68],[-12,-88],[4,-98],[2,-124]],theme:'crypt',floor:0x3b3352,
    guide:{name:'Elder Mira',model:'mage'},
    hi:['The Ember that warms our valley was broken into five shards.','Something below the crypt holds the first. Thin out the dead and it will show itself.'],

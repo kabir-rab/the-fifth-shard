@@ -15,6 +15,7 @@ Each `chapter-N.js` file is one chapter: a name and its stages in play order. `i
 | `goals` | Three of `[type, amount, description]`. Types are in `rules.js` |
 | `elite`, `mobs` | Hunt target's name, and which monsters live here |
 | `boss` or `finale` | What waits at the end |
+| `epithet` | Optional line shown under the boss's name in its scene |
 | `talk` | Optional talk before the boss: `['boss'\|'guide', line]` |
 | `hint`, `lore`, `choice`, `thanks` | Writing for hints, the lost page and the choice |
 | `reward`, `unlock` | Gear, gold and which ability or upgrade is earned |

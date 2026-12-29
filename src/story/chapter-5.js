@@ -34,7 +34,7 @@ export default {name:'Crown of Ash',levels:[
    choice:['The shade of a fallen scout asks you to carry her letter home.','Carry the letter','Take the offering left at her marker'],
    thanks:['The scout\'s shade',null,'She nods once and fades, lighter than she arrived.'],
    reward:{item:['w',3],gold:280},unlock:{boss:9}},
-  {id:'throne',name:'Throne of Ash',power:4,
+  {id:'throne',epithet:'Keeper of the Fifth Shard',name:'Throne of Ash',power:4,
    road:[[0,4],[18,-8],[18,-32],[-4,-36],[-20,-52],[-4,-70],[20,-78],[10,-102],[0,-132]],theme:'ash',floor:0x553028,
    guide:{name:'Elder Mira',model:'mage'},
    hi:['This is the last shard. The Ashen King will not give it up.','Cut through his guard. I will hold the gate.'],

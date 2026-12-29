@@ -34,7 +34,7 @@ export default {name:'Lanterns in the Green',levels:[
    choice:['A deer is pinned under a fallen branch.','Lift the branch','Grab the raider satchel nearby'],
    thanks:['The freed deer',null,'The deer stares at you for a long moment, then leaves without a word. Rude, but fair.'],
    reward:{item:['w',2],gold:90}},
-  {id:'moss',name:'Mosswood Ruins',power:1,
+  {id:'moss',epithet:'Hearth Keeper Turned to Ash',name:'Mosswood Ruins',power:1,
    road:[[0,4],[-14,-12],[-18,-32],[-2,-42],[16,-50],[20,-72],[2,-82],[-14,-96],[-6,-124]],theme:'forest',floor:0x2f4a38,
    guide:{name:'Scout Perrin',model:'ranger'},
    hi:['The shrine at the heart of these ruins has been broken apart.','Bring back its three stones and I can light the path to the beast.'],
