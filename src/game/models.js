@@ -9,6 +9,7 @@ const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
 
 const GEAR_PART=/Cape|Helmet|Hat/,dyes={};
+const capes={},capeDye=(color,skinning)=>capes[color+','+!!skinning]||(capes[color+','+!!skinning]=new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.18,skinning:!!skinning}));
 // Flat, lit colour for upgraded gear. Legendary shines brightest
 function dye(tier,skinning,map){
   const key=tier+','+!!skinning+','+(map?map.uuid:'');
@@ -108,7 +109,11 @@ function hero(kind){
   // cape, helmet and hat change colour with better armour
   const gear=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;gear.push(o)}if(o.name=='head')head.push(o)});
   const cap=(kind=='ranger'||kind=='rogue')&&head[0]?makeCap(kind):null;if(cap)head[0].add(cap);
-  u.wear=tier=>{for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}};
+  let capeColor=null,worn=0;
+  u.wear=tier=>{worn=tier;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}
+    if(capeColor!=null)for(const o of gear)if(/Cape/.test(o.name))o.material=capeDye(capeColor,o.isSkinnedMesh)};
+  // a cape colour earned with achievements stays on over better armour
+  u.cape=color=>{capeColor=color;u.wear(worn)};
   const mixer=new THREE.AnimationMixer(body),actions={};
   const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
   let waving=0,rest=null;

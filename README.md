@@ -31,6 +31,15 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 6. Settings, character screen and leave
 7. Quest log (story)
 
+## Achievements, titles and stats
+
+- **Achievements** and **Stats** sit under your name on the main menu.
+- Growing goals have no end: for example **Tide Turner** gains a level every 25 waves.
+- Each level earns ★ (10 Bronze, 20 Silver, 40 Gold, 60 Ember). ★ unlocks cape colours.
+- The hardest goals unlock **titles** worn before your name, such as *Slayer*.
+- **Share** makes a picture card with a code. **Scan a player** reads another card and compares. Where a browser cannot scan in the game (such as iPhone Safari), use the Camera app.
+- Progress is kept on each device. Stats in a shared code come from the sender's phone, so they are for fun rather than proof.
+
 ## Keyboard
 
 | Action | Key |

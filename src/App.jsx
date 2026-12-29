@@ -47,6 +47,7 @@ export default function App() {
 <canvas id="c" />
 <div id="ui" className="screen" />
 <div id="bubbles" />
+<div id="earned" className="hide" />
 <div id="game" className="hide">
  <div id="me" className="hud" /><div id="obj" className="hud" /><div id="toast" className="hud" />
  <div id="top" className="hud"><button id="setB" aria-label="Settings"></button><button id="bagB" aria-label="Character" /><button id="invB" aria-label="Inventory" /><button id="leave" aria-label="Leave" /></div>

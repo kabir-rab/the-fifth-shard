@@ -1,0 +1,79 @@
+// Keeps this phone's counts, hands out achievements and remembers what is worn.
+import {load,save} from './data.js';
+import {stats} from './records.js';
+import * as A from './achievements.js';
+import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
+export const list=A.catalogue(CHAPTERS.map(c=>c.name));
+const chapterIds=CHAPTERS.map((c,i)=>LEVELS.filter(l=>l.chapter==i).map(l=>l.id));
+
+let state=null,queue=[],earnedNow=[],run=null;
+function get(){
+  if(state)return state;
+  const old=load('ach',null);
+  state={c:{},pages:[],safe:[],heroes:[],flags:{},got:{},titles:[],unseen:[],title:'',form:0,cape:0,...old};
+  // Someone who played before this update is credited with what their saves already show
+  if(!old){
+    const s=migrate(load('story'));
+    state.pages=(s?.p?.inv?.pages||[]).map(q=>q.id);
+    check(true);
+  }
+  return state;
+}
+const keep=()=>save('ach',state);
+export function values(){
+  const s=get(),t=stats();
+  return{...A.storyValues(chapterIds,migrateStars(load('stars',{})),s.safe),foes:t.kills|0,waves:t.waves|0,bosses:t.bosses|0,
+    elites:s.c.elites|0,chests:s.c.chests|0,revives:s.c.revives|0,people:s.c.people|0,untouched:s.c.untouched|0,dust:s.c.dust|0,gold:s.c.gold|0,
+    pages:s.pages.length,heroes:s.heroes.length,tut:s.flags.tut|0,legend:s.flags.legend|0,nopot:s.flags.nopot|0,full:s.flags.full|0,snap:s.flags.snap|0};
+}
+export const points=()=>A.total(list,get().got);
+export const got=()=>get().got;
+export const earnedCount=()=>Object.keys(get().got).length;
+// Hand out anything newly reached. Quietly is for progress made before achievements existed.
+export function check(quiet){
+  get();
+  const v=values(),fresh=A.award(list,v,state.got),titles=A.titles(v,A.total(list,state.got),state.got).filter(k=>!state.titles.includes(k));
+  if(!fresh.length&&!titles.length)return;
+  state.titles.push(...titles);
+  for(const f of fresh)if(!state.unseen.includes(f.a.id))state.unseen.push(f.a.id);
+  if(!quiet){
+    for(const f of fresh){queue.push(f);earnedNow.push(f)}
+    for(const k of titles)queue.push({title:k});
+  }
+  keep();
+}
+export function add(key,n=1){const s=get();s.c[key]=(s.c[key]|0)+n;keep();check()}
+export function flag(name){const s=get();if(!s.flags[name]){s.flags[name]=1;keep();check()}}
+export function safeStage(id){const s=get();if(!s.safe.includes(id))s.safe.push(id);keep();check()}
+export function newRun(){run=null;earnedNow=[];seen=''}
+// Look at the game as it stands. me is this player, with their bag when it is known.
+let seen='';
+export function observe(V,me){
+  if(!V||!me)return;
+  const items=[...Object.values(me.eq||{}),...(me.inv?.items||[])].filter(Boolean),pages=me.inv?.pages||[];
+  const at=[V.mode,V.wave,V.kills,V.elk,V.chk,V.bk,me.sr,me.down,me.gold,me.inv?.dust,items.length,pages.length,me.ir].join();
+  if(at==seen)return;seen=at;
+  const s=get();
+  run=run||{elk:0,chk:0,sr:0,fell:false};
+  s.c.chests=(s.c.chests|0)+Math.max(0,(V.chk|0)-run.chk);run.chk=V.chk|0;
+  s.c.gold=Math.max(s.c.gold|0,me.gold|0);s.c.dust=Math.max(s.c.dust|0,me.inv?.dust|0);
+  if(items.some(it=>it.r==3))s.flags.legend=1;
+  for(const q of pages)if(!s.pages.includes(q.id))s.pages.push(q.id);
+  if(V.mode=='wave'){
+    s.c.elites=(s.c.elites|0)+Math.max(0,(V.elk|0)-run.elk);run.elk=V.elk|0;
+    s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
+    run.fell=run.fell||!!me.down;
+    if(!run.fell)s.c.untouched=Math.max(s.c.untouched|0,V.wave|0);
+    if(V.wave>=10){if(!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
+  }
+  keep();check();
+}
+export const nextBanner=()=>queue.shift();
+export const waiting=()=>queue.length;
+export const thisRun=()=>earnedNow;
+export const near=()=>A.nearest(list,values(),get().got);
+export const unseen=()=>get().unseen.length;
+export function markSeen(){get().unseen=[];keep()}
+export const titles=()=>{get();return state.titles};
+export const worn=()=>{const s=get();return{tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0}};
+export function wear(change){Object.assign(get(),change);keep()}

@@ -14,6 +14,7 @@ const LINES={
  escort:['Are we there yet?','If something jumps out, I am hiding behind you.','I had a map. A wolf has it now.','You walk like someone with armour. Lucky you.']};
 const HELLO={Apothecary:'Potions! Freshly bottled, mostly.',Smithy:'Sharp things, sharp prices.',saved:'Thank you again. Truly.',escort:'Lead on. I will be right behind you. Very behind.'};
 const seen=new Map(),shown=new Map();
+export const bubbleHooks={snap:null}; // called when someone has been pestered enough
 export function clearBubbles(){seen.clear();shown.forEach(s=>s.el.remove());shown.clear()}
 export function speak(id,text,seconds=4){
   let s=shown.get(id);
@@ -28,7 +29,7 @@ export function updateBubbles(speakers,player,cam,hidden){
   for(const s of speakers){
     const m=seen.get(s.id)||{near:false,visits:0,next:now+7000,far:false};seen.set(s.id,m);
     const d=Math.hypot(player.x-s.x,player.z-s.z),escort=s.who=='escort';
-    if(!m.near&&d<4.5){m.near=true;m.visits++;
+    if(!m.near&&d<4.5){m.near=true;m.visits++;if(m.visits==7&&!escort)bubbleHooks.snap?.();
       const lines=LINES[s.who]||(s.phase&&LINES.other),first=HELLO[s.who]||GUIDE_PHASE[s.phase],n=m.visits-(HELLO[s.who]||m.visits<3?2:3);
       // visit 1 greets, visit 2 repeats the useful bit, after that it gets cheeky
       if(m.visits==1||(!HELLO[s.who]&&m.visits==2))speak(s.id,first);else if(lines)speak(s.id,lines[Math.max(0,n)%lines.length]);

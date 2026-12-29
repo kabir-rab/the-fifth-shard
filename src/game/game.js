@@ -1,5 +1,5 @@
 import {skeletonMesh} from './models.js';
-import {speak,updateBubbles,clearBubbles} from './bubbles.js';
+import {speak,updateBubbles,clearBubbles,bubbleHooks} from './bubbles.js';
 import {DIFF,bestKey,TRAITS,MAPTWIST,PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,seeded,dailyFor,dailyBest,saveDaily,offerFor} from './survival.js';
 import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {KING,toughen,bossPhase,dressKing} from './king.js';
@@ -11,6 +11,10 @@ import {chaptersHtml} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
 import {invHtml} from '../ui/inventory.js';
+import * as P from './progress.js';
+import {CAPES,TITLES,titleName} from './achievements.js';
+import * as C from './card.js';
+import {achievementsScreen,statsScreen,playerScreen,pumpBanner,earnedHtml,titleHtml} from '../ui/achieve.js';
 import {blockArena,showArena} from './arena.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
@@ -48,7 +52,7 @@ function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x
 function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
- if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
+ if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
  if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
@@ -57,7 +61,7 @@ function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.sho
 const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||SMASH[q.type])&&dist(o,q)<r+(q.fin?1:0));
 function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=(o.need||SMASH[o.type]||3);ev({t:'b',x:o.x,z:o.z,broke});if(!broke)return;
  if(SMASH[o.type]){G.things.splice(G.things.indexOf(o),1);p.gold+=10+G.wave;say(o.type=='cage'?'A captive is free':o.type=='grave'?'Grave destroyed':o.type=='nest'?'Nest destroyed':'Banner down',null,1);return}
- o.on=true;
+ o.on=true;G.chk=(G.chk|0)+1;
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(['w','a','t']),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
  G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
@@ -70,7 +74,7 @@ function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v
  if(type=='shield'){p.sh=v;fx('shield',2)}
  if(type=='fury'){p.fr=v;fx('fury',2)}
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
-function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today\'s challenge',p.id,0);if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*Math.min(.9,.5+.25*pk(p,'potion')));ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
+function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today\'s challenge',p.id,0);if(G.mode=='story'&&G.phase=='boss'&&G.stage==LEVELS.length-1&&p.pot&&p.hp<p.mhp)G.flags.drank=1;if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*Math.min(.9,.5+.25*pk(p,'potion')));ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
 function take(p,d){if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
  if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
@@ -175,8 +179,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P){if(p.down){p.down=false;p.hp=p.mhp/2}p.rw=rewards(p);p.rwT=20}ev({t:'clear',surv:G.wave/10,diff:G.diff});say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(!clear&&G.timer<=10&&G.timer>0&&G.warned!=G.wave){G.warned=G.wave;ev({t:'s',n:'warn'});say('Next wave in 10s: '+(G.en.length+G.pend.length)+' foes still standing',null,3)}if(G.timer<=0)newWave()}}}
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
- if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,c:p.c,dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
-function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
+ if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:p.c,dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
+function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
  if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
@@ -286,9 +290,13 @@ navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
  const saved=saveData(),kind=CL[load('hero')]?load('hero'):CL[saved?.p.c]?saved.p.c:'knight';
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
  picking=kind; // the last hero played stands beside the tiles
+ on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
+// What the achievement and stats screens need to know about this player
+const go={menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
+  mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
@@ -327,7 +335,7 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken()
  on('#back',()=>nameStep(mode));
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
   save('hero',sel);
-  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
+  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel,...P.worn()});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
 
 // ---------- Multiplayer (host is the authority) ----------
 let lobbyMap='crypt',mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
@@ -346,7 +354,7 @@ const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.ma
 let netTry=0,hasRelay=false; // netTry goes up whenever an attempt is abandoned
 async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  const mine=++netTry,{options,relay}=await peerOptions();if(mine!==netTry)return;hasRelay=relay;
- const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:me.name,c:me.c}};
+ const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:me.name,c:me.c,...P.worn()}};
  const fail=type=>menu('Could not open a lobby ('+type+'). Check your connection.'),timer=setTimeout(()=>{if(peer===p&&!opened)fail('no answer')},20000);
  p.on('open',()=>{clearTimeout(timer);if(!opened){opened=true;lobbyScreen()}});
  // once the lobby is up, a dropped server link is repaired rather than closing the game
@@ -356,7 +364,7 @@ async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.r
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
    if(d.t=='set'&&!G){const name=String(d.name).slice(0,12),others=Object.entries(lobby).filter(x=>x[0]!=id).map(x=>x[1]);
     const why=!CL[d.c]||others.some(p=>p.c==d.c)?'That hero was just taken.':others.some(p=>p.name.toLowerCase()==name.toLowerCase())?'That name is in use.':'';
-    if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c};cast({t:'lobby',l:lobby});lobbyScreen()}
+    if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c,...lobbyLook(d)};cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='emote'&&!G)hostEmote(id,d.e|0);
    if(d.t=='ready'&&!G&&lobby[id]?.c){lobby[id].ready=!!d.v;cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>I.validAction(n)||Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
@@ -374,6 +382,9 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  document.querySelectorAll('[data-emote]').forEach(btn=>btn.onclick=()=>{const e=+btn.dataset.emote;if(role=='host')hostEmote(myId,e);else send(hostConn,{t:'emote',e})});
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
+// A title and cape sent by another phone: only known ones are shown
+const lobbyLook=d=>({tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
+const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
 function hostEmote(id,e){const p=lobby[id],now=performance.now();if(!p?.c||!EMOTES[e]||now-(emotes[id]?.at||-1e9)<1500)return;const n=rnd(60)|0;cast({t:'emote',id,e,n});playEmote(id,e,n)}
@@ -396,7 +407,7 @@ async function join(code){sheet=null;fan=false;role='client';room=code;
    if(d.t=='full')return menu('That game is full or already running.');
    if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}
-   if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();netBag=null;input.q.push(['opt',load('bag',I.defaults())]);bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
+   if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();netBag=null;P.newRun();input.q.push(['opt',load('bag',I.defaults())]);bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
    if(d.t=='inv'){netBag=d.bag;return}
   if(d.t=='s'){V=d.s;if(V.map&&V.map!=seenMap)setMap(seenMap=V.map);events(V.ev)}});
   const hc=hostConn;hc.on('close',()=>{if(hostConn!==hc)return;clearTimeout(timer);joined?menu('The host ended the game.'):noRoute()})})}
@@ -405,10 +416,10 @@ addEventListener('visibilitychange',()=>{if(!document.hidden&&role=='host'&&peer
 
 // ---------- Game flow ----------
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
-function start(mode,who,stage=0){endClear();input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
+function start(mode,who,stage=0){endClear();P.newRun();input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
  G={diff,twist:null,daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
  Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
- Object.values(G.p).forEach(I.adopt);for(const id in bagSent)delete bagSent[id];{const mine=G.p[role=='solo'?'me':'h'];if(mine)mine.opt=bagOpt(mine.opt)}
+ Object.values(G.p).forEach(I.adopt);for(const id in G.p){const from=who[id=='me'?'me':id],w=role=='solo'?P.worn():lobbyLook(from||{});Object.assign(G.p[id],w)}for(const id in bagSent)delete bagSent[id];{const mine=G.p[role=='solo'?'me':'h'];if(mine)mine.opt=bagOpt(mine.opt)}
  if(mode=='story')enterStage();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}
 // ---------- Story campaign ----------
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
@@ -439,7 +450,7 @@ function startStep(){
 }
 // The person you escorted stays at the drop-off, thanks you, and only then does the quest move on
 function delivered(o){
-  G.things=G.things.filter(q=>q!==o&&q.type!='goal');const v=thing('villager',o.x,o.z,{skin:'hooded',name:o.name+' ✓ safe'});
+  P.add('people');G.things=G.things.filter(q=>q!==o&&q.type!='goal');const v=thing('villager',o.x,o.z,{skin:'hooded',name:o.name+' ✓ safe'});
   burst(o.x,o.z,0x3dff7a,30,3,6,8,1);ring(o.x,o.z,4,0x3dff7a);sfx('level');say(o.name+' delivered safely!',null,1);speak('t'+v.id,'Thank you! You saved my life.',5);
   dialog(o.name,G.lv.escort?.thanks||'You got me here in one piece. <b>Thank you!</b> I was fairly sure I would be somebody\'s dinner.',[['You are welcome',finishStep]]);
 }
@@ -499,7 +510,7 @@ function enterStage(load){
   const s=G.lv=LEVELS[G.stage],L=showStage(s),p=G.p.me;G.L=L;G.reach=Math.max(load?.reach|0,load?G.stage:G.reach|0);
   Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,queue:[],hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load){delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(load.p)),{in:p.in})}
-  I.adopt(p);p.opt=bagOpt(p.opt);
+  I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
   p.u=p.u??0;Object.assign(p,{sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
@@ -572,18 +583,19 @@ function storyTick(dt,alive){
     G.phase='done';G.haz=[];G.pend=[];G.en=[];
     const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=starData(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
     G.reach=Math.max(G.reach|0,Math.min(LEVELS.length-1,G.stage+1));
-    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
+    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(safe)P.safeStage(G.lv.id);if(G.stage==LEVELS.length-1&&!G.flags.drank)P.flag('nopot');P.check();if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
     autosave();say('Speak to '+G.lv.guide.name,null,3);
   }
 }
 const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.id,h)]||0),0),all=LEVELS.length*3;return `★ ${n(false)} of ${all}`+(n(true)?` · Heroic ★ ${n(true)} of ${all}`:'')};
 function talk(){
   if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
+  if(G.tut!=null&&G.tut>=STEPS.length-1)P.flag('tut');
   if(G.tut!=null)return G.tut<STEPS.length-1?dialog(who,'Finish the lesson first, then come and see me.',[['OK']]):dialog(who,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
   if(G.phase=='talk')dialog(who,s.hi[0],[['Tell me more',()=>dialog(who,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
   else if(G.phase=='done'){
-    if(G.stage==LEVELS.length-1){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}<br><br>Heroic mode is now open. Pick it when you start a new story.`,[['Story map',()=>{menu();storyMap()}],['Main menu',()=>menu()]])}
-    dialog(who,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
+    if(G.stage==LEVELS.length-1){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}${earnedHtml()}<br>Heroic mode is now open. Pick it when you start a new story.`,[['Story map',()=>{menu();storyMap()}],['Main menu',()=>menu()]])}
+    dialog(who,'You did it. The shard is ours, and the road goes on.'+earnedHtml(),[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
   }else if(G.phase=='quest')dialog(who,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
   else dialog(who,`✓ <b>All quests complete.</b> ${foe(s)} waits just ahead.`,[['I am ready']]);
 }
@@ -615,8 +627,8 @@ function events(list){for(const e of list){
   if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=levelIndex(c.level);enterStage(c)}],['Main menu',()=>menu()]]);
   else{paused=false;summary(e.sum)}}}}
 import {resultsHtml,countUp} from '../ui/results.js';
-function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,hard=s.diff&&s.diff!='normal';
- dialog('Overrun at wave '+s.wave,resultsHtml({wave:s.wave,record:s.wave>before,before,daily:d,dailyName:d?TWISTS[d.twist][0]:'',diffName:hard?DIFF[s.diff].n:'',diffCol:hard?DIFF[s.diff].col:'',players:s.players}),
+function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,hard=s.diff&&s.diff!='normal';P.observe(V,bagOwner()||V?.p.find(p=>p.id==myId));P.check();
+ dialog('Overrun at wave '+s.wave,resultsHtml({wave:s.wave,record:s.wave>before,before,daily:d,dailyName:d?TWISTS[d.twist][0]:'',diffName:hard?DIFF[s.diff].n:'',diffCol:hard?DIFF[s.diff].col:'',players:s.players})+earnedHtml(),
   [...(role=='solo'?[['Play again',()=>{reset();pendingDaily=d;start('wave',{me})}]]:[]),['Main menu',()=>menu()]]);
  countUp($('#dlg'))}
 // Perk cards sit at the top; solo waits for the choice, groups keep fighting
@@ -719,18 +731,18 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color);return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':''),()=>thingMesh(o),o);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
- else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);return h},{x:slotX(i,cam.aspect),z:0});const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
+ else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);return h},{x:slotX(i,cam.aspect),z:0});capeOn(m,p.cp);const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
- if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});m.rotation.y=Math.sin(t*.9)*.5}
+ if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});capeOn(m,P.worn().cp);m.rotation.y=Math.sin(t*.9)*.5}
  if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
@@ -750,5 +762,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // glide back from the film camera to the playing one
  if(blend){const k=(performance.now()-blend.at)/1000;if(k>=1||!G||G.cine)blend=null;else{const u=k*k*(3-2*k),to=cam.quaternion.clone();cam.position.lerpVectors(blend.pos,cam.position.clone(),u);cam.quaternion.copy(blend.turn).slerp(to,u)}}
  R.render(S,cam);talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
+bubbleHooks.snap=()=>P.flag('snap');
 menu();requestAnimationFrame(loop);
+// Count what has happened, and announce it when nothing more important is on screen
+setInterval(()=>{if(V&&G?.tut==null)P.observe(V,bagOwner()||V.p.find(p=>p.id==myId));
+  pumpBanner(!!G?.cine||clearing||!$('#dlg').classList.contains('hide')||!!$('#load'),sfx)},250);
+const shared=new URLSearchParams(location.search).get('card');
+if(shared){history.replaceState(0,'',location.pathname);const c=C.decode(shared);c?playerScreen(ui,backArrow(),go,c,()=>menu()):menu('That player card could not be read.')}
 const code=new URLSearchParams(location.search).get('join');if(code){join(code);history.replaceState(0,'',location.pathname)}

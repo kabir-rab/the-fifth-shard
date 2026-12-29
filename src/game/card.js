@@ -1,0 +1,24 @@
+// A player's stats packed into a link, so one phone can show another's with no server.
+// Whatever is scanned comes from a stranger: every field is checked before it is used.
+import {TITLES,CAPES,catalogue,maxLevel} from './achievements.js';
+const HEROES=['knight','ranger','mage','rogue'],ids=new Map(catalogue(['','','','','']).map(a=>[a.id,a]));
+const NUM=['level','points','best','waves','foes','bosses','stars','revives','earned'];
+const num=n=>Number.isFinite(+n)?Math.max(0,Math.min(1e9,Math.floor(+n))):0;
+export function encode(c){
+  const data=[1,c.name,c.hero,c.title||'',c.form|0,c.cape|0,NUM.map(k=>c[k]|0),(c.badges||[]).map(([id,l])=>[id,l])];
+  let bin='';for(const b of new TextEncoder().encode(JSON.stringify(data)))bin+=String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+export function decode(text){
+  try{
+    if(typeof text!='string'||text.length>1500)return null;
+    const bin=atob(text.replace(/-/g,'+').replace(/_/g,'/')),d=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,ch=>ch.charCodeAt(0))));
+    if(!Array.isArray(d)||d[0]!==1||typeof d[1]!='string'||!HEROES.includes(d[2]))return null;
+    const c={name:d[1].replace(/[\u0000-\u001f\u007f]/g,'').slice(0,12)||'Hero',hero:d[2],title:Object.hasOwn(TITLES,d[3])?d[3]:'',form:d[4]?1:0,cape:CAPES[d[5]]?d[5]|0:0};
+    NUM.forEach((k,i)=>c[k]=num(d[6]?.[i]));
+    c.badges=(Array.isArray(d[7])?d[7]:[]).slice(0,5).filter(b=>Array.isArray(b)&&ids.has(b[0])).map(([id,l])=>[id,Math.max(1,Math.min(maxLevel(ids.get(id)),num(l),999))]);
+    return c;
+  }catch{return null}
+}
+// The code may be a whole link or just the packed part
+export const fromScan=text=>{const m=/[?&]card=([A-Za-z0-9_-]+)/.exec(String(text));return decode(m?m[1]:text)};

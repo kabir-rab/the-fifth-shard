@@ -1,0 +1,38 @@
+// Run before every build: goals must come in order and titles must be reachable.
+import assert from 'node:assert/strict';
+import * as A from '../src/game/achievements.js';
+
+const list=A.catalogue(['One','Two','Three','Four','Five']),by=id=>list.find(a=>a.id==id);
+assert.equal(new Set(list.map(a=>a.id)).size,list.length,'ids are unique');
+for(const a of list){
+  assert.ok(A.ICONS[a.icon],'icon '+a.icon);assert.ok(A.CATS[a.cat],'category '+a.cat);
+  if(a.list)for(let l=2;l<=Math.min(30,A.maxLevel(a));l++)assert.ok(A.goal(a,l)>A.goal(a,l-1),a.id+' goals grow');
+  if(a.list)for(const l of[1,a.list.length,Math.min(9,A.maxLevel(a))]){assert.equal(A.levelFor(a,A.goal(a,l)),l);assert.equal(A.levelFor(a,A.goal(a,l)-1),l-1)}
+}
+assert.deepEqual([1,2,3,4,5].map(l=>A.goal(by('waves'),l)),[25,50,75,100,125],'Tide Turner is every 25');
+assert.deepEqual([1,2,6,7,8].map(l=>A.goal(by('foes'),l)),[100,200,5000,10000,15000]);
+assert.equal(A.levelFor(by('stars'),999),6,'capped goals stop');
+
+const got={};
+assert.equal(A.award(list,{foes:250},got).length,1);
+assert.equal(A.award(list,{foes:250},got).length,0,'awarded once');
+assert.equal(A.total(list,got),20);
+
+const chapters=[...Array(5)].map((_,c)=>[0,1,2,3].map(i=>'s'+c+i)),stars={};
+chapters.flat().forEach(id=>stars[id]=3);
+const v=A.storyValues(chapters,stars,chapters[0]);
+assert.deepEqual([v.stars,v.ch4,v.king,v.neverfell,v.heroic,v.kingh],[60,4,20,1,0,0]);
+delete stars.s43;assert.ok(A.storyValues(chapters,stars,[]).king<20,'the King must fall');
+assert.ok(A.titles({elites:400,bosses:50,stars:60,waves:300,foes:10000},3000,{king:1,kingh:1}).length==Object.keys(A.TITLES).length);
+assert.equal(A.titleName('lord',1),'Lady');assert.equal(A.titleName('nothing',0),'');
+console.log('Achievements OK: '+list.length);
+
+const C=await import('../src/game/card.js');
+const me={name:'Drakwar ⚔',hero:'knight',title:'slayer',form:0,cape:2,level:9,points:1040,best:34,waves:212,foes:12480,bosses:21,stars:22,revives:14,earned:18,badges:[['foes',7],['ch0',1]]};
+assert.deepEqual(C.decode(C.encode(me)),me,'a card survives the trip');
+assert.equal(C.fromScan('https://example.com/g/?card='+C.encode(me)).name,me.name);
+assert.ok(C.encode(me).length<400,'small enough for an easy code');
+for(const bad of['','nonsense','W10','x'.repeat(5000)])assert.equal(C.decode(bad),null);
+const hostile=C.decode(Buffer.from(JSON.stringify([1,'<img onerror=x>','mage','nope',5,99,['a',-4],[['zzz',1],['ch0',50]]])).toString('base64url'));
+assert.deepEqual([hostile.name.length<=12,hostile.title,hostile.cape,hostile.level,hostile.badges],[true,'',0,0,[['ch0',1]]]);
+console.log('Stats card OK');

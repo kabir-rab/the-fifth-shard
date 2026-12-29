@@ -2,6 +2,7 @@
 import {CL,esc} from '../game/data.js';
 import {icon} from '../game/icons.js';
 import {EMOTES} from '../game/emotes.js';
+import {titleHtml} from './achieve.js';
 
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const EMOTE_ICON={
@@ -33,7 +34,7 @@ export function lobbyHtml({back,isHost,myId,lobby,mapName,diffName,maps,diffs,sh
     if(!p)return `<button class="lslot empty" data-slot="${i}" ${isHost?'data-qr':'disabled'}>${QR_ICON}<span>Scan to join</span></button>`;
     if(!p.c)return `<div class="lslot empty" data-slot="${i}"><span>Choosing a hero…</span></div>`;
     const ok=id=='h'||p.ready;
-    return `<div class="lslot named ${id==myId?'mine':''}" data-slot="${i}"><b>${esc(p.name)}</b><small>${CL[p.c].n}${id=='h'?' · Host':''}</small><em class="${ok?'ok':''}">${ok?'✓ Ready':'Not ready'}</em></div>`;
+    return `<div class="lslot named ${id==myId?'mine':''}" data-slot="${i}"><b>${titleHtml(p.tt,p.f)}${esc(p.name)}</b><small>${CL[p.c].n}${id=='h'?' · Host':''}</small><em class="${ok?'ok':''}">${ok?'✓ Ready':'Not ready'}</em></div>`;
   }).join('');
   const action=isHost?`<button class="primary" id="go">Start<small>${ready<chosen.length?ready+' of '+chosen.length+' ready':'Everyone ready'}</small></button>`
     :`<button class="${lobby[myId]?.ready?'isready':'primary'}" id="ready">${lobby[myId]?.ready?'✓ Ready':'Ready up'}<small>${lobby[myId]?.ready?'Waiting for the host':'Tell the host'}</small></button>`;
