@@ -100,3 +100,4 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 #bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .bubble{position:fixed;transform:translate(-50%,-100%);max-width:200px;padding:6px 10px;border-radius:12px;background:#fdf8ee;color:#1d1530;font-size:12px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 3px 10px #0008;animation:fadein .2s}
 .bubble::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fdf8ee}
+.lbar.busy i{width:40%;transition:none;animation:slide 1.1s ease-in-out infinite}@keyframes slide{from{translate:-100% 0}to{translate:250% 0}}.lver{opacity:.6}

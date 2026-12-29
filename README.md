@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.6.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.7.0**
 
 ## Start playing
 
@@ -109,6 +109,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 
 ## Saving and offline
 
+- Each time the game opens with a connection, it checks for a new version and installs it on the loading screen.
 - Story auto-saves after each objective, campfire and boss.
 - Open the game once online and wait for Ready to play offline. Story and solo survival then work without a connection.
 

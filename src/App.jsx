@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
+import { checkForUpdate } from './update.js';
+import { VER } from './game/data.js';
 
-// Shown while the models load, then the game starts
+// Shown while we look for updates and load the models, then the game starts
 function Loader() {
   const [progress, setProgress] = useState(0);
-  const [state, setState] = useState('loading');
+  const [state, setState] = useState('checking');
   useEffect(() => {
     (async () => {
+      if (await checkForUpdate(() => setState('updating'))) return; // reloading
+      setState('loading');
       try {
         const { preload } = await import('./game/assets.js');
         await preload(setProgress);
@@ -28,8 +32,9 @@ function Loader() {
       {state === 'failed'
         ? <button onClick={() => location.reload()}>Could not start. Tap to retry</button>
         : <>
-            <div className="lbar"><i style={{ width: progress * 100 + '%' }} /></div>
-            <small>Loading heroes and worlds, {Math.round(progress * 100)}%</small>
+            <div className={'lbar' + (state === 'loading' ? '' : ' busy')}><i style={state === 'loading' ? { width: progress * 100 + '%' } : undefined} /></div>
+            <small>{state === 'checking' ? 'Checking for updates' : state === 'updating' ? 'Downloading a new version' : `Loading heroes and worlds, ${Math.round(progress * 100)}%`}</small>
+            <small className="lver">{VER}</small>
           </>}
     </div>
   );
