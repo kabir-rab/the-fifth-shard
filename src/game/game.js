@@ -271,7 +271,7 @@ function mapStep(){const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest(),d
  preview=true;$('#ui').classList.add('arena');setMap(mapId);
  bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.map=mapId}Object.values(conns).forEach(c=>send(c,d))};
-function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
+function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
  peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId,map:mapId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
@@ -279,23 +279,27 @@ function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(
     const why=!CL[d.c]||others.some(p=>p.c==d.c)?'That hero was just taken.':others.some(p=>p.name.toLowerCase()==name.toLowerCase())?'That name is in use.':'';
     if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c};cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='emote'&&!G)hostEmote(id,d.e|0);
+   if(d.t=='ready'&&!G&&lobby[id]?.c){lobby[id].ready=!!d.v;cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
   c.on('close',()=>{if(!conns[c.peer])return;delete conns[c.peer];delete lobby[c.peer];if(G){delete G.p[c.peer];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}})})}
-const roster=()=>Object.values(lobby).map(p=>p.c?`<div><b>${esc(p.name)}</b>, ${CL[p.c].n}</div>`:'<div>A player is choosing a hero…</div>').join('');
+import {lobbyHtml,placeSlots,slotX} from '../ui/lobby.js';
+let sheet=null,fan=false; // kept here so an open panel survives the lobby redrawing when someone joins
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- const maps=h?`<div class="maps">${mapCards()}</div>`:`<small>Map: ${MAPS[lobbyMap].n}</small>`;
- ui(`${backArrow('Leave lobby')}<aside class="lside"><div class="box">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${maps}</aside>
-<aside class="rside">${h?`<div id="qr"></div>${diffSeg()}<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>`:'<div class="box">Waiting for the host to start</div>'}</aside>
-<div class="emotes">${EMOTES.map(([,ic,n],i)=>`<button data-emote="${i}"><span>${ic}</span>${n}</button>`).join('')}</div>`);
- inLobby=true;$('#ui').classList.add('arena','lobby');setMap(h?mapId:lobbyMap);if(h){const share=()=>{cast({t:'lobby',l:lobby});lobbyScreen()};bindMaps(share);bindDiff(share)}
+ ui(lobbyHtml({back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n,maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
+ inLobby=true;$('#ui').classList.add('arena','lobby');setMap(h?mapId:lobbyMap);placeSlots();
+ if(h){const share=()=>{cast({t:'lobby',l:lobby});lobbyScreen()};bindMaps(share);bindDiff(share);
+  const show=v=>{sheet=v;$('#mapSheet').classList.toggle('hide',v!='map');$('#qrSheet').classList.toggle('hide',v!='qr')};
+  on('#setup',()=>show('map'));document.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>show('qr'));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(null));
+  QRCode.toDataURL(url,{width:220,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`})}
+ on('#emoteBtn',()=>{fan=!fan;document.querySelector('.efan').classList.toggle('open',fan);$('#emoteBtn').setAttribute('aria-expanded',fan)});
  document.querySelectorAll('[data-emote]').forEach(btn=>btn.onclick=()=>{const e=+btn.dataset.emote;if(role=='host')hostEmote(myId,e);else send(hostConn,{t:'emote',e})});
- if(h)QRCode.toDataURL(url,{width:110,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`});
- on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
+ on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
+ on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
 function hostEmote(id,e){const p=lobby[id],now=performance.now();if(!p?.c||!EMOTES[e]||now-(emotes[id]?.at||-1e9)<1500)return;const n=rnd(60)|0;cast({t:'emote',id,e,n});playEmote(id,e,n)}
 function playEmote(id,e,n){const p=lobby[id];if(!p?.c||!EMOTES[e])return;const name=EMOTES[e][0],lines=QUIPS[p.c][name];emotes[id]={e:name,at:performance.now(),fresh:true};speak('lb'+id,lines[n%lines.length],3.2);sfx(name=='fight'?'fury':name=='joke'?'coin':'click')}
-function join(code){role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
+function join(code){sheet=null;fan=false;role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
  peer=new Peer();peer.on('error',e=>menu('Could not reach that lobby ('+e.type+').'));
  peer.on('open',()=>{hostConn=peer.connect(code);
   hostConn.on('data',d=>{if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
@@ -504,7 +508,7 @@ addEventListener('popstate',()=>{
  else if(qOpen)toggleQuest(false);
  else if(shown('#dlg')){if(d.dataset.ask){d.classList.add('hide');paused=false}} // story choices wait for an answer
  else if(G||V)askLeave();
- else if(inLobby)ask('Leave the lobby?',role=='host'?'This closes the lobby for everyone.':'You can join again with the same code.','Leave',()=>menu());
+ else if(inLobby&&sheet){sheet=null;lobbyScreen()}else if(inLobby)ask('Leave the lobby?',role=='host'?'This closes the lobby for everyone.':'You can join again with the same code.','Leave',()=>menu());
  else if($('#back'))$('#back').click();
  else ask('Close The Fifth Shard?','Are you sure you want to exit?','Exit',exitApp);
 });
@@ -539,7 +543,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
 // Everyone nearby who has something to say
 function talk3d(me){
  const who=[];
- if(inLobby){Object.entries(lobby).filter(x=>x[1].c).forEach(([id],i,all)=>who.push({id:'lb'+id,x:(i-(all.length-1)/2)*2.4,z:0,y:i%2?4.3:3}));updateBubbles(who,{x:999,z:999},cam,false);return}
+ if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>p.c&&who.push({id:'lb'+id,x:slotX(i,cam.aspect),z:0,y:3.4}));updateBubbles(who,{x:999,z:999},cam,false);return}
  if(V){if(V.mode=='story'&&G){
    if(npc)who.push({id:'guide',who:ST[G.stage].g,x:G.giver.x,z:G.giver.z,y:4.3,phase:G.tut!=null?'tut':G.phase});
    for(const o of G.things)if(o.type=='escort'||o.type=='villager')who.push({id:'t'+o.id,who:o.type=='escort'?'escort':'saved',x:o.x,z:o.z,y:3.2})}
@@ -565,7 +569,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
- else if(inLobby){const L=Object.entries(lobby).filter(x=>x[1].c);L.forEach(([id,p],i)=>{const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);label(h,p.name,2.6);return h},{x:(i-(L.length-1)/2)*2.4,z:0});const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
+ else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);return h},{x:slotX(i,cam.aspect),z:0});const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}

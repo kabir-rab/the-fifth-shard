@@ -157,18 +157,3 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .daily button{margin-top:auto;border-color:#ffd21a}
 
 /* Lobby: everything at the edges so the gathering heroes stay in view */
-#ui.lobby{background:linear-gradient(90deg,#120d2499,#0000 28%,#0000 72%,#120d2499)}
-.lside,.rside{position:fixed;top:8px;display:flex;flex-direction:column;gap:6px}
-.lside{left:calc(max(10px,env(safe-area-inset-left)) + 48px);width:158px}
-.rside{right:max(10px,env(safe-area-inset-right));width:128px;align-items:stretch}
-.lside .box{padding:8px 10px;gap:1px;font-size:12px;text-align:left;width:100%}.lside>small{text-align:center;text-shadow:0 1px 3px #000}
-.lside .maps{flex-direction:column;gap:4px}
-#ui .lside .maps .card{display:grid;grid-template-columns:44px 1fr;column-gap:6px;align-items:center;max-width:none;width:100%;padding:3px;flex:none}
-.lside .maps .art{grid-row:span 2;height:30px;margin:0}.lside .maps .card b{font-size:11px}.lside .maps .card small{font-size:9px}
-.rside #qr{align-self:center;min-width:126px;min-height:126px}.rside #qr img{display:block}
-.rside .diffs{flex-direction:column;gap:3px}.rside .diffs button{padding:4px;font-size:11px}
-.rside button{padding:7px 6px;font-size:12px}.rside .box{font-size:12px;padding:10px;text-align:center}
-.emotes{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px}
-.emotes button{display:flex;flex-direction:column;align-items:center;gap:0;width:68px;padding:4px 0;font-size:11px}.emotes span{font-size:20px;line-height:1.3}
-.emotes button:active{transform:scale(.92)}
-.lobby~#bubbles .bubble{max-width:132px;font-size:11px}
