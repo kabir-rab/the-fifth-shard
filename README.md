@@ -7,8 +7,8 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 ## Start playing
 
 1. Open the game link and turn your phone sideways.
-2. Pick **Story**, **Solo survival** or **Multiplayer survival**. To join a friend, scan their lobby QR code. While you wait, tap **Wave**, **Hi**, **Joke** or **Fight** and your hero acts it out with a line of their own.
-3. New to it? Choose **Play tutorial**, or open **How to play** on the menu.
+2. Pick **Story**, **Survival** or **Co-op**. To join a friend, scan their lobby QR code. Tap **Ready up** when you're set, or **Emote** to wave, joke or fight while you wait. The host can start at any time.
+3. New to it? Choose **Play tutorial**, or tap the **?** on the menu.
 
 ## Install the app
 
@@ -52,7 +52,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 ## Main menu
 
-- Story, Solo survival, Multiplayer survival and How to play are the menu items.
+- Story, Survival and Co-op are the three tiles. How to play, download and settings are the corner icons.
 - The cog in the top corner opens Settings. In game, the cog also leads to this help.
 - A download icon appears beside the cog when the game can be installed.
 
@@ -90,7 +90,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 - A new wave every 60 seconds, even if foes remain. Solo or up to four players.
 - Every 10 waves is a stage, ending with a random boss. Clear it for **Stage Clear**, a reward (an item, an extra perk or potions) and a 45 second vendor round.
-- **Normal, Heroic or Nightmare:** pick it under **Usual play** on the selection screen (the host picks in the lobby). Each has its own records.
+- **Normal, Heroic or Nightmare:** pick one, two or three skulls on the **Usual play** tab (the host picks under **Change map and difficulty** in the lobby). Each has its own records.
 - **Elite traits** from wave 12, shown by a ring: blue is shielded, yellow swift, orange explodes on death, purple drains health.
 - **Map twists** every five waves from wave 9: break the open graves in the Crypt, dodge vines and fog in Whisperwood, keep off spreading lava in Ember Wastes.
 - The countdown turns red in the last 10 seconds if foes remain.
@@ -100,7 +100,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 - Each map has its own foe: bone archers in the Crypt, thorn creatures in Whisperwood, burning imps in Ember Wastes.
 - Special waves from wave 6: an elite pack (waves ending 3), hold the shrine (ending 6) and a treasure rush (ending 8).
 - With friends, stand beside a downed player for 3 seconds to revive them.
-- Daily challenge (solo, its own panel beside Usual play): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
+- Daily challenge (solo, its own tab beside Usual play): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
 - When you fall, a summary shows damage, kills and revives.
 
 ## Levels and scoring
