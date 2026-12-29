@@ -54,7 +54,7 @@ Each time you play you pick a **class**. It changes the outfit and abilities, no
 
 ## Classes
 
-Every cape carries a **crest**. As worn: Oath Shield (Knight), Greenwood Stag (Ranger), Seer Star (Mage), Crossed Fangs (Rogue) and The Fifth Shard (Show-Off). Earned colours: Dire Wolf (Crimson), World Tree (Emerald), Moon and Tide (Sapphire), Sun Crown (Gold) and Phoenix (Ember). The Reaver wears no cape.
+Every cape carries a **crest**. As worn: Oath Shield (Knight), Greenwood Stag (Ranger), Seer Star (Mage), Crossed Fangs (Rogue) and The Fifth Shard (Quintessence). Earned colours: Dire Wolf (Crimson), World Tree (Emerald), Moon and Tide (Sapphire), Sun Crown (Gold) and Phoenix (Ember). The Reaver wears no cape.
 
 A **padlock** marks anything still locked: classes, capes, titles, backdrops, the pet, story stages and the fourth ability. Tap it, or point at it with a mouse, to see how to unlock it.
 
@@ -85,7 +85,7 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Stars:** four per stage. One for clearing it, one for finding both the chest and the lost page, one for never falling, and one for solving its puzzle.
 - **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
 - **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn three stars on every Heroic stage and a **secret hero** wakes.
-- **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl** and **The Show-Off**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, start a new one.
+- **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl** and **The Quintessence**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, start a new one.
 - **Chapters:** swipe left or right, or use the arrows and dots.
 - **Boss scenes:** tap to continue, or **Skip**.
 

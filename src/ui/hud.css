@@ -21,7 +21,7 @@
 /* class symbol on each portrait */
 #me .pic .emblem{position:absolute;left:-6px;top:-6px;width:19px;height:19px}#me .mate .pic .emblem{width:14px;height:14px;left:-5px;top:-5px}
 
-/* The Show-Off's switch: one button beside the pad, opening the five classes above it */
+/* The Quintessence's switch: one button beside the pad, opening the five classes above it */
 #pad #shiftB{left:-62px;top:126px;border:2px solid #ffc21f;background:radial-gradient(#5a3a10,#1a1030);box-shadow:0 0 12px #ffc21f88;pointer-events:auto}
 #pad #shiftB .emblem{width:24px;height:24px}
 #pad #forms{position:absolute;right:218px;bottom:66px;display:flex;gap:6px;padding:6px;border-radius:14px;background:#150f2ee6;border:1px solid #ffc21f88;pointer-events:auto;animation:popin .18s ease-out}

@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.23.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.23.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -140,7 +140,7 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Overachiever (all four stars on every stage, Normal and Heroic):** wins two things.
 - **Know-It-Owl** (pet 5): within 9 of an unsolved stage puzzle, after 1.4 s, it fills in the answer and the puzzle pays as if solved by hand. Not in the tutorial. It has the same speech, trail, dance, nap, fuss and naming as the other pets.
-- **The Show-Off** (class `showoff`): always plays as one of the five classes (`p.c`), with `p.ms=1`. A Shift button opens the five; R cycles; 1.5 s between shifts. Weapon, attack and abilities follow the form; all abilities are unlocked; each form keeps its own cooldowns, which run while it waits; health keeps its proportion; ×1.25 health and damage. Look: the Knight model darkened, helmet hidden, gold crown, horns, war pauldrons, red cloak and five class-coloured shards at its back, the current form's larger (`regalia.js`). It does not count towards Master of Arms. Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
+- **The Quintessence** (class `showoff`): always plays as one of the five classes (`p.c`), with `p.ms=1`. A Shift button opens the five; R cycles; 1.5 s between shifts. Weapon, attack and abilities follow the form; all abilities are unlocked; each form keeps its own cooldowns, which run while it waits; health keeps its proportion; ×1.25 health and damage. Look: the Knight model darkened, helmet hidden, gold crown, horns, war pauldrons, red cloak and five class-coloured shards at its back, the current form's larger (`regalia.js`). It does not count towards Master of Arms. Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
 
 **Pet skills (never affect fighting):** only the Ember Sprite fetches. The Drake leads to an unbroken chest within 18 units; the Crow flies to an unread lost page within 25 and caws within 12; the Cub, after 2.5 s of standing with no foe near, leads to the next objective, campfire or guide.
 
@@ -355,7 +355,7 @@ const CL={
  rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]},
  reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]},
  // The master class. It only ever fights as one of the other five; these numbers are what the class picker shows
- showoff:{n:'Show-Off',secret:true,master:true,d:'Master of all five, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
+ showoff:{n:'Quintessence',secret:true,master:true,d:'Master of all five, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
 {hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];

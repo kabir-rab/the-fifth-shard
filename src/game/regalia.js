@@ -1,4 +1,4 @@
-// The Show-Off's armour: black plate, gold crown, horns and war pauldrons, and five shards at its back.
+// The Quintessence's armour: black plate, gold crown, horns and war pauldrons, and five shards at its back.
 // Plain data in the model's own units (arms out, feet on the floor), so it can be drawn and checked anywhere.
 // [bone, shape, colour, position, size, turn, glow 0..1]
 const GOLD=0xffc21f,DEEP=0xb8790a,PALE=0xffe9a0,BLACK=0x1d1430,RED=0xc4122f;
