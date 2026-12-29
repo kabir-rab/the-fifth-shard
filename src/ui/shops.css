@@ -6,19 +6,21 @@
 #shop.smith{background:repeating-linear-gradient(90deg,#2a2018f5 0 22px,#251c15f5 22px 44px);border:4px solid #8a5a30;border-radius:3px;box-shadow:0 0 0 2px #1a120c,0 0 24px #ff8a3d55}
 #shop.smith h2{color:#ffb270;text-transform:uppercase;letter-spacing:.2em;border-bottom:2px solid #8a5a30}
 #shop.smith button{border-radius:2px;border-color:#c08a55;background:#47331f}
-#shop.rune{width:min(470px,86vw);background:radial-gradient(circle at 50% 0,#3a1f6af7,#120a26f7 70%);border:1px solid #b06cff;border-radius:18px;box-shadow:0 0 28px #b06cff77,inset 0 0 40px #b06cff22}
-#shop.rune h2{color:#d9b8ff;text-shadow:0 0 10px #b06cff}
+#shop.rune{width:min(520px,92vw);max-height:calc(100% - 8px);padding:6px 10px 8px;gap:4px;background:radial-gradient(circle at 50% 0,#3a1f6af7,#120a26f7 70%);border:1px solid #b06cff;border-radius:18px;box-shadow:0 0 28px #b06cff77,inset 0 0 40px #b06cff22}
+#shop.rune h2{color:#d9b8ff;text-shadow:0 0 10px #b06cff;margin:0;font-size:15px}
+.rune header{display:flex;align-items:center;justify-content:space-between}
+#shop.rune #shut{margin:0;width:32px;height:28px;padding:0;border-radius:8px}
 .rune .mats,.rune .costs{display:flex;flex-wrap:wrap;gap:4px}
 .rune .mats{justify-content:center}
-.mchip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:10px;background:#0006;font-size:10px}
+.mchip{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;white-space:nowrap;border-radius:10px;background:#0006;font-size:10px}
 #shop .mchip i{width:8px;height:8px;transform:rotate(45deg);background:var(--c);box-shadow:0 0 5px var(--c)}
 #shop .mchip span{flex:none}
 .mchip.short b{color:#ff7a7a}
 .rune nav,.rune .seg{display:flex;gap:5px}
-#shop.rune nav button,#shop.rune .seg button{flex:1;margin:0;padding:6px 2px;font-size:11px;background:#24164a;opacity:.7}
+#shop.rune nav button,#shop.rune .seg button{flex:1;margin:0;padding:4px 2px;font-size:11px;background:#24164a;opacity:.7}
 #shop.rune nav button.on,#shop.rune .seg button.on{opacity:1;border-color:#d9b8ff;box-shadow:0 0 8px #b06cff}
 .rune .fbody{display:flex;flex-direction:column;gap:5px}
-.frow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #6a4aa8;border-radius:10px;background:#1a1036}
+.frow{display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid #6a4aa8;border-radius:10px;background:#1a1036}
 .frow>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .frow b{font-size:12px}.frow small{font-size:10px;color:#cbb8ff}.frow em{font-style:normal}.frow em.up{color:#6dff9a}.frow em.down{color:#ff8a8a}
 #shop.rune .frow button{margin:0;padding:8px 10px;font-size:11px;flex:none}
@@ -26,4 +28,5 @@
 .rune .designs{display:flex;gap:6px}
 #shop.rune .designs button{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;padding:2px;background:#1a1036}
 #shop.rune .designs button.on{border-color:var(--c);box-shadow:0 0 10px var(--c)}
-.rune .designs img{width:46px;height:46px}
+.rune .designs img{width:34px;height:34px}
+#shop.rune .designs button{flex-direction:row;justify-content:center;gap:4px}

@@ -227,7 +227,7 @@ function drawForge(){
   $('#shut').onclick=closeShop;
 }
 function openShop(s){shopOpen=s;if(G?.tut!=null)G.t.shop=true;const e=$('#shop');e.classList.remove('hide');e.className='box '+LOOK[s.n][0];
- if(s.forge){forgeKey='';e.innerHTML='';drawForge();return}
+ if(s.forge){preview3d();forgeKey='';e.innerHTML='';drawForge();return}
  e.innerHTML=`<h2>${s.n}</h2><p class="greet">${LOOK[s.n][1]}</p><div id="gold"></div>${s.items.map(i=>`<button data-buy="${i}">${icon(ITEMS[i][1])}<span>${ITEMS[i][0]}</span><b></b></button>`).join('')}<button id="shut">Close</button>`;
  e.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>input.q.push(10+ +b.dataset.buy));$('#shut').onclick=closeShop;hud()}
 function closeShop(){shopOpen=null;$('#shop').classList.add('hide')}
@@ -382,7 +382,7 @@ const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,go:mp?'Join lobby':'Start'}));
+ ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start'}));
  $('#ui').classList.add('pick');
  const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});

@@ -24,8 +24,8 @@ export function forgeHtml({p,tab,r,v,names,thumb}){
     <div class="frow"><div><b style="color:${hex(r)}">Forged ${names[v]}</b><small>${stat('w',val)} · <em class="${diff>0?'up':'down'}">${diff>0?'▲ better than':diff<0?'▼ weaker than':'the same as'} worn</em></small><div class="costs">${costs(p,c)}</div></div><button data-forge class="primary" ${can(p,c)?'':'disabled'}>Forge</button></div>`;
   }
   if(tab=='refine')body=[0,1,2].map(t=>`<div class="frow" data-id="r${t}"><div><b>${REFINE} ${MATS['d'+t][0]} → 1 ${MATS['d'+(t+1)][0]}</b><div class="costs">${chip(p,'d'+t,REFINE)}${chip(p,'d'+(t+1),0)}</div></div><button data-refine="${t}" class="primary" ${mat(p,'d'+t)>=REFINE?'':'disabled'}>Refine</button></div>`).join('');
-  return `<h2>Rune Forge</h2><p class="greet">“Bring me dust, and I will bring you something sharp.”</p>
+  return `<header><h2>Rune Forge</h2><button id="shut" aria-label="Close">✕</button></header>
   <div class="mats">${Object.entries(MATS).map(([id,[n,c]])=>`<span class="mchip" style="--c:${c}" title="${n}"><i></i><b>${mat(p,id)}</b></span>`).join('')}<span class="mchip" style="--c:#ffd040" title="Gold"><i></i><b>${p.gold}</b></span></div>
   <nav>${FORGE_TABS.map(([k,n])=>`<button data-ftab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav>
-  <div class="fbody" data-anim="${tab}">${body}</div><button id="shut">Close</button>`;
+  <div class="fbody" data-anim="${tab}">${body}</div>`;
 }
