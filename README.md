@@ -58,8 +58,10 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 ## Story bosses
 
-- The bosses of stages 2 to 5 have more health, hit harder and use abilities more often. Those of stages 2 to 4 learn extra moves and call for help at half health.
-- The Ashen King speaks with Elder Mira before the fight (tap to continue, or **Skip**). He starts with one shard's powers and wakes another at 75%, 50% and 25% health.
+- Each of the five chapters ends with a boss who has words with your guide before you can fight (tap to continue, or **Skip**).
+- Bosses grow tougher through the story, learn extra moves and call for help at half health.
+- At the Gate of Embers you face three earlier bosses one after another.
+- The Ashen King starts with one shard's powers and wakes another at 75%, 50% and 25% health.
 
 ## Tutorial
 
@@ -67,7 +69,11 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 ## Story
 
-- Five stages. Walk the winding road, finish a chain of three quests, beat the boss, then talk to your guide.
+- Twenty stages in five chapters. Walk the winding road, finish a chain of three quests, beat what waits at the end, then talk to your guide.
+- The **story map** shows every chapter and your stars. Replay any stage you have reached.
+- Quests include breaking graves, cages and banners, outrunning fire and snow, lighting braziers in order and surviving the bell tower.
+- Progress from version 3 is kept: you carry on at the start of the matching chapter.
+- Level designers: the stages are data in `src/story/`. See the README there to add more.
 - A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.
 - Finish the story to open Heroic mode. A new story then asks **Normal or Heroic**. Heroic mobs are tougher and hit harder, and bosses cast faster and drain your life.
 - Beating a boss plays **Stage Clear** with your stars.
@@ -89,7 +95,7 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 - You start with only the basic attack and a potion.
 - Quests and bosses unlock your three abilities, Life Leech, a fourth ability, Swiftness, a stronger first ability, Second Wind and Mastery.
-- The fourth ability arrives after the first objective of stage 3.
+- Abilities arrive after stages 1, 3 and 6, the fourth after stage 12, and upgrades after stages 8, 14, 16, 18 and 19.
 
 ## Survival
 

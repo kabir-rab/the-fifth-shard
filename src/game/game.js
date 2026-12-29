@@ -374,7 +374,7 @@ function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power))
 function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=MOB[k].hp>=140?.85:1.35;return e} // brutes already hit hard
 function startStep(){
   const[type,n]=quest(),s=G.step,at=G.L.pts[[2,4,6][s]];G.got=0;G.k0=G.kills;G.hold=0;
-  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.tolls=0;G.bellT=2;G.seq=null;G.drops=G.drops.filter(d=>d.slot!='q');
+  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.queue=[];G.tolls=0;G.bellT=2;G.seq=null;G.drops=G.drops.filter(d=>d.slot!='q');
   if(type=='kill')camp(at,n+2);
   if(type=='hunt')G.target=elite(at,G.lv.elite);
   if(type=='relic')for(const r of G.L.relics[s].slice(0,n))drop(r.x,r.z,3,'q');
@@ -411,8 +411,11 @@ function finale(){
   const l=G.lv,f=l.finale,at=G.L.end;
   if(f?.type=='elite')f.elites.forEach(([name,k],i)=>{const e=elite({x:at.x+(i-(f.elites.length-1)/2)*6,z:at.z},name,k);e.fin=true;e.hp=e.mhp*=2.8/Math.sqrt(f.elites.length)*(MOB[k].hp>=140?.65:1);e.dmg*=f.elites.length>1?.9:1});
   else if(f?.type=='smash'){thing(f.kind,at.x,at.z,{fin:1,need:Math.round(SMASH[f.kind]*(2.5+Math.max(0,l.power)*.5)),name:f.name.replace(/^the /,'')});camp({x:at.x,z:at.z+5},5)}
+  else if(Array.isArray(l.boss)){G.queue=l.boss.slice();nextGuardian()}
   else spawn(2,1+l.power*.4,l.boss);
 }
+// Several bosses one after another, each a lighter echo of the first meeting
+function nextGuardian(){const e=spawn(2,1+G.lv.power*.4,G.queue.shift());e.hp=e.mhp*=.5;e.dmg*=.8}
 // The stage is won when nothing that guards the end is left
 const finaleLeft=()=>G.en.some(e=>e.boss||e.fin)||G.things.some(o=>o.fin);
 // The tutorial is a short road of its own, played before stage 1
@@ -444,7 +447,7 @@ function enterStage(load){
   stopCutscene();G.cine=null;clearBubbles();
   if(G.tut!=null)return enterTutorial();
   const s=G.lv=LEVELS[G.stage],L=showStage(s),p=G.p.me;G.L=L;G.reach=Math.max(load?.reach|0,load?G.stage:G.reach|0);
-  Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
+  Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,queue:[],hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load)Object.assign(p,load.p,{in:p.in});
   p.u=p.u??0;Object.assign(p,{sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
@@ -479,6 +482,7 @@ function storyTick(dt,alive){
       if(p.z>o.z-1){damage(p,p.mhp*.12*dt);if(o.skin=='snow')p.slow=.3}
       if((o.t-=dt)<0){o.t=2.2;hazard(p.x+rnd(8)-4,p.z-2-rnd(5),2.2,1.2,10*(1+G.lv.power*.3))}
       if(goal&&near(p,goal,3.5))G.fled=true}
+    if(o.type=='banner')for(const e of G.en)if(!e.boss&&e.hp>0&&dist(e,o)<9)e.hp=Math.min(e.mhp,e.hp+e.mhp*.06*dt);
     if(o.type=='ambush'&&near(p,o,6)){G.things.splice(G.things.indexOf(o),1);camp({x:p.x,z:p.z},5);G.en.slice(-5).forEach(e=>e.idle=false);say('Ambush!',null,3)}
     if(o.type=='beacon'&&o.ord!=null){
       // Show the order: each brazier flashes blue in turn. Again after a mistake or a long wait.
@@ -501,6 +505,8 @@ function storyTick(dt,alive){
     const[type,n]=quest();if(type=='hunt'&&G.target&&G.target.hp<=0)G.hunted=true;
     if(type=='escort'){const o=G.things.find(o=>o.type=='escort'&&o.arrived);if(o&&!o.thanked){o.thanked=true;delivered(o)}}
     else if(have()>=n)finishStep();
+  }else if(G.phase=='boss'&&!finaleLeft()&&G.queue?.length){
+    G.haz=[];for(const q of Object.values(G.p)){q.hp=Math.min(q.mhp,q.hp+q.mhp*.5);q.pot++}say('Catch your breath. The next guardian comes',null,1);nextGuardian();
   }else if(G.phase=='boss'&&!finaleLeft()){
     G.phase='done';G.haz=[];G.pend=[];G.en=[];
     const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=starData(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
