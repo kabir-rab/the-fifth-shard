@@ -2,16 +2,33 @@
 // Until the files load, or if anything fails, the game keeps its code-built monsters.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {MOB,CL,RAR} from './data.js';
+import {MOB,CL,RAR,WEAR} from './data.js';
 import {AN,anim,glow,label,part,shadow,BOX,hooks} from './render.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
 
+const GEAR_PART=/Cape|Helmet|Hat/,dyes={};
+// Flat, lit colour for upgraded gear. Legendary shines brightest
+function dye(tier,skinning,map){
+  const key=tier+','+!!skinning+','+(map?map.uuid:'');
+  return dyes[key]||(dyes[key]=new THREE.MeshLambertMaterial({color:map?0xffffff:WEAR[tier],map:map||null,emissive:new THREE.Color(WEAR[tier]).multiplyScalar(map?(tier>3?.6:.45):(tier>3?.4:.2)),skinning:!!skinning}));
+}
+// Ranger and Rogue start bare-headed, so their armour upgrades add a cap
+function makeCap(kind){
+  const cap=new THREE.Group(),add=(geo,x,y,z,sy=1,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,dye(1));o.position.set(x,y,z);o.scale.y=sy;o.rotation.set(rx,0,rz);cap.add(o);return o};
+  add(new THREE.SphereGeometry(.69,14,8,0,6.29,0,1.58),0,.66,0,.8);
+  add(new THREE.CylinderGeometry(.72,.72,.11,14,1,true),0,.68,0);
+  if(kind=='ranger'){add(new THREE.ConeGeometry(.1,.7,6),.5,1.14,-.12,1,-.5,-.45);add(new THREE.BoxGeometry(.5,.07,.3),0,.66,.66,1,.25)}
+  else{add(new THREE.ConeGeometry(.16,.55,6),.14,.5,-.72,1,-2.2,.3);add(new THREE.ConeGeometry(.13,.45,6),-.14,.48,-.7,1,-2.3,-.3)}
+  cap.visible=false;return cap;
+}
+
 // Join the body parts that share a texture, so each skeleton costs only a few draw calls
 function merge(scene){
   const groups=new Map();
-  scene.traverse(o=>{if(o.isSkinnedMesh){const k=o.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}});
+  scene.traverse(o=>{if(o.isSkinnedMesh){const k=o.material.uuid+(GEAR_PART.test(o.name)?'|'+o.name:''); // gear stays separate so it can be recoloured
+if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}});
   for(const list of groups.values()){
     if(list.length<2)continue;
     const geo=new THREE.BufferGeometry(),index=[];
@@ -68,11 +85,12 @@ export function modelJobs(get){
   for(const name of HERO_ITEMS)jobs.push(async()=>{heroItems[name]=(await get(`heroes/${name}.gltf`)).scene});
   return jobs;
 }
-function weaponModel(c,v=0,rarity=0){
+function weaponModel(c,v=0,tier=0){
   const [item,side]=ARMS[c][v],source=heroItems[item];
   if(!source)return null;
-  const g=new THREE.Group(),w=source.clone(true),colour=rarity&&RAR[rarity][1];
+  const g=new THREE.Group(),w=source.clone(true),rarity=Math.max(0,tier-1),colour=rarity&&RAR[rarity][1];
   paint(w,0xffffff);g.add(w);g.userData.side=side;
+  if(tier)w.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)}); // upgraded weapons take the tier colour
   if(rarity){
     glow(g,colour,0,c=='ranger'?0:.8,0,.6+rarity*.3);
     if(rarity>1)glow(g,colour,0,.35,0,.8);
@@ -87,6 +105,10 @@ function hero(kind){
   body.scale.setScalar(model.scale);group.add(body);paint(body,0xffffff);shadow(group,1.2);
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
+  // cape, helmet and hat change colour with better armour
+  const gear=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;gear.push(o)}if(o.name=='head')head.push(o)});
+  const cap=(kind=='ranger'||kind=='rogue')&&head[0]?makeCap(kind):null;if(cap)head[0].add(cap);
+  u.wear=tier=>{for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}};
   const mixer=new THREE.AnimationMixer(body),actions={};
   let current,lock=0,dead=false,last=performance.now(),px=null,pz=null,held=[],acd=0,cast=0,hp=null;
   function play(clip,once,speed=1){
@@ -111,12 +133,12 @@ function hero(kind){
   let driver=null;body.traverse(o=>{if(o.isSkinnedMesh&&!driver)driver=o});
   if(driver)driver.onBeforeRender=tick;
   if(ARMS[kind]){
-    u.setWeapon=(v=0,rarity=0)=>{
+    u.setWeapon=(v=0,tier=0)=>{
       held.forEach(w=>w.parent.remove(w));held=[];
-      const main=weaponModel(kind,v,rarity);
+      const main=weaponModel(kind,v,tier);
       if(main&&hands[main.userData.side]){hands[main.userData.side].add(main);held.push(main)}
-      const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,rarity):null;
-      if(off&&hands.l){paint(off,0xffffff);hands.l.add(off);held.push(off)}
+      const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,tier):null;
+      if(off&&hands.l){paint(off,0xffffff);if(tier&&kind=='knight')off.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});hands.l.add(off);held.push(off)}
     };
     u.setWeapon(0,0);
     // called each frame for players: attacks, spells, hits and falling
@@ -144,7 +166,7 @@ function hero(kind){
   return group;
 }
 hooks.hero=hero;
-hooks.weapon=(c,v,r)=>ARMS[c]?weaponModel(c,v,r):null;
+hooks.weapon=(c,v,r)=>ARMS[c]?weaponModel(c,v,r+1):null; // dropped loot shows the colour it will have when worn
 
 // Mob type: model, weapon, off-hand and tint
 const LOOK=[['Minion','Blade'],['Rogue','Blade'],['Warrior','Axe','Shield_Large_A'],['Mage','Staff'],['Rogue','Crossbow'],

@@ -12,7 +12,7 @@ import {cfg,applyGfx} from './render.js';
 import * as THREE from 'three';
 import Peer from 'peerjs';
 import QRCode from 'qrcode';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers} from './data.js';
 import {IC,icon,WIC} from './icons.js';
 import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap} from './render.js';
 // ---------- Simulation (solo and host) ----------
@@ -177,8 +177,8 @@ function closeChar(){charOpen=false;paused=false;$('#char').classList.add('hide'
 const thumbs={};
 function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
-function charInfo(p){const key=[p.c,p.wv|0,p.wr|0,p.ar|0,p.tr|0,p.lv].join();
- if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c);arm(h,[p.c,p.wv|0,p.wr|0]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
+function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv].join();
+ if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
  const st=stats(p),slot=(id,d,type,name,bonus,r)=>{$(id).innerHTML=`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`;$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  $('#cname').textContent=`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`);
@@ -186,7 +186,7 @@ function charInfo(p){const key=[p.c,p.wv|0,p.wr|0,p.ar|0,p.tr|0,p.lv].join();
  $('#stats').innerHTML=[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
 
 // ---------- Screens ----------
-let inLobby=false;const ui=h=>{inLobby=false;$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
+let inLobby=false,picking=null;const ui=h=>{inLobby=false;picking=null;$('#ui').classList.remove('pick');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
@@ -197,7 +197,7 @@ let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play off
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
 function menu(msg){reset();setMap();
  ['knight','ranger','mage','rogue'].forEach((k,i)=>sync('menu'+k,()=>hero(k),{x:i*2.4-3.6,z:0}));
- ui(`<div class="menu screen"><div id="corner"><button id="get" class="${canInstall()?'':'hide'}" aria-label="Download the app" title="Download the app">${icon('download')}</button><button id="menuSet" aria-label="Settings" title="Settings">${icon('gear')}</button></div><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">${icon('quest')}<span>Story</span></button><button id="solo">${icon('hero')}<span>Survival, solo</span></button><button id="multi">${icon('friends')}<span>Survival with friends</span></button><button id="how">${icon('help')}<span>How to play</span></button><small id="off">${offlineText()}</small><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
+ ui(`<div class="menu screen"><div id="corner"><button id="get" class="${canInstall()?'':'hide'}" aria-label="Download the app" title="Download the app">${icon('download')}</button><button id="menuSet" aria-label="Settings" title="Settings">${icon('gear')}</button></div><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">${icon('quest')}<span>Story</span></button><button id="solo">${icon('hero')}<span>Solo survival</span></button><button id="multi">${icon('friends')}<span>Multiplayer survival</span></button><button id="how">${icon('help')}<span>How to play</span></button><small id="off">${offlineText()}</small><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=load('story');if(!s)return nameStep('story');dialog('Story','Auto-saved at stage '+(s.stage+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},s.stage);enterStage(s)}],['New game',()=>{pendingHard=false;nameStep('story')}],...(load('beaten')?[['New Heroic game',()=>{pendingHard=true;nameStep('story')}]]:[])])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -209,9 +209,11 @@ function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  ui(`${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">Choose hero</button></div>`);
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
-function heroStep(mode,err){const mp=mode=='host'||mode=='join';let sel=me.c;
- ui(`${mp?steps(2):''}<h2>Pick your hero</h2><div class="row">${Object.entries(CL).map(([k,c])=>{const t=taken().some(p=>p.c==k);return`<button class="card ${sel==k?'sel':''}" data-k="${k}" ${t?'disabled':''}><b>${c.n}</b>${t?'Taken':c.d}<br><br>${c.sk.map(s=>s[0]).join(', ')}</button>`}).join('')}</div><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">${mp?'Join lobby':'Start'}</button></div>`);
- document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b))});
+function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);let sel=me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
+ ui(`<div id="who"></div>${mp?steps(2):''}<h2>Pick your hero</h2><div class="row">${Object.entries(CL).map(([k,c])=>`<button class="card ${sel==k?'sel':''}" data-k="${k}" ${free(k)?'':'disabled'}><b>${c.n}</b>${free(k)?c.d:'Taken'}<br><small>${c.sk.map(s=>s[0]).join(', ')}</small></button>`).join('')}</div><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">${mp?'Join lobby':'Start'}</button></div>`);
+ $('#ui').classList.add('pick');
+ const show=()=>{picking=sel;$('#who').innerHTML=sel?`<b>${CL[sel].n}</b><small>${CL[sel].d}</small>`:''};show();
+ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>nameStep(mode));
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui('<h2>Joining…</h2><button id="back">Cancel</button>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
@@ -421,14 +423,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const key=(p.wv|0)+','+(p.wr|0);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,p.wr|0])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':''),()=>thingMesh(o),o);
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
  else if(inLobby){const L=Object.entries(lobby).filter(x=>x[1].c);L.forEach(([id,p],i)=>{const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);label(h,p.name,2.6);return h},{x:(i-(L.length-1)/2)*2.4,z:0});m.rotation.y=Math.sin(t+i)*.25})}
- if(V||inLobby){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
+ if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});m.rotation.y=Math.sin(t*.9)*.5}
+ if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
@@ -437,7 +440,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
  drawTut();
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
- if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
+ const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
+ if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
+ else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  R.render(S,cam);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
 menu();requestAnimationFrame(loop);
 const code=new URLSearchParams(location.search).get('join');if(code){join(code);history.replaceState(0,'',location.pathname)}

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
 // ---------- 3D ----------
 const cfg={q:'auto',nums:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:(navigator.deviceMemory||4)>2,powerPreference:'high-performance'});
@@ -47,7 +47,7 @@ function weapon(c,v=0,r=0){const m=hooks.weapon?.(c,v,r);if(m)return m;const g=n
  return g}
 function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.add(bake(key,list));p.add(g);return g}
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
-function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(...k);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
+function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1));w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
  if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
 function hero(k){const h=hooks.hero?.(k);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
@@ -123,9 +123,10 @@ function effect(e){const{x,z,k}=e;
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
  if(k=='num')numText(x,z,e.v,e.cr?'#ffd040':'#fff',(e.cr?.8:.45)+Math.min(.5,e.v/300))}
 // Gear and level show on the hero
-function dress(m,p){const key=[p.ar|0,p.tr|0,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
- if(p.ar)for(const s of[-1,1]){part(d,OCT,RAR[p.ar][1],.42*s,1.34,0,.35,.45,.35,1);glow(d,RAR[p.ar][1],.42*s,1.34,0,.5+p.ar*.2)}
- if(p.tr){const o=m.userData.orb=new THREE.Group();part(o,OCT,RAR[p.tr][1],1,1.7,0,.25,.35,.25,1);glow(o,RAR[p.tr][1],1,1.7,0,.7);d.add(o)}
+function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
+ if(m.userData.wear){m.userData.wear(g.a);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2)}
+ else if(g.a)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
+ if(g.t){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
  if(p.lv>2){const c=p.lv>9?0xff9a2e:p.lv>5?0xb45cff:0x4a9dff,o=new THREE.Mesh(RING,addm(c));o.rotation.x=-Math.PI/2;o.position.y=.08;o.scale.setScalar(.9);d.add(o)}
  m.scale.setScalar(1+Math.min(.2,(p.lv-1)*.015))}
 function attackPose(m,p){const u=m.userData,c=CL[p.c],s=clamp(p.acd/c.rate,0,1),q=1-s;u.arm.rotation.y=u.arm.rotation.z=0;u.arm.position.z=u.off.position.z=0;

@@ -2,12 +2,12 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.4.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.5.0**
 
 ## Start playing
 
 1. Open the game link and turn your phone sideways.
-2. Pick **Story**, **Survival, solo** or **Survival with friends**. To join a friend, scan their lobby QR code.
+2. Pick **Story**, **Solo survival** or **Multiplayer survival**. To join a friend, scan their lobby QR code.
 3. New to it? Choose **Play tutorial**, or open **How to play** on the menu.
 
 ## Install the app
@@ -48,7 +48,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 
 ## Main menu
 
-- Story, Survival solo, Survival with friends and How to play are the menu items.
+- Story, Solo survival, Multiplayer survival and How to play are the menu items.
 - The cog in the top corner opens Settings. In game, the cog also leads to this help.
 - A download icon appears beside the cog when the game can be installed.
 
@@ -103,6 +103,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 
 - Loot is Common, Rare, Epic or Legendary. Bosses drop Epic or Legendary.
 - Better gear equips itself. Weaker gear is sold for gold.
+- Upgrades show on your hero: armour recolours your cape and helmet or hat (Ranger and Rogue gain a cap), weapons take the same colour, and a charm orbits you. Teal is common, blue rare, purple epic, orange legendary.
 - Vendors sell potions, healing and upgrades. Each gear upgrade costs more than the last.
 
 ## Saving and offline

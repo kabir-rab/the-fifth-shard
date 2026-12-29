@@ -1,4 +1,4 @@
-const VER='v3.4.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v3.5.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -35,4 +35,9 @@ const unlocked=(p,i)=>p.u==null?i<3||!!p.x4:p.u>=[1,2,3,5][i];
 const reward=(c,n)=>[CL[c].sk[0][0],CL[c].sk[1][0],CL[c].sk[2][0],'Life Leech',EXTRA[c][0],'Swiftness','Empowered '+CL[c].sk[0][0],'Second Wind','Mastery'][n-1];
 const REWARD_TEXT=['New ability','New ability','New ability','Heal for 4% of the damage you deal','A new fourth ability','Move 15% faster','50% stronger with a shorter cooldown','Once per stage, get back up after falling','All cooldowns 20% shorter'];
 
-export {EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS};
+// Worn gear colour by tier: 0 is the starting look, then common, rare, epic, legendary
+const WEAR=[0,0x2fd1a5,0x3f8cff,0xb45cff,0xff9a2e];
+// A dropped item or a shop upgrade both change the look
+const gearTiers=p=>{const t=(slot,r,bought)=>p.g?.[slot]>0?Math.min(4,Math.max((r|0)+1,1+(bought|0))):0;return{w:t('w',p.wr,p.b?.[1]),a:t('a',p.ar,p.b?.[2]),t:t('t',p.tr,p.b?.[3])}};
+
+export {WEAR,gearTiers,EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS};
