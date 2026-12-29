@@ -1,4 +1,4 @@
-const VER='v4.3.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v4.4.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
