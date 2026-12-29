@@ -46,6 +46,7 @@ function terrain(level,L){
 }
 // Road colour, fallback shapes, ground and the scenery beside the road
 export const THEMES={
+  village:{shape:0,road:0x8a7458,ground:'forest',near:['crates_stacked','barrel_large','Tree_1_A_Color1','Bush_1_A_Color1','torch_lit','Rock_1_A_Color1'],far:['building_home_A_blue','building_home_B_blue','building_destroyed','tent','Tree_3_A_Color1']},
   crypt:{shape:0,road:0x8a7fa8,ground:'crypt',near:['pillar','pillar','barrel_large','crates_stacked','rubble_half','torch_lit'],far:['wall_broken','rubble_large','pillar_decorated']},
   forest:{shape:1,road:0x9a7a52,ground:'forest',near:['Tree_1_A_Color1','Tree_2_B_Color1','Tree_3_A_Color1','Tree_4_A_Color1','Bush_1_A_Color1','Rock_1_A_Color1'],far:['Tree_1_A_Color1','Tree_3_A_Color1','hill_single_A']},
   frost:{shape:2,road:0xc8d8ea,ground:'crypt',near:['Tree_Bare_1_A_Color1','Rock_3_A_Color1','rock_single_A','Tree_4_A_Color1'],far:['mountain_A','mountain_B','hill_single_B']},

@@ -1,7 +1,7 @@
 // Run before every build: a stage that is broken or half written stops the release.
 import {CHAPTERS,LEVELS} from '../src/story/index.js';
 import {BK,MOB} from '../src/game/data.js';
-import {GOALS,FINALES} from '../src/story/rules.js';
+import {GOALS,FINALES,SMASH,THEMES} from '../src/story/rules.js';
 
 const bad=[],ids=new Set(),text=v=>typeof v=='string'&&v.trim().length>0;
 const need=(ok,id,what)=>{if(!ok)bad.push(`${id}: ${what}`)};
@@ -13,16 +13,17 @@ for(const l of LEVELS){
   need(Number.isFinite(l.power)&&l.power>-1,id,'needs a difficulty (power) above -1');
   need(Array.isArray(l.road)&&l.road.length==9,id,'road needs exactly 9 points');
   need(l.road?.every((p,i,a)=>i<2||p[1]<a[i-1][1]),id,'road must keep heading forward (each z lower than the last)');
-  need(['crypt','forest','frost','water','ash'].includes(l.theme),id,'unknown theme');
+  need(THEMES.includes(l.theme),id,'unknown theme');
   need(text(l.guide?.name)&&['knight','ranger','mage','rogue','barbarian','hooded'].includes(l.guide?.model),id,'guide needs a name and a known model');
   need(l.hi?.length==2&&l.hi.every(text),id,'needs two greeting lines (hi)');
   need(l.goals?.length==3,id,'needs exactly three goals');
-  for(const[type,n,line]of l.goals||[]){const g=GOALS[type];need(!!g,id,'unknown goal type '+type);
+  for(const[type,n,line,skin]of l.goals||[]){const g=GOALS[type];if(type=='smash')need(!!SMASH[skin],id,'smash needs one of '+Object.keys(SMASH));need(!!g,id,'unknown goal type '+type);
     need(n>=1&&n<=(g?.max??99)&&text(line),id,`goal "${type}" needs 1 to ${g?.max??99} and a description`)}
   need(l.mobs?.length&&l.mobs.every(k=>MOB[k]),id,'mobs must list known mob numbers');
   if(l.goals?.some(g=>g[0]=='hunt'))need(text(l.elite),id,'a hunt goal needs an elite name');
   const bosses=[].concat(l.boss||[]);
   need(bosses.length||FINALES[l.finale?.type],id,'needs a boss, or a finale of a known type');
+  if(l.finale?.type=='elite')need(l.finale.elites?.length&&l.finale.elites.every(([n,k])=>text(n)&&MOB[k]),id,'elite finale needs named elites with known mob numbers');
   need(bosses.every(b=>BK[b]),id,'unknown boss '+bosses.join(', '));
   need(text(l.hint)&&text(l.lore),id,'needs a hint and a lost page (lore)');
   need(l.choice?.length==3&&l.choice.every(text),id,'choice needs a question, a safe and a risky option');

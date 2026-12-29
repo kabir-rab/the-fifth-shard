@@ -9,6 +9,8 @@ export const CHAPTERS=[c1,c2,c3,c4,c5];
 export const LEVELS=CHAPTERS.flatMap((c,i)=>c.levels.map(l=>({...l,chapter:i})));
 // What waits at the end of a stage, for objectives and the quest log
 export const foe=l=>l.finale?.name||(Array.isArray(l.boss)?'the '+l.boss.length+' shard guardians':l.boss);
+// Heroes should not outgrow the road: the more stages there are, the less XP each foe is worth
+export const STORY_XP=Math.min(1,Math.max(.4,9/LEVELS.length));
 export const levelIndex=id=>Math.max(0,LEVELS.findIndex(l=>l.id==id));
 
 // The five stages of version 3, which saved progress and stars by number
@@ -16,7 +18,8 @@ const LEGACY=['crypt','moss','frost','archive','throne'];
 
 // A version 3 save moves to the chapter that holds its old stage, keeping the hero
 export function migrate(s){
-  if(!s||s.level!=null)return s;
+  if(!s)return s;
+  if(s.level!=null)return{...s,reach:Math.max(s.reach|0,levelIndex(s.level))};
   const chapter=LEGACY[s.stage]?CHAPTERS.find(c=>c.levels.some(l=>l.id==LEGACY[s.stage])):CHAPTERS[0];
   const level=chapter.levels[0].id,same=level==LEGACY[s.stage],{stage,...rest}=s;
   const flags={...s.flags};const p=s.p&&s.p.u==null?{...s.p,u:s.stage*2}:s.p;if(flags.kingSpoke){flags.spoke=1;delete flags.kingSpoke}
