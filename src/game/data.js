@@ -12,12 +12,6 @@ const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
 const RAR=[['Common',0xbfc3cc],['Rare',0x4a9dff],['Epic',0xb45cff],['Legendary',0xff9a2e]];
 const GEAR={w:['Blade','Fang','Stave','Cleaver'],a:['Plate','Cloak','Ward','Mantle'],t:['Charm','Sigil','Ring','Eye']};
-const ST=[
- {n:'The Sunken Crypt',f:0x3b3352,g:'Elder Mira',hi:['The Ember that warms our valley was broken into five shards.','Something below the crypt holds the first. Thin out the dead and it will show itself.'],q:['kill',10,'Defeat the restless dead'],boss:'Gravemaw'},
- {n:'Mosswood Ruins',f:0x2f4a38,g:'Scout Perrin',hi:['My signal lanterns are scattered all over these ruins.','Bring back all four and I can light the path to the beast.'],q:['relic',4,'Recover the lanterns'],boss:'Mother Cinder'},
- {n:'Frostgate Pass',f:0x40566e,g:'Smith Brannoc',hi:['The pass crawls with raiders.','Break their line and their warlord comes out to meet you.'],q:['kill',16,'Break the raider line'],boss:'Sable Arrow'},
- {n:'The Drowned Archive',f:0x1f4a55,g:'Scholar Ilse',hi:['I was wrong to send my students here. Their journals are still inside.','Find five pages. They name the thing that guards the shard.'],q:['relic',5,'Find the lost pages'],boss:'Nyx the Unseen'},
- {n:'Throne of Ash',f:0x553028,g:'Elder Mira',hi:['This is the last shard. The Ashen King will not give it up.','Cut through his guard. I will hold the gate.'],q:['kill',22,'Defeat the royal guard'],boss:'The Ashen King'}];
 
 const BK={'Gravemaw':{c:['knight'],more:['Shockwave','Raise Guard'],ab:['Cleave','Bulwark','Quake'],col:0x6f8f5a},
 'Mother Cinder':{c:['mage'],more:['Cross Slam','Shockwave'],ab:['Meteor','Cinder Brood','Frost Ring','Mend'],col:0xc4532a},
@@ -40,4 +34,4 @@ const WEAR=[0,0x2fd1a5,0x3f8cff,0xb45cff,0xff9a2e];
 // A dropped item or a shop upgrade both change the look
 const gearTiers=p=>{const t=(slot,r,bought)=>p.g?.[slot]>0?Math.min(4,Math.max((r|0)+1,1+(bought|0))):0;return{w:t('w',p.wr,p.b?.[1]),a:t('a',p.ar,p.b?.[2]),t:t('t',p.tr,p.b?.[3])}};
 
-export {WEAR,gearTiers,EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS};
+export {WEAR,gearTiers,EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS};

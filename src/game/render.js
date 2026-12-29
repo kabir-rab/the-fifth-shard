@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
 // ---------- 3D ----------
 const cfg={q:'auto',nums:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:(navigator.deviceMemory||4)>2,powerPreference:'high-performance'});

@@ -2,18 +2,7 @@ import {decor,hasScenery} from './scenery.js';
 // Story campaign data and the props used by its quests
 import * as THREE from 'three';
 import {BOX,SPH,CYL,CONE,OCT,bake,glow,part,label,hero} from './render.js';
-// Three quests per stage: [type, amount, text]
-export const CHAIN=[
-  [['kill',8,'Put the restless dead to rest'],['beacon',3,'Light the crypt braziers'],['hunt',1,'Hunt the Bone Warden']],
-  [['relic',3,'Recover the lanterns'],['escort',1,'Lead the lost scout to safety'],['defend',25,'Hold the old shrine']],
-  [['hunt',1,'Take the gate key from the Raider Captain'],['kill',12,'Break the raider line'],['beacon',3,'Light the signal fires']],
-  [['relic',3,'Find the drowned pages'],['defend',30,'Guard the reading stone'],['hunt',1,'Slay the Tide Keeper']],
-  [['escort',1,'Escort the Ember bearer'],['beacon',4,'Kindle the royal braziers'],['hunt',1,'Defeat the Ash Champion']]];
-export const ELITE=['Bone Warden','Thorn Alpha','Raider Captain','Tide Keeper','Ash Champion'];
 export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'Follow the white beams to the side clearings.',beacon:'Stand beside each brazier until it catches.',hunt:'The elite hits hard. Keep moving and use your potion.',defend:'Stay inside the glowing ring. The timer stops if you leave.',escort:'Stay close and they will follow you to the green light.'};
-export const LORE=['"The Ember was not stolen. It was given away, one shard at a time."','"Perrin\'s lanterns once guided the King home from war."','"Brannoc forged the King\'s crown, and has regretted it ever since."','"The fifth shard does not rest in a vault. It beats inside him."','"He was a good king, until he feared the dark more than he loved his people."'];
-// [question, safe option, risky option]
-export const CHOICE=[['A wounded villager calls out near a supply cart.','Help the villager','Loot the cart'],['A wolf is caught in a raider snare.','Free the wolf','Take the snare bait'],['A raider offers to surrender.','Let him go','Demand his hoard'],['A sealed archive chest hums with power.','Leave it sealed','Break the seal'],['A royal guard begs you to spare his post.','Spare him','Seize the armoury']];
 export function thingMesh(o){
   const g=new THREE.Group(),m=(key,list)=>g.add(bake(key,()=>list));
   if(o.type=='gate'){const l=[[BOX,0x5a3820,0,2.3,0,15,.35,.4],[BOX,0x5a3820,0,.8,0,15,.3,.4]];for(let x=-7;x<=7;x+=1)l.push([CYL,0x8d86a8,x,1.4,0,.3,2.8,.3],[CONE,0xc9a14a,x,3,0,.4,.5,.4]);m('gate',l)}

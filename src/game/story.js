@@ -2,22 +2,12 @@ import {decor,hasScenery} from './scenery.js';
 // Story stages: winding roads, scenery that blocks the way, and quest markers
 import * as THREE from 'three';
 import {S,BOX,SPH,CYL,CONE,OCT,DISC,bake,tex,floor,crypt,setMap} from './render.js';
-const R={ // waypoints from the start to the boss, always heading forward
-  paths:[
-    [[0,4],[0,-16],[15,-28],[16,-46],[-2,-56],[-17,-68],[-12,-88],[4,-98],[2,-124]],
-    [[0,4],[-14,-12],[-18,-32],[-2,-42],[16,-50],[20,-72],[2,-82],[-14,-96],[-6,-124]],
-    [[0,4],[12,-10],[-10,-28],[-14,-48],[10,-58],[14,-78],[-8,-88],[-10,-108],[8,-128]],
-    [[0,4],[-4,-20],[-24,-28],[-24,-52],[0,-56],[22,-64],[20,-90],[-2,-96],[0,-128]],
-    [[0,4],[18,-8],[18,-32],[-4,-36],[-20,-52],[-4,-70],[20,-78],[10,-102],[0,-132]],
-    [[0,4],[0,-7],[2,-16],[0,-25],[-4,-34],[-2,-43],[3,-52],[2,-61],[0,-71]]]}; // the last road is the tutorial
-export const HINT=['Dead things wait in the clearings along the road. Walk up to draw them out, and use abilities on groups.',
-  'Each lantern sits in a small clearing just off the road. Look for the white beams.',
-  'Raiders camp all along the pass. Fight one camp at a time so you are not surrounded.',
-  'The pages lie in side clearings beside the road. Follow the white beams of light.',
-  'The royal guard holds every bend. Drink a potion early and visit the Smithy.'];
+// The tutorial's own short road. Story roads come from the level data.
+const TUTORIAL={id:'tutorial',road:[[0,4],[0,-7],[2,-16],[0,-25],[-4,-34],[-2,-43],[3,-52],[2,-61],[0,-71]],theme:'forest',seed:5};
+export const tutorialLevel=TUTORIAL;
 const W=5.5;
-export function layout(i){
-  const pts=R.paths[i].map(([x,z])=>({x,z})),end=pts[pts.length-1],at=(n,dx,dz=0)=>({x:pts[n].x+dx,z:pts[n].z+dz});
+export function layout(level){
+  const pts=level.road.map(([x,z])=>({x,z})),end=pts[pts.length-1],at=(n,dx,dz=0)=>({x:pts[n].x+dx,z:pts[n].z+dz});
   const relics=[[at(1,8),at(2,-8),at(2,8)],[at(3,-8),at(4,8),at(4,-8,-4)],[at(5,8),at(6,-8),at(6,8,-3)]],pockets=[at(2,15,4),at(4,-15,3)],trail=[at(2,8,3),at(2,15,4),at(4,-8,2),at(4,-15,3)],
     circles=[{...pts[0],r:8},{...end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...relics.flat().map(p=>({...p,r:5})),...trail.map(p=>({...p,r:5.5}))];
   return{pts,circles,relics,pockets,end,start:at(0,0),giver:at(0,-3.5,-3),camps:pts.slice(1,-1),
@@ -32,19 +22,18 @@ function nearest(L,o){
   return{ex,best};
 }
 export function keepOnRoad(L,o){const n=nearest(L,o);if(n.ex>0){o.x=n.best.x;o.z=n.best.z}}
-const ROAD=[0x8a7fa8,0x9a7a52,0xc8d8ea,0x5f8f98,0x7a5a50];
-function terrain(road,L){
-  const i=road==5?1:road; // the tutorial looks like the forest
-  let seed=road*97+13;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647,list=[];
+function terrain(level,L){
+  const th=THEMES[level.theme],i=th.shape;
+  let seed=(level.seed??hash(level.id))*97+13;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647,list=[];
   for(let k=1;k<L.pts.length;k++){const a=L.pts[k-1],b=L.pts[k],dx=b.x-a.x,dz=b.z-a.z;
-    list.push([BOX,ROAD[i],(a.x+b.x)/2,.01+k*.001,(a.z+b.z)/2,Math.hypot(dx,dz),.02,6,0,Math.atan2(-dz,dx),0])}
-  for(const p of L.pts)list.push([DISC,ROAD[i],p.x,.04,p.z,6,6,1,-Math.PI/2]);
+    list.push([BOX,th.road,(a.x+b.x)/2,.01+k*.001,(a.z+b.z)/2,Math.hypot(dx,dz),.02,6,0,Math.atan2(-dz,dx),0])}
+  for(const p of L.pts)list.push([DISC,th.road,p.x,.04,p.z,6,6,1,-Math.PI/2]);
   // a small village beside the start of every road
   const hd=hasScenery(),items=[],homes=[['building_home_A_blue',-13,3],['building_well_blue',11,6],['tent',12,-2],['building_home_B_blue',-12,11]].map(([n,x,z])=>({n,x:L.start.x+x,z:L.start.z+z}));
   if(hd)for(const q of homes){const{ex}=nearest(L,q);if(ex>1)items.push({...q,h:HEIGHT(q.n),r:Math.min(3,ex-.6),a:q.x<0?1.2:-1.2})}
   for(let x=-40;x<=40;x+=3.1)for(let z=18;z>=-152;z-=3.1){
     const p={x:x+rand()*2-1,z:z+rand()*2-1},{ex}=nearest(L,p);if(ex<1||ex>9)continue;
-    if(hd){if(homes.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<4))continue;const set=ex>4&&rand()<.4?THEME[i].far:THEME[i].near,n=set[rand()*set.length|0];items.push({n,x:p.x,z:p.z,h:HEIGHT(n)*(.8+rand()*.45),r:ex-.6,a:rand()*6.28});continue}
+    if(hd){if(homes.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<4))continue;const set=ex>4&&rand()<.4?th.far:th.near,n=set[rand()*set.length|0];items.push({n,x:p.x,z:p.z,h:HEIGHT(n)*(.8+rand()*.45),r:ex-.6,a:rand()*6.28});continue}
     const h=1+rand()*1.2,r=rand();
     if(ex>4&&r<.22){list.push([SPH,[0x4a3f66,0x2f6b3a,0xe6eefa,0x2f5a66,0x2a1c20][i],p.x,0,p.z,5+h,h*2.6,5+h]);continue}
     if(i==0){if(r<.55)list.push([BOX,0x8d86a8,p.x,.6,p.z,.9,1.2,.3,0,r*3,0],[SPH,0x8d86a8,p.x,1.2,p.z,.9,.7,.3,0,r*3,0]);else list.push([CYL,0x5d5280,p.x,h*1.2,p.z,.9,h*2.4,.9],[CYL,0x8c7cb0,p.x,h*2.4,p.z,1.4,.3,1.4])}
@@ -52,24 +41,25 @@ function terrain(road,L){
     else if(i==3){if(r<.5)list.push([CYL,0x7aa6a8,p.x,h,p.z,.9,h*2,.9,rand()*.3-.15,0,rand()*.3-.15],[OCT,0x7aa6a8,p.x+1,.3,p.z,1,.7,1]);else list.push([DISC,0x1b7aa0,p.x,.06,p.z,3.4,3.4,1,-Math.PI/2],[CONE,0x3f8a5a,p.x,.8,p.z,.3,1.6,.3])}
     else list.push([CONE,r<.6?0x1c1416:0x4a2c24,p.x,h*1.2,p.z,1.8,h*2.8,1.8,0,r*6,r*.4-.2],[OCT,0xff6a1a,p.x+1.1,.15,p.z+.6,.5,.3,.5]);
   }
-  const ground=bake('stage'+road+(hd?'hd':''),()=>list),g=new THREE.Group();g.add(ground);if(hd)g.add(decor(items));
+  const ground=bake('stage'+level.id+(hd?'hd':''),()=>list),g=new THREE.Group();g.add(ground);if(hd)g.add(decor(items));
   return g;
 }
-// Scenery used beside each stage's road
-const THEME=[
-  {near:['pillar','pillar','barrel_large','crates_stacked','rubble_half','torch_lit'],far:['wall_broken','rubble_large','pillar_decorated']},
-  {near:['Tree_1_A_Color1','Tree_2_B_Color1','Tree_3_A_Color1','Tree_4_A_Color1','Bush_1_A_Color1','Rock_1_A_Color1'],far:['Tree_1_A_Color1','Tree_3_A_Color1','hill_single_A']},
-  {near:['Tree_Bare_1_A_Color1','Rock_3_A_Color1','rock_single_A','Tree_4_A_Color1'],far:['mountain_A','mountain_B','hill_single_B']},
-  {near:['pillar','shelves','table_long_broken','Rock_1_A_Color1','waterplant_A','waterlily_A'],far:['wall_broken','pillar_decorated']},
-  {near:['Tree_Bare_1_A_Color1','Tree_Bare_2_A_Color1','Rock_3_A_Color1','banner_red','rubble_half'],far:['mountain_C','building_destroyed','wall_broken']}];
+// Road colour, fallback shapes, ground and the scenery beside the road
+export const THEMES={
+  crypt:{shape:0,road:0x8a7fa8,ground:'crypt',near:['pillar','pillar','barrel_large','crates_stacked','rubble_half','torch_lit'],far:['wall_broken','rubble_large','pillar_decorated']},
+  forest:{shape:1,road:0x9a7a52,ground:'forest',near:['Tree_1_A_Color1','Tree_2_B_Color1','Tree_3_A_Color1','Tree_4_A_Color1','Bush_1_A_Color1','Rock_1_A_Color1'],far:['Tree_1_A_Color1','Tree_3_A_Color1','hill_single_A']},
+  frost:{shape:2,road:0xc8d8ea,ground:'crypt',near:['Tree_Bare_1_A_Color1','Rock_3_A_Color1','rock_single_A','Tree_4_A_Color1'],far:['mountain_A','mountain_B','hill_single_B']},
+  water:{shape:3,road:0x5f8f98,ground:'crypt',near:['pillar','shelves','table_long_broken','Rock_1_A_Color1','waterplant_A','waterlily_A'],far:['wall_broken','pillar_decorated']},
+  ash:{shape:4,road:0x7a5a50,ground:'crypt',near:['Tree_Bare_1_A_Color1','Tree_Bare_2_A_Color1','Rock_3_A_Color1','banner_red','rubble_half'],far:['mountain_C','building_destroyed','wall_broken']}};
+const hash=id=>[...id].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7);
 const HEIGHT=n=>/mountain/.test(n)?6:/Tree_Bare/.test(n)?3.6:/Tree/.test(n)?4:/building_well|tent/.test(n)?2.2:/building/.test(n)?3.8:/pillar|wall/.test(n)?3:/hill|banner|shelves/.test(n)?2.5:/lily/.test(n)?.25:/torch|crates|barrel/.test(n)?1.5:1.1;
-const built={};let grassy=false;
-export function showStage(i,tint){
-  const L=layout(i);grassy=i==1||i==5;setMap(grassy?'forest':'crypt',tint);crypt.visible=false;
+const built={};
+export function showStage(level){
+  const L=layout(level),ground=THEMES[level.theme].ground,grassy=ground=='forest',key=level.id;setMap(ground,level.floor??0x2f4a38);crypt.visible=false;
   floor.scale.set(4,5,1);floor.position.z=-65;const n=grassy?8:6;floor.material.map.repeat.set(n*4,n*5);
   for(const k in built)built[k].visible=false;
-  if(!built[i])S.add(built[i]=terrain(i,L));
-  built[i].visible=true;
+  if(!built[key])S.add(built[key]=terrain(level,L));
+  built[key].visible=true;
   for(const c of S.children)if(c.userData.mapScenery)c.visible=false;
   return L;
 }

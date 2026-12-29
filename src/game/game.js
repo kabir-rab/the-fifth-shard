@@ -2,14 +2,15 @@ import {skeletonMesh} from './models.js';
 import {speak,updateBubbles,clearBubbles} from './bubbles.js';
 import {DIFF,bestKey,TRAITS,MAPTWIST,PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,seeded,dailyFor,dailyBest,saveDaily,offerFor} from './survival.js';
 import {STEPS,enterStep,stepDone} from './tutorial.js';
-import {KING,toughen,bossPhase,dressKing,kingTalk} from './king.js';
+import {KING,toughen,bossPhase,dressKing} from './king.js';
 import {playCutscene,stopCutscene,skipCutscene} from '../ui/cutscene.js';
-import {CHAIN,CHOICE,LORE,TIP,ELITE,thingMesh} from './campaign.js';
+import {TIP,thingMesh} from './campaign.js';
+import {LEVELS,levelIndex,foe,migrate,migrateStars} from '../story/index.js';
 import {blockArena,showArena} from './arena.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
-import {questHtml,questGold,QUEST_ITEM} from './quest.js';
-import {layout,keepOnRoad,showStage,hideStage,marker,HINT} from './story.js';
+import {questHtml} from './quest.js';
+import {layout,keepOnRoad,showStage,hideStage,marker,tutorialLevel} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
 import {sfx,music} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
@@ -18,7 +19,7 @@ import * as THREE from 'three';
 import Peer from 'peerjs';
 import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,ST,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers} from './data.js';
 import {IC,icon,WIC} from './icons.js';
 import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap} from './render.js';
 // ---------- Simulation (solo and host) ----------
@@ -32,13 +33,13 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
  e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;const late=G.mode=='wave'?Math.max(0,G.wave-15):0,tw=G.daily?.twist;
  e.hp=e.mhp*=1+.07*late+.002*late*late;if(tw=='swarm'&&!boss)e.hp=e.mhp*=.75;
  e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';if(G.mode=='wave'){const D=DIFF[G.diff],early=clamp((16-G.wave)/12,0,1),ramp=clamp(G.wave/14,0,1);e.hp=e.mhp*=(1+(D.hp-1)*ramp)*(1+.05*early);e.dmg*=(1+(D.dmg-1)*ramp)*(1+.08*early)}
- if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.stage:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:weave(BK[boss].ab,[...BK[boss].more,...(G.hard||G.mode=='wave'&&G.diff!='normal'?['Soul Drain']:[])]),kit:BK[boss].c,wait:0});if(boss&&G.mode=='story')toughen(e,G.stage);G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
+ if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.lv.power:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:weave(BK[boss].ab,[...BK[boss].more,...(G.hard||G.mode=='wave'&&G.diff!='normal'?['Soul Drain']:[])]),kit:BK[boss].c,wait:0});if(boss&&G.mode=='story')toughen(e,G.lv.power,G.lv.bossMoves);G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
 function bound(o){if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(['w','a','t']))}
-function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss==KING&&G.mode=='story'&&!G.flags.kingSpoke)return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
+function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
@@ -52,7 +53,7 @@ function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=3;ev({t
  if(o.type=='grave'){G.things.splice(G.things.indexOf(o),1);p.gold+=10+G.wave;say('Grave destroyed',null,1);return}
  o.on=true;
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(['w','a','t']),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
- G.flags.chest=1;p.gold+=60*(G.stage+1);say('The chest breaks open! +'+60*(G.stage+1)+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
+ G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
  const box=(type=='nova'||type=='dash')&&chestAt(p,5);if(box)strike(p,box);
  if(type=='nova'){fx('spin',5,p,CL[p.c].col);near(p,5).forEach(e=>hurt(e,s.dmg*v,p))}
@@ -67,7 +68,7 @@ function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today
 function take(p,d){if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
  if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
- let val=Math.round((d.r+1)*(d.slot=='a'?20:9)+rnd(8)+Math.min(G.wave+G.stage*4,40));if(d.force)val=Math.max(val,p.g[d.slot]+(d.slot=='a'?25:12));
+ let val=Math.round((d.r+1)*(d.slot=='a'?20:9)+rnd(8)+Math.max(0,Math.min(G.wave+Math.round((G.lv?.power||0)*4),40)));if(d.force)val=Math.max(val,p.g[d.slot]+(d.slot=='a'?25:12));
  if(val>p.g[d.slot]){const was=power(p);p.g[d.slot]=val;if(d.slot=='a')p.ar=d.r;if(d.slot=='t')p.tr=d.r;if(d.slot=='w'){p.wv=d.v;p.wr=d.r}p.gn[d.slot]=RAR[d.r][0]+' '+(d.slot=='w'?WN[p.c][d.v]:pick(GEAR[d.slot]));p.mhp=stats(p).mhp;ev({t:'u',to:p.id,x:p.x,z:p.z,c:RAR[d.r][1],col:d.r,name:p.gn[d.slot],a:was,b:power(p)})}else{p.gold+=5*(d.r+1);say('Sold a weaker item for '+5*(d.r+1)+' gold',p.id,0)}}
 // Waves come from a seeded source in the daily challenge, so everyone gets the same ones
 const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
@@ -124,9 +125,9 @@ function waveTick(dt,alive){
   if(p.rv>=3){p.down=false;p.hp=p.mhp*.4;p.rv=0;friend.sr=(friend.sr||0)+1;say(friend.name+' revived '+p.name,null,1)}}
  twistTick(dt,alive);
  return G.things.some(o=>o.type=='shrine'||o.type=='grave')||(G.special=='rush'&&G.things.some(o=>o.type=='chest'&&!o.on&&o.w==G.wave))}
-function questReward(){const[slot,r]=QUEST_ITEM[G.stage];for(const p of Object.values(G.p)){p.gold+=questGold(G.stage);take(p,{slot,r,v:rnd(3)|0})}}
+function questReward(){const{item:[slot,r],gold}=G.lv.reward;for(const p of Object.values(G.p)){p.gold+=gold;take(p,{slot,r,v:rnd(3)|0})}}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.c})}}
-function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[G.stage];
+function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
   for(const q of p.in.q.splice(0))q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
@@ -137,7 +138,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
  hazards(dt,alive);
  for(const f of G.zones){f.t-=dt;if((f.w-=dt)>0)continue;f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});const o=G.p[f.own];if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.burn=2.5;e.by=f.own})}
  G.zones=G.zones.filter(f=>f.t>0);
- for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;if(e.idle){if(!(e.boss==KING&&G.mode=='story'&&!G.flags.kingSpoke)&&alive.some(p=>dist(p,e)<(e.boss?14:11)))e.idle=false;else continue}bound(e);const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
+ for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;if(e.idle){if(!(e.boss&&G.mode=='story'&&waiting())&&alive.some(p=>dist(p,e)<(e.boss?14:11)))e.idle=false;else continue}bound(e);const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
   e.slow-=dt;e.cd-=dt;e.atk-=dt;e.r=a;const sp=e.sp*(e.slow>0?.4:1),sh=!e.boss&&MOB[e.k].shoot;
   if(e.boss){e.shield-=dt;e.fury-=dt;if(e.go&&e.wait<=dt){e.x=e.go.x;e.z=e.go.z;e.go=null}if(e.wait>0){e.wait-=dt;continue}}
   if(d>(sh?8:e.boss?(e.kit[0]=='ranger'||e.kit[0]=='mage'?8:2.8):1.2)){e.x+=Math.sin(a)*sp*dt;e.z+=Math.cos(a)*sp*dt}
@@ -147,7 +148,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
  for(const s of G.shots){s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
   if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){damage(p,s.d);leech(G.en.find(q=>q.id==s.own));s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
  G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||i>a.length-30);
- while(G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.stage*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
+ while(G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.lv.power*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
  if(G.over)return;
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P){if(p.down){p.down=false;p.hp=p.mhp/2}p.rw=rewards(p);p.rwT=20}ev({t:'clear',surv:G.wave/10,diff:G.diff});say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(!clear&&G.timer<=10&&G.timer>0&&G.warned!=G.wave){G.warned=G.wave;ev({t:'s',n:'warn'});say('Next wave in 10s: '+(G.en.length+G.pend.length)+' foes still standing',null,3)}if(G.timer<=0)newWave()}}}
@@ -157,7 +158,7 @@ function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:p
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
  if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
- if(G.mode=='story'){const s=ST[G.stage];const pl=Object.values(G.p)[0],next=G.phase=='quest'?G.stage*2+1:G.phase=='boss'&&G.stage<4?G.stage*2+2:0;o.obj='Stage '+(G.stage+1)+': '+s.n+'<br>'+(G.phase=='talk'?'Speak to '+s.g:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+s.boss:'Return to '+s.g)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
+ if(G.mode=='story'){const s=G.lv,pl=Object.values(G.p)[0],next=G.phase=='quest'&&G.step==0?s.unlock?.goal:G.phase=='boss'?s.unlock?.boss:0;o.obj='Stage '+(G.stage+1)+': '+s.name+'<br>'+(G.phase=='talk'?'Speak to '+s.guide.name:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+foe(s):'Return to '+s.guide.name)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
 const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
@@ -181,7 +182,7 @@ function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.
  if(m=='Shockwave'){for(let i=0;i<8;i++)hazard(e.x+Math.sin(i*.785)*4.5,e.z+Math.cos(i*.785)*4.5,2,.9,D);for(let i=0;i<12;i++)hazard(e.x+Math.sin(i*.524+.26)*9,e.z+Math.cos(i*.524+.26)*9,2.2,1.5,D);e.wait=.7}
  if(m=='Cross Slam')for(let k=0;k<4;k++)for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a+k*1.571)*i*3,e.z+Math.cos(a+k*1.571)*i*3,1.8,.8+i*.18,D*1.1);
  if(m=='Soul Drain'){alive.forEach(p=>hazard(p.x,p.z,3,1.1,D*.9,'drain'));fx('heal',3)}
- if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:G.mode=='wave'?MAPMOB[G.map]:4+G.stage);fx('fury',2)}}
+ if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:G.mode=='wave'?MAPMOB[G.map]:G.lv.mobs.at(-1));fx('fury',2)}}
  if(m=='Shard Storm'){for(let i=0;i<18;i++)hazard(e.x+Math.sin(i*.75)*(2.5+i*.55),e.z+Math.cos(i*.75)*(2.5+i*.55),2,.7+i*.09,D);e.wait=1}
  if(m=='Cleave'){hazard(e.x,e.z,5,.9,D*1.4);e.wait=.9}
  if(m=='Bulwark'){e.shield=4;fx('shield',3)}
@@ -217,7 +218,7 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
  const st=stats(p),slot=(id,d,type,name,bonus,r)=>{$(id).innerHTML=`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`;$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  $('#cname').textContent=`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`);
- const saved=V.mode=='story'&&load('story');$('#rec').innerHTML=saved?`<div class="rec">Auto-saved: stage ${saved.stage+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml();
+ const saved=V.mode=='story'&&saveData();$('#rec').innerHTML=saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml();
  $('#stats').innerHTML=[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
 
 // ---------- Screens ----------
@@ -234,10 +235,10 @@ let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play off
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
- const saved=load('story'),kind=CL[load('hero')]?load('hero'):CL[saved?.p.c]?saved.p.c:'knight';
- ui(menuHtml({msg,save:saved,name:esc(me.name||'Hero'),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ const saved=saveData(),kind=CL[load('hero')]?load('hero'):CL[saved?.p.c]?saved.p.c:'knight';
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
  picking=kind; // the last hero played stands beside the tiles
- on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=load('story');if(!s)return newStory();dialog('Story','Auto-saved: '+(s.hard?'<b style="color:#ff5a4a">Heroic</b>':'Normal')+', stage '+(s.stage+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},s.stage);enterStage(s)}],['New game',newStory],['Back']])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
+ on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=saveData();if(!s)return newStory();dialog('Story','Auto-saved: '+(s.hard?'<b style="color:#ff5a4a">Heroic</b>':'Normal')+', stage '+(levelIndex(s.level)+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},levelIndex(s.level));enterStage(s)}],['New game',newStory],['Back']])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
@@ -245,8 +246,8 @@ addEventListener('pointerup',e=>{if(e.pointerType!='mouse'&&innerWidth>innerHeig
 screen.orientation?.addEventListener?.('change',()=>{if(screen.orientation.type.startsWith('landscape'))goFull()});
 const steps=n=>`<small>Step ${n} of 3: ${['Name','Hero','Lobby'][n-1]}</small>`;
 // Once Heroic is unlocked, a new story asks which way to play it
-function newStory(){pendingHard=false;if(!load('beaten'))return nameStep('story');const all=load('stars',{}),total=h=>ST.reduce((n,_,i)=>n+(all[h+i]||0),0);
- ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of 15</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h')} of 15</em></button></div></div>`);
+function newStory(){pendingHard=false;if(!load('beaten'))return nameStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*3;
+ ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of ${most}</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h:')} of ${most}</em></button></div></div>`);
  const go=h=>{pendingHard=h;nameStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
 function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  ui(`${backArrow()}${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button class="primary" id="next">Choose hero</button></div>`);
@@ -344,56 +345,56 @@ function start(mode,who,stage=0){endClear();input.q=[];const diff=pendingDaily?'
  if(mode=='story')enterStage();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}
 // ---------- Story campaign ----------
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
-const PHASE={talk:'start',quest:'on the road',boss:'at the boss',done:'boss defeated'},quest=()=>CHAIN[G.stage][Math.min(G.step,2)];
+const PHASE={talk:'start',quest:'on the road',boss:'at the boss',done:'boss defeated'},quest=()=>G.lv.goals[Math.min(G.step,2)];
+// The saved story, with saves from older versions brought up to date
+const saveData=()=>migrate(load('story')),starData=()=>migrateStars(load('stars',{})),starKey=(id,hard)=>(hard?'h:':'')+id;
+// A boss with something to say cannot be hurt or provoked until it has said it
+const waiting=()=>!!G.lv.talk&&!G.flags.spoke;
 function thing(type,x,z,extra={}){const o={id:++G.nid,type,x,z,t:0,...extra};G.things.push(o);return o}
-function autosave(){const p=G.p.me;if(!p||G.tut!=null)return;G.cp={stage:G.stage,phase:G.phase,step:G.step,camp:G.camp,hard:G.hard,deaths:G.deaths,flags:{...G.flags},p:JSON.parse(JSON.stringify(p))};save('story',G.cp);ev({t:'m',text:'Progress saved',col:0})}
+function autosave(){const p=G.p.me;if(!p||G.tut!=null)return;G.reach=Math.max(G.reach|0,G.stage);G.cp={level:G.lv.id,reach:G.reach,phase:G.phase,step:G.step,camp:G.camp,hard:G.hard,deaths:G.deaths,flags:{...G.flags},p:JSON.parse(JSON.stringify(p))};save('story',G.cp);ev({t:'m',text:'Progress saved',col:0})}
 const near=(p,o,r)=>dist(p,o)<r;
-function camp(at,n){const pool=G.stage?[0,1,2,3,4+G.stage,4+G.stage]:[0,1,4,4];for(let i=0;i<n;i++)spawn(pool[(i+G.stage)%pool.length],1+G.stage*.35,null,at,true)}
-function elite(at,name){const e=spawn(4+G.stage,1+G.stage*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=1.4;return e}
+function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power));for(let i=0;i<n;i++)spawn(pool[(i+from)%pool.length],1+G.lv.power*.35,null,at,true)}
+function elite(at,name){const e=spawn(G.lv.mobs.at(-1),1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=1.4;return e}
 function startStep(){
   const[type,n]=quest(),s=G.step,at=G.L.pts[[2,4,6][s]];G.got=0;G.k0=G.kills;G.hold=0;
   G.things=G.things.filter(o=>!['beacon','shrine','escort','goal'].includes(o.type));G.drops=G.drops.filter(d=>d.slot!='q');
   if(type=='kill')camp(at,n+2);
-  if(type=='hunt')G.target=elite(at,ELITE[G.stage]);
+  if(type=='hunt')G.target=elite(at,G.lv.elite);
   if(type=='relic')for(const r of G.L.relics[s].slice(0,n))drop(r.x,r.z,3,'q');
   if(type=='beacon')for(let i=0;i<n;i++)thing('beacon',at.x+Math.cos(i*6.28/n+.5)*4.5,at.z+Math.sin(i*6.28/n+.5)*4.5);
   if(type=='defend')thing('shrine',at.x,at.z);
-  if(type=='escort'){const a=G.L.pts[[1,3,5][s]];thing('escort',a.x+2,a.z,{name:G.stage==4?'Ember bearer':'Lost scout'});const b=G.L.pts[[3,4,6][s]];thing('goal',b.x-2,b.z+(s==0?4:-3))}
+  if(type=='escort'){const a=G.L.pts[[1,3,5][s]];thing('escort',a.x+2,a.z,{name:G.lv.escort?.name||'Lost scout'});const b=G.L.pts[[3,4,6][s]];thing('goal',b.x-2,b.z+(s==0?4:-3))}
   say('New objective: '+quest()[2],null,3);
 }
 // The person you escorted stays at the drop-off, thanks you, and only then does the quest move on
 function delivered(o){
   G.things=G.things.filter(q=>q!==o&&q.type!='goal');const v=thing('villager',o.x,o.z,{skin:'hooded',name:o.name+' ✓ safe'});
   burst(o.x,o.z,0x3dff7a,30,3,6,8,1);ring(o.x,o.z,4,0x3dff7a);sfx('level');say(o.name+' delivered safely!',null,1);speak('t'+v.id,'Thank you! You saved my life.',5);
-  dialog(o.name,G.stage==4?'We made it. <b>Thank you.</b> The Ember is safe, and so, remarkably, am I.':'You got me here in one piece. <b>Thank you!</b> I was fairly sure I would be somebody\'s dinner.',[['You are welcome',finishStep]]);
+  dialog(o.name,G.lv.escort?.thanks||'You got me here in one piece. <b>Thank you!</b> I was fairly sure I would be somebody\'s dinner.',[['You are welcome',finishStep]]);
 }
-// [name, model, thanks] for sparing or helping at each stage's choice
-const THANKS=[['Wounded villager','hooded','Thank you, kind stranger. Take these potions. I was saving them for a worse day, and this was it.'],
-  ['The freed wolf',null,'The wolf sniffs your hand, decides you are not lunch, and trots off. High praise.'],
-  ['Surrendered raider','barbarian','You are letting me go? Thank you. I will take up something peaceful. Turnips, maybe.'],
-  ['The sealed archive',null,'The humming softens to a sigh. Somewhere, a librarian rests easier.'],
-  ['Royal guard','knight','Thank you. Truth is, I never liked him either.']];
-function thank(p){const[name,skin,text]=THANKS[G.stage];
+// For sparing or helping at a stage's choice
+function thank(p){const[name,skin,text]=G.lv.thanks;
   if(skin){const v=thing('villager',p.x+2,p.z-1,{skin,name});bound(v);speak('t'+v.id,'Thank you!',5)}
   dialog(name,text,[['Glad to help']])}
 const have=()=>{const t=quest()[0];return t=='kill'?G.kills-G.k0:t=='relic'?G.got:t=='beacon'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='defend'?Math.floor(G.hold):G.hunted?1:0};
 const gates=()=>{G.gateZ=G.phase=='boss'||G.phase=='done'?null:G.L.pts[[3,5,7][G.step]].z};
 function finishStep(){
   const done=G.step++,p=G.p.me;G.hunted=false;
-  if(done==0)unlock(G.stage*2+1);
-  if(G.step>=3){questReward();G.phase='boss';G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);G.things=G.things.filter(o=>!['gate','shrine','escort','goal'].includes(o.type));gates();spawn(2,1+G.stage*.4,ST[G.stage].boss);say('The last gate is open. '+ST[G.stage].boss+' awaits',null,3)}
+  if(done==0&&G.lv.unlock?.goal)unlock(G.lv.unlock.goal);
+  if(G.step>=3){questReward();G.phase='boss';G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);G.things=G.things.filter(o=>!['gate','shrine','escort','goal'].includes(o.type));gates();finale();say('The last gate is open. '+foe(G.lv)+' awaits',null,3)}
   else{G.things=G.things.filter(o=>!(o.type=='gate'&&o.n==done));gates();startStep()}
   autosave();
-  if(done==1){const[q,a,b]=CHOICE[G.stage];dialog('A choice',q,[[a+' (+2 potions, heal)',()=>{p.pot+=2;p.hp=p.mhp;G.flags.mercy=1;autosave();thank(p)}],[b+' (rare gear, ambush)',()=>{take(p,{slot:pick(['w','a','t']),r:Math.min(3,2+(G.hard?1:0)),v:rnd(3)|0});camp({x:p.x,z:p.z-6},5);G.en.slice(-5).forEach(e=>e.idle=false);G.flags.mercy=0;autosave()}]])}
+  if(done==1){const[q,a,b]=G.lv.choice;dialog('A choice',q,[[a+' (+2 potions, heal)',()=>{p.pot+=2;p.hp=p.mhp;G.flags.mercy=1;autosave();thank(p)}],[b+' (rare gear, ambush)',()=>{take(p,{slot:pick(['w','a','t']),r:Math.min(3,2+(G.hard?1:0)),v:rnd(3)|0});camp({x:p.x,z:p.z-6},5);G.en.slice(-5).forEach(e=>e.idle=false);G.flags.mercy=0;autosave()}]])}
 }
+const finale=()=>spawn(2,1+G.lv.power*.4,G.lv.boss);
 // The tutorial is a short road of its own, played before stage 1
 function enterTutorial(){
- const L=showStage(5,0x2f4a38),p=G.p.me;G.L=L;
+ const L=showStage({...tutorialLevel,floor:0x2f4a38}),p=G.p.me;G.L=L;G.lv=LEVELS[0];
  Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],phase:'tut',step:0,camp:-1,flags:{},deaths:0,hard:false,gateZ:L.pts[4].z,tut:0,t:{}});
  p.u=0;p.x=L.start.x;p.z=L.start.z;
  SHOPS.forEach((q,i)=>{q.x=L.pts[6].x+(i?-3.5:3.5);q.z=L.pts[6].z;q.g.position.set(q.x,0,q.z)});
  thing('gate',L.pts[4].x,L.pts[4].z,{n:0});
- G.giver=L.end;if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,ST[0].g,2.6);S.add(npc);
+ G.giver=L.end;if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,LEVELS[0].guide.name,2.6);S.add(npc);
  enterStep(tutApi());
 }
 const tutApi=()=>({G,p:G.p.me,thing,say,hazard,spawn:(n,at)=>{for(let i=0;i<n;i++){const e=spawn(0,.6,null,at,true);e.dmg=3}},open:()=>{G.gateZ=null;G.things=G.things.filter(o=>o.type!='gate')}});
@@ -414,39 +415,40 @@ function drawTut(){const e=$('#tut'),on=G&&G.tut!=null;e.classList.toggle('hide'
 function enterStage(load){
   stopCutscene();G.cine=null;clearBubbles();
   if(G.tut!=null)return enterTutorial();
-  const s=ST[G.stage],L=showStage(G.stage,s.f),p=G.p.me;G.L=L;
+  const s=G.lv=LEVELS[G.stage],L=showStage(s),p=G.p.me;G.L=L;G.reach=Math.max(load?.reach|0,load?G.stage:G.reach|0);
   Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load)Object.assign(p,load.p,{in:p.in});
-  p.u=p.u??G.stage*2;Object.assign(p,{sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
+  p.u=p.u??0;Object.assign(p,{sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
   [3,5,7].forEach((k,i)=>{thing('fire',L.pts[k].x+2.5,L.pts[k].z+3,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
   thing('chest',L.pockets[0].x,L.pockets[0].z,{on:G.flags.chest});thing('lore',L.pockets[1].x,L.pockets[1].z,{on:G.flags.lore});
   for(const k of[1,5]){const a=L.pts[k],b=L.pts[k+1];thing('trap',(a.x+b.x)/2,(a.z+b.z)/2,{t:2})}
   if(!late){const a=L.pts[[2,4,6][G.stage%3]];thing('ambush',a.x,a.z-3);camp(L.pts[1],4);camp(L.pts[3],3);camp(L.pts[5],3);if(!G.flags.lore)elite(L.pockets[1],'Lore Guardian')}
-  G.giver=late?L.meet:L.giver;if(npc)S.remove(npc);npc=hero(['mage','ranger','barbarian','hooded','mage'][G.stage]);npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.g,2.6);S.add(npc);
-  gates();if(G.phase=='quest')startStep();if(G.phase=='boss')spawn(2,1+G.stage*.4,s.boss);
+  G.giver=late?L.meet:L.giver;if(npc)S.remove(npc);npc=hero(s.guide.model);npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.guide.name,2.6);S.add(npc);
+  gates();if(G.phase=='quest')startStep();if(G.phase=='boss')finale();
   autosave();
 }
-// Before the last fight the King and Elder Mira have words. Shown once per story.
-function startKing(e){
-  const game=G;G.cine={focus:'king'};paused=true;atk=false;joy=null;for(const k in keys)keys[k]=0;closeShop();toggleQuest(false);clearBubbles();
+// Some bosses have words with the guide before they can be fought. Shown once.
+function startTalk(e){
+  const game=G;G.cine={focus:'boss'};paused=true;atk=false;joy=null;for(const k in keys)keys[k]=0;closeShop();toggleQuest(false);clearBubbles();
   npc.position.set(e.x-4,0,e.z+4.5);npc.rotation.y=Math.atan2(e.x-npc.position.x,e.z-npc.position.z);e.r=Math.atan2(npc.position.x-e.x,npc.position.z-e.z);
-  playCutscene($('#game'),kingTalk(G.p.me.name),{names:{king:KING,npc:ST[G.stage].g},onLine:who=>{game.cine.focus=who},onEnd:()=>{
-    if(G!==game)return;G.cine=null;paused=false;G.flags.kingSpoke=1;e.idle=false;e.cd=2.5;npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
-    ev({t:'f',k:'fury',x:e.x,z:e.z,r:7});ev({t:'s',n:'boss'});say(KING+' rises to fight!',null,3);autosave()}});
+  const lines=G.lv.talk.map(([who,line])=>[who=='boss'?'king':'npc',line.replaceAll('{name}',G.p.me.name)]);
+  playCutscene($('#game'),lines,{names:{king:e.boss,npc:G.lv.guide.name},onLine:who=>{game.cine.focus=who=='king'?'boss':'npc'},onEnd:()=>{
+    if(G!==game)return;G.cine=null;paused=false;G.flags.spoke=1;e.idle=false;e.cd=2.5;npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
+    ev({t:'f',k:'fury',x:e.x,z:e.z,r:7});ev({t:'s',n:'boss'});say(e.boss+' rises to fight!',null,3);autosave()}});
 }
 function storyTick(dt,alive){
   const p=alive[0];
-  if(G.stage==4&&G.phase=='boss'&&!G.flags.kingSpoke&&p){const king=G.en.find(e=>e.boss==KING);if(king){king.idle=true;if(dist(p,king)<19)return startKing(king)}}
+  if(waiting()&&G.phase=='boss'&&p){const boss=G.en.find(e=>e.boss);if(boss){boss.idle=true;if(dist(p,boss)<19)return startTalk(boss)}}
   if(p)for(const o of[...G.things]){
     if(o.type=='fire'&&!o.on&&near(p,o,3)){o.on=true;G.camp=o.n;p.hp=p.mhp;say('Campfire lit. Healed and saved',null,1);autosave()}
     if(o.type=='chest')o.shake-=dt;
-    if(o.type=='lore'&&!o.on&&near(p,o,2.2)){o.on=true;G.flags.lore=1;p.pot++;autosave();dialog('A lost page',LORE[G.stage],[['Keep it']])}
-    if(o.type=='trap'&&near(p,o,13)&&(o.t-=dt)<0){o.t=3;hazard(o.x+rnd(3)-1.5,o.z+rnd(3)-1.5,2.6,1.1,14*(1+G.stage*.35))}
+    if(o.type=='lore'&&!o.on&&near(p,o,2.2)){o.on=true;G.flags.lore=1;p.pot++;autosave();dialog('A lost page',G.lv.lore,[['Keep it']])}
+    if(o.type=='trap'&&near(p,o,13)&&(o.t-=dt)<0){o.t=3;hazard(o.x+rnd(3)-1.5,o.z+rnd(3)-1.5,2.6,1.1,14*(1+G.lv.power*.35))}
     if(o.type=='ambush'&&near(p,o,6)){G.things.splice(G.things.indexOf(o),1);camp({x:p.x,z:p.z},5);G.en.slice(-5).forEach(e=>e.idle=false);say('Ambush!',null,3)}
-    if(o.type=='beacon'&&!o.on){o.t=near(p,o,2.5)?o.t+dt:0;if(o.t>1.5){o.on=true;ev({t:'s',n:'fury'});spawn(rnd(2)|0,1+G.stage*.35)}}
-    if(o.type=='shrine'&&near(p,o,7)){G.hold+=dt;if((o.t-=dt)<0){o.t=2.5;spawn(pick([0,1,4+G.stage]),1+G.stage*.35,null,{x:o.x+rnd(10)-5,z:o.z+rnd(10)-5})}}
+    if(o.type=='beacon'&&!o.on){o.t=near(p,o,2.5)?o.t+dt:0;if(o.t>1.5){o.on=true;ev({t:'s',n:'fury'});spawn(rnd(2)|0,1+G.lv.power*.35)}}
+    if(o.type=='shrine'&&near(p,o,7)){G.hold+=dt;if((o.t-=dt)<0){o.t=2.5;spawn(pick([0,1,G.lv.mobs.at(-1)]),1+G.lv.power*.35,null,{x:o.x+rnd(10)-5,z:o.z+rnd(10)-5})}}
     if(o.type=='escort'){const d=dist(p,o);if(d>2.5&&d<12){o.x+=(p.x-o.x)/d*4.5*dt;o.z+=(p.z-o.z)/d*4.5*dt;bound(o)}const g=G.things.find(q=>q.type=='goal');if(G.phase=='quest'&&g&&dist(o,g)<3)o.arrived=true}
   }
   if(G.phase=='quest'){
@@ -455,21 +457,21 @@ function storyTick(dt,alive){
     else if(have()>=n)finishStep();
   }else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){
     G.phase='done';G.haz=[];G.pend=[];G.en=[];
-    const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=load('stars',{}),k=(G.hard?'h':'')+G.stage;all[k]=Math.max(all[k]||0,got);save('stars',all);
-    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(G.stage<4)unlock(G.stage*2+2);
-    autosave();say('Speak to '+ST[G.stage].g,null,3);
+    const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=starData(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
+    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
+    autosave();say('Speak to '+G.lv.guide.name,null,3);
   }
 }
-const starText=()=>{const a=load('stars',{});return ST.map((_,i)=>`Stage ${i+1} ${'★'.repeat(a[i]||0)||'-'}${a['h'+i]?' · Heroic '+'★'.repeat(a['h'+i]):''}`).join('<br>')};
+const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.id,h)]||0),0),all=LEVELS.length*3;return `★ ${n(false)} of ${all}`+(n(true)?` · Heroic ★ ${n(true)} of ${all}`:'')};
 function talk(){
-  if(!G||G.mode!='story')return;const p=G.p.me,s=ST[G.stage];
-  if(G.tut!=null)return G.tut<STEPS.length-1?dialog(s.g,'Finish the lesson first, then come and see me.',[['OK']]):dialog(s.g,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
-  if(G.phase=='talk')dialog(s.g,s.hi[0],[['Tell me more',()=>dialog(s.g,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
+  if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
+  if(G.tut!=null)return G.tut<STEPS.length-1?dialog(who,'Finish the lesson first, then come and see me.',[['OK']]):dialog(who,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
+  if(G.phase=='talk')dialog(who,s.hi[0],[['Tell me more',()=>dialog(who,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
   else if(G.phase=='done'){
-    if(G.stage==4){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}<br><br>Heroic mode is now open. Pick it when you start a new story.`,[['Main menu',()=>{save('story',null);menu()}]])}
-    dialog(s.g,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
-  }else if(G.phase=='quest')dialog(s.g,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
-  else dialog(s.g,`✓ <b>All quests complete.</b> ${s.boss} waits just ahead.`,[['I am ready']]);
+    if(G.stage==LEVELS.length-1){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}<br><br>Heroic mode is now open. Pick it when you start a new story.`,[['Main menu',()=>{save('story',null);menu()}]])}
+    dialog(who,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
+  }else if(G.phase=='quest')dialog(who,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
+  else dialog(who,`✓ <b>All quests complete.</b> ${foe(s)} waits just ahead.`,[['I am ready']]);
 }
 // Splinters on each hit; planks and coins fly when the chest gives way
 function chestFx(e){const n=e.broke?16:5;for(let i=0;i<n;i++){const coin=e.broke&&i%3==0,h=new THREE.Group();part(h,coin?CYL:BOX,coin?0xffc83a:0x7a4a26,0,0,0,coin?.35:.55,coin?.08:.14,coin?.35:.2,coin);
@@ -496,7 +498,7 @@ function events(list){for(const e of list){
  if(e.t=='w'){const o=new THREE.Mesh(DISC,addm(0xff2020,.35)),i=new THREE.Mesh(DISC,addm(0xff6020,.5));for(const m of[o,i]){m.rotation.x=-Math.PI/2;m.position.set(e.x,.12,e.z)}anim(o,e.d,m=>m.scale.setScalar(e.r));anim(i,e.d,(m,q)=>m.scale.setScalar(e.r*q+.01))}
  if(e.t=='m'&&(!e.to||e.to==myId)){const d=document.createElement('div');d.textContent=e.text;d.style.color='#'+RAR[e.col||0][1].toString(16);$('#toast').append(d);setTimeout(()=>d.remove(),2200);while($('#toast').children.length>4)$('#toast').firstChild.remove()}
  if(e.t=='over'){if(e.sum?.daily)saveDaily(e.sum.wave);else if(V.mode=='wave')save(bestKey(V.diff),Math.max(load(bestKey(V.diff),0),V.wave));
-  if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=c.stage;enterStage(c)}],['Main menu',()=>menu()]]);
+  if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=levelIndex(c.level);enterStage(c)}],['Main menu',()=>menu()]]);
   else{paused=false;summary(e.sum)}}}}
 import {resultsHtml,countUp} from '../ui/results.js';
 function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,hard=s.diff&&s.diff!='normal';
@@ -562,7 +564,7 @@ function exitApp(){
 addEventListener('beforeunload',e=>{if((G&&!G.over)||(!G&&V)){e.preventDefault();e.returnValue=''}});
 applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);on('#cx',closeChar);
 let qOpen=false,qKey='';
-function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
+function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore,G.lv?.id].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
 import {meHtml,cooldown} from '../ui/hud.js';
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
@@ -583,7 +585,7 @@ function talk3d(me){
  const who=[];
  if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>p.c&&who.push({id:'lb'+id,x:slotX(i,cam.aspect),z:0,y:3.4}));updateBubbles(who,{x:999,z:999},cam,false);return}
  if(V){if(V.mode=='story'&&G){
-   if(npc)who.push({id:'guide',who:ST[G.stage].g,x:G.giver.x,z:G.giver.z,y:4.3,phase:G.tut!=null?'tut':G.phase});
+   if(npc)who.push({id:'guide',who:G.lv.guide.name,x:G.giver.x,z:G.giver.z,y:4.3,phase:G.tut!=null?'tut':G.phase});
    for(const o of G.things)if(o.type=='escort'||o.type=='villager')who.push({id:'t'+o.id,who:o.type=='escort'?'escort':'saved',x:o.x,z:o.z,y:3.2})}
   if(V.mode=='story'||V.shop>0)for(const s of SHOPS)who.push({id:s.n,who:s.n,x:s.x,z:s.z,y:4.2})}
  updateBubbles(who,me,cam,!V||!!G?.cine||paused||shopOpen||charOpen)}
@@ -623,9 +625,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  drawTut();
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
- if(G?.cine&&npc){const king=V?.en.find(e=>e.boss==KING),at=G.cine.focus=='king'&&king?{x:king.x,z:king.z,y:2.6,d:10,h:3.6}:{x:npc.position.x,z:npc.position.z,y:1.6,d:7,h:3},k=Math.min(1,dt*3);
+ if(G?.cine&&npc){const king=V?.en.find(e=>e.boss),at=G.cine.focus=='boss'&&king?{x:king.x,z:king.z,y:2.6,d:10,h:3.6}:{x:npc.position.x,z:npc.position.z,y:1.6,d:7,h:3},k=Math.min(1,dt*3);
   cineLook.x+=(at.x-cineLook.x)*k;cineLook.y+=(at.y-cineLook.y)*k;cineLook.z+=(at.z-cineLook.z)*k;
-  cam.position.x+=(at.x+(G.cine.focus=='king'?-2.5:2.5)-cam.position.x)*k;cam.position.y+=(at.h-cam.position.y)*k;cam.position.z+=(at.z+at.d-cam.position.z)*k;cam.lookAt(cineLook.x,cineLook.y-.6,cineLook.z)}
+  cam.position.x+=(at.x+(G.cine.focus=='boss'?-2.5:2.5)-cam.position.x)*k;cam.position.y+=(at.h-cam.position.y)*k;cam.position.z+=(at.z+at.d-cam.position.z)*k;cam.lookAt(cineLook.x,cineLook.y-.6,cineLook.z)}
  else if(picking&&$('#ui').classList.contains('pick')){cam.position.set(0,1.9,5.4);cam.lookAt(0,.55,0)}
  else if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
  else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}
