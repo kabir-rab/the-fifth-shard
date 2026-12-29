@@ -22,6 +22,8 @@ import {importSave} from '../ui/savefile.js';
 import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
 import {stall} from './stalls.js';
+import {objective,puzzleSpots,tutorialSpots} from '../story/places.js';
+import {PETS} from './avatar.js';
 import {makePet,heel,movePet,FETCH,REACH} from './pet.js';
 import {invHtml} from '../ui/inventory.js';
 import * as P from './progress.js';
@@ -482,7 +484,7 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#share',()=>navigator.share({title:'The Fifth Shard',text:'Join my Fifth Shard game. Code '+showCode(room),url}).catch(()=>{}));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // A title and cape sent by another phone: only known ones are shown
-const lobbyLook=d=>({fc:cleanFace(d.fc)||[...PLAIN_FACE],pt:d.pt?1:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
+const lobbyLook=d=>({fc:cleanFace(d.fc)||[...PLAIN_FACE],pt:PETS.some(q=>q[0]===d.pt)?d.pt:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
 const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
@@ -541,14 +543,15 @@ function puzzle(kind,level,at,done){
   const pz=Z.make(kind,level);pz.solved=!!done;
   if(done){if(kind=='lights'||kind=='colours')pz.v=[...pz.goal];if(kind=='weights'){pz.v=[pz.target];pz.on=[true]}if(kind=='order')pz.at=[...pz.sol]}
   G.things=G.things.filter(o=>!['stone','crate','pad','plate'].includes(o.type));G.pz=pz;G.carry=null;if(G.p.me)G.p.me.carry=false;
-  const row=(i,n,gap,dz)=>({x:at.x+(i-(n-1)/2)*gap,z:at.z+dz}),start=JSON.stringify(pz);
-  G.pzAt={x:at.x,z:at.z,kind,start,plate:{x:at.x,z:at.z-2.5},pads:[],homes:[]};
+  const start=JSON.stringify(pz);
+  const at2=puzzleSpots(kind,at,kind=='order'?pz.n:pz.v.length);
+  G.pzAt={x:at.x,z:at.z,kind,start,plate:{x:at.x,z:at.z-2.5},pads:at2.pads,homes:[]};
   if(kind=='weights'){thing('plate',G.pzAt.plate.x,G.pzAt.plate.z);
-    pz.v.forEach((w,i)=>{const h=row(i,pz.v.length,2.4,3);G.pzAt.homes.push(h);thing('crate',h.x,h.z,{i,txt:String(w)})})}
+    pz.v.forEach((w,i)=>{const h=at2.homes[i];G.pzAt.homes.push(h);thing('crate',h.x,h.z,{i,txt:String(w)})})}
   else if(kind=='order'){const mix=[...Array(pz.n).keys()].sort(()=>Math.random()-.5);
-    for(let k=0;k<pz.n;k++){const q=row(k,pz.n,3.2,-2);G.pzAt.pads.push(q);thing('pad',q.x,q.z,{n:k})}
-    for(let c=0;c<pz.n;c++){const h=row(mix[c],pz.n,2.8,3);G.pzAt.homes[c]=h;thing('crate',h.x,h.z,{i:c,c,txt:Z.COLOUR_NAMES[c]})}}
-  else for(let i=0;i<pz.v.length;i++){const q=row(i,pz.v.length,3.1,0);thing('stone',q.x,q.z,{i,kind})}
+    at2.pads.forEach((q,k)=>thing('pad',q.x,q.z,{n:k}));
+    for(let c=0;c<pz.n;c++){const h=at2.homes[mix[c]];G.pzAt.homes[c]=h;thing('crate',h.x,h.z,{i:c,c,txt:Z.COLOUR_NAMES[c]})}}
+  else at2.stones.forEach((q,i)=>thing('stone',q.x,q.z,{i,kind}));
   if(done)for(const o of G.things)if(o.type=='crate')Object.assign(o,crateSpot(o.i,kind=='weights'?true:pz.at[o.i]));
   paintPuzzle();
 }
@@ -632,14 +635,15 @@ function startStep(){
   G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.queue=[];G.tolls=0;G.bellT=2;G.seq=null;G.drops=G.drops.filter(d=>d.slot!='q');
   if(type=='kill')camp(at,n+2);
   if(type=='hunt')G.target=elite(at,G.lv.elite);
-  if(type=='relic')for(const r of G.L.relics[s].slice(0,n))drop(r.x,r.z,3,'q');
-  if(type=='beacon')for(let i=0;i<n;i++)thing('beacon',at.x+Math.cos(i*6.28/n+.5)*4.5,at.z+Math.sin(i*6.28/n+.5)*4.5);
-  if(type=='flee'){const b=G.L.pts[[3,5,7][s]],me=G.p.me;thing('goal',b.x,b.z+3);thing('wall',0,me.z+11,{skin:quest()[3]});camp({x:(me.x+b.x)/2,z:(me.z+b.z)/2},4)}
-  if(type=='order'){const turn=[...Array(n).keys()].sort(()=>Math.random()-.5);turn.forEach((ord,i)=>thing('beacon',at.x+Math.cos(i*6.28/n+.8)*4.5,at.z+Math.sin(i*6.28/n+.8)*4.5,{ord}));G.seq={t:0,idle:0}}
+  const put=objective(G.L,type,n,s);
+  if(type=='relic')for(const r of put)drop(r.x,r.z,3,'q');
+  if(type=='beacon')for(const o of put)thing('beacon',o.x,o.z);
+  if(type=='flee'){const b=G.L.pts[[3,5,7][s]],me=G.p.me;thing('goal',put[0].x,put[0].z);thing('wall',0,me.z+11,{skin:quest()[3]});camp({x:(me.x+b.x)/2,z:(me.z+b.z)/2},4)}
+  if(type=='order'){const turn=[...Array(n).keys()].sort(()=>Math.random()-.5);turn.forEach((ord,i)=>thing('beacon',put[i].x,put[i].z,{ord}));G.seq={t:0,idle:0}}
   if(type=='waves')thing('shrine',at.x,at.z,{skin:'bell'});
   if(type=='defend')thing('shrine',at.x,at.z,{skin:quest()[3]});
-  if(type=='smash'){const kind=quest()[3];for(let i=0;i<n;i++)thing(kind,at.x+Math.cos(i*6.28/n+.9)*4.5,at.z+Math.sin(i*6.28/n+.9)*4.5,{goal:1});camp(at,3)}
-  if(type=='escort'){const a=G.L.pts[[1,3,5][s]];thing('escort',a.x+2,a.z,{name:G.lv.escort?.name||'Lost scout'});const b=G.L.pts[[3,4,6][s]];thing('goal',b.x-2,b.z+(s==0?4:-3))}
+  if(type=='smash'){const kind=quest()[3];for(const o of put)thing(kind,o.x,o.z,{goal:1});camp(at,3)}
+  if(type=='escort'){thing('escort',put[0].x,put[0].z,{name:G.lv.escort?.name||'Lost scout'});thing('goal',put[1].x,put[1].z)}
   say('New objective: '+quest()[2],null,3);
 }
 // The person you escorted stays at the drop-off, thanks you, and only then does the quest move on
@@ -678,9 +682,9 @@ function enterTutorial(){
  const L=showStage({...tutorialLevel,floor:0x2f4a38}),p=G.p.me;G.L=L;G.lv=LEVELS[0];
  Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],phase:'tut',step:0,camp:-1,flags:{},deaths:0,hard:false,gateZ:L.pts[4].z,tut:0,t:{}});
  p.u=0;p.x=L.start.x;p.z=L.start.z;
- SHOPS.forEach((q,i)=>{const at=L.pts[i<2?6:7];q.x=at.x+(i==1?-3.5:3.5);q.z=at.z;q.g.position.set(q.x,0,q.z)});
- thing('gate',L.pts[4].x,L.pts[4].z,{n:0});
- G.giver=L.end;if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,LEVELS[0].guide.name,2.6);S.add(npc);
+ SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
+ const T=tutorialSpots(L.pts);thing('gate',T.gate.x,T.gate.z,{n:0});
+ G.giver=T.guide;if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,LEVELS[0].guide.name,2.6);S.add(npc);
  enterStep(tutApi());
 }
 // a spare sword in the bag, for the dust lesson
@@ -718,10 +722,10 @@ function enterStage(load){
   p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
-  [3,5,7].forEach((k,i)=>{thing('fire',L.pts[k].x+2.5,L.pts[k].z+3,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
+  [3,5,7].forEach((k,i)=>{thing('fire',L.fires[i].x,L.fires[i].z,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
   puzzle(Z.KINDS[G.stage%Z.KINDS.length],G.lv.chapter,L.puzzle,G.flags.pz);thing('post',L.sign.x,L.sign.z);
   thing('chest',L.pockets[0].x,L.pockets[0].z,{on:G.flags.chest});thing('lore',L.pockets[1].x,L.pockets[1].z,{on:G.flags.lore});
-  for(const k of[1,5]){const a=L.pts[k],b=L.pts[k+1];thing('trap',(a.x+b.x)/2,(a.z+b.z)/2,{t:2})}
+  for(const o of L.traps)thing('trap',o.x,o.z,{t:2})
   if(!late){const a=L.pts[[2,4,6][G.stage%3]];thing('ambush',a.x,a.z-3);camp(L.pts[1],4);camp(L.pts[3],3);camp(L.pts[5],3);if(!G.flags.lore)elite(L.pockets[1],'Lore Guardian')}
   G.giver=late?L.meet:L.giver;if(npc)S.remove(npc);npc=hero(s.guide.model);npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.guide.name,2.6);S.add(npc);
   gates();if(G.phase=='quest')startStep();if(G.phase=='boss')finale();
@@ -946,7 +950,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c,p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
-  for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id,makePet,at);movePet(m,at,t,String(p.id).length)}
+  for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id+'-'+p.pt,()=>makePet(p.pt),at);movePet(m,at,t,String(p.id).length)}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.aim].join(),()=>thingMesh(o),o,o.y||0);
@@ -957,7 +961,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
- if(picking?.c){drawLook(t);if(picking.pt){const m=sync('pet-look',makePet,{x:1.05,z:.3});movePet(m,{x:1.05,z:.3},t,1);m.rotation.y=-.5}}
+ if(picking?.c){drawLook(t);if(picking.pt){const m=sync('pet-look'+picking.pt,()=>makePet(picking.pt),{x:1.05,z:.3});movePet(m,{x:1.05,z:.3},t,1);m.rotation.y=-.5}}
  else if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});capeOn(m,P.worn().cp);m.rotation.y=Math.sin(t*.9)*.5}
  if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}

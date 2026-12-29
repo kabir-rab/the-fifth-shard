@@ -126,6 +126,19 @@ Every stage has one, off to the side of the road. It is optional. Nothing change
 | Smithy | Lasting upgrades: weapon damage, armour health, charm crit |
 | Rune Forge | Spending dust and materials on your gear |
 
+In the story the stalls stand beside the road, clear of quest items and puzzles.
+
+## Pets
+
+A pet follows you and fetches coins, potions and materials. All four fetch the same; choose one in your profile under **Pet**.
+
+| Pet | How to win it |
+|---|---|
+| Ember Sprite | Finish Heroic mode |
+| Hoard Drake | A hidden achievement |
+| Grumpy Crow | A hidden achievement |
+| Bear Cub | A hidden achievement |
+
 ## Survival
 
 A new wave arrives every 60 seconds, **even if foes are still standing**. See how far you can get.

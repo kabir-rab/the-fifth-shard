@@ -2,7 +2,7 @@
 import {load,save,CL} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
-import {HEROES,POSES,BACKS,gearFrom} from './avatar.js';
+import {HEROES,POSES,BACKS,PETS,petFor,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
 import {dustTotal} from './inventory.js';
 import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
@@ -81,11 +81,12 @@ export const titles=()=>{get();return state.titles};
 // the face the player created (null until they have)
 export const face=()=>clean(load('face',null));
 export const setFace=f=>{const v=clean(f);if(v)save('face',v);return v};
-export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:s.pet!==0&&petOpen()?1:0}};
+export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:petFor(s.pet,petOpen)}};
 export function wear(change){Object.assign(get(),change);keep()}
 
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
-export const petOpen=()=>!!values().kingh;
+// the Sprite opens with Heroic mode itself, the others with their hidden achievement
+export const petOpen=k=>k==1?!!values().kingh:!!get().got[PETS.find(p=>p[0]==k)?.[2]];
 export const secretOpen=()=>!!values().secret;
 export function secretHow(){const stars=load('stars',{})||{},got=LEVELS.reduce((n,l)=>n+(stars['h:'+l.id]|0),0);return `Earn all three stars on every stage in Heroic mode. You have ${got} of ${LEVELS.length*3} Heroic stars.`}
 export const heroOpen=k=>!!CL[k]&&(!CL[k].secret||secretOpen());

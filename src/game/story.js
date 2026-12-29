@@ -1,20 +1,19 @@
 import {decor,hasScenery} from './scenery.js';
 // Story stages: winding roads, scenery that blocks the way, and quest markers
 import * as THREE from 'three';
+import {W,spots,keepClear,placeStalls,tutorialClear,STALL_ROOM,TUTORIAL_ROAD} from '../story/places.js';
 import {S,BOX,SPH,CYL,CONE,OCT,DISC,bake,tex,floor,crypt,setMap} from './render.js';
 // The tutorial's own short road. Story roads come from the level data.
-const TUTORIAL={id:'tutorial',road:[[0,4],[0,-7],[2,-16],[0,-25],[-4,-34],[-2,-43],[3,-52],[2,-61],[0,-71]],theme:'forest',seed:5};
+const TUTORIAL={id:'tutorial',road:TUTORIAL_ROAD,theme:'forest',seed:5};
 export const tutorialLevel=TUTORIAL;
-const W=5.5;
-// How far a spot is from the road
-function gap(pts,o){let d=1e9;for(let i=1;i<pts.length;i++){const a=pts[i-1],dx=pts[i].x-a.x,dz=pts[i].z-a.z,t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(o.x-a.x-dx*t,o.z-a.z-dz*t))}return d}
 export function layout(level){
-  const pts=level.road.map(([x,z])=>({x,z})),end=pts[pts.length-1],at=(n,dx,dz=0)=>({x:pts[n].x+dx,z:pts[n].z+dz});
-  const relics=[[at(1,8),at(2,-8),at(2,8)],[at(3,-8),at(4,8),at(4,-8,-4)],[at(5,8),at(6,-8),at(6,8,-3)]],pockets=[at(2,15,4),at(4,-15,3)],trail=[at(2,8,3),at(2,15,4),at(4,-8,2),at(4,-15,3)],
-    side=gap(pts,at(6,14))>gap(pts,at(6,-14))?1:-1,puzzle={...at(6,side*14),side},
-    circles=[{...puzzle,r:8},{...at(6,side*7),r:5},{...pts[0],r:8},{...end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...relics.flat().map(p=>({...p,r:5})),...trail.map(p=>({...p,r:5.5}))];
-  return{puzzle,sign:at(6,side*4.5,3),pts,circles,relics,pockets,end,start:at(0,0),giver:at(0,-3.5,-3),camps:pts.slice(1,-1),
-    entrance:at(pts.length-2,(end.x-pts[pts.length-2].x)*.3,(end.z-pts[pts.length-2].z)*.3),meet:{x:end.x-7,z:end.z+6},shops:[at(2,3.5),at(5,-3.5),at(4,3.5)]};
+  const pts=level.road.map(([x,z])=>({x,z})),P=spots(pts),at=(n,dx,dz=0)=>({x:pts[n].x+dx,z:pts[n].z+dz});
+  const tutorial=level.id=='tutorial';
+  // the stalls stand beside the road, clear of anything any objective puts down
+  const shops=tutorial?placeStalls(pts,tutorialClear(pts),[6.4,7,5.8]):placeStalls(pts,keepClear(pts,P,level.goals),[1.6,5.4,3.6]);
+  const circles=[{...P.puzzle,r:8},{...at(6,P.side*7),r:5},{...pts[0],r:8},{...P.end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...P.relics.flat().map(p=>({...p,r:5})),...P.trail.map(p=>({...p,r:5.5})),...shops.map(p=>({x:p.x,z:p.z,r:STALL_ROOM}))];
+  return{puzzle:P.puzzle,sign:P.sign,pts,circles,relics:P.relics,pockets:P.pockets,end:P.end,start:at(0,0),giver:P.giver,camps:pts.slice(1,-1),
+    entrance:at(pts.length-2,(P.end.x-pts[pts.length-2].x)*.3,(P.end.z-pts[pts.length-2].z)*.3),meet:P.meet,shops,homes:P.homes,fires:P.fires,traps:P.traps};
 }
 // How far outside the walkable area a point is, and the nearest safe spot
 function nearest(L,o){
@@ -32,7 +31,7 @@ function terrain(level,L){
     list.push([BOX,th.road,(a.x+b.x)/2,.01+k*.001,(a.z+b.z)/2,Math.hypot(dx,dz),.02,6,0,Math.atan2(-dz,dx),0])}
   for(const p of L.pts)list.push([DISC,th.road,p.x,.04,p.z,6,6,1,-Math.PI/2]);
   // a small village beside the start of every road
-  const hd=hasScenery(),items=[],homes=[['building_home_A_blue',-13,3],['building_well_blue',11,6],['tent',12,-2],['building_home_B_blue',-12,11]].map(([n,x,z])=>({n,x:L.start.x+x,z:L.start.z+z}));
+  const hd=hasScenery(),items=[],homes=L.homes;
   if(hd)for(const q of homes){const{ex}=nearest(L,q);if(ex>1)items.push({...q,h:HEIGHT(q.n),r:Math.min(3,ex-.6),a:q.x<0?1.2:-1.2})}
   for(let x=-40;x<=40;x+=3.1)for(let z=18;z>=-152;z-=3.1){
     const p={x:x+rand()*2-1,z:z+rand()*2-1},{ex}=nearest(L,p);if(ex<1||ex>9)continue;

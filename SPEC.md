@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.18.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.19.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -128,7 +128,11 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 
 A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.
 
-**Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, picks up coins, potions and materials within 4.5 units; can be switched off in Profile). Three stars on every Heroic stage unlocks the Reaver, shown until then as "???".
+**Story stalls:** each stall stands beside the road (6.3 to 9 units from its middle) with a walkable circle of radius 4.2, placed by rule so it never overlaps quest items from any objective, puzzles, campfires, chest, page, sign, guide, gates, village buildings or another stall. All such positions live in `src/story/places.js`, and `scripts/check-layout.mjs` fails the build on any overlap in any stage or the tutorial.
+
+**Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
+
+**More pets:** each hidden achievement wins one, with the same fetching: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (every Heroic star). Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered. Three stars on every Heroic stage unlocks the Reaver, shown until then as "???".
 
 **Story map:** chapter cards snap to the centre; swipe from anywhere on them, or use arrows, dots or mouse drag. It opens on the current chapter.
 

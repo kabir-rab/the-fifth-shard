@@ -47,4 +47,8 @@ console.log('Stats card OK');
 const {gearFrom,asPlayer}=await import('../src/game/avatar.js'),{gearTiers}=await import('../src/game/data.js');
 for(let n=0;n<=4;n++)assert.deepEqual(gearTiers(asPlayer({w:n,a:n,t:n})),{w:n,a:n,t:n},'a saved look dresses the same');
 assert.deepEqual(gearFrom(null),{wv:0,w:0,a:0,t:0});
+const {PETS,petFor}=await import('../src/game/avatar.js');
+const only=(...k)=>n=>k.includes(n);
+assert.deepEqual([petFor(undefined,only()),petFor(undefined,only(3)),petFor(2,only(1,2)),petFor(4,only(1)),petFor(0,only(1,2,3,4))],[0,3,2,1,0],'the pet that walks with you');
+for(const[,name,id]of PETS)assert.ok(by(id),name+' is won by a real achievement');
 console.log('Avatar OK');

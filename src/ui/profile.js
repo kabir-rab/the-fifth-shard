@@ -2,7 +2,7 @@
 import {$,CL,esc} from '../game/data.js';
 import * as A from '../game/achievements.js';
 import * as P from '../game/progress.js';
-import {POSES,BACKS} from '../game/avatar.js';
+import {POSES,BACKS,PETS} from '../game/avatar.js';
 import {face} from './portrait.js';
 import {emblem} from './emblem.js';
 import {titleHtml} from './achieve.js';
@@ -25,8 +25,8 @@ export function profileScreen(ui,back,go,opts={}){
     title:()=>[['',['No title'],'#fff','Just your name'],...Object.entries(A.TITLES).map(([k,t])=>[k,t.names,t.color,t.how])]
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
-    pet:()=>[[0,'No pet','Walk alone',true],[1,'Ember Sprite',P.petOpen()?'Fetches coins, potions and materials':'Finish Heroic mode',P.petOpen(),'Finish the story once, then beat its last stage on Heroic.']]
-      .map(([k,n,note,open,how])=>opt('pet',k,w.pt==k,open,n,note,'<i style="background:'+(k?'#ff8a3d':'#3b2a70')+'"></i>',how)).join(''),
+    pet:()=>[[0,'No pet','','#3b2a70',''],...PETS].map(([k,n,,c,how])=>{const open=!k||P.petOpen(k);
+      return opt('pet',k,w.pt==k,open,n,!k?'Walk alone':open?'Fetches coins, potions and materials':k==1?'Finish Heroic mode':'Hidden achievement','<i style="background:'+c+'"></i>',how)}).join(''),
     pose:()=>POSES.map(([k,n])=>opt('pose',k,look.pose==k,true,n,look.pose==k?'On':'Try')).join(''),
     bg:()=>BACKS.map(([k,n,cost,c])=>opt('bg',k,look.bg==k,pts>=cost,n,pts>=cost?(look.bg==k?'On':'Use'):cost+' ★',`<i style="background:${c}"></i>`,stars(cost))).join('')};
   ui(`<div class="prof">${back}

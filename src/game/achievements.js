@@ -41,7 +41,7 @@ export function catalogue(chapterNames){
     once('kingh','story','crown','King of Kings','Defeat the Ashen King on Heroic','ember','kingh'),
     once('neverfell','story','shield','Never Fallen','Finish every stage of a chapter without falling','gold','neverfell'),
     once('pet','story','heart','Warm Company','Finish Heroic mode and gain a companion','gold','kingh'),
-    once('reaver','story','star','The Reaver Wakes','Earn every Heroic star and wake a secret hero','ember','secret',1,true),
+    once('reaver','story','star','The Reaver Wakes','Earn every Heroic star, wake a secret hero and gain a Bear Cub','ember','secret',1,true),
     once('nopot','story','flask','Iron Will','Beat the Ashen King without a potion','ember','nopot'),
     grow('stars','story','star','Star Seeker','Earn # stage stars','stars',[10,20,30,40,50,60],0),
     grow('pages','story','book','Page Turner','Find # lost pages','pages',[5,10,15,20],0),
@@ -49,8 +49,8 @@ export function catalogue(chapterNames){
     grow('chests','collector','chest','Treasure Nose','Break # chests','chests',[5,20,50],50),
     once('legend','collector','star','Legend Found','Find your first Legendary item','silver','legend'),
     once('dust','collector','flask','Dust Keeper','Hold 500 enchanting dust','gold','dust',500),
-    once('hoard','collector','coin','Dragon Hoard','Hold 1,000 gold at once','silver','gold',1000,true),
-    once('snap','collector','talk','Just One More Word','Pester someone until they snap','bronze','snap',1,true),
+    once('hoard','collector','coin','Dragon Hoard','Hold 1,000 gold at once and gain a Hoard Drake','silver','gold',1000,true),
+    once('snap','collector','talk','Just One More Word','Pester someone until they snap and gain a Grumpy Crow','bronze','snap',1,true),
     grow('medic','coop','heart','Field Medic','Revive # friends','revives',[5,15,30],30),
     once('full','coop','wave','Full House','Reach wave 10 with four players','gold','full')];
 }
