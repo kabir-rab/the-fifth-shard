@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.3.1**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.4.0**
 
 ## Start playing
 
@@ -39,7 +39,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 
 ## Heroes
 
-| Hero | Style | Abilities | Fourth ability (solo story) |
+| Hero | Style | Abilities | Fourth ability (solo story, survival wave 15) |
 |---|---|---|---|
 | Knight | Tough melee defender | Cleave, Bulwark (shield), Rally (team heal) | Judgement |
 | Ranger | Fast long-range archer | Volley, Roll, Frenzy | Frost trap |
@@ -82,9 +82,15 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 ## Survival
 
 - A new wave every 60 seconds, even if foes remain. Solo or up to four players.
-- A random boss every 10 waves.
-- Clear every 20th wave for a 45 second vendor round.
-- Heroes keep their three class abilities here.
+- A random boss every 10 waves. Clear it for a 45 second vendor round.
+- Every 5 waves, pick one of three perks. Solo waits for you; with friends it picks itself after 10 seconds.
+- Your fourth ability unlocks at wave 15, and foes get tougher from there.
+- Chests appear every third wave, usually guarded. Attack one to share gold with the team and win gear.
+- Each map has its own foe: bone archers in the Crypt, thorn creatures in Whisperwood, burning imps in Ember Wastes.
+- Special waves from wave 6: an elite pack (waves ending 3), hold the shrine (ending 6) and a treasure rush (ending 8).
+- With friends, stand beside a downed player for 3 seconds to revive them.
+- Daily challenge (solo, on the map picker): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.
+- When you fall, a summary shows damage, kills and revives.
 
 ## Levels and scoring
 
