@@ -4,6 +4,7 @@ import {DIFF,bestKey,TRAITS,MAPTWIST,PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,se
 import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {CHAIN,CHOICE,LORE,TIP,ELITE,thingMesh} from './campaign.js';
 import {blockArena,showArena} from './arena.js';
+import {MAPART} from './mapart.js';
 import {questHtml,questGold,QUEST_ITEM} from './quest.js';
 import {layout,keepOnRoad,showStage,hideStage,marker,HINT} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
@@ -215,7 +216,7 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
  $('#stats').innerHTML=[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
 
 // ---------- Screens ----------
-let inLobby=false,picking=null;const ui=h=>{inLobby=false;picking=null;$('#ui').classList.remove('pick');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
+let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 // Every way back is the same arrow in the top corner; the Back button on the phone presses it too
 const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${label}" title="${label}">${icon('back')}</button>`;
@@ -257,12 +258,13 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken()
 let mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
 const DIFF_TEXT={normal:'The standard run.',heroic:'Tougher foes that hit harder, with more elites.',nightmare:'The hardest: huge hits, many elites, fast bosses.'};
 const diffSeg=()=>`<div class="seg diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${k==diffId?'on':''}" style="--c:${d.col}">${d.n}</button>`).join('')}</div>`,bindDiff=again=>document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diffId=b.dataset.diff;save('diff',diffId);again()});
-const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card map ${k==mapId?'sel':''}" data-map="${k}" style="--m:#${m.floor.toString(16).padStart(6,'0')}"><b>${m.n}</b><small>${mapBest(k,diffId)}</small></button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
+const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card map ${k==mapId?'sel':''}" data-map="${k}" >${MAPART[k]}<b>${m.n}</b><small>${mapBest(k,diffId)}</small></button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
 function mapStep(){const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest(),day=new Date(d.date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
  ui(`${backArrow()}<h2>Solo survival</h2><div class="pick2">
 <section class="usual"><h3>${icon('hero')}Usual play</h3><label>1. Map</label><div class="maps">${mapCards()}</div><label>2. Difficulty</label>${diffSeg()}<small class="dt">${DIFF_TEXT[diffId]}</small><button class="primary" id="next">Start run</button></section>
-<section class="daily"><h3>${icon('quest')}Daily challenge</h3><em>${day}</em><b>${MAPS[d.map].n}</b><span class="tw">${tn}</span><small>${td}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small><button id="daily">Play daily</button></section></div>`);
- bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
+<section class="daily"><h3>${icon('quest')}Daily challenge</h3>${MAPART[d.map]}<em>${day}</em><b>${MAPS[d.map].n}</b><span class="tw">${tn}</span><small>${td}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small><button id="daily">Play daily</button></section></div>`);
+ preview=true;$('#ui').classList.add('arena');setMap(mapId);
+ bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby')d.diff=diffId;Object.values(conns).forEach(c=>send(c,d))};
 function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
@@ -276,7 +278,7 @@ function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(
 const roster=()=>Object.values(lobby).map(p=>p.c?`<div><b>${esc(p.name)}</b>, ${CL[p.c].n}</div>`:'<div>A player is choosing a hero…</div>').join('');
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
  ui(`${backArrow('Leave lobby')}<div class="row lobbytop"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="maps">${mapCards()}</div>${diffSeg()}`:''}<div class="row">${h?'<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>':''}</div>`);
- inLobby=true;bindMaps(lobbyScreen);if(h)bindDiff(()=>{cast({t:'lobby',l:lobby});lobbyScreen()});
+ inLobby=true;$('#ui').classList.add('arena');setMap(mapId);bindMaps(lobbyScreen);if(h)bindDiff(()=>{cast({t:'lobby',l:lobby});lobbyScreen()});
  if(h)QRCode.toDataURL(url,{width:110,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`});
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 function join(code){role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
@@ -554,13 +556,14 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
  const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
- stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
+ stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview||inLobby&&role=='host'?mapId:null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
  drawTut();
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
  if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
+ else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}
  else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  R.render(S,cam);talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
 menu();requestAnimationFrame(loop);

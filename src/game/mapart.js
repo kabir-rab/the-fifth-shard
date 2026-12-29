@@ -1,0 +1,10 @@
+// Small drawings of the three survival arenas, so a map can be recognised at a glance
+const art=body=>`<svg class="art" viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
+const pine=(x,y,s,c)=>`<path d="M${x} ${y-30*s}l${9*s} ${13*s}h${-5*s}l${9*s} ${12*s}h${-26*s}l${9*s} ${-12*s}h${-5*s}z" fill="${c}"/>`;
+const pillar=(x,y,h)=>`<path fill="#8c7cb0" d="M${x} ${y}h10v${-h}h-10z"/><path fill="#b3a5d6" d="M${x-2} ${y-h}h14v-4h-14z"/>`;
+const grave=(x,y)=>`<path fill="#8d86a8" d="M${x} ${y}v-9a5 5 0 0110 0v9z"/><path stroke="#4a3a6a" stroke-width="1.6" d="M${x+5} ${y-11}v7M${x+2.5} ${y-9}h5"/>`;
+const flame=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#ffb03a" opacity=".25"/><path fill="#ffb03a" d="M${x} ${y-6}q5 6 0 9q-5-3 0-9"/>`;
+export const MAPART={
+  crypt:art(`<rect width="120" height="56" fill="#1c1436"/><rect y="38" width="120" height="18" fill="#4d4272"/><path stroke="#6a5c90" stroke-width="1" d="M0 46h120M20 38l-6 18M60 38v18M100 38l6 18"/>${pillar(8,42,28)}${pillar(102,42,28)}${pillar(28,40,18)}${grave(48,46)}${grave(66,42)}${grave(82,49)}${flame(23,24)}${flame(97,24)}`),
+  forest:art(`<rect width="120" height="56" fill="#0e2a24"/><circle cx="92" cy="13" r="8" fill="#e8f6d8"/><circle cx="96" cy="11" r="7" fill="#0e2a24"/>${pine(14,42,.9,'#1b5232')}${pine(40,40,.7,'#1b5232')}${pine(78,40,.75,'#1b5232')}<rect y="39" width="120" height="17" fill="#3f7a38"/>${pine(6,52,1.1,'#2f8a48')}${pine(30,48,.8,'#276e3c')}${pine(106,53,1.2,'#2f8a48')}<g fill="#d8ff9a"><circle cx="52" cy="30" r="1.2"/><circle cx="66" cy="24" r="1"/><circle cx="60" cy="44" r="1.2"/></g>`),
+  ember:art(`<rect width="120" height="56" fill="#2a0f14"/><path fill="#4a1a1c" d="M0 40L22 14l14 20 20-28 24 34 14-18 26 22z"/><path fill="#ff6a1a" d="M56 6l-5 7 4-1 2 5 2-5 4 1z"/><rect y="38" width="120" height="18" fill="#3a2420"/><path fill="#ff6a1a" d="M8 56q14-12 30-9t26-6q16-8 34-1l-4 5q-16-5-28 2t-28 6q-12 0-18 3z"/><path fill="#ffc23a" d="M22 54q10-6 22-5t24-7l-2 4q-12 7-24 7t-16 3z"/><path fill="#171012" d="M6 46l8-22 7 22zM98 48l9-26 9 26zM84 44l5-12 5 12z"/>`)};
