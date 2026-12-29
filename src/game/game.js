@@ -264,12 +264,14 @@ let lobbyMap='crypt',mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('di
 const DIFF_TEXT={normal:'The standard run.',heroic:'Tougher foes that hit harder, with more elites.',nightmare:'The hardest: huge hits, many elites, fast bosses.'};
 const diffSeg=()=>`<div class="seg diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${k==diffId?'on':''}" style="--c:${d.col}">${d.n}</button>`).join('')}</div>`,bindDiff=again=>document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diffId=b.dataset.diff;save('diff',diffId);again()});
 const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card map ${k==mapId?'sel':''}" data-map="${k}" >${MAPART[k]}<b>${m.n}</b><small>${mapBest(k,diffId)}</small></button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
-function mapStep(){const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest(),day=new Date(d.date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
- ui(`${backArrow()}<h2>Solo survival</h2><div class="pick2">
-<section class="usual"><h3>${icon('hero')}Usual play</h3><label>1. Map</label><div class="maps">${mapCards()}</div><label>2. Difficulty</label>${diffSeg()}<small class="dt">${DIFF_TEXT[diffId]}</small><button class="primary" id="next">Start run</button></section>
-<section class="daily"><h3>${icon('quest')}Daily challenge</h3>${MAPART[d.map]}<em>${day}</em><b>${MAPS[d.map].n}</b><span class="tw">${tn}</span><small>${td}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small><button id="daily">Play daily</button></section></div>`);
- preview=true;$('#ui').classList.add('arena');setMap(mapId);
- bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
+import {runSelectHtml} from '../ui/runselect.js';
+let runTab='usual',previewMap='crypt'; // which tab is open, and the arena shown behind it
+function mapStep(){const d=dailyFor(),day=new Date(d.date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+ ui(runSelectHtml({back:backArrow(),tab:runTab,map:mapId,diff:diffId,diffText:DIFF_TEXT[diffId],daily:d,twist:TWISTS[d.twist],best:dailyBest(),day}));
+ preview=true;$('#ui').classList.add('arena');previewMap=runTab=='daily'?d.map:mapId;setMap(previewMap);
+ document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{runTab=b.dataset.run;mapStep()});
+ bindMaps(mapStep);bindDiff(mapStep);document.querySelector('.mcard.sel')?.scrollIntoView({inline:'nearest',block:'nearest'});
+ on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.map=mapId}Object.values(conns).forEach(c=>send(c,d))};
 function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
@@ -579,7 +581,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
  const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
- stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?mapId:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
+ stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
  drawTut();
