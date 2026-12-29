@@ -8,7 +8,8 @@ const R={ // waypoints from the start to the boss, always heading forward
     [[0,4],[-14,-12],[-18,-32],[-2,-42],[16,-50],[20,-72],[2,-82],[-14,-96],[-6,-124]],
     [[0,4],[12,-10],[-10,-28],[-14,-48],[10,-58],[14,-78],[-8,-88],[-10,-108],[8,-128]],
     [[0,4],[-4,-20],[-24,-28],[-24,-52],[0,-56],[22,-64],[20,-90],[-2,-96],[0,-128]],
-    [[0,4],[18,-8],[18,-32],[-4,-36],[-20,-52],[-4,-70],[20,-78],[10,-102],[0,-132]]]};
+    [[0,4],[18,-8],[18,-32],[-4,-36],[-20,-52],[-4,-70],[20,-78],[10,-102],[0,-132]],
+    [[0,4],[0,-7],[2,-16],[0,-25],[-4,-34],[-2,-43],[3,-52],[2,-61],[0,-71]]]}; // the last road is the tutorial
 export const HINT=['Dead things wait in the clearings along the road. Walk up to draw them out, and use abilities on groups.',
   'Each lantern sits in a small clearing just off the road. Look for the white beams.',
   'Raiders camp all along the pass. Fight one camp at a time so you are not surrounded.',
@@ -32,8 +33,9 @@ function nearest(L,o){
 }
 export function keepOnRoad(L,o){const n=nearest(L,o);if(n.ex>0){o.x=n.best.x;o.z=n.best.z}}
 const ROAD=[0x8a7fa8,0x9a7a52,0xc8d8ea,0x5f8f98,0x7a5a50];
-function terrain(i,L){
-  let seed=i*97+13;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647,list=[];
+function terrain(road,L){
+  const i=road==5?1:road; // the tutorial looks like the forest
+  let seed=road*97+13;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647,list=[];
   for(let k=1;k<L.pts.length;k++){const a=L.pts[k-1],b=L.pts[k],dx=b.x-a.x,dz=b.z-a.z;
     list.push([BOX,ROAD[i],(a.x+b.x)/2,.01+k*.001,(a.z+b.z)/2,Math.hypot(dx,dz),.02,6,0,Math.atan2(-dz,dx),0])}
   for(const p of L.pts)list.push([DISC,ROAD[i],p.x,.04,p.z,6,6,1,-Math.PI/2]);
@@ -50,7 +52,7 @@ function terrain(i,L){
     else if(i==3){if(r<.5)list.push([CYL,0x7aa6a8,p.x,h,p.z,.9,h*2,.9,rand()*.3-.15,0,rand()*.3-.15],[OCT,0x7aa6a8,p.x+1,.3,p.z,1,.7,1]);else list.push([DISC,0x1b7aa0,p.x,.06,p.z,3.4,3.4,1,-Math.PI/2],[CONE,0x3f8a5a,p.x,.8,p.z,.3,1.6,.3])}
     else list.push([CONE,r<.6?0x1c1416:0x4a2c24,p.x,h*1.2,p.z,1.8,h*2.8,1.8,0,r*6,r*.4-.2],[OCT,0xff6a1a,p.x+1.1,.15,p.z+.6,.5,.3,.5]);
   }
-  const ground=bake('stage'+i+(hd?'hd':''),()=>list),g=new THREE.Group();g.add(ground);if(hd)g.add(decor(items));
+  const ground=bake('stage'+road+(hd?'hd':''),()=>list),g=new THREE.Group();g.add(ground);if(hd)g.add(decor(items));
   return g;
 }
 // Scenery used beside each stage's road
@@ -63,7 +65,7 @@ const THEME=[
 const HEIGHT=n=>/mountain/.test(n)?6:/Tree_Bare/.test(n)?3.6:/Tree/.test(n)?4:/building_well|tent/.test(n)?2.2:/building/.test(n)?3.8:/pillar|wall/.test(n)?3:/hill|banner|shelves/.test(n)?2.5:/lily/.test(n)?.25:/torch|crates|barrel/.test(n)?1.5:1.1;
 const built={};let grassy=false;
 export function showStage(i,tint){
-  const L=layout(i);grassy=i==1;setMap(grassy?'forest':'crypt',tint);crypt.visible=false;
+  const L=layout(i);grassy=i==1||i==5;setMap(grassy?'forest':'crypt',tint);crypt.visible=false;
   floor.scale.set(4,5,1);floor.position.z=-65;const n=grassy?8:6;floor.material.map.repeat.set(n*4,n*5);
   for(const k in built)built[k].visible=false;
   if(!built[i])S.add(built[i]=terrain(i,L));

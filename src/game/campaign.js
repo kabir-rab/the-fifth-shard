@@ -19,8 +19,11 @@ export function thingMesh(o){
   if(o.type=='gate'){const l=[[BOX,0x5a3820,0,2.3,0,15,.35,.4],[BOX,0x5a3820,0,.8,0,15,.3,.4]];for(let x=-7;x<=7;x+=1)l.push([CYL,0x8d86a8,x,1.4,0,.3,2.8,.3],[CONE,0xc9a14a,x,3,0,.4,.5,.4]);m('gate',l)}
   if(o.type=='fire'){m('fire',[[CYL,0x5a3820,0,.2,0,.25,1.6,.25,0,0,1.57],[CYL,0x5a3820,0,.2,0,.25,1.6,.25,1.57,0,0]]);if(o.on){part(g,CONE,0xffb03a,0,.9,0,.8,1.3,.8,1);glow(g,0xff7a20,0,1,0,3.5)}}
   if(o.type=='beacon'){m('brazier',[[CYL,0x625580,0,.7,0,.35,1.4,.35],[CYL,0xc9a14a,0,1.5,0,1.1,.3,1.1]]);if(o.on){part(g,CONE,0xffb03a,0,2.2,0,.8,1.2,.8,1);glow(g,0xff7a20,0,2.2,0,3)}else glow(g,0xffd21a,0,3,0,.9)}
-  if(o.type=='chest'&&hasScenery()){g.add(decor([{n:o.on?'chest_gold':'chest',x:0,z:0,h:1.3,r:1.1}]));if(!o.on)glow(g,0xffc83a,0,1.4,0,2.4)}
-  else if(o.type=='chest'){m('chest'+!!o.on,[[BOX,0x7a4a26,0,.45,0,1.4,.8,.9],[BOX,0xffc83a,0,.9,o.on?-.6:0,1.5,.2,1],[BOX,0xffc83a,0,.55,.47,.25,.3,.08]]);if(!o.on)glow(g,0xffc83a,0,1.2,0,2.4)}
+  if(o.type=='chest'&&!o.on){
+    if(hasScenery())g.add(decor([{n:'chest_gold',x:0,z:0,h:1.3,r:1.1}]));
+    else m('chest',[[BOX,0x7a4a26,0,.45,0,1.4,.8,.9],[BOX,0xffc83a,0,.9,0,1.5,.2,1],[BOX,0xffc83a,0,.55,.47,.25,.3,.08]]);
+    glow(g,0xffc83a,0,1.4,0,2.4);label(g,'Attack to break',2.3);g.userData.hint=g.children[g.children.length-1];g.userData.hint.visible=false}
+  if(o.type=='chest'&&o.on)m('wreck',[[BOX,0x5a3820,0,.12,0,1.4,.2,.9],[BOX,0x7a4a26,-.75,.35,0,.15,.6,.8,0,0,.5],[BOX,0x7a4a26,.6,.2,.45,.9,.14,.3,.2,.7,.2],[BOX,0x7a4a26,.3,.3,-.5,1,.5,.14,-.6],[BOX,0xc9a14a,.9,.08,-.2,.12,.1,.8,0,.4,0],[CYL,0xffc83a,-.2,.27,.1,.3,.07,.3],[CYL,0xffc83a,.2,.27,-.15,.3,.07,.3],[CYL,0xffc83a,.95,.06,.55,.3,.07,.3]]);
   if(o.type=='lore'){m('lore',[[CYL,0x625580,0,.5,0,.7,1,.7],[BOX,0xeadfc8,0,1.15,0,.7,.1,.5,.4]]);if(!o.on)glow(g,0x8fe9ff,0,1.6,0,1.6)}
   if(o.type=='shrine'){m('shrine',[[CYL,0x8c7cb0,0,.2,0,2.4,.4,2.4],[OCT,0x3ee6c4,0,1.8,0,1,2,1]]);glow(g,0x3ee6c4,0,1.8,0,4);const r=part(g,new THREE.RingGeometry(6.6,7,40),0x3ee6c4,0,.1,0,1,1,1,1);r.rotation.x=-Math.PI/2}
   if(o.type=='escort'){g.add(hero('hooded'));label(g,'Follow me',2.6)}

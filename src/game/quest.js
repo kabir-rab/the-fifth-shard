@@ -14,6 +14,6 @@ export function questHtml({stage,phase,step,have,cls,flags={},hard}){
   return `<header><div><small>Stage ${stage+1} of 5${hard?' · Heroic':''}</small><h2>${s.n}</h2></div><button id="qx" class="ib" aria-label="Close">${icon('close')}</button></header>
   <p><b>${s.g}:</b> ${s.hi.join(' ')}</p>
   <h3>Quest chain</h3><ul class="steps">${li('Speak to '+s.g,phase!='talk',phase=='talk')}${chain.map(([t,n,text],i)=>{const ok=done||i<step,now=phase=='quest'&&i==step;return li(text+(n>1?` <b>${ok?n:now?Math.min(have,n):0}/${n}${t=='defend'?'s':''}</b>`:''),ok,now)}).join('')}${li('Defeat '+s.boss,phase=='done',phase=='boss')}${li('Return to '+s.g,false,phase=='done')}</ul>
-  <h3>Side trails</h3><ul class="steps">${li('Open the hidden chest',flags.chest)}${li('Find the lost page',flags.lore)}</ul>
+  <h3>Side trails</h3><ul class="steps">${li('Break open the hidden chest',flags.chest)}${li('Find the lost page',flags.lore)}</ul>
   <h3>Rewards</h3><ul class="loot">${ability(stage*2+1,done||step>0)}${item(kind[1],hex(r),`${RAR[r][0]} ${kind[0].toLowerCase()}`,'End of the quest chain',done)}${item('coin','#ffc83a',questGold(stage)+' gold','End of the quest chain',done)}${item('charm',hex(2),'Epic or <span style="color:'+hex(3)+'">Legendary</span> loot','Drops from '+s.boss,phase=='done')}${stage<4?ability(stage*2+2,phase=='done'):''}</ul>`;
 }
