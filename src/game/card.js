@@ -3,7 +3,7 @@
 import {TITLES,CAPES,catalogue,maxLevel} from './achievements.js';
 import {POSES,BACKS} from './avatar.js';
 import {clean as cleanFace,DEFAULT as PLAIN_FACE} from './looks.js';
-const HEROES=['knight','ranger','mage','rogue','reaver'],ids=new Map(catalogue(['','','','','']).map(a=>[a.id,a]));
+const HEROES=['knight','ranger','mage','rogue','reaver','showoff'],ids=new Map(catalogue(['','','','','']).map(a=>[a.id,a]));
 const NUM=['level','points','best','waves','foes','bosses','stars','revives','earned'];
 // pose and backdrop by number, then weapon design and gear tiers
 const lookOf=l=>[Math.max(0,POSES.findIndex(p=>p[0]==l?.pose)),Math.max(0,BACKS.findIndex(b=>b[0]==l?.bg)),l?.wv|0,l?.w|0,l?.a|0,l?.t|0,...(cleanFace(l?.fc)||PLAIN_FACE)];

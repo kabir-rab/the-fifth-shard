@@ -85,6 +85,14 @@ export function place(pz,i,spot){
   }
   return null;
 }
+// Fill in the answer (what the owl does). Every puzzle was made from one, so there always is one
+export function answer(pz){
+  if(pz.kind=='lights'||pz.kind=='colours')pz.v=[...pz.goal];
+  if(pz.kind=='weights'){const n=pz.v.length;
+    for(let m=1;m<1<<n;m++)if(pz.v.reduce((t,w,i)=>t+(m>>i&1?w:0),0)==pz.target){pz.on=pz.v.map((w,i)=>!!(m>>i&1));break}}
+  if(pz.kind=='order')pz.at=[...pz.sol];
+  pz.solved=true;return pz;
+}
 // What the card at the top of the screen says about progress
 export function status(pz){
   if(pz.solved)return'Solved';

@@ -31,6 +31,12 @@ for(const kind of Z.KINDS)for(let level=0;level<5;level++)for(let i=0;i<300;i++)
     pz.sol.forEach((pad,c)=>Z.place(pz,c,pad));assert.equal(pz.solved,true,where);
   }
 }
+for(const kind of Z.KINDS)for(let level=0;level<5;level++)for(let i=0;i<100;i++){
+  const pz=Z.answer(Z.make(kind,level,rand));assert.ok(pz.solved,kind);
+  if(kind=='lights'||kind=='colours')assert.deepEqual(pz.v,pz.goal);
+  if(kind=='weights')assert.equal(Z.total(pz),pz.target,'the owl weighs right');
+  if(kind=='order')assert.ok(pz.clues.every(c=>Z.holds(c,pz.at)));
+}
 const w=Z.make('weights',0,rand);
 assert.equal(Z.press(w,0),null,'crates cannot be pressed');
 w.v=[2,3,4,6];w.target=7;w.on=[false,false,false,false];

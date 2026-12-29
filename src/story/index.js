@@ -32,3 +32,11 @@ export function migrateStars(all){
   for(const[k,v]of Object.entries(all||{})){const m=/^(h?)([0-9]+)$/.exec(k);out[m?(m[1]?'h:':'')+LEGACY[m[2]]:k]=v}
   return out;
 }
+// A stage is worth four stars: up to three from the fight, and one more for solving its puzzle.
+// The puzzle star counts once the stage is cleared, whichever was done first.
+export const MAX_STARS=4;
+export function withPuzzleStars(stars,puzzles){
+  const out={};
+  for(const[k,n]of Object.entries(stars||{}))if((n|0)>0)out[k]=Math.min(3,n|0)+(puzzles?.[k]?1:0);
+  return out;
+}

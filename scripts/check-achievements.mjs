@@ -1,3 +1,4 @@
+import {withPuzzleStars} from '../src/story/index.js';
 // Run before every build: goals must come in order and titles must be reachable.
 import assert from 'node:assert/strict';
 import * as A from '../src/game/achievements.js';
@@ -11,7 +12,7 @@ for(const a of list){
 }
 assert.deepEqual([1,2,3,4,5].map(l=>A.goal(by('waves'),l)),[25,50,75,100,125],'Tide Turner is every 25');
 assert.deepEqual([1,2,6,7,8].map(l=>A.goal(by('foes'),l)),[100,200,5000,10000,15000]);
-assert.equal(A.levelFor(by('stars'),999),6,'capped goals stop');
+assert.equal(A.levelFor(by('stars'),999),8,'capped goals stop');
 
 const got={};
 assert.equal(A.award(list,{foes:250},got).length,1);
@@ -22,8 +23,15 @@ const chapters=[...Array(5)].map((_,c)=>[0,1,2,3].map(i=>'s'+c+i)),stars={};
 chapters.flat().forEach(id=>stars[id]=3);
 const v=A.storyValues(chapters,stars,chapters[0]);
 assert.deepEqual([v.stars,v.ch4,v.king,v.neverfell,v.heroic,v.kingh],[60,4,20,1,0,0]);
+// Overachiever: all four stars, every stage, both modes. A solved puzzle only counts on a cleared stage
+const all=chapters.flat(),base={},solved={};for(const id of all)for(const k of[id,'h:'+id]){base[k]=3;solved[k]=1}
+assert.equal(A.storyValues(chapters,withPuzzleStars(base,solved),[]).perfect,1);
+assert.equal(A.storyValues(chapters,withPuzzleStars(base,{...solved,'h:s00':0}),[]).perfect,0,'one puzzle short');
+assert.equal(A.storyValues(chapters,withPuzzleStars({...base,s43:2},solved),[]).perfect,0,'one star short');
+assert.deepEqual(withPuzzleStars({a:2,b:0},{a:1,b:1,c:1}),{a:3},'no puzzle star before the stage is cleared');
+assert.equal(A.storyValues(chapters,withPuzzleStars(base,{}),[]).secret,1,'the Reaver still needs three');
 delete stars.s43;assert.ok(A.storyValues(chapters,stars,[]).king<20,'the King must fall');
-assert.ok(A.titles({elites:400,bosses:50,stars:60,waves:300,foes:10000},3000,{king:1,kingh:1}).length==Object.keys(A.TITLES).length);
+assert.ok(A.titles({elites:400,bosses:50,stars:80,waves:300,foes:10000},3000,{king:1,kingh:1}).length==Object.keys(A.TITLES).length);
 assert.equal(A.titleName('lord',1),'Lady');assert.equal(A.titleName('nothing',0),'');
 console.log('Achievements OK: '+list.length);
 

@@ -25,8 +25,8 @@ for(const[id]of PETS){
   assert.ok(!walk(newMind(id),30,still,{danger:true}).last.asleep,'not while foes are near');
 }
 // each skill belongs to one pet only
-const near={chest:{x:10,z:0},page:{x:0,z:10},next:{x:20,z:0}};
-assert.deepEqual([1,2,3,4].map(id=>walk(newMind(id),4,still,near).last.guide),[null,near.chest,near.page,near.next]);
+const near={chest:{x:10,z:0},page:{x:0,z:10},next:{x:20,z:0},puzzle:{x:0,z:-9}};
+assert.deepEqual([1,2,3,4,5].map(id=>walk(newMind(id),4,still,near).last.guide),[null,near.chest,near.page,near.next,near.puzzle]);
 assert.equal(walk(newMind(2),2,still,{chest:{x:40,z:0}}).last.guide,null,'a far chest is not sniffed out');
 assert.equal(walk(newMind(3),2,still,near).last.fly,true,'the crow flies to the page');
 assert.equal(walk(newMind(4),4,forward,near).last.guide,null,'the cub only shows the way once you stop');

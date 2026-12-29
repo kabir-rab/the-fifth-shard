@@ -20,4 +20,5 @@ export const OUTFIT={
   ranger:{cloth:'#3fc95a',cells:[[0,1]]},
   mage:{cloth:'#a05cf5',cells:[[0,1],[1,1],[2,1]],skin:[[7,2]]}, // the mage's hands use a second skin swatch
   rogue:{cloth:'#e0437a',cells:[[0,1],[1,1]]},
-  reaver:{tint:'#ff8468'}};
+  reaver:{tint:'#ff8468'},
+  showoff:{tint:'#6a5288'}}; // black plate; the gold is added on top (regalia.js)

@@ -5,7 +5,7 @@ import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {KING,toughen,bossPhase,dressKing} from './king.js';
 import {playCutscene,stopCutscene,skipCutscene} from '../ui/cutscene.js';
 import {TIP,thingMesh} from './campaign.js';
-import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp} from '../story/index.js';
+import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp,withPuzzleStars,MAX_STARS} from '../story/index.js';
 import {SMASH} from '../story/rules.js';
 import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
@@ -47,15 +47,15 @@ import * as THREE from 'three';
 import Peer from 'peerjs';
 import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers,ROLES,MASTER,roleOf} from './data.js';
 import {IC,icon,WIC} from './icons.js';
 import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap} from './render.js';
 // ---------- Simulation (solo and host) ----------
 let G=null,V=null,myId='me',role='solo',paused=false,npc=null,netBag=null;const bagSent={};
 const bagOpt=o=>({...load('bag',o)}); // the bag settings follow the player from game to game
 const pk=(p,id)=>(p.pk||{})[id]|0;
-const stats=p=>{const c=CL[p.c],l=1+.12*(p.lv-1);return{dmg:c.dmg*l*(1+p.g.w/100)*(1+.15*pk(p,'dmg')),mhp:Math.round((c.hp*l+p.g.a)*(1+.2*pk(p,'hp'))),crit:.08+p.g.t/200+.08*pk(p,'crit')}};
-function mkPlayer(id,name,c,i){const p={id,name,c,x:i*2-3,z:4,r:Math.PI,lv:1,xp:0,gold:0,pot:2,g:{w:0,a:0,t:0},b:{},pk:{},sd:0,sk:0,sr:0,gn:{...I.START},cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,in:{x:0,z:0,a:0,q:[]}};p.hp=p.mhp=stats(p).mhp;return p}
+const stats=p=>{const c=CL[p.c],l=(1+.12*(p.lv-1))*(p.ms?MASTER:1);return{dmg:c.dmg*l*(1+p.g.w/100)*(1+.15*pk(p,'dmg')),mhp:Math.round((c.hp*l+p.g.a)*(1+.2*pk(p,'hp'))),crit:.08+p.g.t/200+.08*pk(p,'crit')}};
+function mkPlayer(id,name,role,i){const ms=CL[role]?.master?1:0,c=ms?ROLES[0]:role,p={id,name,c,...(ms?{ms,sw:0,cdk:{}}:{}),x:i*2-3,z:4,r:Math.PI,lv:1,xp:0,gold:0,pot:2,g:{w:0,a:0,t:0},b:{},pk:{},sd:0,sk:0,sr:0,gn:{...I.START},cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,in:{x:0,z:0,a:0,q:[]}};p.hp=p.mhp=stats(p).mhp;return p}
 const power=p=>{const s=stats(p);return Math.round(s.dmg*(1+s.crit)/CL[p.c].rate+s.mhp/5)},ev=e=>G.ev.push(e),say=(text,to,col)=>ev({t:'m',text,to,col});
 function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.cos(a)*19,z:Math.sin(a)*19,idle,boss,cd:2,slow:0,tele:0,n:0};
  const n=Object.keys(G.p).length,m=MOB[k];
@@ -98,6 +98,12 @@ function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down||p.carry)return;let[nm,
  if(type=='shield'){p.sh=v;fx('shield',2)}
  if(type=='fury'){p.fr=v;fx('fury',2)}
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
+// The master takes another class's shape. Each shape keeps its own cooldowns, and they run down while it waits
+function shiftForm(p,k){
+  if(!p.ms||p.down||p.carry||p.sw>0||k==p.c||!ROLES.includes(k))return;
+  const part=p.mhp?p.hp/p.mhp:1;p.cdk={...p.cdk,[p.c]:p.cd};p.cd=p.cdk[k]||[0,0,0,0];delete p.cdk[k];p.c=k;p.sw=1.5;p.mhp=stats(p).mhp;p.hp=p.mhp*part;
+  ev({t:'f',x:p.x,z:p.z,r:3,c:CL[k].col});ev({t:'s',n:'fury'});
+}
 function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today\'s challenge',p.id,0);if(G.mode=='story'&&G.phase=='boss'&&G.stage==LEVELS.length-1&&p.pot&&p.hp<p.mhp)G.flags.drank=1;if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*Math.min(.9,.5+.25*pk(p,'potion')));ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
 function take(p,d){if(d.slot=='m'){I.addMat(p,d.m);say('+1 '+I.MATS[d.m][0],p.id,1);ev({t:'s',n:'coin',to:p.id});return}
  if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
@@ -188,8 +194,8 @@ function waveTick(dt,alive){
 function questReward(){const{item:[slot,r],gold}=G.lv.reward;for(const p of Object.values(G.p)){p.gold+=gold;take(p,{slot,r,v:rnd(3)|0})}}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.c})}}
 function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
- for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
-  for(const q of p.in.q.splice(0))Array.isArray(q)?invAct(p,q):q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
+ for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.ms){p.sw-=dt;for(const k in p.cdk)p.cdk[k]=p.cdk[k].map(c=>Math.max(0,c-dt))}if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
+  for(const q of p.in.q.splice(0))Array.isArray(q)?invAct(p,q):q>=40?shiftForm(p,ROLES[q-40]):q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
   if(p.busy>0){p.busy-=dt}else if(m>.15){const k=c.sp*(p.carry?.85:1)*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0&&!p.carry){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
@@ -213,7 +219,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P){if(p.down){p.down=false;p.hp=p.mhp/2}p.rw=rewards(p);p.rwT=20}ev({t:'clear',surv:G.wave/10,diff:G.diff});say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(!clear&&G.timer<=10&&G.timer>0&&G.warned!=G.wave){G.warned=G.wave;ev({t:'s',n:'warn'});say('Next wave in 10s: '+(G.en.length+G.pend.length)+' foes still standing',null,3)}if(G.timer<=0)newWave()}}}
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
- if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:p.c,dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
+ if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:roleOf(p),dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
 function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
@@ -314,14 +320,14 @@ const thumbs={};
 function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
 function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
- if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c,p.fc);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
+ if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
  const st=stats(p),slot=(id,d,type,name,bonus,r)=>{morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  {const own=bagOwner(),auto=own?.opt?.equip!==false,n=own?.inv?own.inv.items.reduce((t,q)=>t+q.n,0):0,at=auto+','+n,e=$('#cbag');
   if(e.dataset.at!==at){e.dataset.at=at;e.innerHTML=`<button id="cinv">Inventory (${n})</button><button id="cbest">Equip best</button><button id="cauto" class="${auto?'on':''}">Auto-equip best: ${auto?'on':'off'}</button>`;
    on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={equip:!auto,sell:own?.opt?.sell||I.defaults().sell};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t']])$(id).onclick=()=>openInv(k);
- morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`)));
+ morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[roleOf(p)].n}`+(p.ms?`, as ${CL[p.c].n}`:p.u==null?'':`, ${p.u}/9 unlocks`)));
  const saved=V.mode=='story'&&saveData();morph($('#rec'),saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml());
  morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
@@ -341,7 +347,7 @@ navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
  const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved?.p.c==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
@@ -367,7 +373,7 @@ function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp,l.fc
 // Fit the hero into the space a screen leaves for it
 function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.PI/180),d=2.5*innerHeight/(2*tan*Math.max(60,r.height)),unit=2*d*tan/innerHeight,
  x=-(r.left+r.width/2-innerWidth/2)*unit,y=1.1+(r.top+r.height/2-innerHeight/2)*unit;cam.position.set(x,y,d);cam.lookAt(x,y,0)}
-const go={play,turnable,show:showLook,editLook:back=>{forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
+const go={play,turnable,show:showLook,editLook:back=>{forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?roleOf(saveData().p):'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -395,7 +401,7 @@ function storyMap(){
   document.querySelector('.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
 }
 // Once Heroic is unlocked, a new story asks which way to play it
-function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*3;
+function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
  ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of ${most}</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h:')} of ${most}</em></button></div></div>`);
  const go=h=>{pendingHard=h;heroStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
 // Asked once, the first time the game is opened. It can be changed later in the profile
@@ -412,7 +418,7 @@ import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 const fourthHow=()=>{const i=LEVELS.findIndex(l=>l.unlock?.boss==5||l.unlock?.goal==5);return `Story: beat stage ${i+1}, ${LEVELS[i].name}. Survival: reach wave 15.`};
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,secretHow:P.secretHow(),go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
+ ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,secretHow:P.secretHow,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
  const alias=$('#alias');if(alias){alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
  $('#ui').classList.add('pick');
  play('stand');turn=0;const show=()=>{const w=P.worn();picking=sel?{c:sel,fc:w.fc,cp:w.cp,pose:'stand',wv:0,w:0,a:0,t:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel,fourthHow()):''};show();
@@ -531,7 +537,7 @@ function start(mode,who,stage=0){endClear();P.newRun();input.q=[];const diff=pen
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
 const PHASE={talk:'start',quest:'on the road',boss:'at the boss',done:'boss defeated'},quest=()=>G.lv.goals[Math.min(G.step,2)];
 // The saved story, with saves from older versions brought up to date
-const saveData=()=>migrate(load('story')),starData=()=>migrateStars(load('stars',{})),starKey=(id,hard)=>(hard?'h:':'')+id;
+const saveData=()=>migrate(load('story')),savedStars=()=>migrateStars(load('stars',{})),starData=()=>withPuzzleStars(savedStars(),load('puzzles',{})),starKey=(id,hard)=>(hard?'h:':'')+id;
 // A boss with something to say cannot be hurt or provoked until it has said it
 const waiting=()=>!!G.lv.talk&&!G.flags.spoke;
 function thing(type,x,z,extra={}){const o={id:++G.nid,type,x,z,t:0,...extra};G.things.push(o);return o}
@@ -597,8 +603,16 @@ function resetPuzzle(){
   for(const o of G.things)if(o.type=='crate')Object.assign(o,at.homes[o.i],{y:0});
   paintPuzzle();ev({t:'s',n:'click'});
 }
+function owlSolves(p){
+  const pz=Z.answer(G.pz);G.owl=0;G.carry=null;p.carry=false;
+  for(const o of G.things)if(o.type=='crate'){const spot=pz.kind=='weights'?pz.on[o.i]:pz.at[o.i];Object.assign(o,spot===false?G.pzAt.homes[o.i]:crateSpot(o.i,spot),{y:0})}
+  paintPuzzle();say(p.pn?p.pn+' solved it':'The owl solved it',p.id,3);solved(p);
+}
 // The carried crate rides in front of the hero
 function puzzleTick(dt,p){
+  // the Know-It-Owl thinks for a moment as you walk up, then does the whole thing
+  const owl=p.pt==5&&G.mode=='story'&&G.tut==null&&G.pz&&!G.pz.solved&&!p.down&&!G.cine&&!clearing&&dist(p,G.pzAt)<9;
+  G.owl=owl?(G.owl||0)+dt:0;if(G.owl>1.4)return owlSolves(p);
   if(G.carry==null)return;
   const o=carried();if(!o||p.down)return dropCrate(p,true);
   o.lift=Math.min(1,(o.lift||0)+dt/.45);o.x=p.x+Math.sin(p.r)*.85;o.z=p.z+Math.cos(p.r)*.85;o.y=.85*o.lift;o.r=p.r;
@@ -624,10 +638,10 @@ function solved(p){
   p.gold+=q.gold;p.pot+=q.potions;
   const chips=[[`+${q.amount} ${dust[0]}`,dust[1]],[`+${q.iron} ${I.MATS.iron[0]}`,I.MATS.iron[1]]];
   if(q.gem)chips.push([`+${q.gem} ${I.MATS.gem[0]}`,I.MATS.gem[1]],[`+${q.core} ${I.MATS.core[0]}`,I.MATS.core[1]]);
-  chips.push([`+${q.gold} gold`,'#ffd040']);if(q.potions)chips.push([`+${q.potions} potions`,'#3ee6c4']);
+  chips.push([`+${q.gold} gold`,'#ffd040']);if(first)chips.unshift(['★ Puzzle star','#ffd21a']);if(q.potions)chips.push([`+${q.potions} potions`,'#3ee6c4']);
   if(q.xp){const xp=p.lv*45;gainXp(xp);chips.push([`+${xp} XP`,'#3ee6c4'])}
   if(q.gear){const slot=pick(['w','a','t']);take(p,{slot,r:q.gear,v:rnd(3)|0,force:1});chips.push([`${RAR[q.gear][0]} ${slot=='w'?'weapon':slot=='a'?'armour':'charm'}`,RAR[q.gear][1]])}
-  puzzleBanner(chips);autosave();
+  puzzleBanner(chips);autosave();P.check();
 }
 function puzzleBanner(chips){endClear();clearing=true;$('#game').classList.add('clearing');const d=$('#clear');d.innerHTML=solvedHtml(G.stage+1,chips);d.classList.remove('hide');sfx('clear');
   [700,1100,1500].forEach(ms=>clearT.push(setTimeout(()=>sfx('star'),ms)));clearT.push(setTimeout(endClear,4800))}
@@ -698,7 +712,7 @@ let practice=false;
 function tutorialPage(saved){
   ui(tutorialHtml({back:backArrow(),skip:saved?'':'Skip to stage 1'}));
   on('#back',saved?storyMap:()=>menu());
-  on('#tgo',()=>{goFull();practice=!!saved;pendingTut=true;pendingHard=false;if(saved){me.c=saved.p.c;me.name=me.name||'Hero'}start('story',{me})});
+  on('#tgo',()=>{goFull();practice=!!saved;pendingTut=true;pendingHard=false;if(saved){me.c=roleOf(saved.p);me.name=me.name||'Hero'}start('story',{me})});
   on('#tskip',()=>{pendingTut=false;start('story',{me})});
 }
 let tutKey='',tutT=0;
@@ -792,13 +806,13 @@ function storyTick(dt,alive){
     G.haz=[];for(const q of Object.values(G.p)){q.hp=Math.min(q.mhp,q.hp+q.mhp*.5);q.pot++}say('Catch your breath. The next guardian comes',null,1);nextGuardian();
   }else if(G.phase=='boss'&&!finaleLeft()){
     G.phase='done';G.haz=[];G.pend=[];G.en=[];
-    const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=starData(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
+    const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=savedStars(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
     G.reach=Math.max(G.reach|0,Math.min(LEVELS.length-1,G.stage+1));
-    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(safe)P.safeStage(G.lv.id);if(G.stage==LEVELS.length-1&&!G.flags.drank)P.flag('nopot');P.check();if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
+    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe,pz:!!load('puzzles',{})[k]});if(safe)P.safeStage(G.lv.id);if(G.stage==LEVELS.length-1&&!G.flags.drank)P.flag('nopot');P.check();if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
     autosave();say('Speak to '+G.lv.guide.name,null,3);
   }
 }
-const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.id,h)]||0),0),all=LEVELS.length*3;return `★ ${n(false)} of ${all}`+(n(true)?` · Heroic ★ ${n(true)} of ${all}`:'')};
+const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.id,h)]||0),0),all=LEVELS.length*MAX_STARS;return `★ ${n(false)} of ${all}`+(n(true)?` · Heroic ★ ${n(true)} of ${all}`:'')};
 function talk(){
   if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
   if(G.tut!=null&&G.tut>=STEPS.length-1)P.flag('tut');
@@ -820,7 +834,7 @@ let clearing=false,clearT=[];
 function endClear(){clearT.forEach(clearTimeout);clearT=[];clearing=false;$('#clear').classList.add('hide');$('#game').classList.remove('clearing')}
 function stageClear(e){endClear();clearing=true;$('#game').classList.add('clearing');const d=$('#clear');
  if(e.surv){d.innerHTML=`<small>Waves ${e.surv*10-9} to ${e.surv*10}${e.diff!='normal'?' · '+DIFF[e.diff].n:''}</small><h1>STAGE ${e.surv} CLEAR</h1>`;d.classList.remove('hide');sfx('clear');clearT.push(setTimeout(endClear,3200));return}
- const stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe]].sort((a,b)=>b[1]-a[1]);
+ const stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe],['Puzzle solved',e.pz]].sort((a,b)=>b[1]-a[1]);
  d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
 function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
@@ -857,7 +871,7 @@ function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?
 
 // ---------- Input, HUD, loop ----------
 const keys={},input={x:0,z:0,a:0,q:[]};let joy=null,atk=false;
-onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k))};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k));if(k=='r'&&!e.repeat&&e.target.tagName!='INPUT'){const p=V?.p.find(p=>p.id==myId);if(p?.ms)shiftTo((ROLES.indexOf(p.c)+1)%ROLES.length)}};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const stick=$('#stick'),knob=stick.firstChild;
 $('#c').onpointerdown=e=>{if(fuss(e.clientX,e.clientY))return;if(e.clientX<innerWidth/2){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stick.style.left=e.clientX-55+'px';stick.style.bottom=innerHeight-e.clientY-55+'px'}};
 onpointermove=e=>{if(joy?.id!=e.pointerId)return;let x=(e.clientX-joy.x)/45,y=(e.clientY-joy.y)/45,m=Math.max(1,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m;knob.style.transform=`translate(${joy.dx*35}px,${joy.dy*35}px)`};
@@ -866,6 +880,10 @@ $('#atk').onpointerdown=e=>{atk=true;e.currentTarget.setPointerCapture(e.pointer
 document.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=()=>input.q.push(+b.dataset.s));$('#potB').onpointerdown=()=>input.q.push(3);
 $('#bagB').innerHTML=icon('hero');$('#leave').innerHTML=icon('leave');
 $('#use').onclick=use;
+$('#forms').innerHTML=ROLES.map((k,i)=>`<button data-f="${i}" aria-label="Become ${CL[k].n}">${emblem(k)}<small>${CL[k].n}</small></button>`).join('');
+const shiftTo=i=>{input.q.push(40+i);$('#forms').classList.add('hide')};
+$('#shiftB').onpointerdown=()=>$('#forms').classList.toggle('hide');
+$('#forms').querySelectorAll('[data-f]').forEach(b=>b.onpointerdown=()=>shiftTo(+b.dataset.f));
 on('#talk',()=>{const p=V?.p.find(p=>p.id==myId),s=p&&nearShop(p);s?(act(['vendor']),openShop(s)):talk()});
 // The phone's Back button closes what is open, and asks before leaving anything
 const ask=(title,text,yes,go)=>{dialog(title,text,[['Stay'],[yes,go]]);$('#dlg').dataset.ask='1'};
@@ -921,6 +939,8 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);cooldown(e,p.cd[i])});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
+ const sw=$('#shiftB');sw.classList.toggle('hide',!p.ms);if(!p.ms)$('#forms').classList.add('hide');
+ else{const w=Math.ceil(p.sw);if(sw.dataset.k!=p.c+w){sw.dataset.k=p.c+w;sw.innerHTML=emblem(p.c)+`<small>${w>0?w+'s':'Shift'}</small>`;$('#forms').querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',ROLES[b.dataset.f]==p.c))}}
  if(!V.daily)track(V,myId);
  drawPerks(p);
  $('#qbtn').classList.toggle('hide',V.mode!='story'||G?.tut!=null);if(qOpen)drawQuest();
@@ -941,7 +961,7 @@ function runPet(p,t,dt){
   const u=m.userData,mine=p.id==myId,things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
   const mood=think(u.mind,{x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
     chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,
-    chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things)},t,dt);
+    chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things),puzzle:V.mode=='story'&&G?.tut==null&&G?.pz&&!G.pz.solved?G.pzAt:null},t,dt);
   const at=mood.guide?lead(p,mood.guide):heel(p),far=movePet(m,at,t,String(p.id).length,mood);
   // a trail in its own colour while it is on the move, and sparkles towards what it has found
   if((u.spark=(u.spark||0)-dt)<0&&(far>.4||mood.guide||mood.cheer)){u.spark=mood.guide?.12:.2;const c=PETS.find(q=>q[0]==p.pt)?.[6]??0xff8a3d;
@@ -979,7 +999,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c,p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw;m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const p of V.p)if(p.pt)runPet(p,t,dt);
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}

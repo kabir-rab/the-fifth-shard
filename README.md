@@ -50,7 +50,7 @@ Your phone's Back button closes the open panel, or asks before you leave.
 
 You create one person and keep them: **hair style, hair colour, skin, facial hair, eyes and earring**. **Surprise me** picks a random one. Change it any time with **Edit look**, on your profile or while picking a class.
 
-Each time you play you pick a **class**. It changes the outfit and abilities, not the face. Each has a symbol and colour, shown in the lobby, over heroes in battle and on your player card: **Knight** blue shield, **Ranger** green bow, **Mage** purple star, **Rogue** pink blades, and the secret class a red axe.
+Each time you play you pick a **class**. It changes the outfit and abilities, not the face. Each has a symbol and colour, shown in the lobby, over heroes in battle and on your player card: **Knight** blue shield, **Ranger** green bow, **Mage** purple star, **Rogue** pink blades. Two secret classes wait to be found.
 
 ## Classes
 
@@ -80,9 +80,10 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Markers:** a yellow **!** means a quest is waiting, a silver **?** means it is in progress (talk for a hint), and a green tick means it is done.
 - **Saving:** the game saves after each objective, campfire and boss. If you fall, you restart from the last save.
 - **Story map:** shows your stars. Replay any stage you have reached.
-- **Stars:** one for clearing a stage, one for finding both the chest and the lost page, and one for never falling.
+- **Stars:** four per stage. One for clearing it, one for finding both the chest and the lost page, one for never falling, and one for solving its puzzle.
 - **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
-- **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn every Heroic star and a **secret hero** wakes.
+- **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn three stars on every Heroic stage and a **secret hero** wakes.
+- **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl** and **The Show-Off**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, start a new one.
 - **Chapters:** swipe left or right, or use the arrows and dots.
 - **Boss scenes:** tap to continue, or **Skip**.
 
@@ -138,6 +139,7 @@ A pet trots behind you. None of them fights. Choose one in your profile under **
 | Hoard Drake | A hidden achievement | Sniffs out hidden chests and leads you with a gold sparkle |
 | Grumpy Crow | A hidden achievement | Flies to the lost page and caws. Complains about your walking |
 | Bear Cub | A hidden achievement | Stand still and it shows the way to the next thing to do |
+| Know-It-Owl | Four stars on every stage, Normal and Heroic | Walk up to a puzzle and it solves it for you |
 
 Every pet also chats in speech bubbles, leaves a trail, dances when you win, naps when you stop, and enjoys a tap. You can **name** yours; friends see the name in co-op.
 

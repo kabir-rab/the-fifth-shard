@@ -83,7 +83,7 @@ export function statsScreen(ui,back,go){
   ui(`<div class="screen ach">${head(back,'Stats',`<button id="sEdit">Profile</button><button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
 <div class="scols"><div class="who"><img class="fig" id="fig" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${emblem(c.hero)} ${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
 <div class="nums"><h4 style="color:#ff8a7a">Survival</h4><div class="tiles2">${tile(c.best,'Best wave','#3ee6c4')+tile(fmt(c.waves),'Waves cleared')+tile(fmt(c.foes),'Foes defeated')+tile(fmt(c.bosses),'Bosses beaten')+tile(fmt(t.runs),'Runs')+tile(fmt(v.elites),'Elites')+tile(fmt(v.chests),'Chests broken')+tile(fmt(c.revives),'Friends revived','#5dff9a')}</div>
-<h4 style="color:#6fc8ff">Story</h4><div class="tiles2">${tile(v.king+' / 20','Stages','#6fc8ff')+tile(c.stars+' / 60','Stars','#ffd257')+tile(chapters+' / 5','Chapters')+tile(v.pages+' / 20','Lost pages','#8fe9ff')}</div>${maps?`<h4>Best by arena</h4><ul class="maps2">${maps}</ul>`:''}</div></div></div>`);
+<h4 style="color:#6fc8ff">Story</h4><div class="tiles2">${tile(v.king+' / 20','Stages','#6fc8ff')+tile(c.stars+' / 80','Stars','#ffd257')+tile(chapters+' / 5','Chapters')+tile(v.pages+' / 20','Lost pages','#8fe9ff')}</div>${maps?`<h4>Best by arena</h4><ul class="maps2">${maps}</ul>`:''}</div></div></div>`);
   $('#back').onclick=go.menu;$('#sScan').onclick=()=>scanScreen(ui,back,go);$('#sShare').onclick=()=>shareScreen(ui,back,go,()=>statsScreen(ui,back,go));
   $('#sEdit').onclick=()=>profileScreen(ui,away(back,()=>statsScreen(ui,back,go)),go);
   showFigure('#fig',c.look);
@@ -121,7 +121,7 @@ export async function drawCard(c,url){
     if(a.list){box(cx+28,cy+100,72,28,14);x.fillStyle='#140f2b';x.fill();x.strokeStyle=c1;x.lineWidth=3;x.stroke();text(A.roman(level),cx+64,cy+121,20,'#fff',800,'center')}
   });
   if(!c.badges.length)text('First achievements on the way',60,330,30,'#b9a8ff',400);
-  [[c.best,'Best wave','#3ee6c4'],[fmt(c.foes),'Foes defeated','#fff'],[c.stars+' / 60','Story stars','#ffd257'],[fmt(c.waves),'Waves cleared','#fff'],[fmt(c.bosses),'Bosses beaten','#fff'],[fmt(c.revives),'Friends revived','#5dff9a']].forEach(([v,label,color],i)=>{
+  [[c.best,'Best wave','#3ee6c4'],[fmt(c.foes),'Foes defeated','#fff'],[c.stars+' / 80','Story stars','#ffd257'],[fmt(c.waves),'Waves cleared','#fff'],[fmt(c.bosses),'Bosses beaten','#fff'],[fmt(c.revives),'Friends revived','#5dff9a']].forEach(([v,label,color],i)=>{
     const px=60+(i%3)*244,py=430+(i/3|0)*128;box(px,py,228,112,20);x.fillStyle='#1c1538';x.fill();text(String(v),px+22,py+58,42,color,800,'left',190);text(label,px+22,py+92,22,'#b9a8ff',400)});
   const qr=await image(await QRCode.toDataURL(url,{width:330,margin:2}));
   if(qr)x.drawImage(qr,848,392,284,284);

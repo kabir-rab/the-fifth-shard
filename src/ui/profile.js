@@ -26,14 +26,14 @@ export function profileScreen(ui,back,go,opts={}){
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
     pet:()=>[[0,'No pet','','#3b2a70',''],...PETS].map(([k,n,,c,how,skill])=>{const open=!k||P.petOpen(k);
-      return opt('pet',k,w.pt==k,open,n,!k?'Walk alone':open?skill:k==1?'Finish Heroic mode':'Hidden achievement','<i style="background:'+c+'"></i>',how)}).join('')
+      return opt('pet',k,w.pt==k,open,n,!k?'Walk alone':open?skill:k==1?'Finish Heroic mode':k==5?'Every star, both modes':'Hidden achievement','<i style="background:'+c+'"></i>',how)}).join('')
       +(w.pt?`<label class="petname">Name your pet<input id="petn" maxlength="12" value="${esc(w.pn)}" placeholder="${PETS.find(p=>p[0]==w.pt)[1]}" autocomplete="off"></label><small class="pnote petname">Tap your pet in a game for a fuss.</small>`:''),
     pose:()=>POSES.map(([k,n])=>opt('pose',k,look.pose==k,true,n,look.pose==k?'On':'Try')).join(''),
     bg:()=>BACKS.map(([k,n,cost,c])=>opt('bg',k,look.bg==k,pts>=cost,n,pts>=cost?(look.bg==k?'On':'Use'):cost+' ★',`<i style="background:${c}"></i>`,stars(cost))).join('')};
   ui(`<div class="prof">${back}
 <header><h2>Your profile</h2><span class="pts">★ ${pts.toLocaleString('en-GB')}</span></header>
 <aside class="pme"><input id="pname" maxlength="12" value="${esc(go.name())}" aria-label="Your name">
-<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k,'',w.fc)}<small>${emblem(k)} ${c.n}</small></button>`:`<button class="secret" ${lockAttrs('Secret class',P.secretHow())}><b class="face">?</b><small>???</small>${LOCK}</button>`).join('')}</div>
+<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k,'',w.fc)}<small>${emblem(k)} ${c.n}</small></button>`:`<button class="secret" ${lockAttrs('Secret class',P.secretHow(k))}><b class="face">?</b><small>???</small>${LOCK}</button>`).join('')}</div>
 <button id="pface">Edit look</button><small class="pnote">Wears your story hero's gear.</small></aside>
 <div class="pstage" data-stage><p>${titleHtml(w.tt,w.f)}${esc(go.name())}</p></div>
 <aside class="pwear"><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="plist" data-anim="${tab}">${lists[tab]()}</div></aside>

@@ -5,7 +5,7 @@ import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
 import {dustTotal} from './inventory.js';
-import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
+import {CHAPTERS,LEVELS,migrate,migrateStars,withPuzzleStars,MAX_STARS} from '../story/index.js';
 export const list=A.catalogue(CHAPTERS.map(c=>c.name));
 const chapterIds=CHAPTERS.map((c,i)=>LEVELS.filter(l=>l.chapter==i).map(l=>l.id));
 
@@ -23,9 +23,11 @@ function get(){
   return state;
 }
 const keep=()=>save('ach',state);
+// Every stage's stars, puzzle star included
+export const stageStars=()=>withPuzzleStars(migrateStars(load('stars',{})),load('puzzles',{}));
 export function values(){
   const s=get(),t=stats();
-  return{...A.storyValues(chapterIds,migrateStars(load('stars',{})),s.safe),foes:t.kills|0,waves:t.waves|0,bosses:t.bosses|0,
+  return{...A.storyValues(chapterIds,stageStars(),s.safe),foes:t.kills|0,waves:t.waves|0,bosses:t.bosses|0,
     elites:s.c.elites|0,chests:s.c.chests|0,revives:s.c.revives|0,people:s.c.people|0,untouched:s.c.untouched|0,dust:s.c.dust|0,gold:s.c.gold|0,
     pages:s.pages.length,heroes:s.heroes.length,tut:s.flags.tut|0,legend:s.flags.legend|0,nopot:s.flags.nopot|0,full:s.flags.full|0,snap:s.flags.snap|0};
 }
@@ -67,7 +69,7 @@ export function observe(V,me){
     s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
     run.fell=run.fell||!!me.down;
     if(!run.fell)s.c.untouched=Math.max(s.c.untouched|0,V.wave|0);
-    if(V.wave>=10){if(!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
+    if(V.wave>=10){if(!me.ms&&!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
   }
   keep();check();
 }
@@ -89,8 +91,12 @@ export function wear(change){Object.assign(get(),change);keep()}
 // the Sprite opens with Heroic mode itself, the others with their hidden achievement
 export const petOpen=k=>k==1?!!values().kingh:!!get().got[PETS.find(p=>p[0]==k)?.[2]];
 export const secretOpen=()=>!!values().secret;
-export function secretHow(){const stars=load('stars',{})||{},got=LEVELS.reduce((n,l)=>n+(stars['h:'+l.id]|0),0);return `Earn all three stars on every stage in Heroic mode. You have ${got} of ${LEVELS.length*3} Heroic stars.`}
-export const heroOpen=k=>!!CL[k]&&(!CL[k].secret||secretOpen());
+export const masterOpen=()=>!!values().perfect;
+export function secretHow(k){
+  const all=stageStars();
+  if(CL[k]?.master){const got=LEVELS.reduce((n,l)=>n+(all[l.id]|0)+(all['h:'+l.id]|0),0);return `Earn all four stars on every stage, in Normal and Heroic. You have ${got} of ${LEVELS.length*MAX_STARS*2}.`}
+  const done=LEVELS.filter(l=>(all['h:'+l.id]|0)>=3).length;return `Earn three stars on every stage in Heroic mode. ${done} of ${LEVELS.length} stages have them.`}
+export const heroOpen=k=>!!CL[k]&&(CL[k].master?masterOpen():!CL[k].secret||secretOpen());
 
 // The player's chosen look. Until they pick a hero it follows whichever they last played.
 export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};

@@ -5,9 +5,9 @@ export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back})=>{
   let i=0;
   const cards=chapters.map((c,ci)=>{
     const nodes=c.levels.map(()=>{const n=i++,l=levels[n],open=n<=reach,s=stars[key(l)]||0;
-      return `<button class="node${n==now?' now':''}${open?'':' locked'}" ${open?`data-level="${n}"`:lockAttrs(l.name,`Finish stage ${n}, ${levels[n-1]?.name}, to open this one.`)}><i>${n+1}</i><span><b>${l.name}</b><small>${'★'.repeat(s)}<u>${'★'.repeat(3-s)}</u></small></span>${open?'':LOCK}</button>`}).join('');
+      return `<button class="node${n==now?' now':''}${open?'':' locked'}" ${open?`data-level="${n}"`:lockAttrs(l.name,`Finish stage ${n}, ${levels[n-1]?.name}, to open this one.`)}><i>${n+1}</i><span><b>${l.name}</b><small>${'★'.repeat(s)}<u>${'★'.repeat(4-s)}</u></small></span>${open?'':LOCK}</button>`}).join('');
     return `<section class="chap${i-c.levels.length>reach?' locked':''}"><h3><small>Chapter ${ci+1}</small>${c.name}</h3>${nodes}</section>`}).join('');
-  return `<div class="screen cmap">${back}<header><h2>Your story${hard?' <em>Heroic</em>':''}</h2><small>Level ${level} hero · ★ ${got} of ${levels.length*3}</small></header>
+  return `<div class="screen cmap">${back}<header><h2>Your story${hard?' <em>Heroic</em>':''}</h2><small>Level ${level} hero · ★ ${got} of ${levels.length*4}</small></header>
   <div class="chaps">${cards}</div>
   <nav class="cpages"><button class="cnav" data-step="-1" aria-label="Previous chapter">‹</button>${chapters.map((c,n)=>`<button class="cdot" data-chap="${n}" aria-label="Chapter ${n+1}: ${c.name}"></button>`).join('')}<button class="cnav" data-step="1" aria-label="Next chapter">›</button></nav>
   <footer><button id="tutB">Tutorial</button><button id="newS">New game</button><button id="cont" class="primary">Continue: stage ${now+1}</button></footer></div>`;

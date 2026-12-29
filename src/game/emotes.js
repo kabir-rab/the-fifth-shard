@@ -2,6 +2,10 @@
 export const EMOTES=[['wave','👋','Wave'],['hi','🙂','Hi'],['joke','😂','Joke'],['fight','⚔️','Fight']];
 export const EMOTE_TIME=2.2;
 export const QUIPS={
+  showoff:{wave:['You may wave back. Just the once.','I waved with all five of my classes. You only saw one.'],
+    hi:['Hello. Yes, the crown is real. No, you may not.','Greetings. I have 160 stars. How many do you have? Never mind.'],
+    joke:['I would tell you my weakness, but I have not found it yet.','Knight, ranger, mage, rogue, reaver. I am my own full party.','I tried being humble once. Got four stars at it.'],
+    fight:['Which of me would you like to lose to?','Watch closely. I only show off five ways.']},
   reaver:{wave:['This is my friendly wave. The axe is also waving.','I waved. Nothing broke. Personal best.'],
     hi:['Hello. I have been asleep for a very long time. Is it still Tuesday?','Greetings. You must have collected a lot of stars to see me.'],
     joke:['I tried knocking once. The door is still recovering.','Anger management? I manage to be angry just fine.','My axe has two hands because it needs a hug.'],

@@ -57,7 +57,7 @@ export default function App() {
  <div id="tut" className="hud hide" />
  <div id="perks" className="hud hide" />
  <div id="stick"><i /></div>
- <div id="pad" className="hud"><button data-s="0" /><button data-s="1" /><button data-s="4" style={{display:'none'}} /><button data-s="2" /><button id="potB" /><button id="atk" className="primary" /></div>
+ <div id="pad" className="hud"><button data-s="0" /><button data-s="1" /><button data-s="4" style={{display:'none'}} /><button data-s="2" /><button id="potB" /><button id="shiftB" className="hide" /><div id="forms" className="hide" /><button id="atk" className="primary" /></div>
  <button id="qbtn" className="hud hide" aria-label="Quest log" /><aside id="quest" />
  <button id="talk" className="hud hide" style={{pointerEvents:'auto'}}>Talk</button>
   <button id="use" className="hud hide">Press</button><div id="pz" className="hud hide" />

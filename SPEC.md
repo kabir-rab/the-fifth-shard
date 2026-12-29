@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.20.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.21.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -132,7 +132,11 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
 
-**More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (every Heroic star). Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
+**More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (three stars on every Heroic stage).
+
+**Overachiever (all four stars on every stage, Normal and Heroic):** wins two things.
+- **Know-It-Owl** (pet 5): within 9 of an unsolved stage puzzle, after 1.4 s, it fills in the answer and the puzzle pays as if solved by hand. Not in the tutorial. It has the same speech, trail, dance, nap, fuss and naming as the other pets.
+- **The Show-Off** (class `showoff`): always plays as one of the five classes (`p.c`), with `p.ms=1`. A Shift button opens the five; R cycles; 1.5 s between shifts. Weapon, attack and abilities follow the form; all abilities are unlocked; each form keeps its own cooldowns, which run while it waits; health keeps its proportion; ×1.25 health and damage. Look: the Knight model darkened, helmet hidden, gold crown, horns, war pauldrons, red cloak and five class-coloured shards at its back, the current form's larger (`regalia.js`). It does not count towards Master of Arms. Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
 
 **Pet skills (never affect fighting):** only the Ember Sprite fetches. The Drake leads to an unbroken chest within 18 units; the Crow flies to an unread lost page within 25 and caws within 12; the Cub, after 2.5 s of standing with no foe near, leads to the next objective, campfire or guide.
 
@@ -176,7 +180,7 @@ A finale is a named boss, a list of bosses fought in turn (heal 50% and gain a p
 
 ### Saving, stars, falling
 
-Save after accepting, each objective, each campfire, chest, page and boss. Falling offers a restart from the last save. Stars per stage: cleared; chest and page both found; never fell. Keep the best per stage, separately for Heroic. Finishing stage 20 unlocks Heroic. A story map allows replaying any stage reached.
+Save after accepting, each objective, each campfire, chest, page and boss. Falling offers a restart from the last save. Four stars per stage. Up to three are saved from the fight (cleared; chest and page both found; never fell), keeping the best per stage, separately for Heroic. The fourth is for solving the stage's puzzle (`puzzles` save) and counts once the stage is cleared, so earlier solves count. Finishing stage 20 unlocks Heroic. A story map allows replaying any stage reached.
 
 ### Difficulty
 
@@ -302,7 +306,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 
 - Dark indigo base (`#120d24`), orange primary, teal highlight, rounded controls. Unbounded for headings, Sora for text. Rarity colours in A.1.
 - Animated title and menus. Distinct attack and ability animations per class. Frost leaves ice under slowed foes; fire leaves flames; bosses have clear tells.
-- Stage clear plays over the game, not in a dialog: title, three stars one by one, fanfare.
+- Stage clear plays over the game, not in a dialog: title, four stars one by one, fanfare.
 - Townsfolk, guides and vendors speak in bubbles: a greeting, then cheekier lines on repeat visits (A.7).
 - Effects and music are synthesised with Web Audio: separate menu, battle and boss tunes. An MP3 in `audio/` with a matching name replaces each one.
 - Keep the screen awake while visible.
@@ -345,7 +349,9 @@ const CL={
  ranger:{n:'Ranger',d:'Fast long-range archer',col:0x55d66b,hp:125,dmg:19,rng:11,rate:.45,sp:7,sk:[['Volley','fan',5,1.4],['Roll','dash',4,6],['Frenzy','fury',14,6]]},
  mage:{n:'Mage',d:'Area spells and frost',col:0xb06cff,hp:130,dmg:30,rng:10,rate:.7,sp:6,sk:[['Meteor','bomb',6,3],['Frost ring','frost',9,1],['Mend','heal',14,.4]]},
  rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]},
- reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]}};
+ reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]},
+ // The master class. It only ever fights as one of the other five; these numbers are what the class picker shows
+ showoff:{n:'Show-Off',secret:true,master:true,d:'Master of all five, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
 {hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
@@ -446,9 +452,10 @@ export function catalogue(chapterNames){
     once('kingh','story','crown','King of Kings','Defeat the Ashen King on Heroic','ember','kingh'),
     once('neverfell','story','shield','Never Fallen','Finish every stage of a chapter without falling','gold','neverfell'),
     once('pet','story','heart','Warm Company','Finish Heroic mode and gain a companion','gold','kingh'),
-    once('reaver','story','star','The Reaver Wakes','Earn every Heroic star and wake a secret hero','ember','secret',1,true),
+    once('reaver','story','star','The Reaver Wakes','Earn three stars on every Heroic stage, wake a secret hero and gain a Bear Cub','ember','secret',1,true),
+    once('perfect','story','star','Overachiever','Earn all four stars on every stage, in Normal and Heroic','ember','perfect',1),
     once('nopot','story','flask','Iron Will','Beat the Ashen King without a potion','ember','nopot'),
-    grow('stars','story','star','Star Seeker','Earn # stage stars','stars',[10,20,30,40,50,60],0),
+    grow('stars','story','star','Star Seeker','Earn # stage stars','stars',[10,20,30,40,50,60,70,80],0),
     grow('pages','story','book','Page Turner','Find # lost pages','pages',[5,10,15,20],0),
     grow('people','story','heart','Village Friend','Lead # people to safety','people',[5,10,15],10),
     grow('chests','collector','chest','Treasure Nose','Break # chests','chests',[5,20,50],50),
@@ -464,7 +471,7 @@ export const TITLES={
   hero:{names:['Hero'],color:'#6fc8ff',how:'Defeat the Ashen King',need:(v,pts,got)=>!!got.king},
   hunter:{names:['Hunter'],color:'#c98bff',how:'Defeat 400 ringed elites',need:v=>v.elites>=400},
   champion:{names:['Champion'],color:'#ffb43e',how:'Beat 50 survival bosses',need:v=>v.bosses>=50},
-  sage:{names:['Sage'],color:'#8fe9ff',how:'Earn all 60 stage stars',need:v=>v.stars>=60},
+  sage:{names:['Sage'],color:'#8fe9ff',how:'Earn all 80 stage stars',need:v=>v.stars>=80},
   warden:{names:['Warden'],color:'#3ee6c4',how:'Clear 300 waves in total',need:v=>v.waves>=300},
   slayer:{names:['Slayer'],color:'#ff6a5a',how:'Defeat 10,000 foes',need:v=>v.foes>=10000},
   lord:{names:['Lord','Lady'],color:'#ffd257',how:'Earn 1,000 ★',need:(v,pts)=>pts>=1000},
@@ -542,7 +549,7 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 ```js
 // localStorage keys, each prefixed "ew_"
 story    // {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
-stars    // {levelId: 1-3, "h:levelId": 1-3}
+stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished
 tutorial // 1 once done
 name, alias, hero, diff, cfg, bag  // preferences

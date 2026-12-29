@@ -2,8 +2,9 @@
 // Until the files load, or if anything fails, the game keeps its code-built monsters.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {MOB,CL,RAR,WEAR} from './data.js';
+import {MOB,CL,RAR,WEAR,ROLES} from './data.js';
 import {STYLES,HAIR,SKIN,BEARDS,EYES,OUTFIT,clean} from './looks.js';
+import {REGALIA,HALO,PLATE} from './regalia.js';
 import {AN,anim,glow,label,part,shadow,BOX,RING,hooks} from './render.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
@@ -58,7 +59,7 @@ function clone(source,skeletons){
 }
 function paint(root,tint){
   root.traverse(o=>{
-    if(!o.isMesh)return;
+    if(!o.isMesh||o.userData.metal)return;
     const base=o.userData.base||(o.userData.base=o.material),key=base.uuid+tint+!!o.isSkinnedMesh;
     if(!materials[key]){
       if(base.map)base.map.encoding=THREE.LinearEncoding;
@@ -69,7 +70,7 @@ function paint(root,tint){
 }
 const HEROES={knight:'Knight',ranger:'Ranger',mage:'Mage',rogue:'Rogue',reaver:'Barbarian',hooded:'Rogue_Hooded',barbarian:'Barbarian'};
 // [weapon, hand] for the three weapon designs of each class
-const ARMS={reaver:[['axe_2handed','r'],['axe_1handed','r'],['sword_2handed','r']],knight:[['sword_1handed','r'],['axe_1handed','r'],['sword_2handed','r']],ranger:[['bow_withString','l'],['crossbow_1handed','r'],['crossbow_2handed','r']],
+const ARMS={showoff:[['sword_2handed','r']],reaver:[['axe_2handed','r'],['axe_1handed','r'],['sword_2handed','r']],knight:[['sword_1handed','r'],['axe_1handed','r'],['sword_2handed','r']],ranger:[['bow_withString','l'],['crossbow_1handed','r'],['crossbow_2handed','r']],
   mage:[['staff','r'],['wand','r'],['staff','r']],rogue:[['dagger','r'],['axe_1handed','r'],['dagger','r']]};
 const HERO_ITEMS=['axe_2handed','sword_1handed','sword_2handed','axe_1handed','shield_badge_color','bow_withString','crossbow_1handed','crossbow_2handed','staff','wand','dagger'];
 function prepare(store,name,scene){
@@ -149,24 +150,53 @@ function weaponModel(c,v=0,tier=0){
   }
   return g;
 }
+// ---------- The Show-Off's armour ----------
+let shapes=null;const metals={};
+const shape=name=>(shapes||(shapes={ball:new THREE.SphereGeometry(.5,12,9),cone:new THREE.ConeGeometry(.5,1,7),box:new THREE.BoxGeometry(1,1,1),
+  gem:new THREE.OctahedronGeometry(.5),band:new THREE.CylinderGeometry(.5,.5,1,18,1,true)}))[name];
+const metal=(colour,shine)=>metals[colour+','+shine]||(metals[colour+','+shine]=new THREE.MeshLambertMaterial({color:colour,emissive:new THREE.Color(colour).multiplyScalar(shine*.6),side:THREE.DoubleSide}));
+function piece(kind,colour,size,shine){const m=new THREE.Mesh(shape(kind),metal(colour,shine));m.userData.metal=true;m.scale.set(...size);return m}
+// Pieces are placed on the model as it stands, then handed to their bone so they move with it
+function crown(body,scale){
+  const bones={};body.traverse(o=>{if(o.isBone)bones[o.name.toLowerCase().replace(/[^a-z]/g,'')]=o});
+  body.updateMatrixWorld(true);
+  for(const[bone,kind,colour,at,size,turn,shine]of REGALIA){
+    const m=piece(kind,colour,size,shine);m.position.set(...at);m.rotation.set(...turn);body.add(m);m.updateMatrixWorld(true);
+    bones[bone]?.attach(m);
+  }
+}
 function hero(kind,face){
-  const model=heroes[kind];
+  const master=kind=='showoff',model=heroes[master?'knight':kind];
   if(!model||!clips.Idle_A)return null;
   const group=new THREE.Group(),skeletons=[],body=clone(model.scene,skeletons),hands={},u=group.userData;
   const mine=clean(face)&&OUTFIT[kind]; // players have a face of their own; townsfolk keep the model's
   if(mine)wearFace(body,kind,face,skeletons);
   body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'&&!mine?0xff8468:0xffffff);shadow(group,1.2);
+  if(master){body.traverse(o=>{if(/Helmet/.test(o.name))o.visible=false});crown(body)}
+  const glowRings={},glowRing=c=>glowRings[c]||(glowRings[c]=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,transparent:true,opacity:.85}));
   if(kind=='reaver'){glow(group,0xff4a1c,0,1.1,0,2.4);const ember=part(group,RING,0xff4a1c,0,.06,0,.85,.85,1,1);ember.rotation.x=-Math.PI/2} // the Reaver smoulders
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
   // cape, helmet and hat change colour with better armour
   const gear=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;gear.push(o)}if(o.name=='head')head.push(o)});
   const cap=(kind=='ranger'||kind=='rogue')&&head[0]?makeCap(kind):null;if(cap)head[0].add(cap);
-  let capeColor=null,worn=0;
+  let capeColor=master?PLATE.cape:null,worn=0,form=master?'knight':kind,halo=null;
+  if(master){
+    halo=new THREE.Group();halo.position.set(...HALO.at.map(n=>n*model.scale));group.add(halo);
+    HALO.angles.forEach((a,i)=>{const id=ROLES[i],m=piece('gem',CL[id].col,HALO.size,1);m.position.set(Math.sin(a)*HALO.radius*model.scale,Math.cos(a)*HALO.radius*model.scale,0);m.rotation.z=-a;m.userData.role=id;halo.add(m)});
+    glow(group,0xffc21f,0,1.1,-.25,2.6);
+    const ground=part(group,RING,CL.knight.col,0,.06,0,1,1,1,1);ground.rotation.x=-Math.PI/2;group.userData.ground=ground;
+  }
   u.wear=tier=>{worn=tier;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}
     if(capeColor!=null)for(const o of gear)if(/Cape/.test(o.name))o.material=capeDye(capeColor,o.isSkinnedMesh)};
   // a cape colour earned with achievements stays on over better armour
-  u.cape=color=>{capeColor=color;u.wear(worn)};
+  u.cape=color=>{capeColor=color??(master?PLATE.cape:null);u.wear(worn)};
+  if(master)u.wear(0);
+  // the master takes another class's shape: its weapons, its way of attacking and its shard shines brightest
+  u.form=()=>form;
+  u.setForm=id=>{if(!master||!ARMS[id])return;form=id;
+    for(const m of halo.children){const on=m.userData.role==id;m.scale.set(...HALO.size.map(n=>n*(on?1.7:1)))}
+    if(u.ground)u.ground.material=glowRing(CL[id].col)};
   u.tint=color=>paint(body,color);
   const mixer=new THREE.AnimationMixer(body),actions={};
   const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
@@ -204,6 +234,7 @@ function hero(kind,face){
     const now=performance.now(),dt=Math.min(.05,(now-last)/1000);
     if(dt<.004)return;
     last=now;lock-=dt;
+    if(halo)halo.children.forEach((m,i)=>{m.position.z=Math.sin(now/520+i*1.3)*.07;m.rotation.y+=dt*1.6});
     const moving=px!==null&&Math.hypot(group.position.x-px,group.position.z-pz)/dt>.8;
     px=group.position.x;pz=group.position.z;
     if(!dead&&lock<=0)play(moving?(carrying?'Walking_A':'Running_A'):'Idle_A');
@@ -218,7 +249,7 @@ function hero(kind,face){
   if(ARMS[kind]){
     u.setWeapon=(v=0,tier=0)=>{
       held.forEach(w=>w.parent.remove(w));held=[];
-      const main=weaponModel(kind,v,tier);
+      const kind=form,main=weaponModel(kind,ARMS[kind][v]?v:0,tier);
       if(main&&hands[main.userData.side]){hands[main.userData.side].add(main);held.push(main)}
       const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,tier):null;
       if(off&&hands.l){paint(off,0xffffff);if(tier&&kind=='knight')off.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});hands.l.add(off);held.push(off)}

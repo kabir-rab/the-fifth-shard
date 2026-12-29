@@ -2,7 +2,7 @@
 // Rules only, so they can be tested on their own. Title and cape are kept with the achievements.
 import {gearTiers} from './data.js';
 
-export const HEROES=['knight','ranger','mage','rogue','reaver'];
+export const HEROES=['knight','ranger','mage','rogue','reaver','showoff'];
 export const POSES=[['stand','Stand'],['wave','Wave'],['hi','Hi'],['joke','Joke'],['fight','Fight']];
 // Companions. Each has one small skill of its own, none of which touches a fight.
 // [number, name, achievement that wins it, colour, how to get it (a hint only for hidden ones), skill, trail colour]
@@ -10,7 +10,8 @@ export const PETS=[
   [1,'Ember Sprite','pet','#ff8a3d','Finish the story once, then beat its last stage on Heroic.','Fetches coins, potions and materials',0xff8a3d],
   [2,'Hoard Drake','hoard','#ffc83a','A hidden achievement. Hint: dragons like a rich owner.','Sniffs out hidden chests',0xffd451],
   [3,'Grumpy Crow','snap','#6a5cc0','A hidden achievement. Hint: some people only take so much pestering.','Finds lost pages, and complains',0x8a7ad8],
-  [4,'Bear Cub','reaver','#a8673a','A hidden achievement. Hint: every Heroic star.','Stand still and it shows the way',0x9fd06a]];
+  [4,'Bear Cub','reaver','#a8673a','A hidden achievement. Hint: every Heroic star.','Stand still and it shows the way',0x9fd06a],
+  [5,'Know-It-Owl','perfect','#e8b45a','Earn all four stars on every stage, in Normal and Heroic.','Solves puzzles as you walk up to them',0x8fd8ff]];
 export const petName=n=>String(n??'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,12);
 // The one that walks with you: the player's choice, or else the first they have won. 0 is none
 export function petFor(choice,isOpen){if(choice===0)return 0;return(PETS.find(p=>p[0]===choice&&isOpen(p[0]))||PETS.find(p=>isOpen(p[0])))?.[0]||0}
