@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.20.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.20.1**
 
 ## Start playing
 
@@ -144,10 +144,8 @@ Characters, weapons, animations and scenery: [KayKit](https://www.kaylousberg.co
 Phones first try to connect directly. Some Wi-Fi and most mobile networks block this, so they need a relay (TURN) server.
 
 1. Make a free account at [Metered Open Relay](https://www.metered.ca/tools/openrelay/) (20 GB of relay traffic a month).
-2. Note your app name (the first part of `yourname.metered.live`) and create an API key.
-3. Put both in `public/relay.json`, then commit:
-   ```json
-   { "meteredApp": "yourname", "apiKey": "your-key" }
-   ```
+2. In the dashboard, create a TURN credential, show its **API key** and note your domain (`yourname.metered.live`).
+3. Open `seal.html` on your live site (`https://<you>.github.io/<repo>/seal.html`), enter both and copy the result.
+4. Paste it over the contents of `public/relay.json`, then commit.
 
-The key is visible to anyone who can see the site or the repository, so use one made only for this game. Without it, the lobby shows **Direct only**.
+The key is scrambled so it can't be read by glancing at the code, but a determined person can still recover it. Use a credential made only for this game, and never the account's **Secret key**. Without it, the lobby shows **Direct only**.

@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seal the relay key</title>
+<style>body{margin:0;padding:16px;font:15px system-ui;background:#120d24;color:#eee}main{max-width:420px;margin:auto}label{display:block;margin-top:12px}input,textarea,button{box-sizing:border-box;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #6a5ab0;background:#1d1640;color:#eee;font:inherit}button{background:#ff9a2e;color:#261004;font-weight:700}textarea{height:120px;font-size:12px}small{color:#b9b0e0}</style>
+<main>
+<h2>Seal the relay key</h2>
+<small>This runs on your phone only. Nothing you type is sent anywhere. Use the credential's API key, never the Secret key.</small>
+<label>Metered domain<input id="app" placeholder="yourname.metered.live" autocapitalize="off" autocomplete="off"></label>
+<label>Credential API key<input id="key" autocapitalize="off" autocomplete="off"></label>
+<button id="go">Seal</button>
+<label>Put this in public/relay.json<textarea id="out" readonly></textarea></label>
+<button id="copy">Copy</button>
+<p id="msg"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('go').onclick=async()=>{
+  const meteredApp=$('app').value.trim().replace(/^https?:\/\//,'').replace(/\.metered\.live.*$/,''),apiKey=$('key').value.trim();
+  if(!meteredApp||!apiKey)return void($('msg').textContent='Fill in both boxes.');
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(['fifth','shard','relay','v1'].join('·')));
+  const key=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({meteredApp,apiKey}))));
+  $('out').value=JSON.stringify({sealed:btoa(String.fromCharCode(...iv,...sealed))});
+  $('msg').textContent='Sealed. Copy it and replace everything in public/relay.json.';
+};
+$('copy').onclick=()=>navigator.clipboard.writeText($('out').value).then(()=>$('msg').textContent='Copied.');
+</script>
