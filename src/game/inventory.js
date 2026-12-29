@@ -1,12 +1,22 @@
 // The bag: what a hero carries and wears. No drawing and no game state, so it can be tested on its own.
-export const DUST=[1,3,8,20]; // from destroying an item, by rarity. Kept for enchanting later.
+// Destroying gear gives dust of its rarity: more from a weapon than from armour or a charm
+export const dustFrom=it=>it.k=='w'?3:2;
+// Everything used at the forge. [name, colour, where it comes from]
+export const MATS={
+  d0:['Pale dust','#c9ced9','Destroy Common gear'],d1:['Azure dust','#4a9dff','Destroy Rare gear'],
+  d2:['Violet dust','#b45cff','Destroy Epic gear'],d3:['Ember dust','#ff9a2e','Destroy Legendary gear'],
+  iron:['Iron scrap','#9fb0c4','Dropped by foes. Big ones carry more'],bone:['Bone shard','#e8dfc4','Dropped by foes'],
+  gem:['Soul gem','#3ee6c4','Elites, champions, chests and bosses'],core:['Boss core','#ff5a6a','Only bosses carry one']};
+export const mat=(p,id)=>p.inv.mats[id]|0;
+export const addMat=(p,id,n=1)=>{if(!MATS[id])return;p.inv.mats[id]=mat(p,id)+n;p.ir++};
+export const dustTotal=p=>[0,1,2,3].reduce((n,r)=>n+(p?.inv?.mats?.['d'+r]|0),0);
 export const SELL=r=>5*(r+1);
 export const SLOTS=40,STACK=99; // slots in each gear tab, and most of one item in a slot
 export const UPGRADE={w:10,a:30,t:8}; // what each shop upgrade adds, on top of whatever is worn
 export const START={w:'Starter weapon',a:'Plain clothes',t:'No charm'};
 export const KINDS=['w','a','t'];
 export const defaults=()=>({equip:true,sell:[true,false,false,false]});
-export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name].join('|');
+export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name,it.plus|0].join('|');
 const same=(a,b)=>key(a)==key(b),one=it=>({...it,n:1});
 
 // Give a hero a bag. A hero from an older save keeps wearing what they had.
@@ -14,7 +24,10 @@ export function adopt(p){
   if(!p.up)p.up={w:(p.b?.[1]|0)*UPGRADE.w,a:(p.b?.[2]|0)*UPGRADE.a,t:(p.b?.[3]|0)*UPGRADE.t};
   if(!p.eq){p.eq={w:null,a:null,t:null};
     for(const k of KINDS){const val=(p.g?.[k]||0)-p.up[k];if(val>0)p.eq[k]={k,r:p[k+'r']|0,v:k=='w'?p.wv|0:0,c:k=='w'?p.c:'',val,name:p.gn?.[k]||START[k],n:1}}}
-  if(!p.inv)p.inv={items:[],dust:0,pages:[]};
+  if(!p.inv)p.inv={items:[],mats:{},pages:[]};
+  if(!p.inv.mats)p.inv.mats={};
+  if(p.inv.dust){p.inv.mats.d0=(p.inv.mats.d0|0)+(p.inv.dust|0)} // dust from before there were kinds
+  delete p.inv.dust;
   if(!p.opt)p.opt=defaults();
   p.ir=p.ir|0;
   return p;
@@ -63,14 +76,14 @@ export function equipBest(p){
 // Destroy one, or a whole stack, for dust
 export function destroy(p,k,all){
   const i=p.inv.items.findIndex(it=>key(it)==k);if(i<0)return 0;
-  const it=p.inv.items[i],n=all?it.n:1,dust=DUST[it.r]*n;
+  const it=p.inv.items[i],n=all?it.n:1,dust=dustFrom(it)*n;
   if((it.n-=n)<=0)p.inv.items.splice(i,1);
-  p.inv.dust+=dust;p.ir++;return dust;
+  addMat(p,'d'+it.r,dust);return dust;
 }
 // At a vendor: sell the chosen rarities, but never something stronger than what is worn
 export function vendorSell(p){
   let n=0,gold=0;
-  p.inv.items=p.inv.items.filter(it=>{if(!p.opt.sell[it.r]||it.val>worn(p,it.k))return true;n+=it.n;gold+=SELL(it.r)*it.n;return false});
+  p.inv.items=p.inv.items.filter(it=>{if(!p.opt.sell[it.r]||it.plus||it.val>worn(p,it.k))return true;n+=it.n;gold+=SELL(it.r)*it.n;return false});
   if(n){p.gold+=gold;p.ir++}
   return{n,gold};
 }
@@ -84,5 +97,8 @@ export function validAction(a){
   if(type=='equip')return typeof x=='string'&&x.length<120;
   if(type=='destroy')return typeof x=='string'&&x.length<120&&typeof y=='boolean';
   if(type=='opt')return !!x&&typeof x=='object';
+  if(type=='forge')return [1,2,3].includes(x)&&[0,1,2].includes(y);
+  if(type=='enhance')return KINDS.includes(x);
+  if(type=='refine')return [0,1,2].includes(x);
   return type=='best'||type=='vendor';
 }

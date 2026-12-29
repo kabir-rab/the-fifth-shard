@@ -16,8 +16,8 @@ assert.equal(p.g.w,5,'the player may choose a weaker item');
 assert.equal(p.inv.items.reduce((n,it)=>n+it.n,0),2,'swapping keeps every item');
 assert.equal(I.equipBest(p),true);assert.equal(p.g.w,10);
 
-assert.equal(I.destroy(p,I.key(p.inv.items[0]),true),2,'two common items give two dust');
-assert.equal(p.inv.items.length,0);assert.equal(p.inv.dust,2);
+assert.equal(I.destroy(p,I.key(p.inv.items[0]),true),6,'two common weapons give six dust');
+assert.equal(p.inv.items.length,0);assert.equal(I.mat(p,'d0'),6);
 assert.equal(I.destroy(p,'nothing',false),0);
 
 p=hero();p.opt.equip=false;
@@ -38,4 +38,24 @@ p=I.adopt({c:'mage',gold:0,g:{w:50,a:0,t:0},wr:2,wv:1,gn:{w:'Epic Wand'},b:{1:2}
 assert.equal(p.eq.w.val,30);I.apply(p);assert.equal(p.g.w,50);assert.equal(p.wr,2);
 assert.equal(I.validAction(['destroy','x',true]),true);
 assert.equal(I.validAction(['gold',999]),false);
+assert.equal(I.validAction(['forge',2,1]),true);assert.equal(I.validAction(['forge',9,0]),false);
+assert.equal(I.validAction(['enhance','w']),true);assert.equal(I.validAction(['enhance','z']),false);
 console.log('Inventory OK');
+
+const F=await import('../src/game/craft.js');
+p=I.adopt({c:'knight',lv:5,gold:0,g:{w:0,a:0,t:0},gn:{},b:{},inv:{items:[],dust:7,pages:[]}});
+assert.equal(I.mat(p,'d0'),7,'older dust is kept as pale dust');assert.equal(p.inv.dust,undefined);
+assert.equal(F.forge(p,2,0,'Forged Longsword'),null,'nothing is made without the cost');
+for(const[id,n]of Object.entries(F.forgeCost(2)))id=='gold'?p.gold=n:I.addMat(p,id,n);
+const made=F.forge(p,2,0,'Forged Longsword');
+assert.ok(made.equipped&&p.g.w==F.forgeValue(p,2),'a better forged weapon is worn');
+assert.deepEqual([p.gold,I.mat(p,'d2'),I.mat(p,'iron'),I.mat(p,'gem')],[0,0,0,0],'the cost is taken exactly');
+assert.equal(F.enhance(p,'w'),null);
+p.gold=9999;for(const id in I.MATS)I.addMat(p,id,500);
+const base=p.g.w;for(let n=1;n<=F.PLUS_MAX;n++){assert.equal(F.enhance(p,'w').plus,n);assert.equal(p.g.w,base+n*F.PLUS_STEP.w)}
+assert.equal(F.enhance(p,'w'),null,'enhancing stops at the top');assert.equal(p.eq.w.name,'Forged Longsword +5');
+assert.equal(F.enhance(p,'a'),null,'starter clothes cannot be enhanced');
+const d0=I.mat(p,'d0'),d1=I.mat(p,'d1');assert.ok(F.refine(p,0));assert.deepEqual([I.mat(p,'d0'),I.mat(p,'d1')],[d0-5,d1+1]);
+p.opt.equip=false;p.opt.sell=[true,true,true,true];I.gain(p,{k:'w',r:0,v:0,c:'knight',val:5,name:'x',plus:1});
+assert.equal(I.vendorSell(p).n,0,'enhanced gear is never auto-sold');
+console.log('Forge OK');

@@ -10,6 +10,9 @@ import {SMASH} from '../story/rules.js';
 import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
+import * as F from './craft.js';
+import {forgeHtml} from '../ui/forge.js';
+import {stall} from './stalls.js';
 import {invHtml} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
@@ -49,7 +52,11 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
  if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.lv.power:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:weave(BK[boss].ab,[...BK[boss].more,...(G.hard||G.mode=='wave'&&G.diff!='normal'?['Soul Drain']:[])]),kit:BK[boss].c,wait:0});if(boss&&G.mode=='story')toughen(e,G.lv.power,G.lv.bossMoves);G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
 function bound(o){if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
-function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
+function matDrop(x,z,m){drop(x,z,0,'m');G.drops.at(-1).m=m}
+function loot(e){
+ const q=Math.random(),at=()=>[e.x+rnd(3)-1.5,e.z+rnd(3)-1.5];
+ if(e.boss){matDrop(...at(),'core');matDrop(...at(),'gem');matDrop(...at(),'iron')}else if(e.tr||e.elite){if(q<.35)matDrop(...at(),'gem');else matDrop(...at(),'iron')}else if(q<.09)matDrop(...at(),'bone');else if(q<.15)matDrop(...at(),'iron');
+ if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(['w','a','t']))}
 function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
@@ -64,7 +71,7 @@ function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.sho
 const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||SMASH[q.type])&&dist(o,q)<r+(q.fin?1:0));
 function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=(o.need||SMASH[o.type]||3);ev({t:'b',x:o.x,z:o.z,broke});if(!broke)return;
  if(SMASH[o.type]){G.things.splice(G.things.indexOf(o),1);p.gold+=10+G.wave;say(o.type=='cage'?'A captive is free':o.type=='grave'?'Grave destroyed':o.type=='nest'?'Nest destroyed':'Banner down',null,1);return}
- o.on=true;G.chk=(G.chk|0)+1;
+ o.on=true;G.chk=(G.chk|0)+1;I.addMat(p,'iron',2);I.addMat(p,'gem');
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(['w','a','t']),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
  G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
@@ -78,7 +85,8 @@ function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v
  if(type=='fury'){p.fr=v;fx('fury',2)}
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
 function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today\'s challenge',p.id,0);if(G.mode=='story'&&G.phase=='boss'&&G.stage==LEVELS.length-1&&p.pot&&p.hp<p.mhp)G.flags.drank=1;if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*Math.min(.9,.5+.25*pk(p,'potion')));ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
-function take(p,d){if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
+function take(p,d){if(d.slot=='m'){I.addMat(p,d.m);say('+1 '+I.MATS[d.m][0],p.id,1);ev({t:'s',n:'coin',to:p.id});return}
+ if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
  if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
  const k=d.slot;let val=(d.r+1)*(k=='a'?20:9)+rnd(8)+Math.max(0,Math.min(G.wave+Math.round((G.lv?.power||0)*4),40));
@@ -97,7 +105,16 @@ function invAct(p,[type,x,y]){
   if(type=='best'&&I.equipBest(p))fit(p);
   if(type=='destroy'){const n=I.destroy(p,x,y);if(n)say('+'+n+' enchanting dust',p.id,2)}
   if(type=='opt')I.setOptions(p,x);
+  if((type=='forge'||type=='enhance'||type=='refine')&&atForge(p))craft(p,type,x,y);
   if(type=='vendor'&&(G.mode=='story'||G.shopT>0)&&SHOPS.some(s=>dist(p,s)<4)){const{n,gold}=I.vendorSell(p);if(n){say('Sold '+n+' item'+(n>1?'s':'')+' for '+gold+' gold',p.id,3);ev({t:'s',n:'coin',to:p.id})}}
+}
+// Work at the Rune Forge: only beside it, and only while it is open
+const atForge=p=>!p.down&&(G.mode=='story'||G.shopT>0)&&SHOPS.some(s=>s.forge&&dist(p,s)<4);
+function craft(p,type,x,y){
+  const was=power(p),done=(name,c)=>{fit(p);ev({t:'u',to:p.id,x:p.x,z:p.z,c,name,a:was,b:power(p)})};
+  if(type=='enhance'){const it=F.enhance(p,x);if(it)done(it.name,RAR[it.r][1])}
+  if(type=='forge'){const made=F.forge(p,x,y,'Forged '+WN[p.c][y]);if(made){if(made.equipped)done(made.item.name,RAR[x][1]);else say('Forged into your bag: '+made.item.name,p.id,x)}}
+  if(type=='refine'&&F.refine(p,x))say('+1 '+I.MATS['d'+(x+1)][0],p.id,2);
 }
 // Waves come from a seeded source in the daily challenge, so everyone gets the same ones
 const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
@@ -190,15 +207,27 @@ function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p}
  if(G.mode=='story'){const s=G.lv,pl=Object.values(G.p)[0],next=G.phase=='quest'&&G.step==0?s.unlock?.goal:G.phase=='boss'?s.unlock?.boss:0;o.obj='Stage '+(G.stage+1)+': '+s.name+'<br>'+(G.phase=='talk'?'Speak to '+s.guide.name:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+foe(s):'Return to '+s.guide.name)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
-const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
+const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]},{n:'Rune Forge',x:0,z:9,c:0xb06cff,items:[],forge:true}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
 const price=(p,i)=>Math.round(ITEMS[i][2]*(1+(i&&i<4?.4*((p.b||{})[i]|0):0)));
 function buy(p,i){const s=SHOPS.find(s=>s.items.includes(i));if(!s||p.down||dist(p,s)>4||!(G.mode=='story'||G.shopT>0))return;const c=price(p,i);if(p.gold<c)return say('Not enough gold',p.id,0);if(i==4&&p.hp>=p.mhp)return;
  p.gold-=c;const was=power(p);if(i==0){if(G.daily?.twist=='nopotion'){p.gold+=c;return say('No potions today',p.id,0)}p.pot++}if(i&&i<4){const k=I.KINDS[i-1];p.up[k]+=I.UPGRADE[k];I.apply(p)}p.mhp=stats(p).mhp;if(i==2)p.hp=Math.min(p.mhp,p.hp+30);if(i==4)p.hp=p.mhp;
  if(i&&i<4){p.b=p.b||{};p.b[i]=(p.b[i]|0)+1;ev({t:'u',to:p.id,x:p.x,z:p.z,c:s.c,name:ITEMS[i][0],a:was,b:power(p)})}else say(ITEMS[i][0]+' bought',p.id,1)}
-for(const s of SHOPS){const g=s.g=new THREE.Group();g.position.set(s.x,0,s.z);g.add(bake('stall'+s.n,()=>{const l=[[BOX,0x7a4a26,0,.5,.8,2.6,1,.6],[BOX,0xc9a14a,0,1.04,.8,2.8,.1,.75]];for(const x of[-1.3,1.3])l.push([CYL,0x5a3820,x,1.4,-.4,.14,2.8,.14]);for(let i=0;i<7;i++)l.push([BOX,i%2?0xf3eeff:s.c,-1.2+i*.4,2.8,0,.4,.14,1.6,.25]);for(let i=-2;i<3;i++)l.push([SPH,i%2?0xff3b6b:s.c,i*.45,1.25,.8,.3,.34,.3]);return l}));
- const v=hero(s.c==0x3ee6c4?'hooded':'barbarian');v.position.z=-.1;g.add(v);label(g,s.n,3.5);glow(g,s.c,1.3,2.2,.6,1.6);g.visible=false;S.add(g)}
+for(const s of SHOPS){s.g=stall(s);s.g.position.set(s.x,0,s.z);s.g.visible=false;S.add(s.g)}
 let shopOpen=null;const nearShop=p=>V&&(V.mode=='story'||V.shop>0)&&SHOPS.find(s=>dist(p,s)<3.5);
-function openShop(s){shopOpen=s;if(G?.tut!=null)G.t.shop=true;const e=$('#shop');e.classList.remove('hide');e.innerHTML=`<h2>${s.n}</h2><div id="gold"></div>${s.items.map(i=>`<button data-buy="${i}">${icon(ITEMS[i][1])}<span>${ITEMS[i][0]}</span><b></b></button>`).join('')}<button id="shut">Close</button>`;
+const LOOK={Apothecary:['apo','“Drink first, ask later.”'],Smithy:['smith','“Hot iron, fair price.”'],'Rune Forge':['rune','']};
+let forgeTab='enhance',forgeRar=1,forgeDesign=0,forgeKey='';
+function drawForge(){
+  const p=bagOwner();if(!shopOpen?.forge||!p?.inv)return;
+  const at=[p.ir,p.gold,p.lv,p.c,forgeTab,forgeRar,forgeDesign].join();if(at==forgeKey)return;forgeKey=at;
+  const e=$('#shop');morph(e,forgeHtml({p,tab:forgeTab,r:forgeRar,v:forgeDesign,names:WN[p.c],thumb}));
+  const on=(sel,fn)=>e.querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);drawForge()});
+  on('[data-ftab]',b=>forgeTab=b.dataset.ftab);on('[data-rar]',b=>forgeRar=+b.dataset.rar);on('[data-design]',b=>forgeDesign=+b.dataset.design);
+  on('[data-enhance]',b=>act(['enhance',b.dataset.enhance]));on('[data-forge]',()=>act(['forge',forgeRar,forgeDesign]));on('[data-refine]',b=>act(['refine',+b.dataset.refine]));
+  $('#shut').onclick=closeShop;
+}
+function openShop(s){shopOpen=s;if(G?.tut!=null)G.t.shop=true;const e=$('#shop');e.classList.remove('hide');e.className='box '+LOOK[s.n][0];
+ if(s.forge){forgeKey='';e.innerHTML='';drawForge();return}
+ e.innerHTML=`<h2>${s.n}</h2><p class="greet">${LOOK[s.n][1]}</p><div id="gold"></div>${s.items.map(i=>`<button data-buy="${i}">${icon(ITEMS[i][1])}<span>${ITEMS[i][0]}</span><b></b></button>`).join('')}<button id="shut">Close</button>`;
  e.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>input.q.push(10+ +b.dataset.buy));$('#shut').onclick=closeShop;hud()}
 function closeShop(){shopOpen=null;$('#shop').classList.add('hide')}
 
@@ -508,7 +537,7 @@ function enterTutorial(){
  const L=showStage({...tutorialLevel,floor:0x2f4a38}),p=G.p.me;G.L=L;G.lv=LEVELS[0];
  Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],phase:'tut',step:0,camp:-1,flags:{},deaths:0,hard:false,gateZ:L.pts[4].z,tut:0,t:{}});
  p.u=0;p.x=L.start.x;p.z=L.start.z;
- SHOPS.forEach((q,i)=>{q.x=L.pts[6].x+(i?-3.5:3.5);q.z=L.pts[6].z;q.g.position.set(q.x,0,q.z)});
+ SHOPS.forEach((q,i)=>{const at=L.pts[i<2?6:7];q.x=at.x+(i==1?-3.5:3.5);q.z=at.z;q.g.position.set(q.x,0,q.z)});
  thing('gate',L.pts[4].x,L.pts[4].z,{n:0});
  G.giver=L.end;if(npc)S.remove(npc);npc=hero('mage');npc.position.set(G.giver.x,0,G.giver.z);label(npc,LEVELS[0].guide.name,2.6);S.add(npc);
  enterStep(tutApi());
@@ -731,7 +760,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  $('#qbtn').classList.toggle('hide',V.mode!='story'||G?.tut!=null);if(qOpen)drawQuest();
  if(charOpen)charInfo(p);
  drawInv();
- if(shopOpen){if(!nearShop(p))closeShop();else{$('#gold').textContent='Your gold: '+p.gold;document.querySelectorAll('[data-buy]').forEach(b=>{const c=price(p,+b.dataset.buy);b.lastChild.textContent=c+'g';b.style.opacity=p.gold<c?.45:1})}}}
+ if(shopOpen){if(!nearShop(p))closeShop();else if(shopOpen.forge)drawForge();else{$('#gold').textContent='Your gold: '+p.gold;document.querySelectorAll('[data-buy]').forEach(b=>{const c=price(p,+b.dataset.buy);b.lastChild.textContent=c+'g';b.style.opacity=p.gold<c?.45:1})}}}
 // Everyone nearby who has something to say
 function talk3d(me){
  const who=[];

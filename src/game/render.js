@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
+import {MATS} from './inventory.js';
 // ---------- 3D ----------
 const cfg={q:'auto',nums:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:(navigator.deviceMemory||4)>2,powerPreference:'high-performance'});
@@ -81,9 +82,10 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e
  u.off=limb(g,'mo'+key,()=>[[CYL,c,0,-.25,0,.2,.55,.2],[SPH,c,0,-.52,0,.26,.26,.26]],k==2||k==4?-.72:-.45,1.12);
  if(bk)bk.c.slice(0,2).forEach((q,i)=>{const w=weapon(q,i,3);w.position.set(0,-.55,.3);w.rotation.x=q=='ranger'||q=='mage'?.2:1;w.scale.setScalar(.8);(i?u.off:u.arm).add(w)});if(k==3)glow(g,0x6ffcff,.45,.7,.35,.8);if(k==4)glow(g,c,0,1,-.2,3.2);
  g.scale.setScalar(e.boss?2.2:MOB[e.k].s*(e.elite?1.5:1));if(e.elite){label(g,e.elite,2.9);glow(g,0xffd21a,0,.4,0,2.2)}u.bar=part(g,BOX,0xff5470,0,2.4,0,1,.08,.08,1);return g}
-function dropMesh(d){const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
+function dropMesh(d){const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:d.slot=='m'?parseInt(MATS[d.m][1].slice(1),16):RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
  if(d.slot=='w'){const w=weapon(d.c,d.v,d.r);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
  else if(d.slot=='c')s.add(bake('coins',()=>{const l=[[CYL,0xffc83a,0,.2,0,.6,.09,.6,1.57],[CYL,0xfff0a0,0,.2,0,.4,.11,.4,1.57]];for(let i=0;i<7;i++)l.push([CYL,i%2?0xffd451:0xe0a520,Math.cos(i*2)*.3,-.42+(i%3)*.08,Math.sin(i*2)*.3,.34,.07,.34,0,0,(i%3)*.1]);return l}));
+ else if(d.slot=='m')s.add(bake('mat'+d.m,()=>d.m=='bone'?[[CYL,c,0,0,0,.16,.7,.16,0,0,.9],[SPH,c,-.3,.2,0,.24,.24,.2],[SPH,c,.3,-.2,0,.24,.24,.2]]:d.m=='iron'?[[BOX,c,0,0,0,.6,.22,.34,0,.4,.2],[BOX,0xdfe6f5,.1,.2,.05,.3,.14,.22,0,-.3]]:[[OCT,c,0,0,0,.42,.62,.42],[OCT,c,.3,-.15,.1,.2,.3,.2]],LIT));
  else if(d.slot=='p')s.add(bake('flask',()=>[[SPH,0xff3b6b,0,0,0,.55,.55,.55],[CYL,0xcfeeff,0,.33,0,.2,.25,.2],[CYL,0x9a6a3a,0,.5,0,.24,.13,.24]]));
  else if(d.slot=='a')s.add(bake('plate'+d.r,()=>[[BODY,c,0,-.4,0,1,.85,.6],[SPH,0xdfe6f5,-.38,.32,0,.36,.3,.36],[SPH,0xdfe6f5,.38,.32,0,.36,.3,.36],[OCT,0xffd451,0,.08,.25,.2,.26,.1]]));
  else if(d.slot=='t')s.add(bake('amu'+d.r,()=>[[TOR,0xffd451,0,.25,0,.65,.65,.65],[TOR,0xffd451,0,-.15,0,.35,.35,1],[OCT,c,0,-.15,0,.3,.38,.2]]));

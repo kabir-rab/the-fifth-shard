@@ -1,0 +1,31 @@
+// The Rune Forge: strengthen what is worn, make a new weapon, or refine dust
+import {RAR,esc} from '../game/data.js';
+import {MATS,mat,worn} from '../game/inventory.js';
+import {PLUS_MAX,PLUS_STEP,REFINE,FORGE_RARITY,forgeCost,forgeValue,enhanceCost,can} from '../game/craft.js';
+
+const hex=r=>'#'+RAR[r|0][1].toString(16).padStart(6,'0');
+const SLOT={w:'Weapon',a:'Armour',t:'Charm'},stat=(k,v)=>k=='w'?`+${v}% damage`:k=='a'?`+${v} health`:`+${v/2}% crit`;
+const have=(p,id)=>id=='gold'?p.gold:mat(p,id);
+const chip=(p,id,n)=>`<span class="mchip${have(p,id)<n?' short':''}" style="--c:${id=='gold'?'#ffd040':MATS[id][1]}" title="${id=='gold'?'Gold':MATS[id][0]}"><i></i>${id=='gold'?'Gold':MATS[id][0]} <b>${have(p,id)}/${n}</b></span>`;
+const costs=(p,c)=>Object.entries(c).map(([id,n])=>chip(p,id,n)).join('');
+export const FORGE_TABS=[['enhance','Enhance'],['forge','Forge weapon'],['refine','Refine dust']];
+
+export function forgeHtml({p,tab,r,v,names,thumb}){
+  let body='';
+  if(tab=='enhance')body=Object.entries(SLOT).map(([k,n])=>{
+    const it=p.eq[k],c=enhanceCost(p,k),level=it?.plus|0;
+    return `<div class="frow" data-id="e${k}"><div><b${it?` style="color:${hex(it.r)}"`:''}>${it?esc(it.name):n+': nothing to enhance'}</b>
+      <small>${!it?'Wear a found or forged item first.':level>=PLUS_MAX?`${stat(k,it.val)} · fully enhanced`:`${stat(k,it.val)} → ${stat(k,it.val+PLUS_STEP[k])} · +${level} of +${PLUS_MAX}`}</small>
+      <div class="costs">${c?costs(p,c):''}</div></div>${c?`<button data-enhance="${k}" class="primary" ${can(p,c)?'':'disabled'}>Enhance</button>`:''}</div>`}).join('');
+  if(tab=='forge'){
+    const c=forgeCost(r),val=forgeValue(p,r),diff=val-worn(p,'w');
+    body=`<div class="seg">${FORGE_RARITY.map(q=>`<button data-rar="${q}" class="${q==r?'on':''}" style="color:${hex(q)}">${RAR[q][0]}</button>`).join('')}</div>
+    <div class="designs">${names.map((n,i)=>`<button data-design="${i}" class="${i==v?'on':''}" style="--c:${hex(r)}"><img src="${thumb({slot:'w',c:p.c,v:i,r})}" alt=""><small>${n}</small></button>`).join('')}</div>
+    <div class="frow"><div><b style="color:${hex(r)}">Forged ${names[v]}</b><small>${stat('w',val)} · <em class="${diff>0?'up':'down'}">${diff>0?'▲ better than':diff<0?'▼ weaker than':'the same as'} worn</em></small><div class="costs">${costs(p,c)}</div></div><button data-forge class="primary" ${can(p,c)?'':'disabled'}>Forge</button></div>`;
+  }
+  if(tab=='refine')body=[0,1,2].map(t=>`<div class="frow" data-id="r${t}"><div><b>${REFINE} ${MATS['d'+t][0]} → 1 ${MATS['d'+(t+1)][0]}</b><div class="costs">${chip(p,'d'+t,REFINE)}${chip(p,'d'+(t+1),0)}</div></div><button data-refine="${t}" class="primary" ${mat(p,'d'+t)>=REFINE?'':'disabled'}>Refine</button></div>`).join('');
+  return `<h2>Rune Forge</h2><p class="greet">“Bring me dust, and I will bring you something sharp.”</p>
+  <div class="mats">${Object.entries(MATS).map(([id,[n,c]])=>`<span class="mchip" style="--c:${c}" title="${n}"><i></i><b>${mat(p,id)}</b></span>`).join('')}<span class="mchip" style="--c:#ffd040" title="Gold"><i></i><b>${p.gold}</b></span></div>
+  <nav>${FORGE_TABS.map(([k,n])=>`<button data-ftab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav>
+  <div class="fbody" data-anim="${tab}">${body}</div><button id="shut">Close</button>`;
+}

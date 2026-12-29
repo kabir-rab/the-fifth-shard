@@ -7,6 +7,7 @@ const LINES={
  'Scout Perrin':['Lost? It is a road. It has one job.','You keep coming back. Is it the hat?','I scout ahead. You scout me, apparently.','My lanterns do not find themselves. I checked.'],
  'Smith Brannoc':['I can fix a sword. I cannot fix indecision.','Hover any longer and I will forge you a hobby.','My anvil is better company. It also hits back less.','You want a chat? That costs extra.'],
  'Scholar Ilse':['I have catalogued your visits. It is a worrying number.','Some people read. You pace.','Fascinating. The hero has forgotten which way is forward.','Footnote twelve: subject returns again. Why?'],
+ 'Rune Forge':['Do not lick the crystals.','Dust in, legend out.','I can fix a sword. Your aim is another matter.','Five small dusts make one bigger dust. Magic is mostly counting.'],
  Apothecary:['No refunds. Especially for the dead.','The green one is soup. Tell no one.','Window shopping? I do not even have a window.','Side effects include surviving.'],
  Smithy:['I sell swords, not courage. Courage is out of stock.','Touch it, you bought it.','Browsing is free. Breathing on the anvil is not.','That blade looks tired. So do you.'],
  other:['I give the quests. You do the walking.','Still here? The road is that way.','Staring will not finish it any faster.','I would help, but someone has to stand right here.'],

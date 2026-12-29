@@ -3,6 +3,7 @@ import {load,save} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,gearFrom} from './avatar.js';
+import {dustTotal} from './inventory.js';
 import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
 export const list=A.catalogue(CHAPTERS.map(c=>c.name));
 const chapterIds=CHAPTERS.map((c,i)=>LEVELS.filter(l=>l.chapter==i).map(l=>l.id));
@@ -52,12 +53,12 @@ let seen='';
 export function observe(V,me){
   if(!V||!me)return;
   const items=[...Object.values(me.eq||{}),...(me.inv?.items||[])].filter(Boolean),pages=me.inv?.pages||[];
-  const at=[V.mode,V.wave,V.kills,V.elk,V.chk,V.bk,me.sr,me.down,me.gold,me.inv?.dust,items.length,pages.length,me.ir].join();
+  const at=[V.mode,V.wave,V.kills,V.elk,V.chk,V.bk,me.sr,me.down,me.gold,dustTotal(me),items.length,pages.length,me.ir].join();
   if(at==seen)return;seen=at;
   const s=get();
   run=run||{elk:0,chk:0,sr:0,fell:false};
   s.c.chests=(s.c.chests|0)+Math.max(0,(V.chk|0)-run.chk);run.chk=V.chk|0;
-  s.c.gold=Math.max(s.c.gold|0,me.gold|0);s.c.dust=Math.max(s.c.dust|0,me.inv?.dust|0);
+  s.c.gold=Math.max(s.c.gold|0,me.gold|0);s.c.dust=Math.max(s.c.dust|0,dustTotal(me));
   if(items.some(it=>it.r==3))s.flags.legend=1;
   for(const q of pages)if(!s.pages.includes(q.id))s.pages.push(q.id);
   if(V.mode=='wave'){

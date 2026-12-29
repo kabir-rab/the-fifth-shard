@@ -21,11 +21,11 @@ export function wireChapters(root,current){
   dots.forEach(d=>d.onclick=()=>go(+d.dataset.chap));
   row.onscroll=mark;
   // a mouse has no swipe, so let it drag; a drag must not also press the stage under it
-  let from=null,moved=0;
-  row.onpointerdown=e=>{if(e.pointerType!='mouse')return;from=e.clientX;moved=0;row.style.scrollSnapType='none'};
-  row.onpointermove=e=>{if(from==null)return;if(!e.buttons)return end();const d=e.clientX-from;from=e.clientX;moved+=Math.abs(d);row.scrollLeft-=d};
-  const end=()=>{if(from==null)return;from=null;row.style.scrollSnapType='';if(moved>6)go(at())};
+  let from=null;
+  row.onpointerdown=e=>{if(e.pointerType!='mouse')return;from=e.clientX;row._moved=0;row.style.scrollSnapType='none'};
+  row.onpointermove=e=>{if(from==null)return;if(!e.buttons)return end();const d=e.clientX-from;from=e.clientX;row._moved+=Math.abs(d);row.scrollLeft-=d};
+  const end=()=>{if(from==null)return;from=null;row.style.scrollSnapType='';if(row._moved>6)go(at())};
   row.onpointerup=row.onpointerleave=end;
-  row.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true);
+  if(!row._wired){row._wired=true;row.addEventListener('click',e=>{if(row._moved>6){e.stopPropagation();e.preventDefault();row._moved=0}},true)}
   go(current,false);mark();
 }

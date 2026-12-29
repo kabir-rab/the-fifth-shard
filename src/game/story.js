@@ -11,7 +11,7 @@ export function layout(level){
   const relics=[[at(1,8),at(2,-8),at(2,8)],[at(3,-8),at(4,8),at(4,-8,-4)],[at(5,8),at(6,-8),at(6,8,-3)]],pockets=[at(2,15,4),at(4,-15,3)],trail=[at(2,8,3),at(2,15,4),at(4,-8,2),at(4,-15,3)],
     circles=[{...pts[0],r:8},{...end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...relics.flat().map(p=>({...p,r:5})),...trail.map(p=>({...p,r:5.5}))];
   return{pts,circles,relics,pockets,end,start:at(0,0),giver:at(0,-3.5,-3),camps:pts.slice(1,-1),
-    entrance:at(pts.length-2,(end.x-pts[pts.length-2].x)*.3,(end.z-pts[pts.length-2].z)*.3),meet:{x:end.x-7,z:end.z+6},shops:[at(2,3.5),at(5,-3.5)]};
+    entrance:at(pts.length-2,(end.x-pts[pts.length-2].x)*.3,(end.z-pts[pts.length-2].z)*.3),meet:{x:end.x-7,z:end.z+6},shops:[at(2,3.5),at(5,-3.5),at(4,3.5)]};
 }
 // How far outside the walkable area a point is, and the nearest safe spot
 function nearest(L,o){

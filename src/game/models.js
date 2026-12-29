@@ -114,6 +114,7 @@ function hero(kind){
     if(capeColor!=null)for(const o of gear)if(/Cape/.test(o.name))o.material=capeDye(capeColor,o.isSkinnedMesh)};
   // a cape colour earned with achievements stays on over better armour
   u.cape=color=>{capeColor=color;u.wear(worn)};
+  u.tint=color=>paint(body,color);
   const mixer=new THREE.AnimationMixer(body),actions={};
   const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
   let waving=0,rest=null;
