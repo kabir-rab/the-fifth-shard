@@ -374,12 +374,14 @@ function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power))
 function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=MOB[k].hp>=140?.85:1.35;return e} // brutes already hit hard
 function startStep(){
   const[type,n]=quest(),s=G.step,at=G.L.pts[[2,4,6][s]];G.got=0;G.k0=G.kills;G.hold=0;
-  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.drops=G.drops.filter(d=>d.slot!='q');
+  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.tolls=0;G.bellT=2;G.seq=null;G.drops=G.drops.filter(d=>d.slot!='q');
   if(type=='kill')camp(at,n+2);
   if(type=='hunt')G.target=elite(at,G.lv.elite);
   if(type=='relic')for(const r of G.L.relics[s].slice(0,n))drop(r.x,r.z,3,'q');
   if(type=='beacon')for(let i=0;i<n;i++)thing('beacon',at.x+Math.cos(i*6.28/n+.5)*4.5,at.z+Math.sin(i*6.28/n+.5)*4.5);
   if(type=='flee'){const b=G.L.pts[[3,5,7][s]],me=G.p.me;thing('goal',b.x,b.z+3);thing('wall',0,me.z+11,{skin:quest()[3]});camp({x:(me.x+b.x)/2,z:(me.z+b.z)/2},4)}
+  if(type=='order'){const turn=[...Array(n).keys()].sort(()=>Math.random()-.5);turn.forEach((ord,i)=>thing('beacon',at.x+Math.cos(i*6.28/n+.8)*4.5,at.z+Math.sin(i*6.28/n+.8)*4.5,{ord}));G.seq={t:0,idle:0}}
+  if(type=='waves')thing('shrine',at.x,at.z,{skin:'bell'});
   if(type=='defend')thing('shrine',at.x,at.z,{skin:quest()[3]});
   if(type=='smash'){const kind=quest()[3];for(let i=0;i<n;i++)thing(kind,at.x+Math.cos(i*6.28/n+.9)*4.5,at.z+Math.sin(i*6.28/n+.9)*4.5,{goal:1});camp(at,3)}
   if(type=='escort'){const a=G.L.pts[[1,3,5][s]];thing('escort',a.x+2,a.z,{name:G.lv.escort?.name||'Lost scout'});const b=G.L.pts[[3,4,6][s]];thing('goal',b.x-2,b.z+(s==0?4:-3))}
@@ -395,7 +397,7 @@ function delivered(o){
 function thank(p){const[name,skin,text]=G.lv.thanks;
   if(skin){const v=thing('villager',p.x+2,p.z-1,{skin,name});bound(v);speak('t'+v.id,'Thank you!',5)}
   dialog(name,text,[['Glad to help']])}
-const have=()=>{const t=quest()[0];return t=='kill'?G.kills-G.k0:t=='relic'?G.got:t=='beacon'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='defend'?Math.floor(G.hold):t=='smash'?quest()[1]-G.things.filter(o=>o.goal).length:t=='flee'?(G.fled?1:0):G.hunted?1:0};
+const have=()=>{const t=quest()[0];return t=='kill'?G.kills-G.k0:t=='relic'?G.got:t=='beacon'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='defend'?Math.floor(G.hold):t=='smash'?quest()[1]-G.things.filter(o=>o.goal).length:t=='flee'?(G.fled?1:0):t=='order'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='waves'?G.tolls-(G.en.some(e=>e.bell)||G.pend.length?1:0):G.hunted?1:0};
 const gates=()=>{G.gateZ=G.phase=='boss'||G.phase=='done'?null:G.L.pts[[3,5,7][G.step]].z};
 function finishStep(){
   const done=G.step++,p=G.p.me;G.hunted=false;
@@ -478,10 +480,23 @@ function storyTick(dt,alive){
       if((o.t-=dt)<0){o.t=2.2;hazard(p.x+rnd(8)-4,p.z-2-rnd(5),2.2,1.2,10*(1+G.lv.power*.3))}
       if(goal&&near(p,goal,3.5))G.fled=true}
     if(o.type=='ambush'&&near(p,o,6)){G.things.splice(G.things.indexOf(o),1);camp({x:p.x,z:p.z},5);G.en.slice(-5).forEach(e=>e.idle=false);say('Ambush!',null,3)}
-    if(o.type=='beacon'&&!o.on){o.t=near(p,o,2.5)?o.t+dt:0;if(o.t>1.5){o.on=true;ev({t:'s',n:'fury'});spawn(rnd(2)|0,1+G.lv.power*.35)}}
+    if(o.type=='beacon'&&o.ord!=null){
+      // Show the order: each brazier flashes blue in turn. Again after a mistake or a long wait.
+      const step=Math.floor((G.seq.t-1.5)/.9);o.fl=!o.on&&step==o.ord&&(G.seq.t-1.5)%.9<.65;
+      const showing=G.seq.t<1.5+.9*quest()[1];
+      if(!o.on&&!showing&&near(p,o,2.5)){o.t+=dt;if(o.t>1.2){o.t=0;
+        if(o.ord==have()){o.on=true;G.seq.idle=0;ev({t:'s',n:'fury'})}
+        else{say('Wrong order. Watch again',null,3);for(const b of G.things)if(b.ord!=null){b.on=false;b.t=0}G.seq={t:0,idle:0};for(let i=0;i<2;i++){const e=spawn(G.lv.mobs.at(-1),1+G.lv.power*.3,null,{x:o.x,z:o.z});e.idle=false}}}}
+      else o.t=0}
+    else if(o.type=='beacon'&&!o.on){o.t=near(p,o,2.5)?o.t+dt:0;if(o.t>1.5){o.on=true;ev({t:'s',n:'fury'});spawn(rnd(2)|0,1+G.lv.power*.35)}}
     if(o.type=='shrine'&&near(p,o,7)){G.hold+=dt;if((o.t-=dt)<0){o.t=2.5-Math.min(0,G.lv.power)*3;spawn(pick([0,1,G.lv.mobs.at(-1)]),1+G.lv.power*.35,null,{x:o.x+rnd(10)-5,z:o.z+rnd(10)-5})}}
     if(o.type=='escort'){const d=dist(p,o);if(d>2.5&&d<12){o.x+=(p.x-o.x)/d*4.5*dt;o.z+=(p.z-o.z)/d*4.5*dt;bound(o)}const g=G.things.find(q=>q.type=='goal');if(G.phase=='quest'&&g&&dist(o,g)<3)o.arrived=true}
   }
+  if(G.phase=='quest'&&quest()[0]=='order'&&G.seq){G.seq.t+=dt;if((G.seq.idle+=dt)>16)G.seq={t:0,idle:0}}
+  // The bell tolls again once the last wave is down, or when it grows impatient
+  if(G.phase=='quest'&&quest()[0]=='waves'&&p){const bell=G.things.find(o=>o.type=='shrine'),left=G.en.some(e=>e.bell);G.bellT-=dt;
+    if(bell&&G.tolls<quest()[1]&&(G.bellT<=0||!left&&G.bellT<18)){G.tolls++;G.bellT=22;say('The bell tolls: wave '+G.tolls+' of '+quest()[1],null,3);ev({t:'s',n:'warn'});
+      for(let i=0;i<4+G.tolls;i++){const a=i*6.28/(4+G.tolls),e=spawn(G.lv.mobs[i%G.lv.mobs.length],1+G.lv.power*.3,null,{x:bell.x+Math.cos(a)*7,z:bell.z+Math.sin(a)*7});e.idle=false;e.bell=1}}}
   if(G.phase=='quest'){
     const[type,n]=quest();if(type=='hunt'&&G.target&&G.target.hp<=0)G.hunted=true;
     if(type=='escort'){const o=G.things.find(o=>o.type=='escort'&&o.arrived);if(o&&!o.thanked){o.thanked=true;delivered(o)}}
@@ -637,7 +652,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
-  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':''),()=>thingMesh(o),o);
+  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':''),()=>thingMesh(o),o);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
