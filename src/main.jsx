@@ -4,6 +4,8 @@ import '@fontsource/sora/400.css';
 import '@fontsource/sora/700.css';
 import '@fontsource/unbounded/800.css';
 import './styles.css';
+// Screen styles; each screen keeps its own file
+import.meta.glob('./ui/*.css', { eager: true });
 
 // Desktop and Android offer installation through this event; keep it for the menu button
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__install = e; window.dispatchEvent(new Event('pwa-ready')); });

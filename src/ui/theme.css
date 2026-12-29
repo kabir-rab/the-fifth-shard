@@ -1,0 +1,8 @@
+/* Shared game style: angled corners, gold for the main action, teal for what is selected */
+button{border-radius:4px 14px 4px 14px}
+button:active:not(:disabled){transform:scale(.94);filter:brightness(1.35)}
+.primary{background:linear-gradient(180deg,#ffd36a,#ff8a2a);color:#261004;border-color:#ffe3a8;box-shadow:0 0 18px #ff9a2e66;text-transform:uppercase;letter-spacing:.06em}
+h2{text-transform:uppercase;letter-spacing:.1em}
+.box{border-radius:6px 22px 6px 22px;border-color:#8a78c8;box-shadow:0 10px 30px #0008,inset 0 1px 0 #ffffff1f}
+.card{border-radius:4px 16px 4px 16px}
+input{border-radius:4px 14px 4px 14px}

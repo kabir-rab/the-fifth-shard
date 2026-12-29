@@ -19,6 +19,7 @@ export function openSettings(onClose,view={}){
    :row('image','Graphics',`<div class="seg">${['auto','low','medium','high'].map(k=>`<button data-q="${k}" class="${cfg.q==k?'on':''}">${k=='medium'?'Med':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`)
    +row('hash','Damage numbers',sw('sn',cfg.nums,'Damage numbers'))
    +sound('sm','music','Music','music','mvol')+sound('sx','volume','Effects','sfx','svol')
+   +row('nova','Vibration',sw('sv',cfg.buzz!==false,'Vibration'))
    +row('full','Full screen',sw('sf',document.fullscreenElement,'Full screen'))
    +`<small>${VER}</small>`);
   $('#sb').onclick=done;
@@ -26,6 +27,6 @@ export function openSettings(onClose,view={}){
   if(inGame)$('#sh').onclick=()=>again(true);
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set('q',b.dataset.q));
   box.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{cfg[r.dataset.vol]=+r.value;save('cfg',cfg);applyVolume()};r.onchange=()=>sfx('coin')});
-  $('#sn').onclick=()=>set('nums',!cfg.nums);$('#sm').onclick=()=>set('music',cfg.music===false);$('#sx').onclick=()=>set('sfx',cfg.sfx===false);
+  $('#sn').onclick=()=>set('nums',!cfg.nums);$('#sv').onclick=()=>set('buzz',cfg.buzz===false);$('#sm').onclick=()=>set('music',cfg.music===false);$('#sx').onclick=()=>set('sfx',cfg.sfx===false);
   $('#sf').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.then(()=>again(false)).catch(()=>{})};
 }

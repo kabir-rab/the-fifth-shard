@@ -14,7 +14,7 @@ function start(){
 }
 addEventListener('pointerdown',start,true);addEventListener('keydown',start,true);
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();track?.pause()}else start()});
-document.addEventListener('click',e=>{if(e.target.closest?.('button'))sfx('click')});
+document.addEventListener('click',e=>{if(e.target.closest?.('button')){sfx('click');if(cfg.buzz!==false)navigator.vibrate?.(10)}});
 function tone(f,dur,type='square',vol=.12,to=f,at=ctx.currentTime){
   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),at+dur);
   g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(g);g.connect(bus);o.start(at);o.stop(at+dur);
