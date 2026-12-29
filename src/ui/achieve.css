@@ -14,10 +14,10 @@
 .acard.done{border-color:#ffd257;background:linear-gradient(100deg,#3a2a18dd,#1c1538dd)}
 .ach .bar{display:block;height:5px;border-radius:3px;background:#0b0818;overflow:hidden}.ach .bar i{display:block;height:100%}
 .scols,.share{flex:1;min-height:0;display:flex;gap:8px}
-.who{width:min(170px,26%);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:2px solid #4a3f7c;border-radius:8px 22px;padding:8px;background:radial-gradient(circle at 50% 30%,#3b2a70,#130f28);overflow:hidden}
-.who.other{border-color:#6fc8ff}
-.who .fig{flex:1;min-height:0;width:100%;object-fit:contain}
-.who p{margin:2px 0;font-size:14px;font-weight:800;overflow-wrap:anywhere}.who small{font-size:10px;color:#b9a8ff}
+.scols .who{width:min(170px,26%);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:2px solid #4a3f7c;border-radius:8px 22px;padding:8px;background:radial-gradient(circle at 50% 30%,#3b2a70,#130f28);overflow:hidden}
+.scols .who.other{border-color:#6fc8ff}
+.scols .who .fig{flex:1;min-height:0;width:100%;object-fit:contain}
+.scols .who p{margin:2px 0;font-size:14px;font-weight:800;overflow-wrap:anywhere}.scols .who small{font-size:10px;color:#b9a8ff}
 .nums{flex:1;min-width:0;text-align:left}
 .nums h4{margin:2px 0 4px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
 .tiles2{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}

@@ -12,3 +12,7 @@
 #pad button.cooling small{position:relative;z-index:1;font-size:14px;font-weight:800;color:#fff}
 #pad button.cooling svg{opacity:.45}
 #pad button.ready{animation:skillready .5s ease-out}@keyframes skillready{0%{box-shadow:0 0 0 0 #3ee6c4}60%{box-shadow:0 0 0 9px #3ee6c455;filter:brightness(1.6)}100%{box-shadow:0 0 0 12px #3ee6c400}}
+/* a smaller display leaves more of the road in view */
+#me{transform:scale(.85);transform-origin:top left}
+#pad{transform:scale(.88);transform-origin:bottom right}
+#game #top button{width:34px;height:34px}#game #top svg{width:18px;height:18px}
