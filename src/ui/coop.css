@@ -1,0 +1,14 @@
+.screen.coop{justify-content:flex-start;padding-top:14px;gap:10px}
+.coop h2{margin:0}
+.cocols{display:flex;gap:12px;width:min(620px,94vw);align-items:stretch}
+.cocols section{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1d1540ee;border:1px solid #6a5ab0;border-radius:4px 16px 4px 16px;padding:12px;text-align:center}
+.cocols h3{margin:0;font-size:14px}.cocols p{margin:0;font-size:12px;color:#c9c0ee}
+.cocols section:first-child button{margin-top:auto;margin-bottom:auto}
+.coderow{display:flex;gap:6px;align-items:center;width:100%;justify-content:center}
+#ui .coderow input{width:130px;min-width:0;margin:0;font-size:20px;letter-spacing:2px;text-align:center}
+#ui .coop button{margin:0}
+.coop .err{color:#ff8a9a;font-size:11px;min-height:13px}
+.coscan{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-bottom:10px}
+.coscan video{max-width:90vw;min-height:0;flex:1;border:2px solid #ffd257;border-radius:12px;background:#000}
+.coscan p{margin:0;font-size:13px;line-height:1.6;text-align:center}
+.bigcode{font:800 28px Unbounded,sans-serif;letter-spacing:3px;color:#ffd257;user-select:all;-webkit-user-select:all}

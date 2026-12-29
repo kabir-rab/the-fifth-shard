@@ -21,8 +21,9 @@
 .sheet{position:fixed;inset:0;background:#0b0718cc;display:grid;place-items:center;z-index:5}.sheet.hide{display:none}
 .sheet .box{width:min(440px,92vw);max-height:94vh;overflow:auto;text-align:center;padding:10px 14px}.sheet h3{margin:0 0 6px}
 #ui .sheet .maps{display:flex;gap:6px;justify-content:center}#ui .sheet .maps .card{flex:1;max-width:130px}
-.sheet .diffs{margin:8px 0;justify-content:center}.sheet #qr{display:grid;place-items:center;min-height:200px;width:auto;height:auto;background:none;margin:0 auto}.sheet #qr img{width:200px;height:200px;border-radius:8px}
+.sheet .diffs{margin:8px 0;justify-content:center}.sheet #qr{display:grid;place-items:center;min-height:150px;width:auto;height:auto;background:none;margin:0 auto}.sheet #qr img{width:150px;height:150px;border-radius:8px}
 .lobby~#bubbles .bubble{max-width:128px}
 /* sheets close from the corner */
 .sheet .box{position:relative}
 #ui .sheet .xclose{position:absolute;right:6px;top:6px;width:34px;height:34px;margin:0}
+#ui .sheet .bigcode{margin:4px 0}

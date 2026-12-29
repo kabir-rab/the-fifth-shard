@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.14.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.15.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -252,7 +252,9 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 
 ## 10. Co-op
 
-- The host is authoritative. Room id is `ew` plus six random characters; the join link is `?join=<room>`, shown as a QR code.
+- The host is authoritative. Room id is `ew` plus six digits (retry if taken); the digits are the game number players type, shown as `123 456`. The join link is `?join=<room>`, shown as a QR code with the number, Share and Copy.
+- The Co-op tile opens Host or Join. Join takes the typed number, or scans the QR code with `BarcodeDetector` where the browser has it (only the room id is read from it), else explains the camera app.
+- Leaving: a guest sends `bye`, a host `end`, on Back, Leave or `pagehide`. Both sides send `hb` every 2 s. A guest silent for 15 s is sent `gone` and removed; a host silent for 45 s ends the game for the guest. Silence during the listener's own sleep is not counted.
 - At most 4 players, unique names (ignoring case) and unique heroes. Joining is a stepper: hero, lobby. The hero step has an optional alias (up to 12 characters, remembered), used instead of the name in co-op only.
 - Reliable data channel. Host sends state about every 80 ms; clients send input about every 60 ms.
 
@@ -261,6 +263,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 | `set` (name, hero, title, cape) | `lobby` (players, map, difficulty) |
 | `ready` | `no` (why refused), `full` |
 | `emote` | `emote` |
+| `hb`, `bye` | `hb`, `end`, `gone` |
 | `in` (stick, attack, up to 4 actions) | `start`, `s` (state and events), `inv` (that player's bag) |
 
 - **The host must check everything a client sends:** clamp the stick, accept only known actions, titles and capes, and cap string lengths. Escape all names before showing them.

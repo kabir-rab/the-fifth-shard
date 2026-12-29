@@ -135,12 +135,17 @@ A new wave arrives every 60 seconds, **even if foes are still standing**. See ho
 
 Two to four players, each with a different hero.
 
-1. One player picks **Co-op** and becomes the host.
-2. Friends scan the **Join code** on the host's screen, or open the copied link.
+1. One player picks **Co-op**, then **Host**. **Join code** shows a QR code and a six-digit number, with buttons to share the link.
+2. Friends join in any of three ways:
+   - **Type the number:** Co-op, then enter it under **Join a game**.
+   - **Scan in the game:** Co-op, then **Scan QR code** (not every browser can; iPhones can't).
+   - **Camera app:** point it at the QR code, or open the shared link.
 3. Tap **Ready up**. **Emote** lets you wave, joke or show off while you wait.
 4. The host picks the map and difficulty, then starts.
 
 To help a fallen friend, stand beside them for 3 seconds.
+
+Going back, or closing the game, takes you out of the lobby or run. A phone that loses its connection is removed after about 15 seconds.
 
 **Can't connect?** Keep the game on screen on the host's phone and scan the newest code. If your networks block the connection, connect one phone to the other's hotspot.
 

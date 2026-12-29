@@ -14,6 +14,7 @@ import * as F from './craft.js';
 import {forgeHtml,shopHead} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
 import {welcomeHtml} from '../ui/welcome.js';
+import {coopHtml,joinScan,stopJoinScan,showCode,roomTyped} from '../ui/coop.js';
 import {importSave} from '../ui/savefile.js';
 import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
@@ -326,7 +327,8 @@ const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${l
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>b[0]=='Back'?`<button data-i="${i}" class="backb" aria-label="Back" title="Back">${icon('back')}</button>`:`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){stopCutscene();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
+function sayBye(){if(role=='client'&&hostConn)send(hostConn,{t:'bye'});if(role=='host')cast({t:'end'})}
+function reset(){stopCutscene();stopJoinScan();sayBye();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};seen={};hostSeen=0;if(old)setTimeout(()=>old.destroy(),300);lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
@@ -338,7 +340,7 @@ function menu(msg){reset();setMap();
  const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
- on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):heroStep('host'))
+ on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
  if(!me.name)welcome(()=>menu()); // the first thing a new player does
 }
 // What the achievement and stats screens need to know about this player
@@ -405,12 +407,27 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOp
  $('#ui').classList.add('pick');
  const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
- on('#back',()=>mode=='story'&&load('beaten')?newStory():menu());
+ on('#back',()=>mode=='story'&&load('beaten')?newStory():mode=='host'?coopStep():menu());
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
   save('hero',sel);
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:coName(),c:sel,...P.worn()});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else tutorialPage()})}
 
 // ---------- Multiplayer (host is the authority) ----------
+function coopStep(){ui(coopHtml(backArrow()));const input=$('#code');
+ const go=()=>{const room=roomTyped(input.value);if(!room)return $('#codeErr').textContent='Enter all six numbers.';input.blur();goFull();join(room)};
+ input.oninput=()=>$('#codeErr').textContent='';input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')go()};
+ on('#back',()=>menu());on('#hostG',()=>heroStep('host'));on('#joinG',go);on('#scanG',()=>joinScan(ui,backArrow(),coopStep,join))}
+// Each side says it is still there every 2 seconds, so a phone that vanishes without a goodbye is noticed
+const BEAT=2000,GUEST_SILENT=15000,HOST_SILENT=45000; // the host gets longer: it leaves the screen to share the code
+let seen={},hostSeen=0,lastBeat=Date.now();
+function dropPlayer(id){const c=conns[id];if(!c)return;delete conns[id];delete lobby[id];delete seen[id];delete bagSent[id];
+ if(G){delete G.p[id];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}setTimeout(()=>c.close?.(),300)}
+function beat(now=Date.now()){const slept=now-lastBeat>BEAT*2.5;lastBeat=now; // if this phone was asleep, the silence was ours
+ if(role=='host')for(const[id,c]of Object.entries(conns)){send(c,{t:'hb'});if(!seen[id])continue;if(slept)seen[id]=now;else if(now-seen[id]>GUEST_SILENT){send(c,{t:'gone'});dropPlayer(id)}}
+ else if(role=='client'&&hostConn){send(hostConn,{t:'hb'});if(!hostSeen)return;if(slept)hostSeen=now;else if(now-hostSeen>HOST_SILENT)menu('Lost contact with the host.')}}
+setInterval(beat,BEAT);
+addEventListener('pagehide',sayBye); // the app or tab is closing
+addEventListener('pageshow',e=>{if(e.persisted&&role!='solo')menu('You left the game.')});
 let lobbyMap='crypt',mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
 const DIFF_TEXT={normal:'The standard run.',heroic:'Tougher foes that hit harder, with more elites.',nightmare:'The hardest: huge hits, many elites, fast bosses.'};
 const diffSeg=()=>`<div class="seg diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${k==diffId?'on':''}" style="--c:${d.col}">${d.n}</button>`).join('')}</div>`,bindDiff=again=>document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diffId=b.dataset.diff;save('diff',diffId);again()});
@@ -425,27 +442,28 @@ function mapStep(){const d=dailyFor(),day=new Date(d.date+'T12:00Z').toLocaleDat
  on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
 const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.map=mapId}Object.values(conns).forEach(c=>send(c,d))};
 let netTry=0,hasRelay=false; // netTry goes up whenever an attempt is abandoned
-async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
+async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+(100000+Math.random()*900000|0); // six digits, easy to typeui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  const mine=++netTry,{options,relay}=await peerOptions();if(mine!==netTry)return;hasRelay=relay;
  const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:coName(),c:me.c,...P.worn()}};
  const fail=type=>menu('Could not open a lobby ('+type+'). Check your connection.'),timer=setTimeout(()=>{if(peer===p&&!opened)fail('no answer')},20000);
  p.on('open',()=>{clearTimeout(timer);if(!opened){opened=true;lobbyScreen()}});
  // once the lobby is up, a dropped server link is repaired rather than closing the game
- p.on('error',e=>{if(peer===p&&!opened){clearTimeout(timer);fail(e.type)}});
+ p.on('error',e=>{if(peer===p&&!opened){clearTimeout(timer);if(e.type=='unavailable-id'){peer=null;p.destroy();return host()}fail(e.type)}}); // that number is in use: pick another
  p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
- peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId,map:mapId});cast({t:'lobby',l:lobby});lobbyScreen()});
+ peer.on('connection',c=>{c.on('open',()=>{if(peer!==p)return;if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId,map:mapId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
+   if(d.t=='bye')return dropPlayer(id);if(d.t=='hb'){seen[id]=Date.now();return}if(seen[id])seen[id]=Date.now();
    if(d.t=='set'&&!G){const name=String(d.name).slice(0,12),others=Object.entries(lobby).filter(x=>x[0]!=id).map(x=>x[1]);
     const why=!CL[d.c]||others.some(p=>p.c==d.c)?'That hero was just taken.':others.some(p=>p.name.toLowerCase()==name.toLowerCase())?'That name is in use.':'';
     if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c,...lobbyLook(d)};cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='emote'&&!G)hostEmote(id,d.e|0);
    if(d.t=='ready'&&!G&&lobby[id]?.c){lobby[id].ready=!!d.v;cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>I.validAction(n)||Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
-  c.on('close',()=>{if(!conns[c.peer])return;delete conns[c.peer];delete lobby[c.peer];if(G){delete G.p[c.peer];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}})})}
+  c.on('close',()=>dropPlayer(c.peer))})}
 import {lobbyHtml,placeSlots,slotX} from '../ui/lobby.js';
 let sheet=null,fan=false; // kept here so an open panel survives the lobby redrawing when someone joins
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- ui(lobbyHtml({back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n+(hasRelay?'':' · Direct only'),maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
+ ui(lobbyHtml({code:showCode(room),canShare:!!navigator.share,back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n+(hasRelay?'':' · Direct only'),maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
  inLobby=true;$('#ui').classList.add('arena','lobby');setMap(h?mapId:lobbyMap);placeSlots();
  if(h){const share=()=>{cast({t:'lobby',l:lobby});lobbyScreen()};bindMaps(share);bindDiff(share);
   const show=v=>{sheet=v;$('#mapSheet').classList.toggle('hide',v!='map');$('#qrSheet').classList.toggle('hide',v!='qr')};
@@ -454,7 +472,7 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  on('#emoteBtn',()=>{fan=!fan;document.querySelector('.efan').classList.toggle('open',fan);$('#emoteBtn').setAttribute('aria-expanded',fan)});
  document.querySelectorAll('[data-emote]').forEach(btn=>btn.onclick=()=>{const e=+btn.dataset.emote;if(role=='host')hostEmote(myId,e);else send(hostConn,{t:'emote',e})});
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
- on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
+ on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#share',()=>navigator.share({title:'The Fifth Shard',text:'Join my Fifth Shard game. Code '+showCode(room),url}).catch(()=>{}));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // A title and cape sent by another phone: only known ones are shown
 const lobbyLook=d=>({pt:d.pt?1:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
 const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
@@ -472,11 +490,15 @@ async function join(code){sheet=null;fan=false;role='client';room=code;
  const noRoute=()=>joinFailed(code,'The host was found, but the two phones could not connect to each other.<br>'+(relay?'Check both have a working internet connection, then try again.':'No relay server is set up yet. For now, try with one phone connected to the other\'s hotspot.'));
  const timer=setTimeout(()=>{if(!live()||joined)return;stage=='server'?joinFailed(code,'The matching server did not answer. Check your internet connection.'):noRoute()},20000);
  p.on('error',e=>{if(!live()||joined)return;clearTimeout(timer);
-  e.type=='peer-unavailable'?joinFailed(code,'That lobby is no longer open. Keep the game on screen on the host phone, then scan the new code.'):e.type=='webrtc'||e.type=='negotiation-failed'?noRoute():joinFailed(code,'Could not reach the lobby ('+e.type+').')});
+  e.type=='peer-unavailable'?joinFailed(code,'No open lobby has that code. Check the number, and keep the game on screen on the host phone.'):e.type=='webrtc'||e.type=='negotiation-failed'?noRoute():joinFailed(code,'Could not reach the lobby ('+e.type+').')});
  p.on('open',()=>{if(!live()||hostConn)return;stage='host';status('Connecting to the host…');hostConn=p.connect(code,{reliable:true});
   hostConn.on('error',()=>{if(live()&&!joined){clearTimeout(timer);noRoute()}});
   hostConn.on('data',()=>{joined=true;clearTimeout(timer)});
-  hostConn.on('data',d=>{if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
+  hostConn.on('data',d=>{if(hostConn!==hc)return;
+   if(d.t=='end')return menu('The host ended the game.');
+   if(d.t=='gone')return menu('You were removed after losing connection. Join again with the same code.');
+   if(d.t=='hb'){hostSeen=Date.now();return}if(hostSeen)hostSeen=Date.now();
+   if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
    if(d.t=='full')return menu('That game is full or already running.');
    if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return heroStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}

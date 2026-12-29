@@ -27,7 +27,7 @@ export function placeSlots(){
 }
 addEventListener('resize',placeSlots);
 
-export function lobbyHtml({back,isHost,myId,lobby,mapName,diffName,maps,diffs,sheet,fan}){
+export function lobbyHtml({back,code,canShare,isHost,myId,lobby,mapName,diffName,maps,diffs,sheet,fan}){
   const list=Object.entries(lobby),chosen=list.filter(x=>x[1].c),ready=chosen.filter(([id,p])=>id=='h'||p.ready).length;
   const slots=[0,1,2,3].map(i=>{
     const[id,p]=list[i]||[];
@@ -38,11 +38,11 @@ export function lobbyHtml({back,isHost,myId,lobby,mapName,diffName,maps,diffs,sh
   }).join('');
   const action=isHost?`<button class="primary" id="go">Start<small>${ready<chosen.length?ready+' of '+chosen.length+' ready':'Everyone ready'}</small></button>`
     :`<button class="${lobby[myId]?.ready?'isready':'primary'}" id="ready">${lobby[myId]?.ready?'✓ Ready':'Ready up'}<small>${lobby[myId]?.ready?'Waiting for the host':'Tell the host'}</small></button>`;
-  return `${back}<header class="lhead"><h2>Co-op lobby</h2><small>${mapName} · ${diffName} · ${list.length} of 4</small></header>
+  return `${back}<header class="lhead"><h2>Co-op lobby</h2><small>Code <b>${code}</b> · ${mapName} · ${diffName} · ${list.length} of 4</small></header>
 ${isHost?`<button class="qrthumb" data-qr aria-label="Show the join code">${QR_ICON}<span>Join code</span></button>`:''}
 <div class="lslots">${slots}</div>
 <div class="efan ${fan?'open':''}">${EMOTES.map(([key,,n],i)=>`<button data-emote="${i}" style="--i:${i}">${EMOTE_ICON[key]}<span>${n}</span></button>`).join('')}<button id="emoteBtn" aria-label="Emotes" aria-expanded="${!!fan}">${EMOTE_ICON.joke}<span>Emote</span></button></div>
 ${isHost?`<button id="setup">${icon('quest')}Change map and difficulty ›</button>`:''}${action}
 ${isHost?`<div class="sheet ${sheet=='map'?'':'hide'}" id="mapSheet"><div class="box"><button class="ib xclose" data-close aria-label="Close">${icon('close')}</button><h3>Map and difficulty</h3><div class="maps">${maps}</div>${diffs}</div></div>
-<div class="sheet ${sheet=='qr'?'':'hide'}" id="qrSheet"><div class="box"><button class="ib xclose" data-close aria-label="Close">${icon('close')}</button><h3>Scan to join</h3><div id="qr" data-keep></div><div class="row"><button id="copy">Copy link</button></div></div></div>`:''}`;
+<div class="sheet ${sheet=='qr'?'':'hide'}" id="qrSheet"><div class="box"><button class="ib xclose" data-close aria-label="Close">${icon('close')}</button><h3>Scan, or type the code</h3><div id="qr" data-keep></div><div class="bigcode">${code}</div><div class="row">${canShare?'<button id="share">Share</button>':''}<button id="copy">Copy link</button></div></div></div>`:''}`;
 }
