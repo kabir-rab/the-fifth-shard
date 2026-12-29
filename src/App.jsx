@@ -1,8 +1,42 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+// Shown while the models load, then the game starts
+function Loader() {
+  const [progress, setProgress] = useState(0);
+  const [state, setState] = useState('loading');
+  useEffect(() => {
+    (async () => {
+      try {
+        const { preload } = await import('./game/assets.js');
+        await preload(setProgress);
+      } catch (err) {
+        console.warn('Starting without models', err);
+      }
+      try {
+        await import('./game/game.js');
+        setState('done');
+      } catch (err) {
+        console.error(err);
+        setState('failed');
+      }
+    })();
+  }, []);
+  if (state === 'done') return null;
+  return (
+    <div id="load">
+      <img src="./logo.svg" alt="The Fifth Shard" />
+      {state === 'failed'
+        ? <button onClick={() => location.reload()}>Could not start. Tap to retry</button>
+        : <>
+            <div className="lbar"><i style={{ width: progress * 100 + '%' }} /></div>
+            <small>Loading heroes and worlds, {Math.round(progress * 100)}%</small>
+          </>}
+    </div>
+  );
+}
 
 // The game engine drives this markup directly, so React renders it once
 export default function App() {
-  useEffect(() => { import('./game/game.js'); }, []);
   return (
     <>
 <canvas id="c" />
@@ -21,6 +55,7 @@ export default function App() {
 <div id="set" className="screen hide"><div className="box" id="setbox" /></div>
 <div id="dlg" className="screen hide" />
 <div id="rot">Turn your phone sideways<br />to play</div>
+      <Loader />
     </>
   );
 }

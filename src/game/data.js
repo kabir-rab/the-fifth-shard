@@ -1,4 +1,4 @@
-const VER='v2.7.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v3.1.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -7,7 +7,8 @@ const CL={
  ranger:{n:'Ranger',d:'Fast long-range archer',col:0x55d66b,hp:125,dmg:19,rng:11,rate:.45,sp:7,sk:[['Volley','fan',5,1.4],['Roll','dash',4,6],['Frenzy','fury',14,6]]},
  mage:{n:'Mage',d:'Area spells and frost',col:0xb06cff,hp:130,dmg:30,rng:10,rate:.7,sp:6,sk:[['Meteor','bomb',6,3],['Frost ring','frost',9,1],['Mend','heal',14,.4]]},
  rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]}};
-const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1}];
+const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
+{hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
 const RAR=[['Common',0xbfc3cc],['Rare',0x4a9dff],['Epic',0xb45cff],['Legendary',0xff9a2e]];
 const GEAR={w:['Blade','Fang','Stave','Cleaver'],a:['Plate','Cloak','Ward','Mantle'],t:['Charm','Sigil','Ring','Eye']};

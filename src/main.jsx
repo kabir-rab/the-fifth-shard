@@ -1,5 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import '@fontsource/sora/400.css';
+import '@fontsource/sora/700.css';
+import '@fontsource/unbounded/800.css';
 import './styles.css';
 
 // Desktop and Android offer installation through this event; keep it for the menu button

@@ -16,6 +16,6 @@ export default defineConfig({
         { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
       ]
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,ico,mp3,webmanifest}'], maximumFileSizeToCacheInBytes: 6000000, runtimeCaching: [{ urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate' }] }
+    workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,ico,mp3,woff,woff2,glb,gltf,bin,txt,webmanifest}'], maximumFileSizeToCacheInBytes: 6000000 }
   })]
 });

@@ -34,7 +34,8 @@ const flames=[];
 for(let i=-22;i<=22;i+=5.5)for(const [x,z] of [[i,-23],[i,23],[-23,i],[23,i]]){const f=part(crypt,CONE,0xffb03a,x,3.3,z,.6,1.1,.6,1);glow(crypt,0xff7a20,x,3.2,z,3);flames.push(f)}
 const WN={knight:['Longsword','War axe','Maul'],ranger:['Longbow','Recurve bow','Crossbow'],mage:['Orb staff','Moon staff','Crystal staff'],rogue:['Daggers','Sickles','Claws']};
 // Weapons: grip at origin, pointing up. h = handle parts, e = edge parts (glow when rare or better)
-function weapon(c,v=0,r=0){const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
+const hooks={};
+function weapon(c,v=0,r=0){const m=hooks.weapon?.(c,v,r);if(m)return m;const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
  if(c=='knight'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
   e=[[[FLAT,E,0,.8,0,.24,1,.07],[CONE,E,0,1.42,0,.24,.26,.07]],[[CYL,E,.25,.95,0,.6,.07,.6,1.57],[CYL,E,-.25,.95,0,.6,.07,.6,1.57],[CONE,E,0,1.3,0,.14,.35,.14]],[[CYL,E,0,1.05,0,.45,.75,.45,0,0,1.57],[CONE,E,.5,1.05,0,.3,.3,.3,0,0,-1.57],[CONE,E,-.5,1.05,0,.3,.3,.3,0,0,1.57]]][v];if(!v)h.push([BOX,M,0,.24,0,.55,.1,.14])}
  if(c=='ranger'){h=[[BOX,0xeeeeee,0,.25,v==2?0:.02,v==2?.9:.015,.015,.015]];
@@ -46,9 +47,9 @@ function weapon(c,v=0,r=0){const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x
  return g}
 function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.add(bake(key,list));p.add(g);return g}
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
-function arm(g,k){const u=g.userData,w=weapon(...k);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
+function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(...k);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
  if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
-function hero(k){const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
+function hero(k){const h=hooks.hero?.(k);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
   for(const s of[-1,1])l.push([SPH,k=='knight'?M:c,.36*s,1.14,0,.34,.28,.34]);
   if(k=='knight')l.push([SPH,M,0,1.67,-.03,.66,.5,.64],[BOX,M,0,1.56,.27,.07,.3,.06],[CONE,0xff4d4d,0,2.02,-.08,.18,.45,.4,-.5],[CYL,c,-.55,.9,.2,.7,.1,.85,1.57],[SPH,0xc9a14a,-.55,.9,.27,.2,.2,.12],[FLAT,0x2455a8,0,.8,-.33,.9,1,.1]);
@@ -58,7 +59,7 @@ function hero(k){const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=
  u.l=leg(g,0x34284f,-.17,'h');u.r=leg(g,0x34284f,.17,'h');const hand=()=>[[CYL,c,0,-.2,0,.16,.45,.16],[SPH,S2,0,-.42,0,.19,.19,.19]];
  u.arm=limb(g,'a'+k,hand,.46,1.12);u.off=limb(g,'a'+k,hand,-.46,1.12);arm(g,[k,0,0]);return g}
 const BC=[0x6f8f5a,0x4a3a3a,0x7a3fbf,0x6b7f99,0xc4532a,0x2f8f9a],eyes=(l,y,z,c=0xffe23a)=>{for(const s of[-1,1])l.push([SPH,c,.12*s,y,z,.11,.09,.07])};
-function mobMesh(e){const g=new THREE.Group(),u=g.userData,k=e.boss?4:e.k,bi=Math.max(0,BOSSES.indexOf(e.boss)),bk=e.boss?BK[e.boss]:null,c=bk?bk.col:[0x86a860,0xe0662f,0x9a5560,0x2e7f8c][k],bone=0xe8e0cc,key='m'+k+bi;shadow(g,1.3);
+function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e.k],k=e.boss?4:mob.look??e.k,bi=Math.max(0,BOSSES.indexOf(e.boss)),bk=e.boss?BK[e.boss]:null,c=bk?bk.col:mob.look!=null?mob.col:[0x86a860,0xe0662f,0x9a5560,0x2e7f8c][k],bone=0xe8e0cc,key='m'+(mob?e.k:'b')+bi;shadow(g,1.3);
  g.add(bake(key,()=>{const l=[],horns=(y,s,a)=>{for(const d of[-1,1])l.push([CONE,bone,.3*d,y,0,.16*s,.55*s,.16*s,0,0,-a*d])};
   if(k==0){l.push([BODY,c,0,.45,0,.9,.8,.8,.3],[SPH,c,0,1.34,.24,.66,.6,.6],[BOX,0x2a1a1a,0,1.18,.52,.3,.1,.06],[FLAT,0x5a4a38,0,.55,0,.75,.35,.6]);for(let i=-2;i<3;i++)l.push([CONE,bone,i*.06,1.22,.54,.05,.1,.05,3.14],[CONE,0x4f6b38,0,1.3-Math.abs(i)*.2,-.22,.14,.3,.14,-1.2]);for(const s of[-1,1])l.push([CONE,c,.42*s,1.4,.18,.2,.45,.1,0,0,-1.3*s])}
   if(k==1){l.push([BODY,c,0,.5,0,.7,.7,.65],[SPH,c,0,1.3,.05,.65,.6,.6],[CONE,c,0,.6,-.45,.12,.8,.12,-2],[CONE,0x40101a,0,.33,-.82,.22,.25,.08,-2]);horns(1.68,.9,.5);for(const s of[-1,1])l.push([FLAT,0x7a2030,.55*s,1.15,-.28,.7,.55,.04,0,0,.6*s],[CONE,0x7a2030,.95*s,1.45,-.28,.2,.45,.05,0,0,-1*s])}
@@ -69,6 +70,7 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,k=e.boss?4:e.k,bi=Mat
    else if(q[0]=='ranger')l.push([SPH,0x23451f,0,1.55,0,.72,.62,.68],[CYL,0x7a4a26,-.25,1.1,-.55,.3,.9,.3,0,0,.5]);
    else if(q[0]=='rogue')l.push([SPH,0x2a1020,0,1.55,0,.72,.68,.66],[BOX,0x2a1020,0,1.3,.4,.4,.16,.1]);
    else l.push([SPH,0x8a93a8,0,1.65,.08,.66,.45,.62])}
+  if(mob?.acc){for(let i=0;i<5;i++)l.push([CONE,mob.acc,(i-2)*.18,1.75-Math.abs(i-2)*.08,-.25,.14,.55,.14,-.5,0,(2-i)*.25]);if(e.k==4)l.push([TOR,mob.acc,.55,.9,.3,.9,1.4,1,0,1.57,0])}
   eyes(l,k==3?1.56:k==0?1.42:1.45,k==3?.37:k==0?.52:k==1?.35:.38,k==3?0x6ffcff:k==4?0xff3030:0xffe23a);return l}));
  if(k!=3){u.l=leg(g,c,-.22,'m'+key);u.r=leg(g,c,.22,'m'+key)}
  u.arm=limb(g,'ma'+key,()=>{const l=[[CYL,c,0,-.25,0,.2,.55,.2],[SPH,c,0,-.52,0,.26,.26,.26]];
@@ -77,7 +79,7 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,k=e.boss?4:e.k,bi=Mat
   return l},k==2||k==4?.72:.45,1.12);
  u.off=limb(g,'mo'+key,()=>[[CYL,c,0,-.25,0,.2,.55,.2],[SPH,c,0,-.52,0,.26,.26,.26]],k==2||k==4?-.72:-.45,1.12);
  if(bk)bk.c.slice(0,2).forEach((q,i)=>{const w=weapon(q,i,3);w.position.set(0,-.55,.3);w.rotation.x=q=='ranger'||q=='mage'?.2:1;w.scale.setScalar(.8);(i?u.off:u.arm).add(w)});if(k==3)glow(g,0x6ffcff,.45,.7,.35,.8);if(k==4)glow(g,c,0,1,-.2,3.2);
- g.scale.setScalar(e.boss?2.2:MOB[e.k].s);u.bar=part(g,BOX,0xff5470,0,2.4,0,1,.08,.08,1);return g}
+ g.scale.setScalar(e.boss?2.2:MOB[e.k].s*(e.elite?1.5:1));if(e.elite){label(g,e.elite,2.9);glow(g,0xffd21a,0,.4,0,2.2)}u.bar=part(g,BOX,0xff5470,0,2.4,0,1,.08,.08,1);return g}
 function dropMesh(d){const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
  if(d.slot=='w'){const w=weapon(d.c,d.v,d.r);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
  else if(d.slot=='c')s.add(bake('coins',()=>{const l=[[CYL,0xffc83a,0,.2,0,.6,.09,.6,1.57],[CYL,0xfff0a0,0,.2,0,.4,.11,.4,1.57]];for(let i=0;i<7;i++)l.push([CYL,i%2?0xffd451:0xe0a520,Math.cos(i*2)*.3,-.42+(i%3)*.08,Math.sin(i*2)*.3,.34,.07,.34,0,0,(i%3)*.1]);return l}));
@@ -144,7 +146,7 @@ function stepFx(dt){FX=FX.filter(f=>{f.t+=dt*3;const s=.2+f.r*f.t;f.m.scale.set(
 // ---------- Survival maps (each is one merged mesh) ----------
 const stone=floor.material.map,grass=dataTex(128,(x,y)=>[170+((x*37^y*91)%64)+(((x>>4)+(y>>4))%2)*12,255]);grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(8,8);
 const scenery={};
-function build(id){const g=new THREE.Group();g.userData.mapScenery=true;const forest=id=='forest';g.add(bake('map'+id,()=>{const l=[];
+function build(id){const g=new THREE.Group();g.userData.mapScenery=true;const forest=id=='forest';if(!hooks.scenery?.())g.add(bake('map'+id,()=>{const l=[];
   for(let i=0;i<110;i++){const side=i%4,t=(i*7.3%50)-25,e=22.5+(i*3%7)*.6,x=side<2?t:side==2?e:-e,z=side<2?(side?e:-e):t,h=1+(i%5)*.25;
    if(forest)l.push([CYL,0x5a3a22,x,h*.7,z,.45,h*1.4,.45],[CONE,0x1f6b3a,x,h*1.7,z,2.4,h*1.6,2.4],[CONE,0x2f8a48,x,h*2.4,z,1.8,h*1.4,1.8]);
    else l.push([CONE,i%3?0x241a1c:0x3a2422,x,h,z,1.6,h*2.4,1.6,0,i,(i%3-1)*.2])}
@@ -160,4 +162,4 @@ function setMap(id='crypt',tint){const m=MAPS[id]||MAPS.crypt;crypt.visible=id==
 
 function applyGfx(){maxPR=LEVELS[cfg.q][0];for(const k in glows)glows[k].visible=cfg.q!='low';size()}
 
-export {cfg,applyGfx,R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap};
+export {hooks,cfg,applyGfx,R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap};
