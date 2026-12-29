@@ -228,9 +228,11 @@ function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;co
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
+import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
- ['knight','ranger','mage','rogue'].forEach((k,i)=>sync('menu'+k,()=>hero(k),{x:i*2.4-3.6,z:0}));
- ui(`<div class="menu screen"><div id="corner"><button id="get" class="${canInstall()?'':'hide'}" aria-label="Download the app" title="Download the app">${icon('download')}</button><button id="menuSet" aria-label="Settings" title="Settings">${icon('gear')}</button></div><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">${icon('quest')}<span>Story</span></button><button id="solo">${icon('hero')}<span>Solo survival</span></button><button id="multi">${icon('friends')}<span>Multiplayer survival</span></button><button id="how">${icon('help')}<span>How to play</span></button><small id="off">${offlineText()}</small><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
+ const saved=load('story'),kind=CL[load('hero')]?load('hero'):CL[saved?.p.c]?saved.p.c:'knight';
+ ui(menuHtml({msg,save:saved,name:esc(me.name||'Hero'),heroName:CL[kind].n,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ picking=kind; // the last hero played stands beside the tiles
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=load('story');if(!s)return newStory();dialog('Story','Auto-saved: '+(s.hard?'<b style="color:#ff5a4a">Heroic</b>':'Normal')+', stage '+(s.stage+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},s.stage);enterStage(s)}],['New game',newStory],['Back']])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -253,6 +255,7 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken()
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>nameStep(mode));
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
+  save('hero',sel);
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
 
 // ---------- Multiplayer (host is the authority) ----------
