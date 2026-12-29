@@ -5,6 +5,7 @@ import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {CHAIN,CHOICE,LORE,TIP,ELITE,thingMesh} from './campaign.js';
 import {blockArena,showArena} from './arena.js';
 import {MAPART} from './mapart.js';
+import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
 import {questHtml,questGold,QUEST_ITEM} from './quest.js';
 import {layout,keepOnRoad,showStage,hideStage,marker,HINT} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
@@ -216,7 +217,7 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
  $('#stats').innerHTML=[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
 
 // ---------- Screens ----------
-let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
+let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena','lobby');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 // Every way back is the same arrow in the top corner; the Back button on the phone presses it too
 const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${label}" title="${label}">${icon('back')}</button>`;
@@ -255,7 +256,7 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken()
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
 
 // ---------- Multiplayer (host is the authority) ----------
-let mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
+let lobbyMap='crypt',mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
 const DIFF_TEXT={normal:'The standard run.',heroic:'Tougher foes that hit harder, with more elites.',nightmare:'The hardest: huge hits, many elites, fast bosses.'};
 const diffSeg=()=>`<div class="seg diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${k==diffId?'on':''}" style="--c:${d.col}">${d.n}</button>`).join('')}</div>`,bindDiff=again=>document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diffId=b.dataset.diff;save('diff',diffId);again()});
 const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card map ${k==mapId?'sel':''}" data-map="${k}" >${MAPART[k]}<b>${m.n}</b><small>${mapBest(k,diffId)}</small></button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
@@ -265,27 +266,37 @@ function mapStep(){const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest(),d
 <section class="daily"><h3>${icon('quest')}Daily challenge</h3>${MAPART[d.map]}<em>${day}</em><b>${MAPS[d.map].n}</b><span class="tw">${tn}</span><small>${td}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small><button id="daily">Play daily</button></section></div>`);
  preview=true;$('#ui').classList.add('arena');setMap(mapId);
  bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>{setMap();heroStep('wave')});on('#next',()=>{pendingDaily=null;start('wave',{me})});on('#daily',()=>{pendingDaily=d;start('wave',{me})})}
-const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby')d.diff=diffId;Object.values(conns).forEach(c=>send(c,d))};
+const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.map=mapId}Object.values(conns).forEach(c=>send(c,d))};
 function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
- peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId});cast({t:'lobby',l:lobby});lobbyScreen()});
+ peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId,map:mapId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
    if(d.t=='set'&&!G){const name=String(d.name).slice(0,12),others=Object.entries(lobby).filter(x=>x[0]!=id).map(x=>x[1]);
     const why=!CL[d.c]||others.some(p=>p.c==d.c)?'That hero was just taken.':others.some(p=>p.name.toLowerCase()==name.toLowerCase())?'That name is in use.':'';
     if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c};cast({t:'lobby',l:lobby});lobbyScreen()}
+   if(d.t=='emote'&&!G)hostEmote(id,d.e|0);
    if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
   c.on('close',()=>{if(!conns[c.peer])return;delete conns[c.peer];delete lobby[c.peer];if(G){delete G.p[c.peer];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}})})}
 const roster=()=>Object.values(lobby).map(p=>p.c?`<div><b>${esc(p.name)}</b>, ${CL[p.c].n}</div>`:'<div>A player is choosing a hero…</div>').join('');
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- ui(`${backArrow('Leave lobby')}<div class="row lobbytop"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="maps">${mapCards()}</div>${diffSeg()}`:''}<div class="row">${h?'<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>':''}</div>`);
- inLobby=true;$('#ui').classList.add('arena');setMap(mapId);bindMaps(lobbyScreen);if(h)bindDiff(()=>{cast({t:'lobby',l:lobby});lobbyScreen()});
+ const maps=h?`<div class="maps">${mapCards()}</div>`:`<small>Map: ${MAPS[lobbyMap].n}</small>`;
+ ui(`${backArrow('Leave lobby')}<aside class="lside"><div class="box">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${maps}</aside>
+<aside class="rside">${h?`<div id="qr"></div>${diffSeg()}<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>`:'<div class="box">Waiting for the host to start</div>'}</aside>
+<div class="emotes">${EMOTES.map(([,ic,n],i)=>`<button data-emote="${i}"><span>${ic}</span>${n}</button>`).join('')}</div>`);
+ inLobby=true;$('#ui').classList.add('arena','lobby');setMap(h?mapId:lobbyMap);if(h){const share=()=>{cast({t:'lobby',l:lobby});lobbyScreen()};bindMaps(share);bindDiff(share)}
+ document.querySelectorAll('[data-emote]').forEach(btn=>btn.onclick=()=>{const e=+btn.dataset.emote;if(role=='host')hostEmote(myId,e);else send(hostConn,{t:'emote',e})});
  if(h)QRCode.toDataURL(url,{width:110,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`});
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
+// Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
+let emotes={};
+function hostEmote(id,e){const p=lobby[id],now=performance.now();if(!p?.c||!EMOTES[e]||now-(emotes[id]?.at||-1e9)<1500)return;const n=rnd(60)|0;cast({t:'emote',id,e,n});playEmote(id,e,n)}
+function playEmote(id,e,n){const p=lobby[id];if(!p?.c||!EMOTES[e])return;const name=EMOTES[e][0],lines=QUIPS[p.c][name];emotes[id]={e:name,at:performance.now(),fresh:true};speak('lb'+id,lines[n%lines.length],3.2);sfx(name=='fight'?'fury':name=='joke'?'coin':'click')}
 function join(code){role='client';room=code;ui(backArrow('Cancel')+'<h2>Finding the lobby…</h2>');on('#back',()=>menu());
  peer=new Peer();peer.on('error',e=>menu('Could not reach that lobby ('+e.type+').'));
  peer.on('open',()=>{hostConn=peer.connect(code);
-  hostConn.on('data',d=>{if(d.t=='full')return menu('That game is full or already running.');
-   if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
+  hostConn.on('data',d=>{if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
+   if(d.t=='full')return menu('That game is full or already running.');
+   if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}
    if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
    if(d.t=='s'){V=d.s;if(V.map&&V.map!=seenMap)setMap(seenMap=V.map);events(V.ev)}});
@@ -524,6 +535,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
 // Everyone nearby who has something to say
 function talk3d(me){
  const who=[];
+ if(inLobby){Object.entries(lobby).filter(x=>x[1].c).forEach(([id],i,all)=>who.push({id:'lb'+id,x:(i-(all.length-1)/2)*2.4,z:0,y:i%2?4.3:3}));updateBubbles(who,{x:999,z:999},cam,false);return}
  if(V){if(V.mode=='story'&&G){
    if(npc)who.push({id:'guide',who:ST[G.stage].g,x:G.giver.x,z:G.giver.z,y:4.3,phase:G.tut!=null?'tut':G.phase});
    for(const o of G.things)if(o.type=='escort'||o.type=='villager')who.push({id:'t'+o.id,who:o.type=='escort'?'escort':'saved',x:o.x,z:o.z,y:3.2})}
@@ -549,14 +561,17 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
- else if(inLobby){const L=Object.entries(lobby).filter(x=>x[1].c);L.forEach(([id,p],i)=>{const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);label(h,p.name,2.6);return h},{x:(i-(L.length-1)/2)*2.4,z:0});m.rotation.y=Math.sin(t+i)*.25})}
+ else if(inLobby){const L=Object.entries(lobby).filter(x=>x[1].c);L.forEach(([id,p],i)=>{const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);label(h,p.name,2.6);return h},{x:(i-(L.length-1)/2)*2.4,z:0});const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
+  if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
+  const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
+  if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
  if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});m.rotation.y=Math.sin(t*.9)*.5}
  if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
  const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
- stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview||inLobby&&role=='host'?mapId:null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
+ stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?mapId:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
  drawTut();

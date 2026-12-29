@@ -46,6 +46,7 @@ export default function App() {
     <>
 <canvas id="c" />
 <div id="ui" className="screen" />
+<div id="bubbles" />
 <div id="game" className="hide">
  <div id="me" className="hud" /><div id="obj" className="hud" /><div id="toast" className="hud" />
  <div id="top" className="hud"><button id="setB" aria-label="Settings"></button><button id="bagB" aria-label="Character" /><button id="leave" aria-label="Leave" /></div>
@@ -54,7 +55,6 @@ export default function App() {
  <div id="shop" className="box hide" />
  <div id="tut" className="hud hide" />
  <div id="perks" className="hud hide" />
- <div id="bubbles" />
  <div id="stick"><i /></div>
  <div id="pad" className="hud"><button data-s="0" /><button data-s="1" /><button data-s="4" style={{display:'none'}} /><button data-s="2" /><button id="potB" /><button id="atk" className="primary" /></div>
  <button id="qbtn" className="hud hide" aria-label="Quest log" /><aside id="quest" />

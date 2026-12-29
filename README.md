@@ -2,12 +2,12 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.12.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.13.0**
 
 ## Start playing
 
 1. Open the game link and turn your phone sideways.
-2. Pick **Story**, **Solo survival** or **Multiplayer survival**. To join a friend, scan their lobby QR code.
+2. Pick **Story**, **Solo survival** or **Multiplayer survival**. To join a friend, scan their lobby QR code. While you wait, tap **Wave**, **Hi**, **Joke** or **Fight** and your hero acts it out with a line of their own.
 3. New to it? Choose **Play tutorial**, or open **How to play** on the menu.
 
 ## Install the app

@@ -110,6 +110,18 @@ function hero(kind){
   const cap=(kind=='ranger'||kind=='rogue')&&head[0]?makeCap(kind):null;if(cap)head[0].add(cap);
   u.wear=tier=>{for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}};
   const mixer=new THREE.AnimationMixer(body),actions={};
+  const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
+  let waving=0,rest=null;
+  // turns a bone so it points a chosen way, whatever axes the rig uses
+  const aim=(b,child,dir)=>{const from=child.getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3())).normalize(),turn=new THREE.Quaternion().setFromUnitVectors(from,dir.normalize()),parent=b.parent.getWorldQuaternion(new THREE.Quaternion());
+    b.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));b.updateWorldMatrix(false,true)};
+  const raiseArm=t=>{if(!upper||!lower||!hand)return;group.updateWorldMatrix(true,true);rest=[upper.quaternion.clone(),lower.quaternion.clone()];
+    const q=group.getWorldQuaternion(new THREE.Quaternion()),side=Math.sign(group.worldToLocal(upper.getWorldPosition(new THREE.Vector3())).x)||-1,way=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q);
+    aim(upper,lower,way(side,.35,.2));aim(lower,hand,way(side*.1+Math.sin(t*11)*.55,1,.15))};
+  u.emote=(name,seconds)=>{if(dead)return;waving=0;
+    if(name=='wave'){play('Idle_A');waving=lock=seconds}
+    else play(name=='hi'?'Jump_Full_Short':name=='joke'?'Use_Item':'Throw',true,name=='joke'?.9:1.3);
+    if(name=='fight')setTimeout(()=>play('Throw',true,1.8),900)};
   let current,lock=0,dead=false,last=performance.now(),px=null,pz=null,held=[],acd=0,cast=0,hp=null;
   function play(clip,once,speed=1){
     if(!clips[clip])return;
@@ -128,7 +140,9 @@ function hero(kind){
     const moving=px!==null&&Math.hypot(group.position.x-px,group.position.z-pz)/dt>.8;
     px=group.position.x;pz=group.position.z;
     if(!dead&&lock<=0)play(moving?'Running_A':'Idle_A');
+    if(rest){upper.quaternion.copy(rest[0]);lower.quaternion.copy(rest[1]);rest=null}
     mixer.update(dt);
+    if(waving>0){waving-=dt;raiseArm(waving)}
   }
   let driver=null;body.traverse(o=>{if(o.isSkinnedMesh&&!driver)driver=o});
   if(driver)driver.onBeforeRender=tick;
