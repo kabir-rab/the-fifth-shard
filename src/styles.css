@@ -152,3 +152,14 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .swap,.screen.ach>.swap:not(.backb){animation:swapin .22s ease-out}
 /* after Exit: the game is stopped and waits to be closed */
 #bye{position:fixed;inset:0;z-index:90;background:#140f2c;justify-content:center;gap:8px}#bye p{margin:0;color:#b9a8ff}#bye .how{color:#ffd257;font-weight:800}
+
+/* the character screen's Pet tab: the pet beside its details and switches */
+#cpet{display:none}
+#char.pet .doll{grid-template-columns:160px 1fr}
+#char.pet #pv{grid-column:1}
+#char.pet .slot,#char.pet #cbag,#char.pet #stats,#char.pet #rec{display:none}
+#char.pet #cpet{display:block;grid-column:2;grid-row:1/3;text-align:left;font-size:12px}
+#cpet h3{margin:0 0 4px;font-size:16px;color:color-mix(in srgb,var(--c,#fff) 50%,#fff)}#cpet h3 small{margin-left:8px;font-size:11px;color:#b9a8ff}
+#cpet p{margin:2px 0}#cpet p b{display:inline-block;min-width:66px;color:#b9a8ff}
+#cpet .opt{min-height:42px}#cpet .opt small{display:block;font-size:10px;color:#b9a8ff}
+.opt span small{display:block;color:#b9a8ff;font-size:10px}

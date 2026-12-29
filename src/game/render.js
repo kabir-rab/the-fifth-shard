@@ -3,7 +3,7 @@ import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,E
 import {MATS} from './inventory.js';
 import {drawEmblem} from '../ui/emblem.js';
 // ---------- 3D ----------
-const cfg={q:'auto',nums:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
+const cfg={q:'auto',nums:true,petTalk:false,petTag:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:(navigator.deviceMemory||4)>2,powerPreference:'high-performance'});
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(48,1,.1,120);
 S.background=new THREE.Color(0x120d24);S.fog=new THREE.Fog(0x120d24,24,55);

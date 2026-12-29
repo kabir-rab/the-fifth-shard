@@ -286,10 +286,23 @@ function hazards(dt,alive){for(const h of G.haz){if((h.t-=dt)>0)continue;ev({t:'
  G.haz=G.haz.filter(h=>h.t>0)}
 
 // ---------- Character screen ----------
-let prev=null,charOpen=false,charKey='';
+let prev=null,charOpen=false,charKey='',charTab='hero';
+function charPet(p){
+  const pet=p.pt&&PETS.find(q=>q[0]==p.pt),tab=charTab;
+  $('#char').classList.toggle('pet',tab=='pet');
+  morph($('#ctabs'),[['hero','Hero'],['pet','Pet']].map(([k,n])=>`<button data-ct="${k}" class="${k==tab?'on':''}">${n}</button>`).join(''));
+  $('#ctabs').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{charTab=b.dataset.ct;charInfo(p)});
+  if(prev.kind!=(p.pt|0)){if(prev.pet)prev.sc.remove(prev.pet);prev.kind=p.pt|0;prev.pet=null;if(pet){prev.pet=makePet(p.pt);prev.sc.add(prev.pet)}}
+  const sw=(k,name,note)=>`<div class="opt"><span>${name}<small>${note}</small></span><button data-cfg="${k}" class="sw ${cfg[k]?'on':''}" aria-label="${name}" aria-pressed="${!!cfg[k]}"><i></i></button></div>`;
+  const won=pet&&(P.list.find(a=>a.id==pet[2])?.name);
+  morph($('#cpet'),(pet?`<h3 style="--c:${pet[3]}">${esc(p.pn||pet[1])}${p.pn?`<small>${pet[1]}</small>`:''}</h3><p><b>Skill</b> ${pet[5]}</p><p><b>Won with</b> ${won||pet[4]}</p>`
+    :`<h3>No pet</h3><p>Win one, then pick it in your profile under Pet.</p>`)
+    +sw('petTalk','Pet auto talk',cfg.petTalk?'Chats as you play':'Speaks only when tapped or using its skill')+sw('petTag','Pet name label',cfg.petTag?'Shown over named pets':'Hidden'));
+  $('#cpet').querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>{const k=b.dataset.cfg;cfg[k]=!cfg[k];save('cfg',cfg);charInfo(p)});
+}
 function preview3d(){if(!prev){const r=new THREE.WebGLRenderer({canvas:$('#pv'),alpha:true,antialias:true}),sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,160/190,.1,30),l=new THREE.DirectionalLight(0xffd2a8,.8);
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(160,190,false);c.position.set(0,1.7,4.3);c.lookAt(0,1.1,0);l.position.set(3,5,4);sc.add(l,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));prev={r,sc,c,h:null}}}
-function openChar(){const p=V?.p.find(p=>p.id==myId);if(!p)return;if(G?.tut!=null)G.t.char=true;closeShop();paused=role=='solo';charOpen=true;charKey='';$('#char').classList.remove('hide');preview3d();charInfo(p)}
+function openChar(){const p=V?.p.find(p=>p.id==myId);if(!p)return;if(G?.tut!=null)G.t.char=true;closeShop();paused=role=='solo';charOpen=true;charKey='';charTab='hero';$('#char').classList.remove('hide');preview3d();charInfo(p)}
 function closeChar(){charOpen=false;paused=false;$('#char').classList.add('hide')}
 // The bag screen. A friend's phone shows what the host last sent; everyone else reads their own hero.
 let invOpen=false,invTab='w',invSel='worn',invSure=false,invKey='';
@@ -319,7 +332,7 @@ function setBagOpt(o){save('bag',o);act(['opt',o]);if(role=='client'&&netBag){ne
 const thumbs={};
 function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
-function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
+function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
  if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
  const st=stats(p),slot=(id,d,type,name,bonus,r)=>{morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
@@ -961,9 +974,10 @@ function wayOn(things){
   return(G.phase=='quest'?null:G.giver&&G.phase!='boss'?G.giver:G.L.end)||things.find(o=>o.type=='fire'&&!o.on)||null;
 }
 function runPet(p,t,dt){
-  const m=sync('pet'+p.id+'-'+p.pt+p.pn,()=>{const pet=makePet(p.pt);if(p.pn)label(pet,p.pn,1.45);pet.userData.mind=newMind(p.pt);return pet},heel(p));
-  const u=m.userData,mine=p.id==myId,things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
-  const mood=think(u.mind,{x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
+  const m=sync('pet'+p.id+'-'+p.pt+p.pn,()=>{const pet=makePet(p.pt);if(p.pn){label(pet,p.pn,1.45);pet.userData.tag=pet.children.at(-1)}pet.userData.mind=newMind(p.pt);return pet},heel(p));
+  const u=m.userData,mine=p.id==myId;if(u.tag)u.tag.visible=cfg.petTag;
+  const things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
+  const mood=think(u.mind,{chatty:cfg.petTalk,x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
     chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,
     chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things),puzzle:V.mode=='story'&&G?.tut==null&&G?.pz&&!G.pz.solved?G.pzAt:null},t,dt);
   const at=mood.guide?lead(p,mood.guide):heel(p),far=movePet(m,at,t,String(p.id).length,mood);
@@ -1037,7 +1051,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // glide back from the film camera to the playing one
  if(blend){const k=(performance.now()-blend.at)/1000;if(k>=1||!G||G.cine)blend=null;else{const u=k*k*(3-2*k),to=cam.quaternion.clone();cam.position.lerpVectors(blend.pos,cam.position.clone(),u);cam.quaternion.copy(blend.turn).slerp(to,u)}}
  if(!invOpen&&!$('#ui>.ach'))R.render(S,cam); // full screens hide the world, so it is not drawn behind them
- talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
+ talk3d(me2);if(charOpen&&prev.h){const pet=charTab=='pet';prev.h.visible=!pet;prev.h.rotation.y=Math.sin(t*.8)*.7;
+  if(prev.pet){prev.pet.visible=pet;movePet(prev.pet,{x:0,z:0},t,1);prev.pet.rotation.y=Math.sin(t*.8)*.7}
+  prev.c.position.set(0,pet?1:1.7,pet?2.6:4.3);prev.c.lookAt(0,pet?.55:1.1,0);prev.r.render(prev.sc,prev.c)}}
 bubbleHooks.snap=()=>P.flag('snap');
 menu();requestAnimationFrame(loop);
 // Count what has happened, and announce it when nothing more important is on screen

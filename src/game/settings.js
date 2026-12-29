@@ -22,6 +22,7 @@ export function openSettings(onClose,view={}){
    +row('hash','Damage numbers',sw('sn',cfg.nums,'Damage numbers'))
    +sound('sm','music','Music','music','mvol')+sound('sx','volume','Effects','sfx','svol')
    +row('nova','Vibration',sw('sv',cfg.buzz!==false,'Vibration'))
+   +row('talk','Pet auto talk<small>Taps and skills still speak</small>',sw('spt',cfg.petTalk,'Pet auto talk'))+row('hash','Pet name label',sw('spn',cfg.petTag,'Pet name label'))
    +row('full','Full screen',sw('sf',document.fullscreenElement,'Full screen'))
    +(inGame?'':row('download','Save data<small id="snote">Everything in one file</small>','<div class="files"><button id="sexp">Export</button><button id="simp">Import</button></div>'))
    +`<small>${VER}</small>`));
@@ -31,6 +32,6 @@ export function openSettings(onClose,view={}){
   else{$('#snote').textContent='Everything in one file';$('#sexp').onclick=async()=>{const note=await exportSave();if(note&&$('#snote'))$('#snote').textContent=note};$('#simp').onclick=importSave}
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set('q',b.dataset.q));
   box.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{cfg[r.dataset.vol]=+r.value;save('cfg',cfg);applyVolume()};r.onchange=()=>sfx('coin')});
-  $('#sn').onclick=()=>set('nums',!cfg.nums);$('#sv').onclick=()=>set('buzz',cfg.buzz===false);$('#sm').onclick=()=>set('music',cfg.music===false);$('#sx').onclick=()=>set('sfx',cfg.sfx===false);
+  $('#sn').onclick=()=>set('nums',!cfg.nums);$('#spt').onclick=()=>set('petTalk',!cfg.petTalk);$('#spn').onclick=()=>set('petTag',!cfg.petTag);$('#sv').onclick=()=>set('buzz',cfg.buzz===false);$('#sm').onclick=()=>set('music',cfg.music===false);$('#sx').onclick=()=>set('sfx',cfg.sfx===false);
   $('#sf').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.then(()=>again(false)).catch(()=>{})};
 }

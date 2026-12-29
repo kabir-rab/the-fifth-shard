@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.22.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.23.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -135,6 +135,8 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 **Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
 
 **More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (three stars on every Heroic stage).
+
+**Pet settings** (`cfg.petTalk`, default off; `cfg.petTag`, default on): in Settings and on the in-game character screen's Pet tab (pet preview, name, skill, how it was won). With auto talk off only the tap and skill lines are said (`pet`, `sniff`, `caw`, `point`, `solve`).
 
 **Overachiever (all four stars on every stage, Normal and Heroic):** wins two things.
 - **Know-It-Owl** (pet 5): within 9 of an unsolved stage puzzle, after 1.4 s, it fills in the answer and the puzzle pays as if solved by hand. Not in the tutorial. It has the same speech, trail, dance, nap, fuss and naming as the other pets.

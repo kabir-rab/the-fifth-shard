@@ -34,4 +34,14 @@ assert.equal(walk(newMind(4),4,forward,near).last.guide,null,'the cub only shows
 const m=newMind(3);walk(m,2,still);assert.ok(LINES[3].pet.includes(think(m,{...base,pets:1},2.1,.1).line));
 assert.ok(think(m,{...base,pets:1,wins:1},2.2,.1).cheer);
 assert.deepEqual([petName('  Sir Pecks-a-lot the Third '),petName(null),petName('a\u0007b')],['Sir Pecks-a-','','ab']);
+// auto talk off: walking, naps and wins are silent, a tap and each skill still speak
+for(const[id]of PETS){
+  const q=newMind(id);assert.equal(walk(q,40,forward,{chatty:false}).said.length,0,'quiet on the road');
+  assert.equal(walk(q,NAP[id]+2,still,{chatty:false},40).said.length,0,'quiet asleep');
+  assert.ok(LINES[id].pet.includes(think(q,{...base,z:q.last.z,pets:1,chatty:false},90,.1).line),'a tap is answered');
+}
+for(const[id,event,n]of[[2,'sniff',{chest:{x:10,z:0}}],[3,'caw',{page:{x:0,z:5}}],[4,'point',{next:{x:20,z:0}}],[5,'solve',{puzzle:{x:0,z:-9}}]]){
+  const said=walk(newMind(id),8,still,{...n,chatty:false}).said;
+  assert.ok(said.length&&said.every(([,l])=>LINES[id][event].includes(l)),'pet '+id+' still speaks for its skill');
+}
 console.log('Pets OK');

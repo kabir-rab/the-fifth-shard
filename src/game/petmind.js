@@ -11,15 +11,17 @@ export const LINES={
  5:{hello:['I have read ahead. You do fine.','Do keep up. I shall be gentle.'],walk:['Forty steps, by my count. You lost three.','Did you know owls can walk? We choose not to.'],wander:['I did mention it was the other way. In my head.'],still:['Thinking? How novel.','Take your time. I solved it already.'],nap:['Resting my enormous brain...'],wake:['I was not asleep. I was revising.'],hurt:['Statistically, you should drink something.'],down:['Up you get. That was not in the textbook.'],potion:['Correct choice. I am almost proud.'],level:['You are catching up. Slightly.'],rich:['Invest it wisely. Perhaps in books.'],boss:['I have read about this one. Run.'],win:['As I predicted.','Textbook. Mine, naturally.'],kills:['Thorough. I shall mark it a B plus.'],chest:['I knew what was in it.'],shop:['Ask if they sell spectacles.'],pet:['Mind the feathers. They are footnoted.','Scholarly head scratch. Acceptable.'],earn:['Top of the class. Second only to me.'],solve:['Stand back. I have a theory.','Oh, this one? Child\'s play.','Elementary. Watch and learn.']}};
 
 export const NAP={1:14,2:14,3:14,4:20,5:14}; // seconds of standing still before it curls up (the cub shows the way first)
+// Said even with pet chatter switched off: a tap, and a pet using its skill
+export const ALWAYS={pet:1,sniff:1,caw:1,point:1,solve:1};
 const URGENT={pet:1,solve:1,caw:1,down:1,boss:1,nap:1,wake:1}; // said even if it spoke a moment ago
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-// o: {x,z,hp (0..1),down,pot,lv,gold,kills,boss,danger,shop,chests,wins,earned,pets, chest,page,next,puzzle: {x,z} or null}
+// o: {chatty (false: only taps and skills speak),x,z,hp (0..1),down,pot,lv,gold,kills,boss,danger,shop,chests,wins,earned,pets, chest,page,next,puzzle: {x,z} or null}
 export function newMind(kind){return{kind,last:null,still:0,walk:0,turns:[],heading:null,said:-99,count:{},asleep:false,cheer:0,z:0}}
 export function think(m,o,now,dt){
   const was=m.last,L=LINES[m.kind]||LINES[1],out={line:null,asleep:false,guide:null,fly:false,cheer:false};
   m.last={...o};
-  const say=event=>{const list=L[event];if(!list||out.line)return false;if(now-m.said<(URGENT[event]?1.5:9))return false;
+  const say=event=>{const list=L[event];if(!list||out.line||o.chatty===false&&!ALWAYS[event])return false;if(now-m.said<(URGENT[event]?1.5:9))return false;
     const n=m.count[event]|0;m.count[event]=n+1;out.line=list[n%list.length];m.said=now;return true};
   const moved=was?far(o,was):0,walking=moved>dt*.8&&moved<3; // a jump between stages is not a walk
   if(walking){

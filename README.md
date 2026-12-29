@@ -143,7 +143,9 @@ A pet trots behind you. None of them fights. Choose one in your profile under **
 | Bear Cub | A hidden achievement | Stand still and it shows the way to the next thing to do |
 | Know-It-Owl | Four stars on every stage, Normal and Heroic | Walk up to a puzzle and it solves it for you |
 
-Every pet also chats in speech bubbles, leaves a trail, dances when you win, naps when you stop, and enjoys a tap. You can **name** yours; friends see the name in co-op.
+**Pet auto talk** is off to start: a pet speaks when you tap it or when it uses its skill. Turn auto talk on, or hide the pet's name label, in **Settings** or on your character screen under **Pet**.
+
+Every pet also can chat in speech bubbles, leaves a trail, dances when you win, naps when you stop, and enjoys a tap. You can **name** yours; friends see the name in co-op.
 
 ## Survival
 
