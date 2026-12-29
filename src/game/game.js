@@ -248,10 +248,11 @@ function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  ui(`${backArrow()}${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button class="primary" id="next">Choose hero</button></div>`);
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
+import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);let sel=me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(`${backArrow()}<div id="who"></div>${mp?steps(2):''}<h2>Pick your hero</h2><div class="row">${Object.entries(CL).map(([k,c])=>`<button class="card ${sel==k?'sel':''}" data-k="${k}" ${free(k)?'':'disabled'}><b>${c.n}</b>${free(k)?c.d:'Taken'}<br><small>${c.sk.map(s=>s[0]).join(', ')}</small></button>`).join('')}</div><div>${err||''}</div><div class="row"><button class="primary" id="next">${mp?'Join lobby':'Start'}</button></div>`);
+ ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,go:mp?'Join lobby':'Start'}));
  $('#ui').classList.add('pick');
- const show=()=>{picking=sel;$('#who').innerHTML=sel?`<b>${CL[sel].n}</b><small>${CL[sel].d}</small>`:''};show();
+ const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>nameStep(mode));
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
@@ -580,7 +581,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  drawTut();
  SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
- if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
+ if(picking&&$('#ui').classList.contains('pick')){cam.position.set(0,1.9,5.4);cam.lookAt(0,.55,0)}
+ else if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
  else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}
  else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  R.render(S,cam);talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
