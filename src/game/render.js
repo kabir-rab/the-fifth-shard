@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
 import {MATS} from './inventory.js';
+import {drawEmblem} from '../ui/emblem.js';
 // ---------- 3D ----------
 const cfg={q:'auto',nums:true,...load('cfg',{})},LEVELS={auto:[1.5,1],low:[.75,.35],medium:[1.15,.7],high:[2,1]};
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:(navigator.deviceMemory||4)>2,powerPreference:'high-performance'});
@@ -24,8 +25,8 @@ const restore=()=>repaint.forEach(f=>f());document.addEventListener('visibilityc
 function dataTex(n,px){const d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const[v,a]=px(x,y),i=(y*n+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=a}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const soft=dataTex(64,(x,y)=>[255,Math.max(0,1-Math.hypot(x-31.5,y-31.5)/32)*255]),glows={};
 function glow(p,c,x,y,z,s){const m=glows[c]||(glows[c]=new THREE.SpriteMaterial({map:soft,color:c,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.75,visible:cfg.q!='low'}));const o=new THREE.Sprite(m);o.position.set(x,y,z);o.scale.set(s,s,1);p.add(o);return o}
-function label(p,text,y,title,color){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(256,64,x=>{let size=32;const head=title?title+' ':'',fit=()=>{x.font='bold '+size+'px sans-serif';return x.measureText(head+text).width};while(fit()>246&&size>18)size-=2;
- x.textAlign='left';x.lineWidth=6;let at=128-x.measureText(head+text).width/2;for(const[s,c]of[[head,color],[text,'#fff']]){if(!s)continue;x.strokeText(s,at,42);x.fillStyle=c;x.fillText(s,at,42);at+=x.measureText(s).width}},true),depthTest:false}));o.position.y=y;o.scale.set(2.4,.6,1);p.add(o)}
+function label(p,text,y,title,color,kind){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(256,64,x=>{let size=32;const head=title?title+' ':'',fit=()=>{x.font='bold '+size+'px sans-serif';return x.measureText(head+text).width};const badge=kind?40:0;while(fit()>246-badge&&size>18)size-=2;
+ x.textAlign='left';x.lineWidth=6;let at=128-(x.measureText(head+text).width-badge)/2;if(kind)drawEmblem(x,kind,at-22,42-size*.34,17);x.lineWidth=6;x.strokeStyle='#000';for(const[s,c]of[[head,color],[text,'#fff']]){if(!s)continue;x.strokeText(s,at,42);x.fillStyle=c;x.fillText(s,at,42);at+=x.measureText(s).width}},true),depthTest:false}));o.position.y=y;o.scale.set(2.4,.6,1);p.add(o)}
 const shadowMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false});
 function shadow(p,s){const m=new THREE.Mesh(DISC,shadowMat);m.rotation.x=-Math.PI/2;m.position.y=.03;m.scale.set(s,s,1);p.add(m)}
 const floor=new THREE.Mesh(G3('Plane',46,46),new THREE.MeshPhongMaterial({color:0x3b3352,shininess:8,map:dataTex(256,(x,y)=>{const row=y>>6,u=(x+(row%2)*32)%256,i=u>>6,edge=Math.min(u%64,63-u%64,y%64,63-y%64);return[edge<3?119:188+((i*37+row*53)%7)*9-((x*13+y*7)%31<2?30:0),255]})}));
@@ -51,7 +52,7 @@ function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
 function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1));w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
  if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
-function hero(k){const h=hooks.hero?.(k);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
+function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
   for(const s of[-1,1])l.push([SPH,k=='knight'?M:c,.36*s,1.14,0,.34,.28,.34]);
   if(k=='knight')l.push([SPH,M,0,1.67,-.03,.66,.5,.64],[BOX,M,0,1.56,.27,.07,.3,.06],[CONE,0xff4d4d,0,2.02,-.08,.18,.45,.4,-.5],[CYL,c,-.55,.9,.2,.7,.1,.85,1.57],[SPH,0xc9a14a,-.55,.9,.27,.2,.2,.12],[FLAT,0x2455a8,0,.8,-.33,.9,1,.1]);

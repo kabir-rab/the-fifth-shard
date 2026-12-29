@@ -25,3 +25,12 @@
 .hpick .card.secret{opacity:.6}.hpick .card.secret i{font-style:normal;font-size:30px;font-weight:800;color:#8d84bd}
 /* co-op: what friends will call you */
 .hpick .alias{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:3px;font-size:11px}.hpick .alias input{width:130px;padding:3px 8px;font-size:12px}
+/* each class has its own colour and symbol */
+.hpick aside{border-color:var(--c,#6a5ab0)}.hpick .ring{border-color:var(--c,#3ee6c4);box-shadow:0 0 18px var(--c,#3ee6c4),inset 0 0 18px var(--c,#3ee6c4)}
+#who>b .emblem{width:24px;height:24px;margin-right:6px;vertical-align:-3px}
+#ui.pick .faces .card{border:2px solid color-mix(in srgb,var(--c,#6a5ab0) 45%,#0000);background:linear-gradient(color-mix(in srgb,var(--c,#6a5ab0) 24%,#171031),#171031 75%)}
+#ui.pick .faces .card.sel{border-color:var(--c);box-shadow:0 0 14px var(--c)}
+.faces .card span{height:62px}.faces .card span .emblem{position:absolute;left:3px;top:3px;width:19px;height:19px}.faces .card b{color:var(--c)}
+#ui.pick .hpick>#look{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;width:auto;margin:0;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:11px;color:#3ee6c4}
+#look svg{width:16px;height:16px}
+@media(max-width:780px){.hpick .faces{right:calc(min(150px,20vw) + 14px);gap:6px}}

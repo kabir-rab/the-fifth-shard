@@ -1,0 +1,2 @@
+.emblem{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,#0000 45%),var(--c);box-shadow:0 0 8px var(--c);font-style:normal;vertical-align:middle}
+.emblem svg{width:68%;height:68%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

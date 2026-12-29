@@ -8,6 +8,7 @@ import * as C from '../game/card.js';
 import {BACKS} from '../game/avatar.js';
 import {stats} from '../game/records.js';
 import {face,figure} from './portrait.js';
+import {emblem,drawEmblem} from './emblem.js';
 import {profileScreen} from './profile.js';
 import {CAMERA,qrReader} from './scan.js';
 
@@ -79,7 +80,7 @@ export function statsScreen(ui,back,go){
   const v=P.values(),c=myCard(go),t=stats(),chapters=Object.keys(v).filter(k=>/^ch\d/.test(k)).filter(k=>v[k]>=4).length;
   const maps=Object.entries(t.best||{}).map(([m,b])=>`<li>${go.mapName(m)}: wave ${b.wave|0} <small>${esc(b.hero)} level ${b.level|0}, ${b.players|0}P</small></li>`).join('');
   ui(`<div class="screen ach">${head(back,'Stats',`<button id="sEdit">Profile</button><button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
-<div class="scols"><div class="who"><img class="fig" id="fig" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
+<div class="scols"><div class="who"><img class="fig" id="fig" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${emblem(c.hero)} ${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
 <div class="nums"><h4 style="color:#ff8a7a">Survival</h4><div class="tiles2">${tile(c.best,'Best wave','#3ee6c4')+tile(fmt(c.waves),'Waves cleared')+tile(fmt(c.foes),'Foes defeated')+tile(fmt(c.bosses),'Bosses beaten')+tile(fmt(t.runs),'Runs')+tile(fmt(v.elites),'Elites')+tile(fmt(v.chests),'Chests broken')+tile(fmt(c.revives),'Friends revived','#5dff9a')}</div>
 <h4 style="color:#6fc8ff">Story</h4><div class="tiles2">${tile(v.king+' / 20','Stages','#6fc8ff')+tile(c.stars+' / 60','Stars','#ffd257')+tile(chapters+' / 5','Chapters')+tile(v.pages+' / 20','Lost pages','#8fe9ff')}</div>${maps?`<h4>Best by arena</h4><ul class="maps2">${maps}</ul>`:''}</div></div></div>`);
   $('#back').onclick=go.menu;$('#sScan').onclick=()=>scanScreen(ui,back,go);$('#sShare').onclick=()=>shareScreen(ui,back,go,()=>statsScreen(ui,back,go));
@@ -105,6 +106,7 @@ export async function drawCard(c,url){
   box(825,40,330,340,28);x.fillStyle=glow;x.fill();
   x.beginPath();x.ellipse(990,352,96,17,0,0,7);x.strokeStyle='#3ee6c4';x.lineWidth=4;x.stroke();
   if(pic)x.drawImage(pic,862,40,255,340);else text(c.name[0]||'?',990,240,120,'#fff',800,'center');
+  drawEmblem(x,c.hero,864,79,26);
   let nx=60;const t=A.TITLES[c.title];
   if(t){const s=A.titleName(c.title,c.form)+' ';text(s,nx,125,58,t.color);nx+=x.measureText(s).width}
   text(c.name,nx,125,58,'#fff',800,'left',800-nx);
@@ -173,7 +175,7 @@ export function playerScreen(ui,back,go,c,prev){
   const rows=[['Best wave','best'],['Waves cleared','waves'],['Foes defeated','foes'],['Bosses beaten','bosses'],['Story stars','stars'],['Friends revived','revives']]
     .map(([n,k])=>`<tr><th>${n}</th><td class="${c[k]>me[k]?'win':''}">${fmt(c[k])}</td><td class="${me[k]>c[k]?'win':''}">${fmt(me[k])}</td></tr>`).join('');
   const cape=A.CAPES[c.cape][1];
-  ui(`<div class="screen ach">${head(back,'Player card',`<button id="again">Scan another</button>`)}<div class="scols"><div class="who other"${cape==null?'':` style="border-color:${hex(cape)}"`}><img class="fig" id="theirs" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} achievements</small><div>${c.badges.slice(0,3).map(([id,l])=>medal(P.list.find(a=>a.id==id),l,36)).join('')}</div></div>
+  ui(`<div class="screen ach">${head(back,'Player card',`<button id="again">Scan another</button>`)}<div class="scols"><div class="who other"${cape==null?'':` style="border-color:${hex(cape)}"`}><img class="fig" id="theirs" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${emblem(c.hero)} ${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} achievements</small><div>${c.badges.slice(0,3).map(([id,l])=>medal(P.list.find(a=>a.id==id),l,36)).join('')}</div></div>
 <div class="nums"><table class="versus"><tr><td></td><th>${esc(c.name)}</th><th>You</th></tr>${rows}</table></div></div></div>`);
   $('#back').onclick=prev;$('#again').onclick=()=>scanScreen(ui,back,go);
   showFigure('#theirs',c.look);

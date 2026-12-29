@@ -18,3 +18,5 @@
 /* action buttons and the stick stay full size; the rest is kept small */
 #game #qbtn{top:48px;width:34px;height:34px}
 #game #tut{width:208px;font-size:11px;top:74px}#game #tut b{font-size:13px}#game #tut.mini{width:auto}
+/* class symbol on each portrait */
+#me .pic .emblem{position:absolute;left:-6px;top:-6px;width:19px;height:19px}#me .mate .pic .emblem{width:14px;height:14px;left:-5px;top:-5px}

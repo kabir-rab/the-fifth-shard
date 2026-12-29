@@ -29,7 +29,7 @@ console.log('Achievements OK: '+list.length);
 
 const C=await import('../src/game/card.js');
 const me={name:'Drakwar ⚔',hero:'knight',title:'slayer',form:0,cape:2,level:9,points:1040,best:34,waves:212,foes:12480,bosses:21,stars:22,revives:14,earned:18,badges:[['foes',7],['ch0',1]]};
-me.look={c:'knight',cp:2,pose:'fight',bg:'forest',wv:2,w:4,a:3,t:1};
+me.look={c:'knight',cp:2,pose:'fight',bg:'forest',wv:2,w:4,a:3,t:1,fc:[3,6,2,2,1,1]};
 assert.deepEqual(C.decode(C.encode(me)),me,'a card survives the trip');
 assert.equal(C.fromScan('https://example.com/g/?card='+C.encode(me)).name,me.name);
 assert.ok(C.encode(me).length<400,'small enough for an easy code');
@@ -37,7 +37,11 @@ for(const bad of['','nonsense','W10','x'.repeat(5000)])assert.equal(C.decode(bad
 const hostile=C.decode(Buffer.from(JSON.stringify([1,'<img onerror=x>','mage','nope',5,99,['a',-4],[['zzz',1],['ch0',50]]])).toString('base64url'));
 assert.deepEqual([hostile.name.length<=12,hostile.title,hostile.cape,hostile.level,hostile.badges],[true,'',0,0,[['ch0',1]]]);
 const bare=C.decode(Buffer.from(JSON.stringify([1,'Old','rogue','',0,0,[],[]])).toString('base64url'));
-assert.deepEqual(bare.look,{c:'rogue',cp:0,pose:'stand',bg:'crypt',wv:0,w:0,a:0,t:0},'an older card still has a look');
+assert.deepEqual(bare.look,{c:'rogue',cp:0,pose:'stand',bg:'crypt',wv:0,w:0,a:0,t:0,fc:[0,0,1,0,0,0]},'an older card still has a look, with the plain face');
+const L=await import('../src/game/looks.js');
+assert.deepEqual(L.clean(L.DEFAULT),L.DEFAULT);
+for(const bad of[null,'',[1,2,3],[0,0,0,0,0,9],[0,0,0,0,0,-1],[0.5,0,0,0,0,0],['0',0,0,0,0,0]])assert.equal(L.clean(bad),null,'a face that is not one is refused: '+JSON.stringify(bad));
+for(let i=0;i<200;i++)assert.ok(L.clean(L.random()),'a random face is always valid');
 console.log('Stats card OK');
 
 const {gearFrom,asPlayer}=await import('../src/game/avatar.js'),{gearTiers}=await import('../src/game/data.js');

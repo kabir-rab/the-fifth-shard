@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MOB,CL,RAR,WEAR} from './data.js';
+import {STYLES,HAIR,SKIN,BEARDS,EYES,OUTFIT,clean} from './looks.js';
 import {AN,anim,glow,label,part,shadow,BOX,RING,hooks} from './render.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
 
-const GEAR_PART=/Cape|Helmet|Hat/,dyes={};
+const GEAR_PART=/Cape|Helmet|Hat/,HEAD_PART=/_Head$/,dyes={};
 const capes={},capeDye=(color,skinning)=>capes[color+','+!!skinning]||(capes[color+','+!!skinning]=new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.18,skinning:!!skinning}));
 // Flat, lit colour for upgraded gear. Legendary shines brightest
 function dye(tier,skinning,map){
@@ -26,9 +27,9 @@ function makeCap(kind){
 }
 
 // Join the body parts that share a texture, so each skeleton costs only a few draw calls
-function merge(scene){
+function merge(scene,heads){
   const groups=new Map();
-  scene.traverse(o=>{if(o.isSkinnedMesh){const k=o.material.uuid+(GEAR_PART.test(o.name)?'|'+o.name:''); // gear stays separate so it can be recoloured
+  scene.traverse(o=>{if(o.isSkinnedMesh){const k=o.material.uuid+(GEAR_PART.test(o.name)||heads&&HEAD_PART.test(o.name)?'|'+o.name:''); // gear stays separate so it can be recoloured, heroes keep their heads separate to be swapped
 if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}});
   for(const list of groups.values()){
     if(list.length<2)continue;
@@ -72,7 +73,7 @@ const ARMS={reaver:[['axe_2handed','r'],['axe_1handed','r'],['sword_2handed','r'
   mage:[['staff','r'],['wand','r'],['staff','r']],rogue:[['dagger','r'],['axe_1handed','r'],['dagger','r']]};
 const HERO_ITEMS=['axe_2handed','sword_1handed','sword_2handed','axe_1handed','shield_badge_color','bow_withString','crossbow_1handed','crossbow_2handed','staff','wand','dagger'];
 function prepare(store,name,scene){
-  merge(scene);scene.updateMatrixWorld(true);
+  merge(scene,store===heroes);scene.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(scene);
   store[name]={scene,scale:1.9/((box.max.y-box.min.y)||1.9)};
 }
@@ -85,6 +86,55 @@ export function modelJobs(get){
   for(const [key,name] of Object.entries(HEROES))jobs.push(async()=>prepare(heroes,key,(await get(`heroes/${name}.glb`)).scene));
   for(const name of HERO_ITEMS)jobs.push(async()=>{heroItems[name]=(await get(`heroes/${name}.gltf`)).scene});
   return jobs;
+}
+// ---------- The player's own face on any class outfit ----------
+// Colour sheets are 8 by 4 swatches, each a light-to-dark gradient. Dyeing a swatch keeps its shading.
+const dyed={},faces={},SHEET=256; // small on purpose: every new combination keeps its own sheet
+
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function recolour(map,key,swatches,tint){
+  if(dyed[key])return dyed[key];
+  const cv=document.createElement('canvas');cv.width=cv.height=SHEET;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(map.image,0,0,SHEET,SHEET);
+  const image=x.getImageData(0,0,SHEET,SHEET),d=image.data,w=SHEET/8,h=SHEET/4,lum=i=>(d[i]+d[i+1]+d[i+2])/3;
+  const each=(c,r,fn)=>{for(let y=r*h;y<(r+1)*h;y++)for(let i=(y*SHEET+c*w)*4,end=i+w*4;i<end;i+=4)fn(i)};
+  for(const[[c,r],colour]of swatches){let sum=0;each(c,r,i=>sum+=lum(i));const mean=sum/(w*h)||1,to=rgb(colour);
+    each(c,r,i=>{const k=lum(i)/mean;d[i]=to[0]*k;d[i+1]=to[1]*k;d[i+2]=to[2]*k})} // the array clamps to 0..255
+  if(tint){const by=rgb(tint.colour);for(let y=0;y<SHEET;y++)for(let px=0;px<SHEET;px++){if(tint.skip.some(([c,r])=>(px/w|0)==c&&(y/h|0)==r))continue;const i=(y*SHEET+px)*4;for(let j=0;j<3;j++)d[i+j]*=by[j]/255}}
+  x.putImageData(image,0,0);
+  const t=new THREE.CanvasTexture(cv);t.flipY=map.flipY;t.encoding=THREE.LinearEncoding;t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.magFilter=map.magFilter;t.minFilter=map.minFilter;
+  return dyed[key]=new THREE.MeshLambertMaterial({map:t,skinning:true});
+}
+const skinnedIn=(root,re)=>{let found=null;root.traverse(o=>{if(!found&&o.isSkinnedMesh&&(!re||re.test(o.name)))found=o});return found};
+// Some of a head's triangles, chosen by which swatch they use and where they are
+function cut(geo,key,keep){
+  if(faces[key])return faces[key];
+  const uv=geo.attributes.uv,p=geo.attributes.position,ix=geo.index,index=[];
+  for(let i=0;i<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)],mean=get=>(get(t[0])+get(t[1])+get(t[2]))/3;
+    const c=mean(n=>uv.getX(n))*8|0,r=mean(n=>uv.getY(n))*4|0;
+    if(keep(c,r,mean(n=>p.getY(n)),mean(n=>p.getZ(n))))index.push(...t)}
+  const g=new THREE.BufferGeometry();for(const name in geo.attributes)g.setAttribute(name,geo.attributes[name]);g.setIndex(index);
+  return faces[key]=g;
+}
+const HAIRY=(c,r)=>c==1&&r==0,RING_AT=(c,r)=>c==3&&r==0,LOW=(y,z)=>y<1.5&&z>-.02,BROW=(y,z)=>y>1.55&&y<1.79&&z>.33;
+// Swaps the class's own head for the player's, and dyes the clothes and skin
+function wearFace(body,kind,face,skeletons){
+  const bones={};body.traverse(o=>{if(o.isBone)bones[o.name]=o});
+  const own=skinnedIn(body,HEAD_PART),any=skinnedIn(body),o=OUTFIT[kind];
+  const[style,hair,skin,beard,eyes,ring]=face,head=STYLES[style][1];
+  if(!own||!any?.material.map||!heroes[head])return;
+  const sheet=any.material.map,dress=recolour(sheet,['body',kind,skin].join(),[...[[0,0],...(o.skin||[])].map(c=>[c,SKIN[skin]]),...(o.cells||[]).map(c=>[c,o.cloth])],o.tint&&{colour:o.tint,skip:[[0,0]]});
+  body.traverse(m=>{if(m.isSkinnedMesh)m.userData.base=dress});
+  const add=(source,key,keep)=>{const from=heroes[source]&&skinnedIn(heroes[source].scene,HEAD_PART);if(!from?.material.map)return;
+    const mat=recolour(from.material.map,['head',source,hair,skin,eyes].join(),[[[0,0],SKIN[skin]],[[1,0],HAIR[hair]],[[2,0],EYES[eyes]]]);
+    const mesh=new THREE.SkinnedMesh(cut(from.geometry,source+':'+key,keep),mat);mesh.name='face';mesh.userData.base=mat;
+    mesh.position.copy(from.position);mesh.quaternion.copy(from.quaternion);mesh.scale.copy(from.scale);own.parent.add(mesh);
+    const s=new THREE.Skeleton(from.skeleton.bones.map(b=>bones[b.name]),from.skeleton.boneInverses);skeletons.push(s);mesh.bind(s,from.bindMatrix)};
+  const helmet=kind=='knight',bearded=head=='ranger'||head=='barbarian',earred=head=='rogue';
+  // facial hair and the earring are choices of their own; under a helmet only the eyebrows show
+  add(head,helmet?'helmet':'head',(c,r,y,z)=>!(bearded&&HAIRY(c,r)&&LOW(y,z))&&!(earred&&RING_AT(c,r))&&!(helmet&&HAIRY(c,r)&&!BROW(y,z)));
+  if(BEARDS[beard][1])add(BEARDS[beard][1],'beard',(c,r,y,z)=>HAIRY(c,r)&&LOW(y,z));
+  if(ring)add('rogue','ring',RING_AT);
+  own.parent.remove(own);
 }
 function weaponModel(c,v=0,tier=0){
   const [item,side]=ARMS[c][v],source=heroItems[item];
@@ -99,11 +149,13 @@ function weaponModel(c,v=0,tier=0){
   }
   return g;
 }
-function hero(kind){
+function hero(kind,face){
   const model=heroes[kind];
   if(!model||!clips.Idle_A)return null;
   const group=new THREE.Group(),skeletons=[],body=clone(model.scene,skeletons),hands={},u=group.userData;
-  body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'?0xff8468:0xffffff);shadow(group,1.2);
+  const mine=clean(face)&&OUTFIT[kind]; // players have a face of their own; townsfolk keep the model's
+  if(mine)wearFace(body,kind,face,skeletons);
+  body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'&&!mine?0xff8468:0xffffff);shadow(group,1.2);
   if(kind=='reaver'){glow(group,0xff4a1c,0,1.1,0,2.4);const ember=part(group,RING,0xff4a1c,0,.06,0,.85,.85,1,1);ember.rotation.x=-Math.PI/2} // the Reaver smoulders
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
@@ -118,7 +170,9 @@ function hero(kind){
   u.tint=color=>paint(body,color);
   const mixer=new THREE.AnimationMixer(body),actions={};
   const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
-  let waving=0,rest=null,carrying=false,stowed=0,arms=null;
+  let waving=0,rest=null,carrying=false,stowed=0,arms=null,plain=false;
+  // just the person: no hat, cape or weapon (the hero creator)
+  u.plain=()=>{plain=true;body.traverse(o=>{if(o.isMesh&&/Cape|Helmet|Hat|Quiver/.test(o.name))o.visible=false});if(cap)cap.visible=false};
   // while carrying, the weapon is put away and both arms are held out in front
   const holdOut=()=>{arms=arms||['r','l'].map(k=>[bone(new RegExp('^upperarm.?'+k+'$','i')),bone(new RegExp('^lowerarm.?'+k+'$','i')),bone(new RegExp('^wrist.?'+k+'$','i'))]);
     group.updateWorldMatrix(true,true);const q=group.getWorldQuaternion(new THREE.Quaternion()),way=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q);rest=[];
@@ -153,7 +207,7 @@ function hero(kind){
     const moving=px!==null&&Math.hypot(group.position.x-px,group.position.z-pz)/dt>.8;
     px=group.position.x;pz=group.position.z;
     if(!dead&&lock<=0)play(moving?(carrying?'Walking_A':'Running_A'):'Idle_A');
-    stowed-=dt;for(const w of held)w.visible=!carrying&&stowed<=0;
+    stowed-=dt;for(const w of held)w.visible=!plain&&!carrying&&stowed<=0;
     if(rest){for(const[b,q]of rest)b.quaternion.copy(q);rest=null}
     mixer.update(dt);
     if(waving>0){waving-=dt;raiseArm(waving)}

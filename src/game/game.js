@@ -14,6 +14,9 @@ import * as F from './craft.js';
 import {forgeHtml,shopHead} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
 import {welcomeHtml} from '../ui/welcome.js';
+import {creatorScreen,forgetDraft} from '../ui/creator.js';
+import {clean as cleanFace,DEFAULT as PLAIN_FACE} from './looks.js';
+import {emblem,colour as classColour} from '../ui/emblem.js';
 import {coopHtml,joinScan,stopJoinScan,showCode,roomTyped} from '../ui/coop.js';
 import {importSave} from '../ui/savefile.js';
 import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
@@ -307,8 +310,8 @@ function setBagOpt(o){save('bag',o);act(['opt',o]);if(role=='client'&&netBag){ne
 const thumbs={};
 function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
-function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv].join();
- if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
+function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
+ if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c,p.fc);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
  const st=stats(p),slot=(id,d,type,name,bonus,r)=>{morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  {const own=bagOwner(),auto=own?.opt?.equip!==false,n=own?.inv?own.inv.items.reduce((t,q)=>t+q.n,0):0,at=auto+','+n,e=$('#cbag');
@@ -335,13 +338,13 @@ navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
  const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),heroName:CL[kind].n,level:saved?.p.c==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved?.p.c==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
- if(!me.name)welcome(()=>menu()); // the first thing a new player does
+ if(!me.name||!P.face())ready(()=>menu()); // a new player gives a name and creates their hero first
 }
 // What the achievement and stats screens need to know about this player
 // The player's own hero in 3D, on the title and profile screens
@@ -353,7 +356,7 @@ function turnable(el,tap){let from=null,moved=0;
  el.onpointerdown=e=>{if(e.target.closest('button'))return;from=e.clientX;moved=0;el.setPointerCapture?.(e.pointerId)};
  el.onpointermove=e=>{if(from==null)return;turn+=(e.clientX-from)*.02;moved+=Math.abs(e.clientX-from);from=e.clientX};
  el.onpointerup=()=>{if(from!=null&&moved<8)tap();from=null};el.onpointercancel=()=>from=null}
-function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp].join(),()=>outfit(l),{x:0,z:0});
+function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp,l.fc,l.plain].join(),()=>outfit(l),{x:0,z:0});
  if(l.pose!='stand'&&performance.now()-heroAct.at>7000)play(l.pose);
  const k=(performance.now()-heroAct.at)/1000;m.rotation.set(0,turn+Math.sin(t*.7)*.12,0);
  if(heroAct.fresh){heroAct.fresh=false;m.userData.emote?.(heroAct.e,EMOTE_TIME)}
@@ -361,7 +364,7 @@ function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp].joi
 // Fit the hero into the space a screen leaves for it
 function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.PI/180),d=2.5*innerHeight/(2*tan*Math.max(60,r.height)),unit=2*d*tan/innerHeight,
  x=-(r.left+r.width/2-innerWidth/2)*unit,y=1.1+(r.top+r.height/2-innerHeight/2)*unit;cam.position.set(x,y,d);cam.lookAt(x,y,0)}
-const go={play,turnable,show:showLook,story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
+const go={play,turnable,show:showLook,editLook:back=>{forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -393,6 +396,8 @@ function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story'
  ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of ${most}</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h:')} of ${most}</em></button></div></div>`);
  const go=h=>{pendingHard=h;heroStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
 // Asked once, the first time the game is opened. It can be changed later in the profile
+// anything still missing about the player is asked for, then they carry on
+function ready(next){if(!me.name)return welcome(()=>ready(next));if(!P.face()){forgetDraft();return creatorScreen(ui,go,{done:next})}next()}
 function welcome(next,err){
  ui(welcomeHtml(err));const input=$('#nm');
  const done=()=>{const n=input.value.trim().slice(0,12);if(!n)return welcome(next,'Enter a name to continue.');me.name=n;save('name',n);goFull();next()};
@@ -402,10 +407,11 @@ const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
+ ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
  const alias=$('#alias');if(alias){alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
  $('#ui').classList.add('pick');
- const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
+ play('stand');turn=0;const show=()=>{const w=P.worn();picking=sel?{c:sel,fc:w.fc,cp:w.cp,pose:'stand',wv:0,w:0,a:0,t:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
+ on('#look',()=>go.editLook(()=>heroStep(mode)));
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>mode=='story'&&load('beaten')?newStory():mode=='host'?coopStep():menu());
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
@@ -474,7 +480,7 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#share',()=>navigator.share({title:'The Fifth Shard',text:'Join my Fifth Shard game. Code '+showCode(room),url}).catch(()=>{}));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // A title and cape sent by another phone: only known ones are shown
-const lobbyLook=d=>({pt:d.pt?1:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
+const lobbyLook=d=>({fc:cleanFace(d.fc)||[...PLAIN_FACE],pt:d.pt?1:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
 const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
@@ -937,7 +943,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color);return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c,p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id,makePet,at);movePet(m,at,t,String(p.id).length)}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
@@ -945,7 +951,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close;if(o.type=='crate'){if(G?.carry===o.id){m.position.x=o.x;m.position.z=o.z;m.rotation.y=o.r}else m.rotation.y=0}if(m.userData.sel)m.userData.sel.visible=G?.useId===o.id&&G.carry!==o.id}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
- else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);return h},{x:slotX(i,cam.aspect),z:0});capeOn(m,p.cp);const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
+ else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name+p.fc,()=>hero(p.c,p.fc),{x:slotX(i,cam.aspect),z:0});capeOn(m,p.cp);const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
@@ -981,4 +987,4 @@ const shared=new URLSearchParams(location.search).get('card');
 if(shared){history.replaceState(0,'',location.pathname);const c=C.decode(shared);c?playerScreen(ui,backArrow(),go,c,()=>menu()):menu('That player card could not be read.')}
 const code=new URLSearchParams(location.search).get('join');if(code)history.replaceState(0,'',location.pathname);
 // A shared lobby link is followed at once, after a new player has given a name
-if(code){if(me.name)join(code);else welcome(()=>join(code))}
+if(code)ready(()=>join(code))

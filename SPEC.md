@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.16.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.17.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -43,8 +43,9 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
 | Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Profile), three tiles (Story, Survival, Co-op), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it, corner icons for help, install and settings, offline status, version |
-| Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required. A lobby link is followed afterwards. No other mode asks for a name |
-| Hero | Stats bars on the left, abilities on the right, a portrait per hero below (the secret one as ??? until earned), 3D preview. In co-op, taken heroes are disabled |
+| Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required, then Create your hero. A lobby link is followed afterwards. No other mode asks for a name |
+| Create your hero | Shown after the name on the first visit (no way past), and from **Edit look**. Tabs on the left: Hair (5), Hair colour (8), Skin (6), Face (none, goatee, full beard), Eyes (4), Earring. Live 3D person with no hat, cape or weapon in the middle; choices on the right; Surprise me; Save hero. Back discards |
+| Class | Stats bars on the left, abilities on the right (fourth marked unlocked later), a card per class below showing the player's own face in that outfit with its symbol and colour (the secret one as ??? until earned), 3D preview on a ring in the class colour, Edit look. In co-op, taken classes are disabled |
 | Story choice | Normal or Heroic, only after the story has been finished once |
 | Story map | Five chapter columns with a node per stage and its stars; continue, replay, new game |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
@@ -73,6 +74,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 **Full screen:** request on the first touch in landscape, except in an installed app, which is already full screen.
 
 **Controls:** drag on the left half to move; hold Attack; tap abilities. Keys: WASD or arrows, J or Space, 1 to 4, Q, I, Escape.
+
+**One face, many classes:** the player's face is worn by every class. The class head mesh is swapped for the chosen style's head (under the Knight helmet only the eyebrows are added), skin, hair, eyes and clothes are dyed on a copy of the colour sheet, and facial hair and the earring are added from other heads. Townsfolk, monsters and the secret class outfit keep their look; the secret class still shows the player's face. All share one body shape. Symbols and colours: Knight blue shield, Ranger green bow, Mage purple star, Rogue pink crossed blades, Reaver red axe. They appear on class cards, HUD portraits, lobby plates, name tags, the menu plate, stats and the share picture. The face travels to co-op peers and inside player cards; a missing or invalid one shows the default.
 
 ## 5. Combat and growth
 
@@ -533,6 +536,7 @@ stars    // {levelId: 1-3, "h:levelId": 1-3}
 beaten   // 1 once stage 20 is finished
 tutorial // 1 once done
 name, alias, hero, diff, cfg, bag  // preferences
+face     // [hair style, hair colour, skin, facial hair, eyes, earring], indexes; none until created
 // Save file: {game:'the-fifth-shard', format:1, version, saved, data:{key: stored string}}, every ew_ key.
 // Import checks the whole file, asks first, removes all ew_ keys, writes the file's, then reloads.
 // Other origin data is untouched; a failed write puts the old save back.

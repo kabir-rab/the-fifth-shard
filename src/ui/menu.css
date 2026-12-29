@@ -19,3 +19,4 @@
 .plate b,.plate small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate small{font-size:10px;color:#b9b0e0}
 .home footer{position:absolute;left:max(12px,env(safe-area-inset-left));right:12px;bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-direction:row-reverse}
 .home footer small{font-size:10px;opacity:.85}
+.plate small .emblem{width:14px;height:14px;vertical-align:-3px}

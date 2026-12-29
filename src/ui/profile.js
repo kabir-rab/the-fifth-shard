@@ -4,6 +4,7 @@ import * as A from '../game/achievements.js';
 import * as P from '../game/progress.js';
 import {POSES,BACKS} from '../game/avatar.js';
 import {face} from './portrait.js';
+import {emblem} from './emblem.js';
 import {titleHtml} from './achieve.js';
 
 const TABS=[['cape','Cape'],['title','Title'],['pose','Pose'],['bg','Backdrop'],['pet','Pet']];
@@ -29,8 +30,8 @@ export function profileScreen(ui,back,go,opts={}){
   ui(`<div class="prof">${back}
 <header><h2>Your profile</h2><span class="pts">★ ${pts.toLocaleString('en-GB')}</span></header>
 <aside class="pme"><input id="pname" maxlength="12" value="${esc(go.name())}" aria-label="Your name">
-<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k)}<small>${c.n}</small></button>`:`<button class="secret" disabled title="Earn every Heroic star"><b class="face">?</b><small>???</small></button>`).join('')}</div>
-<small class="pnote">Wears your story hero's gear.</small></aside>
+<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k,'',w.fc)}<small>${emblem(k)} ${c.n}</small></button>`:`<button class="secret" disabled title="Earn every Heroic star"><b class="face">?</b><small>???</small></button>`).join('')}</div>
+<button id="pface">Edit look</button><small class="pnote">Wears your story hero's gear.</small></aside>
 <div class="pstage" data-stage><p>${titleHtml(w.tt,w.f)}${esc(go.name())}</p></div>
 <aside class="pwear"><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="plist" data-anim="${tab}">${lists[tab]()}</div></aside>
 <footer>${opts.next?`<button id="pskip">Skip</button><button id="pdone" class="primary">Save and share</button>`:`<button id="pdone" class="primary">Done</button>`}</footer></div>`);
@@ -48,6 +49,7 @@ export function profileScreen(ui,back,go,opts={}){
   $('#pname').onchange=e=>{go.setName(e.target.value);again()};
   $('#pname').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')e.target.blur()};
   const leave=()=>(opts.next||back)();
+  $('#pface').onclick=()=>go.editLook(again);
   $('#back').onclick=back.to;$('#pdone').onclick=leave;
   if(opts.next)$('#pskip').onclick=leave;
 }

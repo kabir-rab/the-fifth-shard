@@ -27,3 +27,5 @@
 .sheet .box{position:relative}
 #ui .sheet .xclose{position:absolute;right:6px;top:6px;width:34px;height:34px;margin:0}
 #ui .sheet .bigcode{margin:4px 0}
+/* each player's place is edged in their class colour */
+.lslots .lslot.named{border-color:var(--c,#6a5ab0)}.lslots .lslot.named.mine{box-shadow:0 0 12px var(--c,#3ee6c4)}.lslot.named b .emblem{width:16px;height:16px;vertical-align:-3px}

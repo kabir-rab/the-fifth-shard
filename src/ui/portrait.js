@@ -6,21 +6,23 @@ import {CAPES} from '../game/achievements.js';
 import {pose as emotePose} from '../game/emotes.js';
 const cache={},waiting={};
 let studio;
-export function portrait(kind){
-  if(cache[kind]||waiting[kind])return cache[kind]||'';
-  waiting[kind]=true;
+// kind is the class; fc is the player's face (townsfolk have none). "plain" shows just the person, for the hero creator
+export function portrait(kind,fc,plain){
+  const key=[kind,fc?fc.join(''):'',plain?1:0].join();
+  if(cache[key]||waiting[key])return cache[key]||'';
+  waiting[key]=true;
   try{
     if(!studio){
       const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,20),light=new THREE.DirectionalLight(0xffd2a8,.8);
       r.setSize(128,128,false);cam.position.set(0,1.6,3.1);cam.lookAt(0,1.28,0);light.position.set(3,5,4);sc.add(light,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));studio={r,sc,cam};
     }
-    const h=hero(kind);h.rotation.y=.25;
+    const h=hero(kind,fc);h.rotation.y=.25;if(plain)h.userData.plain?.();
     // a few frames let the model settle into its standing pose before the picture is kept
     let frames=0;
     const step=()=>{try{const{r,sc,cam}=studio;sc.add(h);r.render(sc,cam);
       if(++frames<6){sc.remove(h);return void setTimeout(step,45)}
-      cache[kind]=r.domElement.toDataURL();sc.remove(h);
-      document.querySelectorAll(`img[data-portrait="${kind}"]`).forEach(i=>i.src=cache[kind]);
+      cache[key]=r.domElement.toDataURL();sc.remove(h);
+      document.querySelectorAll(`img[data-portrait="${key}"]`).forEach(i=>i.src=cache[key]);
       // free the second graphics context once every started picture is done
       if(Object.keys(waiting).every(k=>cache[k])){r.dispose();r.forceContextLoss?.();studio=null}
     }catch{}};
@@ -28,11 +30,12 @@ export function portrait(kind){
   }catch{}
   return '';
 }
-export const face=(kind,cls='')=>{const src=portrait(kind);return `<img class="face ${cls}" data-portrait="${kind}" alt="" onerror="this.removeAttribute('src')"${src?` src="${src}"`:''}>`};
+export const face=(kind,cls='',fc,plain)=>{const src=portrait(kind,fc,plain);return `<img class="face ${cls}" data-portrait="${[kind,fc?fc.join(''):'',plain?1:0].join()}" alt="" onerror="this.removeAttribute('src')"${src?` src="${src}"`:''}>`};
 
 // A hero dressed as a saved look
 export function outfit(look){
-  const h=hero(look.c);
+  const h=hero(look.c,look.fc);
+  if(look.plain){h.userData.plain?.();return h}
   h.userData.cape?.(CAPES[look.cp]?.[1]??null);
   arm(h,[look.c,look.wv,look.w]);dress(h,asPlayer(look));
   return h;

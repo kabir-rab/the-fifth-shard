@@ -25,3 +25,5 @@
 .prof footer{position:absolute;left:32%;right:36%;bottom:8px;display:flex;gap:6px;justify-content:center}
 #ui .prof footer button{margin:0;padding:8px 18px;font-size:13px;white-space:nowrap}
 #ui .pheroes button.secret{opacity:.55}.pheroes .secret .face{display:grid;place-items:center;font-size:22px;color:#8d84bd}
+#ui .prof #pface{margin:4px 0 0;padding:5px 8px;font-size:11px;color:#3ee6c4}
+.pheroes small .emblem{width:11px;height:11px;vertical-align:-2px}.pheroes small .emblem svg{width:74%;height:74%}

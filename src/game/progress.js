@@ -3,6 +3,7 @@ import {load,save,CL} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,gearFrom} from './avatar.js';
+import {clean,DEFAULT} from './looks.js';
 import {dustTotal} from './inventory.js';
 import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
 export const list=A.catalogue(CHAPTERS.map(c=>c.name));
@@ -77,7 +78,10 @@ export const near=()=>A.nearest(list,values(),get().got);
 export const unseen=()=>get().unseen.length;
 export function markSeen(){get().unseen=[];keep()}
 export const titles=()=>{get();return state.titles};
-export const worn=()=>{const s=get();return{tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:s.pet!==0&&petOpen()?1:0}};
+// the face the player created (null until they have)
+export const face=()=>clean(load('face',null));
+export const setFace=f=>{const v=clean(f);if(v)save('face',v);return v};
+export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:s.pet!==0&&petOpen()?1:0}};
 export function wear(change){Object.assign(get(),change);keep()}
 
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
@@ -90,6 +94,6 @@ export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};
 export const avatarAsked=()=>!!get().av?.asked;
 export function avatar(lastHero,story){
   const a=get().av||{},back=BACKS.find(b=>b[0]==a.bg);
-  return{pt:worn().pt,c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,...gearFrom(story)};
+  return{pt:worn().pt,c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,fc:worn().fc,...gearFrom(story)};
 }
 export const avatarHero=()=>HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?get().av.c:'';
