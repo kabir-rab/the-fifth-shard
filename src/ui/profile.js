@@ -7,6 +7,7 @@ import {face} from './portrait.js';
 import {emblem} from './emblem.js';
 import {titleHtml} from './achieve.js';
 import {lockAttrs,LOCK} from './lock.js';
+import {crestFor,crestSvg,CRESTS} from '../game/crests.js';
 
 const TABS=[['cape','Cape'],['title','Title'],['pose','Pose'],['bg','Backdrop'],['pet','Pet']];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -21,7 +22,8 @@ export function profileScreen(ui,back,go,opts={}){
   const opt=(attr,value,on,open,label,note,extra='',how=note)=>`<button class="popt${on?' on':''}" data-${attr}="${value}" ${open?'':lockAttrs(label.replace(/<[^>]*>/g,''),how)}>${extra}<b>${label}</b><small>${note}</small>${open?'':LOCK}</button>`;
   const stars=n=>`Earn ${n.toLocaleString('en-GB')} ★ from achievements. You have ${pts.toLocaleString('en-GB')}.`;
   const lists={
-    cape:()=>A.CAPES.map(([n,c,cost],i)=>opt('cape',i,w.cp==i,pts>=cost,n,pts>=cost?(w.cp==i?'On':'Wear'):cost+' ★',`<i style="background:${c==null?'#6a55b0':hex(c)}"></i>`,stars(cost))).join(''),
+    cape:()=>A.CAPES.map(([n,c,cost],i)=>opt('cape',i,w.cp==i,pts>=cost,n,pts>=cost?(w.cp==i?'On':'Wear'):cost+' ★',`<i style="background:${c==null?'#6a55b0':hex(c)}">${crestSvg(crestFor(look.c,i))}</i>`,stars(cost))).join('')
+      +`<small class="pnote">${look.c=='reaver'?'The Reaver wears no cape.':'Crest: '+(CRESTS[crestFor(look.c,w.cp)]?.name||'')+'. Drag the hero to turn them.'}</small>`,
     title:()=>[['',['No title'],'#fff','Just your name'],...Object.entries(A.TITLES).map(([k,t])=>[k,t.names,t.color,t.how])]
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
@@ -39,6 +41,7 @@ export function profileScreen(ui,back,go,opts={}){
 <aside class="pwear"><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="plist" data-anim="${tab}">${lists[tab]()}</div></aside>
 <footer>${opts.next?`<button id="pskip">Skip</button><button id="pdone" class="primary">Save and share</button>`:`<button id="pdone" class="primary">Done</button>`}</footer></div>`);
   go.show(P.avatar(go.hero(),go.story()));
+  go.back(tab=='cape'); // capes are seen from behind
   const again=()=>profileScreen(ui,back,go,opts),pick=(attr,fn)=>document.querySelectorAll(`.prof [data-${attr}]`).forEach(b=>b.onclick=()=>{fn(b.dataset[attr]);again()});
   pick('tab',v=>tab=v);
   pick('h',v=>P.setAvatar({c:v}));

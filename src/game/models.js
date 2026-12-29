@@ -5,7 +5,9 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MOB,CL,RAR,WEAR,ROLES} from './data.js';
 import {STYLES,HAIR,SKIN,BEARDS,EYES,OUTFIT,clean} from './looks.js';
 import {REGALIA,HALO,PLATE} from './regalia.js';
-import {AN,anim,glow,label,part,shadow,BOX,RING,hooks} from './render.js';
+import {CAPES} from './achievements.js';
+import {crestFor,paintCape,CLOTH} from './crests.js';
+import {AN,anim,glow,label,part,shadow,tex,BOX,RING,hooks} from './render.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
@@ -150,6 +152,27 @@ function weaponModel(c,v=0,tier=0){
   }
   return g;
 }
+// ---------- Capes with a crest ----------
+// The cape is given flat coordinates seen from behind, so one picture covers it and still moves with its bones
+const flat={},cloths={};
+function flatCape(geo){
+  if(flat[geo.uuid])return flat[geo.uuid];
+  const p=geo.attributes.position,g=new THREE.BufferGeometry(),uv=new Float32Array(p.count*2);
+  let left=1e9,right=-1e9,low=1e9,high=-1e9;
+  for(let i=0;i<p.count;i++){left=Math.min(left,p.getX(i));right=Math.max(right,p.getX(i));low=Math.min(low,p.getY(i));high=Math.max(high,p.getY(i))}
+  for(let i=0;i<p.count;i++){uv[i*2]=(right-p.getX(i))/(right-left||1);uv[i*2+1]=(p.getY(i)-low)/(high-low||1)}
+  for(const name in geo.attributes)g.setAttribute(name,geo.attributes[name]);
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(geo.index);
+  return flat[geo.uuid]=flat[g.uuid]=g;
+}
+function cloth(crest,colour,skinning){
+  const key=[crest,colour,!!skinning].join();
+  if(cloths[key])return cloths[key];
+  const map=tex(CLOTH.w,256,x=>{x.save();x.scale(1,256/CLOTH.h);paintCape(x,crest,colour);x.restore()},true);
+  return cloths[key]=new THREE.MeshLambertMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.22,skinning:!!skinning});
+}
+const css=n=>'#'+n.toString(16).padStart(6,'0');
+
 // ---------- The Show-Off's armour ----------
 let shapes=null;const metals={};
 const shape=name=>(shapes||(shapes={ball:new THREE.SphereGeometry(.5,12,9),cone:new THREE.ConeGeometry(.5,1,7),box:new THREE.BoxGeometry(1,1,1),
@@ -188,10 +211,14 @@ function hero(kind,face){
     const ground=part(group,RING,CL.knight.col,0,.06,0,1,1,1,1);ground.rotation.x=-Math.PI/2;group.userData.ground=ground;
   }
   u.wear=tier=>{worn=tier;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}
-    if(capeColor!=null)for(const o of gear)if(/Cape/.test(o.name))o.material=capeDye(capeColor,o.isSkinnedMesh)};
+    for(const o of gear)if(/Cape/.test(o.name)){
+      if(!mine){if(capeColor!=null)o.material=capeDye(capeColor,o.isSkinnedMesh);continue}
+      // a player's cape always carries a crest: the one for its colour, or their class's on the cape as worn
+      const earned=Math.max(0,CAPES.findIndex(c=>c[1]===capeColor)),own=capeColor??(tier?WEAR[tier]:null);
+      o.geometry=flatCape(o.geometry);o.material=cloth(crestFor(kind,earned),own==null?mine.cloth:typeof own=='number'?css(own):own,o.isSkinnedMesh)}};
   // a cape colour earned with achievements stays on over better armour
   u.cape=color=>{capeColor=color??(master?PLATE.cape:null);u.wear(worn)};
-  if(master)u.wear(0);
+  if(mine||master)u.wear(0);
   // the master takes another class's shape: its weapons, its way of attacking and its shard shines brightest
   u.form=()=>form;
   u.setForm=id=>{if(!master||!ARMS[id])return;form=id;

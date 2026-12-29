@@ -54,6 +54,8 @@ Each time you play you pick a **class**. It changes the outfit and abilities, no
 
 ## Classes
 
+Every cape carries a **crest**. As worn: Oath Shield (Knight), Greenwood Stag (Ranger), Seer Star (Mage), Crossed Fangs (Rogue) and The Fifth Shard (Show-Off). Earned colours: Dire Wolf (Crimson), World Tree (Emerald), Moon and Tide (Sapphire), Sun Crown (Gold) and Phoenix (Ember). The Reaver wears no cape.
+
 A **padlock** marks anything still locked: classes, capes, titles, backdrops, the pet, story stages and the fourth ability. Tap it, or point at it with a mouse, to see how to unlock it.
 
 | Class | Style | Abilities | Fourth ability |

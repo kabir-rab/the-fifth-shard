@@ -349,7 +349,8 @@ function menu(msg){reset();setMap();
  const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
  ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall()}));
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
- const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
+ const leaveProfile=()=>{showBack(false);menu()};
+ const profile=()=>profileScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
  on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
@@ -360,6 +361,9 @@ function menu(msg){reset();setMap();
 let heroAct={e:'',at:0,fresh:false},turn=0;
 const play=e=>{heroAct={e:e=='stand'?'':e,at:performance.now(),fresh:true}};
 const showLook=look=>{picking=look;setMap(look.bg)};
+// the hero turns their back to show a cape, and faces front again after
+let showingBack=false;
+const showBack=on=>{if(on!=showingBack){showingBack=on;turn=on?Math.PI:0}};
 // drag to turn the hero, tap to make them move
 function turnable(el,tap){let from=null,moved=0;
  el.onpointerdown=e=>{if(e.target.closest('button'))return;from=e.clientX;moved=0;el.setPointerCapture?.(e.pointerId)};
@@ -373,7 +377,7 @@ function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.cp,l.fc
 // Fit the hero into the space a screen leaves for it
 function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.PI/180),d=2.5*innerHeight/(2*tan*Math.max(60,r.height)),unit=2*d*tan/innerHeight,
  x=-(r.left+r.width/2-innerWidth/2)*unit,y=1.1+(r.top+r.height/2-innerHeight/2)*unit;cam.position.set(x,y,d);cam.lookAt(x,y,0)}
-const go={play,turnable,show:showLook,editLook:back=>{forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?roleOf(saveData().p):'knight',level:()=>saveData()?.p.lv||1,
+const go={play,turnable,show:showLook,back:showBack,editLook:back=>{showBack(false);forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?roleOf(saveData().p):'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;

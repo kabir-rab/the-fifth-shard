@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.21.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.22.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -76,6 +76,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 **Full screen:** request on the first touch in landscape, except in an installed app, which is already full screen.
 
 **Controls:** drag on the left half to move; hold Attack; tap abilities. Keys: WASD or arrows, J or Space, 1 to 4, Q, I, Escape.
+
+**Cape crests** (`crests.js`): each design is filled paths in a 100×100 square, drawn both as SVG in the profile and onto a canvas for the 3D cape. The cape mesh is given flat coordinates seen from behind (from its own bounding box), so it needs no authored UVs and still follows its bones. Cape as worn: class crest (Oath Shield, Greenwood Stag, Seer Star, Crossed Fangs, The Fifth Shard) in the class cloth colour, or the armour tier's colour. Earned colours: Dire Wolf, World Tree, Moon and Tide, Sun Crown, Phoenix. Only players get crests. The profile's Cape tab turns the hero to show the back.
 
 **One face, many classes:** the player's face is worn by every class. The class head mesh is swapped for the chosen style's head (under the Knight helmet only the eyebrows are added), skin, hair, eyes and clothes are dyed on a copy of the colour sheet, and facial hair and the earring are added from other heads. Townsfolk, monsters and the secret class outfit keep their look; the secret class still shows the player's face. All share one body shape. Symbols and colours: Knight blue shield, Ranger green bow, Mage purple star, Rogue pink crossed blades, Reaver red axe. They appear on class cards, HUD portraits, lobby plates, name tags, the menu plate, stats and the share picture. The face travels to co-op peers and inside player cards; a missing or invalid one shows the default.
 
