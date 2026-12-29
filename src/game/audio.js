@@ -5,13 +5,16 @@ let ctx,out,mus,bus,noiseBuf,mood='menu',track=null,trackFor='',next=0,step=0;
 const NAMES=['swing','arrow','bolt','hit','crit','coin','upgrade','level','heal','shield','fury','dash','frost','meteor','warn','wave','boss','lose','click','clear','star'];
 const url=n=>`./audio/${n}.mp3`;
 function start(){
-  if(!AC)return;
+  if(!AC||hushed)return;
   if(ctx){if(ctx.state=='suspended')ctx.resume();if(track&&cfg.music!==false)track.play()?.catch(()=>{});return}
   ctx=new AC();out=ctx.createGain();mus=ctx.createGain();out.connect(ctx.destination);mus.connect(ctx.destination);bus=out;applyVolume();
   noiseBuf=ctx.createBuffer(1,22050,22050);const d=noiseBuf.getChannelData(0);for(let i=0;i<22050;i++)d[i]=Math.random()*2-1;
   for(const n of NAMES)fetch(url(n)).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(a=>files[n]=a).catch(()=>{});
   setInterval(tick,90);
 }
+let hushed=false;
+// Silence everything, and stay silent until told otherwise
+export function hush(on){hushed=on;if(on){ctx?.suspend();track?.pause()}else start()}
 addEventListener('pointerdown',start,true);addEventListener('keydown',start,true);
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();track?.pause()}else start()});
 document.addEventListener('click',e=>{if(e.target.closest?.('button')){sfx('click');if(cfg.buzz!==false)navigator.vibrate?.(10)}});

@@ -150,3 +150,5 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 /* Screens ease in once; a redraw leaves them still */
 @keyframes slidein{from{opacity:0;translate:14px 0}}@keyframes swapin{from{opacity:0;translate:14px 0}}
 .swap,.screen.ach>.swap:not(.backb){animation:swapin .22s ease-out}
+/* after Exit: the game is stopped and waits to be closed */
+#bye{position:fixed;inset:0;z-index:90;background:#140f2c;justify-content:center;gap:8px}#bye p{margin:0;color:#b9a8ff}#bye .how{color:#ffd257;font-weight:800}

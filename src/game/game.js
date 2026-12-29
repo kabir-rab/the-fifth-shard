@@ -31,7 +31,7 @@ import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
 import {questHtml} from './quest.js';
 import {layout,keepOnRoad,showStage,hideStage,marker,tutorialLevel} from './story.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
-import {sfx,music} from './audio.js';
+import {sfx,music,hush} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
 import {cfg,applyGfx} from './render.js';
 import * as THREE from 'three';
@@ -358,7 +358,7 @@ function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.
 const go={play,turnable,show:showLook,story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?saveData().p.c:'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
-function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
 addEventListener('pointerup',e=>{if(e.pointerType!='mouse'&&innerWidth>innerHeight)goFull()},true);
 screen.orientation?.addEventListener?.('change',()=>{if(screen.orientation.type.startsWith('landscape'))goFull()});
@@ -845,14 +845,21 @@ addEventListener('popstate',()=>{
  else if($('#back'))$('#back').click();
  else ask('Close The Fifth Shard?','Are you sure you want to exit?','Exit',exitApp);
 });
+// A web page may not close itself (only the phone can), so Exit shuts the game down and says how to finish
 function exitApp(){
- leaving=true;
- // step off our extra history entry, then one more to leave the game itself
+ leaving=true;hush(true);
+ // step off our extra history entry, so one Back press now leaves. Where there is an earlier page, this goes to it
  if(history.state?.guard)history.back();
  setTimeout(()=>{history.back();window.close?.()},120);
- // some phones will not let a page close itself, so say what to do
- setTimeout(()=>{const e=$('#off');if(e)e.textContent='Press Back once more to close the game'},600);
- setTimeout(()=>{leaving=false},5000);
+ setTimeout(goodbye,450);
+}
+function goodbye(){
+ if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});
+ const installed=navigator.standalone||window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches,touch=window.matchMedia?.('(pointer: coarse)').matches;
+ const how=!installed?'Close this tab to finish.':/iP(hone|ad|od)/.test(navigator.userAgent)?'Swipe up from the bottom edge to close the game.':touch?'Press Back once more, or swipe the app away.':'Close this window to finish.';
+ let e=$('#bye');if(!e){e=document.createElement('div');e.id='bye';e.className='screen';document.body.append(e)}
+ e.innerHTML=`<h2>Thanks for playing</h2><p>Your progress is saved.</p><p class="how">${how}</p><button id="byeBack" class="primary">Back to the game</button>`;
+ $('#byeBack').onclick=()=>{e.remove();leaving=false;hush(false)};
 }
 // desktop: warn before a tab with a run in progress is closed
 addEventListener('beforeunload',e=>{if((G&&!G.over)||(!G&&V)){e.preventDefault();e.returnValue=''}});

@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.12.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.12.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -67,6 +67,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 **Redrawing:** update only what changed. A tap or tab change must not flash the screen, replay its entrance or lose the scroll position. New screens and tabs ease in; do not draw the 3D world behind a screen that hides it.
 
 **Back button:** closes the top panel, otherwise asks before leaving a run, lobby or the app. Warn before closing a tab with a run in progress.
+
+**Back and Exit:** Back closes what is open, and on the menu asks before closing. A web page may not close itself, so Exit mutes the game, leaves full screen and shows how to finish (close the tab, press Back once more, or swipe the app away), with a button to return.
 
 **Full screen:** request on the first touch in landscape, except in an installed app, which is already full screen.
 
