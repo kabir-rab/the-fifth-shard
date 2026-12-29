@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.10.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.11.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -53,7 +53,9 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
 | Bag | Tabs Weapons, Armour, Charms, Misc; grid and detail panel; auto options |
-| Shop, quest log, perk and reward cards, dialog, stage clear, results | Overlays |
+| Shop | One shared panel for all three stalls: header with icon, name, one-line purpose, gold and close. Apothecary has two tiles, Smithy a list, Rune Forge tabs. Each has one accent colour. The tutorial card hides while a shop is open |
+| Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
+| Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
 | Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; version. In game it links to help |
 | Help | Stepper of short pages with previous and next |
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
@@ -103,7 +105,7 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 
 **Worn gear shows** on the model: weapon glow and colour by rarity; cape, helmet or hat tinted by armour tier (Ranger and Rogue gain a cap); a charm effect.
 
-**Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round. Each stall and its keeper look different (striped awning and cauldron; furnace and anvil; stone dais, pillars and crystals), and each shop window has its own style.
+**Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round. Each stall and its keeper look different in the world (striped awning and cauldron; furnace and anvil; stone dais, pillars and crystals). Shop windows share the game's theme.
 
 **Materials:** a normal foe drops bone (9%) or iron (6%); an elite or ringed foe drops a soul gem (35%) or iron; a boss drops a core, a gem and iron; a chest gives 2 iron and a gem to whoever breaks it.
 
@@ -179,7 +181,17 @@ The Ashen King starts with the first shard's moves and wakes another at 75%, 50%
 
 ### Tutorial
 
-Offered before stage 1, skippable at any time, 12 lessons each with its own goal (A.6). Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
+A new story opens the tutorial page, which leads to the lessons or straight to stage 1. The story map replays it without touching the saved story, returning to the menu. Skippable at any time, 14 lessons each with its own goal (A.6), including a stone puzzle, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
+
+### Stone puzzles
+
+One optional puzzle per stage, 14 units to the side of the seventh road point, on whichever side is farther from the road, with a sign at the road's edge and a board beside the stones. A stone is pressed when the hero steps within 1.35 units, and again only after stepping off. Kind rotates by stage number; size and difficulty follow the chapter.
+
+- **Lights:** 3 stones (chapters 1–2) or 4. A press flips that stone and its neighbours. All lit wins.
+- **Colours:** 3 or 4 stones, three colours. A press advances that stone and the next, wrapping round. The board shows the goal.
+- **Count:** stones 1,2,3 or 1,3,4,5. Presses add up; hit the target exactly, and going over resets to zero.
+
+Lights and colours are dealt by scrambling the answer, so one always exists. Reward, once per visit to the stage and saved with it: 4 dust of rarity 1,1,2,2,3 by chapter, 2 iron, 1 soul gem and 40 × chapter number gold.
 
 ## 8. Survival
 
@@ -286,14 +298,15 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 14. Acceptance checks
 
 1. A new player can finish the tutorial and stage 1 on a phone without reading anything outside the game.
-2. All four heroes, and the Reaver, can finish all 20 stages, on Normal and Heroic.
-3. Every boss scene returns control, whether watched or skipped.
-4. A closed and reopened game continues from the last save, and older saves still load.
-5. Two phones on different networks can join a lobby and play, with a relay configured.
-6. After one online visit, story and solo survival run in flight mode.
-7. A shared card shows correctly on another device, and a tampered one is refused.
-8. A low-end phone stays playable in a late wave on Low.
-9. The menu shows the version, and `npm run build` passes.
+2. Every stage's puzzle can be solved and pays once.
+3. All four heroes, and the Reaver, can finish all 20 stages, on Normal and Heroic.
+4. Every boss scene returns control, whether watched or skipped.
+5. A closed and reopened game continues from the last save, and older saves still load.
+6. Two phones on different networks can join a lobby and play, with a relay configured.
+7. After one online visit, story and solo survival run in flight mode.
+8. A shared card shows correctly on another device, and a tampered one is refused.
+9. A low-end phone stays playable in a late wave on Low.
+10. The menu shows the version, and `npm run build` passes.
 
 ---
 
@@ -449,9 +462,11 @@ export const CAPES=[['As worn',null,0],['Crimson',0xd42a3a,100],['Emerald',0x1fb
 7. **Chests.** The gate is open. Find the chest and attack it until it breaks.
 8. **Your gear.** Better loot equips itself. Tap the hero button to see your gear and stats, then close it.
 9. **Lost pages.** Glowing pages hide in side clearings. Walk up to this one to read it.
-10. **Shops.** Here are some gold coins. Walk to a stall, tap Shop, look around, then close it.
-11. **Danger circles.** Traps and boss attacks show a red circle. Move out before it fills.
-12. **Quests.** Follow the road to Elder Mira, under the yellow !, and tap Talk.
+10. **Stone puzzle.** Light every stone. Stepping on one also flips the stones beside it.
+11. **Dust.** A blunt sword is in your bag. Open the bag, tap it and choose Destroy. Gear gives dust of its rarity.
+12. **Three stalls.** Apothecary heals. Smithy upgrades. The Rune Forge spends your dust. Visit the Rune Forge, then close it.
+13. **Danger circles.** Traps and boss attacks show a red circle. Move out before it fills.
+14. **Quests.** Follow the road to Elder Mira, under the yellow !, and tap Talk.
 
 ## A.7 Dialogue: emotes, bubbles and hints
 

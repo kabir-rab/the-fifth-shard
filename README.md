@@ -11,7 +11,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 1. Open the game and turn your phone sideways.
 2. Pick **Story**, **Survival** or **Co-op**.
 3. Enter a name and choose a hero.
-4. New to it? Choose **Play tutorial**, or tap **?** on the menu.
+4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. To practise again later, tap **Tutorial** on the story map; your saved hero is not changed.
 
 ### Install it (optional)
 
@@ -90,6 +90,27 @@ In the story you start with no abilities and earn them as you go. In survival yo
 | Fire or snow closing in | Run for the green light |
 | Red circle | Move out before it fills |
 | Stall | Walk up and tap **Shop** |
+| **Puzzle nearby** sign | Leave the road for a stone puzzle |
+
+### Stone puzzles
+
+Every stage has one, off to the side of the road. It is optional.
+
+| Puzzle | How to solve it |
+|---|---|
+| Light the stones | Stepping on a stone flips it and the ones beside it. Light them all |
+| Match the colours | Stepping on a stone turns it and the next one. Match the board |
+| Count | Stones add their numbers. Make the board's total exactly; going over starts again |
+
+Solving pays 4 dust, 2 iron, a soul gem and some gold. Later chapters pay rarer dust and more gold.
+
+## The three stalls
+
+| Stall | For |
+|---|---|
+| Apothecary | Potions and a full heal |
+| Smithy | Lasting upgrades: weapon damage, armour health, charm crit |
+| Rune Forge | Spending dust and materials on your gear |
 
 ## Survival
 
@@ -126,7 +147,7 @@ To help a fallen friend, stand beside them for 3 seconds.
 
 ## The Rune Forge
 
-The third stall. It is open in the story and during survival's vendor round.
+The third stall. It is open in the story and during survival's vendor round. Dust has four kinds, one for each rarity: destroy spare gear in your bag to get it.
 
 | Tab | What it does |
 |---|---|

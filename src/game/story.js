@@ -6,11 +6,14 @@ import {S,BOX,SPH,CYL,CONE,OCT,DISC,bake,tex,floor,crypt,setMap} from './render.
 const TUTORIAL={id:'tutorial',road:[[0,4],[0,-7],[2,-16],[0,-25],[-4,-34],[-2,-43],[3,-52],[2,-61],[0,-71]],theme:'forest',seed:5};
 export const tutorialLevel=TUTORIAL;
 const W=5.5;
+// How far a spot is from the road
+function gap(pts,o){let d=1e9;for(let i=1;i<pts.length;i++){const a=pts[i-1],dx=pts[i].x-a.x,dz=pts[i].z-a.z,t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(o.x-a.x-dx*t,o.z-a.z-dz*t))}return d}
 export function layout(level){
   const pts=level.road.map(([x,z])=>({x,z})),end=pts[pts.length-1],at=(n,dx,dz=0)=>({x:pts[n].x+dx,z:pts[n].z+dz});
   const relics=[[at(1,8),at(2,-8),at(2,8)],[at(3,-8),at(4,8),at(4,-8,-4)],[at(5,8),at(6,-8),at(6,8,-3)]],pockets=[at(2,15,4),at(4,-15,3)],trail=[at(2,8,3),at(2,15,4),at(4,-8,2),at(4,-15,3)],
-    circles=[{...pts[0],r:8},{...end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...relics.flat().map(p=>({...p,r:5})),...trail.map(p=>({...p,r:5.5}))];
-  return{pts,circles,relics,pockets,end,start:at(0,0),giver:at(0,-3.5,-3),camps:pts.slice(1,-1),
+    side=gap(pts,at(6,14))>gap(pts,at(6,-14))?1:-1,puzzle={...at(6,side*14),side},
+    circles=[{...puzzle,r:8},{...at(6,side*7),r:5},{...pts[0],r:8},{...end,r:13},...pts.slice(1,-1).map(p=>({...p,r:7})),...relics.flat().map(p=>({...p,r:5})),...trail.map(p=>({...p,r:5.5}))];
+  return{puzzle,sign:at(6,side*4.5,3),pts,circles,relics,pockets,end,start:at(0,0),giver:at(0,-3.5,-3),camps:pts.slice(1,-1),
     entrance:at(pts.length-2,(end.x-pts[pts.length-2].x)*.3,(end.z-pts[pts.length-2].z)*.3),meet:{x:end.x-7,z:end.z+6},shops:[at(2,3.5),at(5,-3.5),at(4,3.5)]};
 }
 // How far outside the walkable area a point is, and the nearest safe spot

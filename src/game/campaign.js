@@ -2,10 +2,17 @@ import {decor,hasScenery} from './scenery.js';
 // Story campaign data and the props used by its quests
 import * as THREE from 'three';
 import {BOX,SPH,CYL,CONE,OCT,bake,glow,part,label,hero,LIT} from './render.js';
+import {COLOURS} from './puzzles.js';
 export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'Follow the white beams to the side clearings.',beacon:'Stand beside each brazier until it catches.',smash:'Attack each one until it breaks. Look around the clearing.',flee:'Do not stop. Run for the green light and only fight what blocks you.',order:'Watch the blue flashes, then stand beside the braziers in the same order.',waves:'Stay near the bell and beat each wave. The next toll will not wait for ever.',hunt:'The elite hits hard. Keep moving and use your potion.',defend:'Stay inside the glowing ring. The timer stops if you leave.',escort:'Stay close and they will follow you to the green light.'};
 export function thingMesh(o){
   const g=new THREE.Group(),m=(key,list)=>g.add(bake(key,()=>list));
   if(o.type=='gate'){const l=[[BOX,0x5a3820,0,2.3,0,15,.35,.4],[BOX,0x5a3820,0,.8,0,15,.3,.4]];for(let x=-7;x<=7;x+=1)l.push([CYL,0x8d86a8,x,1.4,0,.3,2.8,.3],[CONE,0xc9a14a,x,3,0,.4,.5,.4]);m('gate',l)}
+  if(o.type=='stone'){m('stone',[[CYL,0x4a3f66,0,.1,0,2.2,.2,2.2],[CYL,0x8c7cb0,0,.24,0,1.7,.1,1.7],[CYL,0x625580,0,.6,0,.7,.7,.7]]);
+    if(o.kind=='count'){part(g,OCT,0x3ee6c4,0,1.3,0,.5,.6,.5,1);label(g,String(o.v),2.3)}
+    else{const c=o.kind=='colours'?COLOURS[o.v]:o.v?0x3ee6c4:0x2a2440;part(g,OCT,c,0,1.4,0,.7,.9,.7,1);if(o.kind=='colours'||o.v)glow(g,c,0,1.4,0,1.8)}}
+  if(o.type=='board'){m('board',[[CYL,0x5a3820,-.9,1,0,.18,2,.18],[CYL,0x5a3820,.9,1,0,.18,2,.18],[BOX,0x7a4a26,0,1.9,0,2.3,.9,.16]]);label(g,o.txt,2.9);
+    [...(o.goal||'')].forEach((c,i,all)=>part(g,SPH,COLOURS[c],(i-(all.length-1)/2)*.5,1.9,.16,.34,.34,.34,1))}
+  if(o.type=='post'){m('post',[[CYL,0x5a3820,0,.8,0,.18,1.6,.18],[BOX,0x7a4a26,0,1.55,0,1.3,.5,.14]]);label(g,'Puzzle nearby',2.4)}
   if(o.type=='fire'){m('fire',[[CYL,0x5a3820,0,.2,0,.25,1.6,.25,0,0,1.57],[CYL,0x5a3820,0,.2,0,.25,1.6,.25,1.57,0,0]]);if(o.on){part(g,CONE,0xffb03a,0,.9,0,.8,1.3,.8,1);glow(g,0xff7a20,0,1,0,3.5)}}
   if(o.type=='beacon'){m('brazier',[[CYL,0x625580,0,.7,0,.35,1.4,.35],[CYL,0xc9a14a,0,1.5,0,1.1,.3,1.1]]);if(o.on){part(g,CONE,0xffb03a,0,2.2,0,.8,1.2,.8,1);glow(g,0xff7a20,0,2.2,0,3)}else if(o.fl){part(g,CONE,0x6fd8ff,0,2.3,0,.9,1.5,.9,1);glow(g,0x6fd8ff,0,2.4,0,4.5)}else glow(g,0xffd21a,0,3,0,.9)}
   if(o.type=='chest'&&!o.on){
