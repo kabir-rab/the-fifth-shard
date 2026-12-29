@@ -1,21 +1,31 @@
-import {CL} from './data.js';
-const LEGEND=['Your level, Power, gold, health and XP, with teammates below','Wave number, countdown and foes left (survival)','Drag here to move','Attack (hold)','Abilities and potion, in an arc around Attack','Settings, character screen and leave','Quest log (story)'];
-const KEYS=[['Move','WASD or arrows'],['Attack (hold)','J or Space'],['Abilities','1, 2, 3'],['Fourth ability (story)','4'],['Potion','Q']];
-const FOURTH=[['Knight','Judgement','Meteor strike that leaves burning ground'],['Ranger','Frost trap','Damages and slows nearby foes'],['Mage','Arcane burst','Hits everything around you'],['Rogue','Knife fan','Fires a spread of knives']];
-const TOPICS={
-'Main menu':['Story, Solo survival, Multiplayer survival and How to play are the menu items.','The cog in the top corner opens Settings. In game, the cog also leads to this help.','A download icon appears beside the cog when the game can be installed.'],
-'Tutorial':['Starting a new story offers a 12-step practice road. Skip it at any time.'],
-'Story':['Five stages. Walk the winding road, finish a chain of three quests, beat the boss, then talk to your guide.','A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.','Finish the story to open Heroic mode.','People you escort or spare thank you. Townsfolk speak in bubbles, and get cheekier if you keep visiting.','Stars: one for clearing a stage, one for both the chest and lost page, one for never falling.'],
-'Things you will find':['Campfire: heals you, saves, and is where you restart.','Brazier: stand beside it until it catches.','Gate: opens when you finish the current objective.','Chest: attack it three times to break it open for gold and gear.','Lost page: walk up to read it.','Stalls: walk up and tap Shop.','Red circle: move out before it fills.'],
-'Unlocks in solo story':['You start with only the basic attack and a potion.','Quests and bosses unlock your three abilities, Life Leech, a fourth ability, Swiftness, a stronger first ability, Second Wind and Mastery.','The fourth ability arrives after the first objective of stage 3.'],
-'Survival':['A new wave every 60 seconds, even if foes remain. Solo or up to four players.','A random boss every 10 waves. Clear it for a 45 second vendor round.','Every 5 waves, pick one of three perks. Solo waits for you; with friends it picks itself after 10 seconds.','Your fourth ability unlocks at wave 15, and foes get tougher from there.','Chests appear every third wave, usually guarded. Attack one to share gold with the team and win gear.','Each map has its own foe: bone archers in the Crypt, thorn creatures in Whisperwood, burning imps in Ember Wastes.','Special waves from wave 6: an elite pack (waves ending 3), hold the shrine (ending 6) and a treasure rush (ending 8).','With friends, stand beside a downed player for 3 seconds to revive them.','Daily challenge (solo, on the map picker): the same map, twist, waves, bosses and perk choices for everyone that day. The day changes at midnight UTC.','When you fall, a summary shows damage, kills and revives.'],
-'Levels and scoring':['Every foe gives XP to the whole team: 10 to 25, or 150 for a boss.','The next level needs your level × 60 XP. Each level adds 12% of base damage and health.','Power sums up your strength: average damage per second (with crits) plus a fifth of your health.','Your survival score is the best wave you reach.'],
-'Loot and shops':['Loot is Common, Rare, Epic or Legendary. Bosses drop Epic or Legendary.','Better gear equips itself. Weaker gear is sold for gold.','Upgrades show on your hero: armour recolours your cape and helmet or hat (Ranger and Rogue gain a cap), weapons take the same colour, and a charm orbits you. Teal is common, blue rare, purple epic, orange legendary.','Vendors sell potions, healing and upgrades. Each gear upgrade costs more than the last.'],
-'Saving and offline':['Each time the game opens with a connection, it checks for a new version and installs it on the loading screen.','Story auto-saves after each objective, campfire and boss.','Open the game once online and wait for Ready to play offline. Story and solo survival then work without a connection.']};
-const WHAT={nova:'Hits everything around you',shield:'Cuts incoming damage for a while',heal:'Heals you and nearby allies',fan:'Fires a spread of arrows',dash:'Leaps forward and strikes',fury:'Attacks twice as fast',bomb:'Meteor that leaves burning ground',frost:'Damages and slows nearby foes'};
-const list=a=>'<ul>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
-export function helpHtml(){return `<img src="./help/controls.jpg" alt="Diagram of the screen with numbered controls" onerror="this.remove()"><ol>${LEGEND.map(t=>'<li>'+t+'</li>').join('')}</ol>
-<h2>Keyboard</h2>${list(KEYS.map(([a,k])=>`${a}: <b>${k}</b>`))}
-<h2>Heroes and abilities</h2>${Object.values(CL).map(c=>`<h3>${c.n}: ${c.d}</h3>`+list(c.sk.map(([n,t,cd])=>`<b>${n}</b> (${cd}s): ${WHAT[t]}`))).join('')}
-<h3>Fourth ability (solo story, and survival from wave 15)</h3>${list(FOURTH.map(([h,n,d])=>`${h}, <b>${n}</b>: ${d}`))}
-${Object.entries(TOPICS).map(([h,a])=>`<h2>${h}</h2>`+list(a)).join('')}`}
+// How to play, one short page at a time
+import {CL,EXTRA} from './data.js';
+import {icon} from './icons.js';
+const WHAT={nova:'Hits everything around you',shield:'Cuts incoming damage for a while',heal:'Heals you and nearby allies',fan:'Fires a spread of shots',dash:'Leaps forward and strikes',fury:'Attacks twice as fast',bomb:'Blast that leaves burning ground',frost:'Damages and slows nearby foes'};
+const rows=list=>'<ul class="tips">'+list.map(([ic,head,text])=>`<li>${icon(ic)}<div><b>${head}</b> ${text}</div></li>`).join('')+'</ul>';
+const legend=['Your level, Power, gold, health and XP','Wave and countdown (survival)','Drag here to move','Attack (hold)','Abilities and potion','Settings, character, leave','Quest log (story)'];
+const PAGES=[
+ {t:'The screen',ic:'image',html:()=>`<div class="map"><img src="./help/controls.jpg" alt="Diagram of the screen with numbered controls" onerror="this.remove()"><ol>${legend.map(x=>'<li>'+x+'</li>').join('')}</ol></div>`},
+ {t:'Keyboard and back',ic:'hash',html:()=>rows([['dash','Move:','WASD or arrow keys'],['atk','Attack:','hold J or Space'],['nova','Abilities:','1, 2, 3, and 4 for the fourth'],['potion','Potion:','Q'],['back','Back button:','closes the open panel, or asks before you leave']])},
+ {t:'Heroes',ic:'hero',hero:true},
+ {t:'Story',ic:'quest',html:()=>rows([['quest','Five stages.','Walk the road, finish three quests, beat the boss, then talk to your guide.'],['help','Markers:','yellow ! quest waiting, silver ? in progress (talk for a hint), green tick done.'],['nova','Unlocks:','you start with one attack and earn abilities from quests and bosses.'],['charm','Stars:','clear the stage, find both side rewards, never fall. Finishing opens Heroic mode.']])},
+ {t:'Things you will find',ic:'bag',html:()=>rows([['fury','Campfire','heals, saves and is where you restart.'],['bomb','Brazier:','stand beside it to light it. Gates open when an objective is done.'],['bag','Chest:','attack it three times. Lost pages: walk up to read.'],['coin','Stalls:','walk up and tap Shop. People you help will thank you.'],['frost','Red circle:','move out before it fills.']])},
+ {t:'Survival',ic:'friends',html:()=>rows([['dash','Waves','arrive every 60 seconds, even if foes remain. Solo or up to four players.'],['atk','Boss every 10 waves.','Clear it for a 45 second vendor round.'],['nova','Perks:','pick one of three every 5 waves. With friends it picks itself after 10 seconds.'],['bomb','Wave 15','unlocks your fourth ability, and foes get tougher.']])},
+ {t:'Survival extras',ic:'fury',html:()=>rows([['bag','Chests','every third wave: gold for the team, gear for whoever breaks it.'],['shield','From wave 6:','elite packs, hold the shrine and treasure rushes.'],['heal','Revive:','stand beside a downed friend for 3 seconds.'],['quest','Daily challenge','(solo): same map, twist and waves for everyone. It changes at midnight UTC.']])},
+ {t:'Levels and loot',ic:'charm',html:()=>rows([['nova','XP','goes to the whole team. Each level adds 12% of base damage and health.'],['atk','Power','sums up your damage and health.'],['bag','Loot','is Common, Rare, Epic or Legendary. Better gear equips itself; the rest is sold.'],['shield','Gear shows:','armour and weapons turn teal, blue, purple then orange. A charm orbits you.']])},
+ {t:'Saving and updates',ic:'download',html:()=>rows([['quest','Story auto-saves','after each objective, campfire and boss.'],['download','Offline:','after Ready to play offline, story and solo survival need no connection.'],['nova','Updates','are checked on the loading screen whenever you are online.'],['gear','Settings:','the cog. Choose Low graphics if the game stutters.']])}];
+const heroCard=k=>{const c=CL[k];return rows([...c.sk,EXTRA[k]].map(([n,type,cd],i)=>[type,n,`(${cd}s${i==3?', fourth':''}): ${WHAT[type]}`]))};
+export function mountHelp(el){
+  let page=0,hero='knight';
+  function draw(){
+    const p=PAGES[page];
+    el.innerHTML=`<div class="dots">${PAGES.map((q,i)=>`<button data-p="${i}" class="${i==page?'on':i<page?'seen':''}" aria-label="${q.t}"></button>`).join('')}</div>
+     <h3>${icon(p.ic)}<span>${p.t}</span><small>${page+1} of ${PAGES.length}</small></h3>
+     <div class="page">${p.hero?`<div class="seg">${Object.entries(CL).map(([k,c])=>`<button data-h="${k}" class="${k==hero?'on':''}">${c.n}</button>`).join('')}</div>${heroCard(hero)}`:p.html()}</div>
+     <footer><button data-go="-1" ${page?'':'disabled'}>Previous</button><button data-go="1" class="primary">${page==PAGES.length-1?'Done':'Next'}</button></footer>`;
+    el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=+b.dataset.p;draw()});
+    el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hero=b.dataset.h;draw()});
+    el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=page+ +b.dataset.go;if(n>=PAGES.length)return document.querySelector('#sb').click();page=n;draw();el.parentNode.scrollTop=0});
+  }
+  draw();
+}

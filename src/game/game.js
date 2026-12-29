@@ -189,7 +189,7 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
 // ---------- Screens ----------
 let inLobby=false,picking=null;const ui=h=>{inLobby=false;picking=null;$('#ui').classList.remove('pick');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
+function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
 function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
@@ -313,11 +313,17 @@ function enterTutorial(){
 const tutApi=()=>({G,p:G.p.me,thing,say,hazard,spawn:(n,at)=>{for(let i=0;i<n;i++){const e=spawn(0,.6,null,at,true);e.dmg=3}},open:()=>{G.gateZ=null;G.things=G.things.filter(o=>o.type!='gate')}});
 function tutorialTick(dt,p){if(!p||G.tut>=STEPS.length-1)return;if(stepDone(tutApi(),dt,!!shopOpen)){G.tut++;G.things=G.things.filter(o=>o.type!='goal');sfx('level');enterStep(tutApi())}}
 function endTutorial(){save('tutorial',1);pendingTut=false;start('story',{me})}
-let tutKey='';
+let tutKey='',tutT=0;
 function drawTut(){const e=$('#tut'),on=G&&G.tut!=null;e.classList.toggle('hide',!on);$('#game').classList.toggle('tutorial',!!on);
  const key=on?G.tut:'';if(key===tutKey)return;tutKey=key;
  document.querySelectorAll('.teach').forEach(b=>b.classList.remove('teach'));if(!on)return;
- const s=STEPS[G.tut];e.innerHTML=`<small>Tutorial, step ${G.tut+1} of ${STEPS.length}</small><b>${s.title}</b><div>${s.text}</div><button id="skip">Skip tutorial</button>`;$('#skip').onclick=endTutorial;
+ const s=STEPS[G.tut];
+ // a small card at the side: full for a few seconds, then just the title, so the road stays clear
+ e.innerHTML=`<header><i>${icon(s.ic)}</i><div><small>Tutorial ${G.tut+1} of ${STEPS.length}</small><b>${s.title}</b></div><button id="skip">Skip</button></header><div class="more"><p>${s.text}</p></div><span class="prog"><i style="width:${(G.tut+1)/STEPS.length*100}%"></i></span>`;
+ e.classList.remove('mini','fresh');void e.offsetWidth;e.classList.add('fresh');
+ clearTimeout(tutT);tutT=setTimeout(()=>e.classList.add('mini'),7000);
+ e.onclick=()=>{clearTimeout(tutT);e.classList.toggle('mini')};
+ $('#skip').onclick=ev=>{ev.stopPropagation();endTutorial()};
  if(s.teach)$(s.teach)?.classList.add('teach')}
 function enterStage(load){
   clearBubbles();
@@ -410,7 +416,38 @@ $('#atk').onpointerdown=e=>{atk=true;e.currentTarget.setPointerCapture(e.pointer
 document.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=()=>input.q.push(+b.dataset.s));$('#potB').onpointerdown=()=>input.q.push(3);
 $('#bagB').innerHTML=icon('hero');$('#leave').innerHTML=icon('leave');
 on('#talk',()=>{const p=V?.p.find(p=>p.id==myId),s=p&&nearShop(p);s?openShop(s):talk()});
-on('#leave',()=>dialog('Leave the game?',role=='host'?'You are the host, so this ends the game for everyone.':'Your wave run ends. Story progress is saved at the start of each stage.',[['Stay'],['Leave',()=>menu()]]));
+// The phone's Back button closes what is open, and asks before leaving anything
+const ask=(title,text,yes,go)=>{dialog(title,text,[['Stay'],[yes,go]]);$('#dlg').dataset.ask='1'};
+const askLeave=()=>ask('Leave the game?',role=='host'?'You are the host, so this ends the game for everyone.':V?.mode=='story'?'Story progress is saved at your last campfire or objective.':'Your wave run ends.','Leave',()=>menu());
+on('#leave',askLeave);
+let leaving=false;
+const guard=()=>{if(!leaving&&!history.state?.guard)history.pushState({guard:1},'')};
+addEventListener('click',guard);addEventListener('keydown',guard);
+addEventListener('popstate',()=>{
+ if(leaving||history.state?.guard)return;
+ guard();
+ const shown=s=>!$(s).classList.contains('hide'),d=$('#dlg');
+ if(shown('#char'))closeChar();
+ else if(shown('#set'))$('#sb').click();
+ else if(shopOpen)closeShop();
+ else if(qOpen)toggleQuest(false);
+ else if(shown('#dlg')){if(d.dataset.ask){d.classList.add('hide');paused=false}} // story choices wait for an answer
+ else if(G||V)askLeave();
+ else if(inLobby)ask('Leave the lobby?',role=='host'?'This closes the lobby for everyone.':'You can join again with the same code.','Leave',()=>menu());
+ else if($('#back'))$('#back').click();
+ else ask('Close The Fifth Shard?','Are you sure you want to exit?','Exit',exitApp);
+});
+function exitApp(){
+ leaving=true;
+ // step off our extra history entry, then one more to leave the game itself
+ if(history.state?.guard)history.back();
+ setTimeout(()=>{history.back();window.close?.()},120);
+ // some phones will not let a page close itself, so say what to do
+ setTimeout(()=>{const e=$('#off');if(e)e.textContent='Press Back once more to close the game'},600);
+ setTimeout(()=>{leaving=false},5000);
+}
+// desktop: warn before a tab with a run in progress is closed
+addEventListener('beforeunload',e=>{if((G&&!G.over)||(!G&&V)){e.preventDefault();e.returnValue=''}});
 applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);on('#cx',closeChar);
 let qOpen=false,qKey='';
 function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
