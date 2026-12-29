@@ -28,6 +28,9 @@ export function thingMesh(o){
   if(o.type=='shrine'){m('shrine',[[CYL,0x8c7cb0,0,.2,0,2.4,.4,2.4],[OCT,0x3ee6c4,0,1.8,0,1,2,1]]);glow(g,0x3ee6c4,0,1.8,0,4);const r=part(g,new THREE.RingGeometry(6.6,7,40),0x3ee6c4,0,.1,0,1,1,1,1);r.rotation.x=-Math.PI/2}
   if(o.type=='escort'){g.add(hero('hooded'));label(g,o.name||'Follow me',2.6)}
   if(o.type=='villager'){g.add(hero(o.skin));label(g,o.name,2.6)}
+  if(o.type=='grave'){m('grave',[[BOX,0x8d86a8,0,.9,-.3,1.1,1.8,.35],[CYL,0x8d86a8,0,1.8,-.3,1.1,.35,1.1,1.57],[BOX,0x2a2036,0,.1,.5,1.3,.2,1.4],[BOX,0x5a3a6a,0,1.2,-.1,.15,.8,.08],[BOX,0x5a3a6a,0,1.35,-.1,.55,.15,.08]]);glow(g,0x7dff9a,0,.6,.5,2.6);label(g,'Break it',2.5)}
+  if(o.type=='vine'){const l=[];for(let i=0;i<16;i++){const a=i*2.4,d=.3+i*.17;l.push([CYL,i%2?0x2f8a48:0x1f5f30,Math.cos(a)*d,.09,Math.sin(a)*d,.16,1.2,.16,1.57,a*1.7,0],[CONE,0x6fd06a,Math.cos(a)*d,.25,Math.sin(a)*d,.25,.4,.25])}m('vinepatch',l)}
+  if(o.type=='lava'){const d=part(g,new THREE.CircleGeometry(1,24),0xff5a14,0,.07,0,1,1,1,1);d.rotation.x=-Math.PI/2;const c=part(g,new THREE.CircleGeometry(.6,18),0xffc23a,0,.09,0,1,1,1,1);c.rotation.x=-Math.PI/2}
   if(o.type=='goal'){glow(g,0x3dff7a,0,1,0,4);part(g,CYL,0x3dff7a,0,3,0,.12,6,.12,1)}
   return g;
 }

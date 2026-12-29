@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.9.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.10.0**
 
 ## Start playing
 
@@ -89,7 +89,11 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 ## Survival
 
 - A new wave every 60 seconds, even if foes remain. Solo or up to four players.
-- A random boss every 10 waves. Clear it for a 45 second vendor round.
+- Every 10 waves is a stage, ending with a random boss. Clear it for **Stage Clear**, a reward (an item, an extra perk or potions) and a 45 second vendor round.
+- **Normal, Heroic or Nightmare:** tap the coloured button on the map screen (the host picks in multiplayer). Each has its own records.
+- **Elite traits** from wave 12, shown by a ring: blue is shielded, yellow swift, orange explodes on death, purple drains health.
+- **Map twists** every five waves from wave 9: break the open graves in the Crypt, dodge vines and fog in Whisperwood, keep off spreading lava in Ember Wastes.
+- The countdown turns red in the last 10 seconds if foes remain.
 - Every 5 waves, pick one of three perks. Solo waits for you; with friends it picks itself after 10 seconds.
 - Your fourth ability unlocks at wave 15, and foes get tougher from there.
 - Chests appear every third wave, usually guarded. Attack one to share gold with the team and win gear.

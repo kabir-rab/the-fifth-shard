@@ -32,3 +32,8 @@ export const saveDaily=wave=>save('daily',{date:today(),wave:Math.max(wave,daily
 // Three different perks the player can still take
 export function offerFor(p,rand){const left=PERKS.map((_,i)=>i).filter(i=>((p.pk||{})[PERKS[i].id]|0)<MAX_STACK),out=[];
   while(out.length<3&&left.length)out.push(left.splice(rand()*left.length|0,1)[0]);return out}
+// Difficulty levels, elite traits and each map's twist
+export const DIFF={normal:{n:'Normal',hp:1,dmg:1,cd:1,elite:.08,col:'#3ee6c4'},heroic:{n:'Heroic',hp:1.2,dmg:1.15,cd:.9,elite:.14,col:'#ff9a2e'},nightmare:{n:'Nightmare',hp:1.4,dmg:1.3,cd:.8,elite:.22,col:'#ff4d5e'}};
+export const bestKey=d=>!d||d=='normal'?'best':'best_'+d;
+export const TRAITS=[null,{n:'Shielded',col:0x4a9dff},{n:'Swift',col:0xffd21a},{n:'Volatile',col:0xff5a2e},{n:'Draining',col:0xb45cff}];
+export const MAPTWIST={crypt:['graves','Open graves: break them!'],forest:['vines','Vines and fog'],ember:['lava','Lava is spreading']};

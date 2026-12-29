@@ -132,3 +132,6 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .modes b{font-size:18px}.modes small{font-size:11px;line-height:1.35;min-height:45px}.modes em{font-size:12px;font-style:normal;color:#ffd21a}
 .modes .heroic{border-color:#ff5a4a;box-shadow:0 0 16px #ff5a4a55}.modes .heroic b,.modes .heroic svg{color:#ff7a5a}
 .hb{background:#c8281e;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px;padding:1px 5px;border-radius:4px;vertical-align:1px}
+.overrun{color:#ff4d5e;font-size:15px;animation:overrun .5s infinite alternate}
+@keyframes overrun{to{opacity:.35;transform:scale(1.08)}}
+.clearing #obj,.clearing #toast{visibility:hidden}

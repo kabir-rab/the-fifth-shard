@@ -1,6 +1,6 @@
 import {skeletonMesh} from './models.js';
 import {speak,updateBubbles,clearBubbles} from './bubbles.js';
-import {PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,seeded,dailyFor,dailyBest,saveDaily,offerFor} from './survival.js';
+import {DIFF,bestKey,TRAITS,MAPTWIST,PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,seeded,dailyFor,dailyBest,saveDaily,offerFor} from './survival.js';
 import {STEPS,enterStep,stepDone} from './tutorial.js';
 import {CHAIN,CHOICE,LORE,TIP,ELITE,thingMesh} from './campaign.js';
 import {blockArena,showArena} from './arena.js';
@@ -26,23 +26,25 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
  const n=Object.keys(G.p).length,m=MOB[k];
  e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;const late=G.mode=='wave'?Math.max(0,G.wave-15):0,tw=G.daily?.twist;
  e.hp=e.mhp*=1+.07*late+.002*late*late;if(tw=='swarm'&&!boss)e.hp=e.mhp*=.75;
- e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.stage:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:G.mode=='story'?weave(BK[boss].ab,[...BK[boss].more,...(G.hard?['Soul Drain']:[])]):BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
+ e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';if(G.mode=='wave'){const D=DIFF[G.diff],early=clamp((16-G.wave)/12,0,1),ramp=clamp(G.wave/14,0,1);e.hp=e.mhp*=(1+(D.hp-1)*ramp)*(1+.05*early);e.dmg*=(1+(D.dmg-1)*ramp)*(1+.08*early)}
+ if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.stage:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:weave(BK[boss].ab,[...BK[boss].more,...(G.hard||G.mode=='wave'&&G.diff!='normal'?['Soul Drain']:[])]),kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
 function bound(o){if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(['w','a','t']))}
-function hurt(e,d,p,echo){if(e.hp<=0)return;e.idle=false;if(e.shield>0)d*=.3;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
+function hurt(e,d,p,echo){if(e.hp<=0)return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
- if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);loot(e);G.kills++;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
+ if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
  if(e.boss)G.bk=(G.bk|0)+1;const xp=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k];ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
 function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c,pierce:foe?0:pk(p,'reach'),hit:[]})}
-const chestAt=(o,r)=>G.things?.find(q=>q.type=='chest'&&!q.on&&dist(o,q)<r);
+const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||q.type=='grave')&&dist(o,q)<r);
 function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=3;ev({t:'b',x:o.x,z:o.z,broke});if(!broke)return;
+ if(o.type=='grave'){G.things.splice(G.things.indexOf(o),1);p.gold+=10+G.wave;say('Grave destroyed',null,1);return}
  o.on=true;
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(['w','a','t']),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
  G.flags.chest=1;p.gold+=60*(G.stage+1);say('The chest breaks open! +'+60*(G.stage+1)+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
@@ -60,9 +62,26 @@ function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today
 function take(p,d){if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
  if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
- const val=Math.round((d.r+1)*(d.slot=='a'?20:9)+rnd(8)+Math.min(G.wave+G.stage*4,40));
+ let val=Math.round((d.r+1)*(d.slot=='a'?20:9)+rnd(8)+Math.min(G.wave+G.stage*4,40));if(d.force)val=Math.max(val,p.g[d.slot]+(d.slot=='a'?25:12));
  if(val>p.g[d.slot]){const was=power(p);p.g[d.slot]=val;if(d.slot=='a')p.ar=d.r;if(d.slot=='t')p.tr=d.r;if(d.slot=='w'){p.wv=d.v;p.wr=d.r}p.gn[d.slot]=RAR[d.r][0]+' '+(d.slot=='w'?WN[p.c][d.v]:pick(GEAR[d.slot]));p.mhp=stats(p).mhp;ev({t:'u',to:p.id,x:p.x,z:p.z,c:RAR[d.r][1],col:d.r,name:p.gn[d.slot],a:was,b:power(p)})}else{p.gold+=5*(d.r+1);say('Sold a weaker item for '+5*(d.r+1)+' gold',p.id,0)}}
 // Waves come from a seeded source in the daily challenge, so everyone gets the same ones
+const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
+const rollTrait=()=>G.wave>=12&&wr()<DIFF[G.diff].elite?1+(wr()*4|0):0;
+function startTwist(){const[type,text]=MAPTWIST[G.map];G.twist=type;
+ for(let i=0,n={graves:3,vines:10,lava:5}[type];i<n;i++){const a=i*6.28/n+wr()*.8,r=7+wr()*9,at=bound({x:Math.cos(a)*r,z:Math.sin(a)*r});thing(type=='graves'?'grave':type=='vines'?'vine':'lava',at.x,at.z,{t:1+wr()*2,r:type=='lava'?1.5:3,age:0,shake:0})}
+ say(text,null,3)}
+function twistTick(dt,alive){for(const o of G.things){
+ if(o.type=='grave'){o.shake-=dt;if((o.t-=dt)<0){o.t=4;if(G.en.length<24)spawnAt(pick([0,MAPMOB[G.map]]),o)}}
+ if(o.type=='vine')for(const p of alive)if(dist(p,o)<o.r)p.slow=Math.max(p.slow,.2);
+ if(o.type=='lava'){o.r=Math.min(5,1.5+(o.age+=dt)*.1);for(const p of alive)if(dist(p,o)<o.r*.9)damage(p,p.mhp*.05*dt)}}}
+// After each boss: an item, another perk or potions
+const rewards=p=>{const dry=G.daily?.twist=='nopotion';return[G.wave>=30?3:2,dry]};
+function chooseReward(p,i){if(!p.rw||i<0||i>2)return;p.rw=null;
+ if(i==0){const slot=['w','a','t'].sort((a,b)=>p.g[a]/(a=='a'?20:9)-p.g[b]/(b=='a'?20:9))[0];take(p,{slot,r:G.wave>=30?3:2,v:rnd(3)|0,force:true})}
+ const perks=i==1?offerFor(p,G.daily?seeded(G.daily.date+'r'+G.wave):Math.random):[];
+ if(perks.length){p.offer=perks;p.offerT=10}
+ else if(i==1||i==2&&G.daily?.twist=='nopotion'){p.gold+=150+6*G.wave;say('Gold reward',p.id,3)}
+ else if(i==2){p.pot+=3;say('Potion +3',p.id,1)}}
 const wr=()=>G.rand?G.rand():Math.random(),spot=r=>{const a=wr()*6.28;return bound({x:Math.cos(a)*r,z:Math.sin(a)*r})};
 function choosePerk(p,i){const perk=PERKS[p.offer?.[i]];if(!perk)return;p.offer=null;p.pk=p.pk||{};p.pk[perk.id]=pk(p,perk.id)+1;
  if(perk.id=='potion'&&G.daily?.twist!='nopotion')p.pot+=2;const was=p.mhp;p.mhp=stats(p).mhp;p.hp+=Math.max(0,p.mhp-was);
@@ -75,14 +94,15 @@ function newWave(){G.wave++;G.timer=60;const w=G.wave,P=Object.values(G.p),daily
  G.things=G.things.filter(o=>o.type=='chest'&&!o.on&&o.w>w-3);G.hold=0; // unopened chests stay for two more waves
  let n=Math.round((5+w*1.5)*(.6+.4*P.length)*(daily?.twist=='swarm'?1.5:1));
  if(G.special=='elite')n=Math.round(n/2);
- for(let i=0;i<n;i++)G.pend.push(w>2&&wr()<.2?MAPMOB[G.map]:wr()<.5?0:w>2&&wr()<.4?1:w>4&&wr()<.4?2:w>3?3:0);
+ for(let i=0;i<n;i++){const k=w>2&&wr()<.2?MAPMOB[G.map]:wr()<.5?0:w>2&&wr()<.4?1:w>4&&wr()<.4?2:w>3?3:0;G.pend.push(k+100*rollTrait())}
  for(const p of P){p.slow=p.burn=0;if(p.down){p.down=false;p.hp=p.mhp/2}else p.hp=Math.min(p.mhp,p.hp+p.mhp*.2);p.rv=0;
   if(w==15&&!p.x4){p.x4=true;say('Fourth ability unlocked: '+EXTRA[p.c][0],p.id,3);ev({t:'u',to:p.id,x:p.x,z:p.z,c:0xffd040})}}
  if(isBoss)spawn(2,1+w*.07+w*w*.003,BOSSES[wr()*BOSSES.length|0]);
- if(G.special=='elite')for(let i=0;i<1+P.length;i++){const e=spawnAt(MAPMOB[G.map],spot(15));e.elite='Elite';e.hp=e.mhp*=3.5;e.dmg*=1.15}
+ if(G.special=='elite')for(let i=0;i<1+P.length;i++){const e=spawnAt(MAPMOB[G.map],spot(15));e.elite='Elite';e.hp=e.mhp*=3.5;e.dmg*=1.15;if(w>=12)trait(e,1+(wr()*4|0))}
  if(G.special=='shrine'){thing('shrine',0,0);G.need=20}
  if(G.special=='rush'){G.timer=40;for(let i=0;i<3;i++)placeChest(0)}
  else if(w%3==0)placeChest(w<10?1:2);
+ G.twist=null;if(!isBoss&&w>=9&&w%5==4)startTwist();
  // perks are offered every 5 waves, the same three for everyone on the daily challenge
  if(w%5==0)for(const p of P){if(p.offer)choosePerk(p,0);p.offer=offerFor(p,daily?seeded(daily.date+'p'+w):Math.random);p.offerT=10}
  ev({t:'s',n:'wave'});say('Wave '+w+(G.special?': '+SPECIAL_NAME[G.special]:''),null,G.special?3:1)}
@@ -97,12 +117,13 @@ function waveTick(dt,alive){
   p.rv=friend?(p.rv||0)+dt:0;if(friend)p.helper=friend.name;
   if(friend&&(p.rvFx=(p.rvFx||0)-dt)<0){p.rvFx=.5;ev({t:'f',x:p.x,z:p.z,r:2.6,c:0x3dff7a})}
   if(p.rv>=3){p.down=false;p.hp=p.mhp*.4;p.rv=0;friend.sr=(friend.sr||0)+1;say(friend.name+' revived '+p.name,null,1)}}
- return G.things.some(o=>o.type=='shrine')||(G.special=='rush'&&G.things.some(o=>o.type=='chest'&&!o.on&&o.w==G.wave))}
+ twistTick(dt,alive);
+ return G.things.some(o=>o.type=='shrine'||o.type=='grave')||(G.special=='rush'&&G.things.some(o=>o.type=='chest'&&!o.on&&o.w==G.wave))}
 function questReward(){const[slot,r]=QUEST_ITEM[G.stage];for(const p of Object.values(G.p)){p.gold+=questGold(G.stage);take(p,{slot,r,v:rnd(3)|0})}}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.c})}}
 function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[G.stage];
- for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
-  for(const q of p.in.q.splice(0))q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
+ for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
+  for(const q of p.in.q.splice(0))q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
   if(m>.15){const k=c.sp*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
@@ -116,20 +137,21 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
   if(e.boss){e.shield-=dt;e.fury-=dt;if(e.go&&e.wait<=dt){e.x=e.go.x;e.z=e.go.z;e.go=null}if(e.wait>0){e.wait-=dt;continue}}
   if(d>(sh?8:e.boss?(e.kit[0]=='ranger'||e.kit[0]=='mage'?8:2.8):1.2)){e.x+=Math.sin(a)*sp*dt;e.z+=Math.cos(a)*sp*dt}
   if(e.cd<=0){
-   if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(story&&low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):low?1.9:2.8)*(e.fury>0?.6:1);if(d<3)damage(t,e.dmg*.6);bossMove(e,t,alive);e.atk=.6}
-   else if(sh){e.cd=G.mode=='story'?1.9:2.5;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='story'?.95:1.2;e.atk=.5;damage(t,e.dmg);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
+   if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):(low?1.6:2.4)*DIFF[G.diff].cd)*(e.fury>0?.6:1);if(d<3)damage(t,e.dmg*.6);bossMove(e,t,alive);e.atk=.6}
+   else if(sh){e.cd=G.mode=='wave'&&G.wave<8?2.3:1.9;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='wave'&&G.wave<8?1.1:.95;e.atk=.5;damage(t,e.dmg);leech(e);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
  for(const s of G.shots){s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
-  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){damage(p,s.d);s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
+  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){damage(p,s.d);leech(G.en.find(q=>q.id==s.own));s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
  G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||i>a.length-30);
- while(G.pend.length&&G.en.length<32)spawn(G.pend.pop(),1+(G.mode=='story'?G.stage*.35:G.wave*.07+G.wave*G.wave*.004));
+ while(G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.stage*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
  if(G.over)return;
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
-  if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P)if(p.down){p.down=false;p.hp=p.mhp/2}say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(G.timer<=0)newWave()}}}
+  if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P){if(p.down){p.down=false;p.hp=p.mhp/2}p.rw=rewards(p);p.rwT=20}ev({t:'clear',surv:G.wave/10,diff:G.diff});say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(!clear&&G.timer<=10&&G.timer>0&&G.warned!=G.wave){G.warned=G.wave;ev({t:'s',n:'warn'});say('Next wave in 10s: '+(G.en.length+G.pend.length)+' foes still standing',null,3)}if(G.timer<=0)newWave()}}}
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
- if(!alive.length){G.over=true;for(const p of P)p.offer=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,c:p.c,dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
-function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk})=>({atk:atk>0,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
+ if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,c:p.c,dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
+function snapshot(){const o={p:Object.values(G.p).map(({in:_,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr})=>({atk:atk>0,tr,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
-  th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake})=>({id,type,x,z,on,shake})):undefined};
+  th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
+ if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
  if(G.mode=='story'){const s=ST[G.stage];const pl=Object.values(G.p)[0],next=G.phase=='quest'?G.stage*2+1:G.phase=='boss'&&G.stage<4?G.stage*2+2:0;o.obj='Stage '+(G.stage+1)+': '+s.n+'<br>'+(G.phase=='talk'?'Speak to '+s.g:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+s.boss:'Return to '+s.g)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
@@ -154,7 +176,7 @@ function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.
  if(m=='Shockwave'){for(let i=0;i<8;i++)hazard(e.x+Math.sin(i*.785)*4.5,e.z+Math.cos(i*.785)*4.5,2,.9,D);for(let i=0;i<12;i++)hazard(e.x+Math.sin(i*.524+.26)*9,e.z+Math.cos(i*.524+.26)*9,2.2,1.5,D);e.wait=.7}
  if(m=='Cross Slam')for(let k=0;k<4;k++)for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a+k*1.571)*i*3,e.z+Math.cos(a+k*1.571)*i*3,1.8,.8+i*.18,D*1.1);
  if(m=='Soul Drain'){alive.forEach(p=>hazard(p.x,p.z,3,1.1,D*.9,'drain'));fx('heal',3)}
- if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:4+G.stage);fx('fury',2)}}
+ if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:G.mode=='wave'?MAPMOB[G.map]:4+G.stage);fx('fury',2)}}
  if(m=='Cleave'){hazard(e.x,e.z,5,.9,D*1.4);e.wait=.9}
  if(m=='Bulwark'){e.shield=4;fx('shield',3)}
  if(m=='Quake')for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a)*i*3.2,e.z+Math.cos(a)*i*3.2,2.2,.6+i*.25,D*1.2);
@@ -230,40 +252,41 @@ function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken()
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel});ui('<h2>Joining…</h2><button id="back">Cancel</button>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else dialog('First time here?','A short tutorial teaches moving, fighting, campfires, chests and shops.',[['Play tutorial',()=>{pendingTut=true;start('story',{me})}],['Skip to stage 1',()=>{pendingTut=false;start('story',{me})}]])})}
 
 // ---------- Multiplayer (host is the authority) ----------
-let mapId='crypt',seenMap='';
-const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card ${k==mapId?'sel':''}" data-map="${k}"><b>${m.n}</b>${m.d}<br>${mapBest(k)}</button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
-function mapStep(){ui(`<h2>Pick a map</h2><div class="row">${mapCards()}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">Start</button><button id="daily">Daily challenge</button></div>`);bindMaps(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>{pendingDaily=null;start('wave',{me})});
+let mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
+const diffBtn=()=>`<button id="diff" style="border-color:${DIFF[diffId].col};color:${DIFF[diffId].col}">${DIFF[diffId].n}</button>`,bindDiff=again=>on('#diff',()=>{const k=Object.keys(DIFF);diffId=k[(k.indexOf(diffId)+1)%3];save('diff',diffId);again()});
+const mapCards=()=>Object.entries(MAPS).map(([k,m])=>`<button class="card ${k==mapId?'sel':''}" data-map="${k}"><b>${m.n}</b>${m.d}<br>${mapBest(k,diffId)}</button>`).join(''),bindMaps=again=>document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapId=b.dataset.map;setMap(mapId);again()});
+function mapStep(){ui(`<h2>Pick a map</h2><div class="row">${mapCards()}</div><small>Tap the coloured button to change difficulty</small><div class="row"><button id="back">Back</button>${diffBtn()}<button class="primary" id="next">Start</button><button id="daily">Daily challenge</button></div>`);bindMaps(mapStep);bindDiff(mapStep);on('#back',()=>heroStep('wave'));on('#next',()=>{pendingDaily=null;start('wave',{me})});
  on('#daily',()=>{const d=dailyFor(),[tn,td]=TWISTS[d.twist],best=dailyBest();dialog('Daily challenge, '+d.date,`<b>${MAPS[d.map].n}</b><br><b>${tn}:</b> ${td}<br>Same waves, bosses and perk choices for everyone today.<br>${best?'Your best today: wave '+best:'Not played yet today'}`,[['Start',()=>{pendingDaily=d;start('wave',{me})}],['Back']])})}
-const send=(c,d)=>c.open&&c.send(d),cast=d=>Object.values(conns).forEach(c=>send(c,d));
+const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby')d.diff=diffId;Object.values(conns).forEach(c=>send(c,d))};
 function host(){role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui('<h2>Opening lobby…</h2><button id="back">Cancel</button>');on('#back',()=>menu());
  peer=new Peer(room);lobby={h:{name:me.name,c:me.c}};peer.on('open',lobbyScreen);peer.on('error',e=>menu('Could not open a lobby ('+e.type+'). Check your connection.'));
- peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer});cast({t:'lobby',l:lobby});lobbyScreen()});
+ peer.on('connection',c=>{c.on('open',()=>{if(G||Object.keys(conns).length>=3){send(c,{t:'full'});return}conns[c.peer]=c;lobby[c.peer]={name:'',c:''};send(c,{t:'lobby',l:lobby,you:c.peer,diff:diffId});cast({t:'lobby',l:lobby});lobbyScreen()});
   c.on('data',d=>{const id=c.peer;if(!conns[id])return;
    if(d.t=='set'&&!G){const name=String(d.name).slice(0,12),others=Object.entries(lobby).filter(x=>x[0]!=id).map(x=>x[1]);
     const why=!CL[d.c]||others.some(p=>p.c==d.c)?'That hero was just taken.':others.some(p=>p.name.toLowerCase()==name.toLowerCase())?'That name is in use.':'';
     if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c};cast({t:'lobby',l:lobby});lobbyScreen()}
-   if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22)))}});
+   if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
   c.on('close',()=>{if(!conns[c.peer])return;delete conns[c.peer];delete lobby[c.peer];if(G){delete G.p[c.peer];say('A player left',null,0)}else{cast({t:'lobby',l:lobby});lobbyScreen()}})})}
 const roster=()=>Object.values(lobby).map(p=>p.c?`<div><b>${esc(p.name)}</b>, ${CL[p.c].n}</div>`:'<div>A player is choosing a hero…</div>').join('');
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
- ui(`<div class="row" style="align-items:flex-start;width:100%;justify-content:space-between"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="row">${mapCards()}</div>`:''}<div class="row"><button id="back">Leave lobby</button>${h?'<button id="copy">Copy link</button><button class="primary" id="go">Start game</button>':''}</div>`);
- inLobby=true;bindMaps(lobbyScreen);
+ ui(`<div class="row" style="align-items:flex-start;width:100%;justify-content:space-between"><div class="box" style="padding:10px;gap:2px;font-size:12px">${steps(3)}${roster()}<small>${Object.keys(lobby).length}/4 players · ${DIFF[h?diffId:lobbyDiff].n}</small></div>${h?'<div id="qr"></div>':'<div>Waiting for the host to start</div>'}</div><div style="flex:1"></div>${h?`<div class="row">${mapCards()}</div>`:''}<div class="row"><button id="back">Leave lobby</button>${h?'<button id="copy">Copy link</button>${diffBtn()}<button class="primary" id="go">Start game</button>':''}</div>`);
+ inLobby=true;bindMaps(lobbyScreen);if(h)bindDiff(()=>{cast({t:'lobby',l:lobby});lobbyScreen()});
  if(h)QRCode.toDataURL(url,{width:110,margin:1}).then(u=>{const q=$('#qr');if(q)q.innerHTML=`<img src="${u}" alt="Join code">`});
- on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start'});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
+ on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 function join(code){role='client';room=code;ui('<h2>Finding the lobby…</h2><button id="back">Cancel</button>');on('#back',()=>menu());
  peer=new Peer();peer.on('error',e=>menu('Could not reach that lobby ('+e.type+').'));
  peer.on('open',()=>{hostConn=peer.connect(code);
   hostConn.on('data',d=>{if(d.t=='full')return menu('That game is full or already running.');
-   if(d.t=='lobby'){const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
+   if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}
-   if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();bestBefore=load('best',0);dailyBefore=dailyBest();hud()}
+   if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
    if(d.t=='s'){V=d.s;if(V.map&&V.map!=seenMap)setMap(seenMap=V.map);events(V.ev)}});
   const hc=hostConn;hc.on('close',()=>hostConn===hc&&menu('The host ended the game.'))})}
 
 // ---------- Game flow ----------
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
-function start(mode,who,stage=0){endClear();input.q=[];bestBefore=load('best',0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
- G={daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
+function start(mode,who,stage=0){endClear();input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
+ G={diff,twist:null,daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
  Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
  if(mode=='story')enterStage();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}
 // ---------- Story campaign ----------
@@ -393,8 +416,10 @@ function chestFx(e){const n=e.broke?16:5;for(let i=0;i<n;i++){const coin=e.broke
 const FXS={slash:'swing',num:'hit',frost:'frost',meteor:'meteor',heal:'heal',shield:'shield',fury:'fury',dash:'dash',spin:'swing'};
 // Stage clear plays over the game itself; anything modal waits until it has finished
 let clearing=false,clearT=[];
-function endClear(){clearT.forEach(clearTimeout);clearT=[];clearing=false;$('#clear').classList.add('hide')}
-function stageClear(e){endClear();clearing=true;const d=$('#clear'),stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe]].sort((a,b)=>b[1]-a[1]);
+function endClear(){clearT.forEach(clearTimeout);clearT=[];clearing=false;$('#clear').classList.add('hide');$('#game').classList.remove('clearing')}
+function stageClear(e){endClear();clearing=true;$('#game').classList.add('clearing');const d=$('#clear');
+ if(e.surv){d.innerHTML=`<small>Waves ${e.surv*10-9} to ${e.surv*10}${e.diff!='normal'?' · '+DIFF[e.diff].n:''}</small><h1>STAGE ${e.surv} CLEAR</h1>`;d.classList.remove('hide');sfx('clear');clearT.push(setTimeout(endClear,3200));return}
+ const stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe]].sort((a,b)=>b[1]-a[1]);
  d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
 function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
@@ -408,17 +433,21 @@ function events(list){for(const e of list){
  if(e.t=='u'){pillar(e.x,e.z,e.c);if(e.name&&e.to==myId){const u=$('#up');u.innerHTML=`<b style="color:#${e.c.toString(16).padStart(6,'0')}">${e.name}</b><br>Power ${e.a} → ${e.b} <b style="color:#5dff9a">▲ ${e.b-e.a}</b>`;u.classList.remove('hide');clearTimeout(u.t);u.t=setTimeout(()=>u.classList.add('hide'),2800)}}
  if(e.t=='w'){const o=new THREE.Mesh(DISC,addm(0xff2020,.35)),i=new THREE.Mesh(DISC,addm(0xff6020,.5));for(const m of[o,i]){m.rotation.x=-Math.PI/2;m.position.set(e.x,.12,e.z)}anim(o,e.d,m=>m.scale.setScalar(e.r));anim(i,e.d,(m,q)=>m.scale.setScalar(e.r*q+.01))}
  if(e.t=='m'&&(!e.to||e.to==myId)){const d=document.createElement('div');d.textContent=e.text;d.style.color='#'+RAR[e.col||0][1].toString(16);$('#toast').append(d);setTimeout(()=>d.remove(),2200);while($('#toast').children.length>4)$('#toast').firstChild.remove()}
- if(e.t=='over'){if(e.sum?.daily)saveDaily(e.sum.wave);else save('best',Math.max(load('best',0),V.mode=='wave'?V.wave:0));
+ if(e.t=='over'){if(e.sum?.daily)saveDaily(e.sum.wave);else if(V.mode=='wave')save(bestKey(V.diff),Math.max(load(bestKey(V.diff),0),V.wave));
   if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=c.stage;enterStage(c)}],['Main menu',()=>menu()]]);
   else{paused=false;summary(e.sum)}}}}
 function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,record=s.wave>before;
  const rows=s.players.map(p=>`<tr><td>${esc(p.name)} <small>${CL[p.c].n}</small></td><td>${p.dmg}</td><td>${p.kills}</td><td>${p.rev}</td></tr>`).join('');
- dialog('Overrun at wave '+s.wave,`${record?'<div class="badge">★ New record'+(d?' for today':'')+'</div>':'Your best'+(d?' today':'')+' is wave '+before+'.'}${d?'<div><small>Daily challenge: '+TWISTS[d.twist][0]+'</small></div>':''}<table class="sum"><tr><th>Hero</th><th>Damage</th><th>Kills</th><th>Revives</th></tr>${rows}</table>`,
+ dialog('Overrun at wave '+s.wave,`${record?'<div class="badge">★ New record'+(d?' for today':'')+'</div>':'Your best'+(d?' today':'')+' is wave '+before+'.'}${d?'<div><small>Daily challenge: '+TWISTS[d.twist][0]+'</small></div>':''}${s.diff&&s.diff!='normal'?'<div><small style="color:'+DIFF[s.diff].col+'">'+DIFF[s.diff].n+' difficulty</small></div>':''}<table class="sum"><tr><th>Hero</th><th>Damage</th><th>Kills</th><th>Revives</th></tr>${rows}</table>`,
   [...(role=='solo'?[['Play again',()=>{reset();pendingDaily=d;start('wave',{me})}]]:[]),['Main menu',()=>menu()]])}
 // Perk cards sit at the top; solo waits for the choice, groups keep fighting
 let perkKey='';
-function drawPerks(p){const e=$('#perks'),o=p?.offer;e.classList.toggle('hide',!o);$('#game').classList.toggle('picking',!!o);
- if(!o){perkKey='';return}const key=o.join()+V.wave;
+function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?.offer,show=!!o||!!rw&&!clearing;e.classList.toggle('hide',!show);$('#game').classList.toggle('picking',show);
+ if(!show){perkKey='';return}
+ if(rw){const key='rw'+V.wave;if(key!=perkKey){perkKey=key;const[r,dry]=rw,list=[[WIC[p.c],RAR[r][0]+' item','Upgrades your weakest slot'],['nova','Extra perk','Pick one more'],dry?['coin','Gold','Spend it with the vendors']:['potion','3 potions','Stock up']];
+   e.innerHTML=`<b>Boss reward</b><small></small><div>${list.map(([ic,n,d],i)=>`<button data-rw="${i}">${icon(ic)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+   e.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{if(role=='solo'&&G){G.p.me.in.q.length=0;chooseReward(G.p.me,+b.dataset.rw)}else input.q.push(30+ +b.dataset.rw);e.classList.add('hide')})}
+  e.querySelector('small').textContent=role=='solo'?'':' Picks the item in '+Math.max(0,Math.ceil(p.rwT))+'s';return}const key=o.join()+V.wave;
  if(key!=perkKey){perkKey=key;const ranged=CL[p.c].rng>5;
   e.innerHTML=`<b>Choose a perk</b><small></small><div>${o.map((n,i)=>{const k=PERKS[n],have=(p.pk||{})[k.id]|0;return`<button data-perk="${i}">${icon(k.ic)}<b>${ranged&&k.r||k.n}${have?' '+(have+1):''}</b><small>${ranged&&k.rd||k.d}</small></button>`}).join('')}</div>`;
   e.querySelectorAll('[data-perk]').forEach(b=>b.onclick=()=>{if(role=='solo'&&G){G.p.me.in.q.length=0;choosePerk(G.p.me,+b.dataset.perk)}else input.q.push(20+ +b.dataset.perk);e.classList.add('hide')})}
@@ -475,7 +504,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  $('#me').innerHTML=`<b>${esc(p.name)}</b> ${V.mode=='story'&&G?.hard?'<span class="hb">HEROIC</span> ':''}${p.down?(p.rv>0?'(reviving '+Math.round(p.rv/3*100)+'%)':'(down)'):''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`<div class="pt">${esc(q.name)}${q.down?(q.rv>0?' reviving '+Math.round(q.rv/3*100)+'%':' down: stand beside them'):''}${bar(q.hp/q.mhp,'#ff9a2e')}</div>`).join('');
  const b=V.en.find(e=>e.boss);
- $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
+ $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);e.style.opacity=w>0?.5:1});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
@@ -498,7 +527,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+(joy?.dx||0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+(joy?.dy||0);
  Object.assign(input,{x:ix,z:iz,a:atk||keys.j||keys[' ']?1:0});
  if(G){const mine=G.p[myId];if(mine){mine.in.x=input.x;mine.in.z=input.z;mine.in.a=input.a;mine.in.q.push(...input.q.splice(0))}
-  if(!G.over&&(role=='host'||!paused&&!(role=='solo'&&G.p.me?.offer)))update(dt);
+  if(!G.over&&(role=='host'||!paused&&!(role=='solo'&&(G.p.me?.offer||G.p.me?.rw))))update(dt);
   V=snapshot();const out=G.ev.splice(0);evBuf.push(...out);
   if(role=='host'&&(netT+=dt)>.08){netT=0;cast({t:'s',s:{...V,ev:evBuf}});evBuf=[]}else if(role=='solo')evBuf=[];
   if(out.length)events(out)}
@@ -506,9 +535,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6);return h},p);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
-  for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
+  for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':''),()=>thingMesh(o),o);
+   if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
  else if(inLobby){const L=Object.entries(lobby).filter(x=>x[1].c);L.forEach(([id,p],i)=>{const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);label(h,p.name,2.6);return h},{x:(i-(L.length-1)/2)*2.4,z:0});m.rotation.y=Math.sin(t+i)*.25})}
@@ -517,6 +547,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
+ const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
  stepFx(dt);showArena(V&&V.mode=='wave'?V.map||'crypt':null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G)marker(npc,G.tut!=null?'talk':G.phase);
