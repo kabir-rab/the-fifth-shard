@@ -50,6 +50,7 @@ export default function App() {
  <div id="me" className="hud" /><div id="obj" className="hud" /><div id="toast" className="hud" />
  <div id="top" className="hud"><button id="setB" aria-label="Settings"></button><button id="bagB" aria-label="Character" /><button id="leave" aria-label="Leave" /></div>
  <div id="up" className="hud hide" />
+  <div id="clear" className="hud hide" />
  <div id="shop" className="box hide" />
  <div id="tut" className="hud hide" />
  <div id="perks" className="hud hide" />

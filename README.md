@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.8.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.9.0**
 
 ## Start playing
 
@@ -64,7 +64,9 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 
 - Five stages. Walk the winding road, finish a chain of three quests, beat the boss, then talk to your guide.
 - A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.
-- Finish the story to open Heroic mode.
+- Finish the story to open Heroic mode. A new story then asks **Normal or Heroic**. Heroic mobs are tougher and hit harder, and bosses cast faster and drain your life.
+- Beating a boss plays **Stage Clear** with your stars.
+- Bosses get new moves in story mode, and grow enraged below 40% health.
 - People you escort or spare thank you. Townsfolk speak in bubbles, and get cheekier if you keep visiting.
 - Stars: one for clearing a stage, one for both the chest and lost page, one for never falling.
 

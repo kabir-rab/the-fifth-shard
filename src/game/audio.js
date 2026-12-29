@@ -2,7 +2,7 @@
 import {cfg} from './render.js';
 const AC=globalThis.AudioContext||globalThis.webkitAudioContext,files={},lastPlayed={};
 let ctx,out,mus,bus,noiseBuf,mood='menu',track=null,trackFor='',next=0,step=0;
-const NAMES=['swing','arrow','bolt','hit','crit','coin','upgrade','level','heal','shield','fury','dash','frost','meteor','warn','wave','boss','lose','click'];
+const NAMES=['swing','arrow','bolt','hit','crit','coin','upgrade','level','heal','shield','fury','dash','frost','meteor','warn','wave','boss','lose','click','clear','star'];
 const url=n=>`./audio/${n}.mp3`;
 function start(){
   if(!AC)return;
@@ -28,6 +28,8 @@ const SYNTH={swing:()=>noise(.14,600,.25,2400),arrow:()=>noise(.1,3000,.18,900),
   coin:()=>arp([988,1319],.06,.14,'square',.07),upgrade:()=>arp([523,659,784,1047],.07,.2,'triangle',.18),level:()=>arp([392,523,659,784,1047],.09,.25,'square',.08),heal:()=>arp([523,784,1047],.08,.3,'sine',.14),
   shield:()=>tone(200,.4,'triangle',.2,600),fury:()=>tone(90,.4,'sawtooth',.15,260),dash:()=>noise(.2,500,.25,3000),frost:()=>{noise(.6,6000,.15,2000);arp([1568,1319,1047],.05,.25,'sine',.08)},
   meteor:()=>{noise(.8,900,.5,60);tone(120,.7,'sawtooth',.2,30)},warn:()=>arp([440,440],.14,.1,'square',.08),wave:()=>arp([196,262,392],.12,.35,'sawtooth',.1),boss:()=>arp([110,104,98,73],.22,.5,'sawtooth',.18),
+  clear:()=>{arp([523,523,523,659,784,1047],.11,.3,'square',.09);[523,659,784,1047].forEach(f=>tone(f,1.1,'triangle',.11,f,ctx.currentTime+.66));noise(.9,5000,.08,9000,ctx.currentTime+.66)},
+  star:()=>{arp([1319,1760,2637],.05,.35,'sine',.16);noise(.12,7000,.06)},
   lose:()=>arp([392,330,262,196],.2,.5,'triangle',.18),click:()=>tone(660,.04,'triangle',.1)};
 export function sfx(n){
   if(!ctx||cfg.sfx===false||!SYNTH[n])return;

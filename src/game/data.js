@@ -1,4 +1,4 @@
-const VER='v3.8.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v3.9.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -19,14 +19,14 @@ const ST=[
  {n:'The Drowned Archive',f:0x1f4a55,g:'Scholar Ilse',hi:['I was wrong to send my students here. Their journals are still inside.','Find five pages. They name the thing that guards the shard.'],q:['relic',5,'Find the lost pages'],boss:'Nyx the Unseen'},
  {n:'Throne of Ash',f:0x553028,g:'Elder Mira',hi:['This is the last shard. The Ashen King will not give it up.','Cut through his guard. I will hold the gate.'],q:['kill',22,'Defeat the royal guard'],boss:'The Ashen King'}];
 
-const BK={'Gravemaw':{c:['knight'],ab:['Cleave','Bulwark','Quake'],col:0x6f8f5a},
-'Mother Cinder':{c:['mage'],ab:['Meteor','Cinder Brood','Frost Ring','Mend'],col:0xc4532a},
-'Sable Arrow':{c:['ranger'],ab:['Volley','Roll','Arrow Rain','Frenzy'],col:0x3f7a3a},
-'Nyx the Unseen':{c:['rogue'],ab:['Shadow Step','Blade Storm','Shadow Twins','Frenzy'],col:0x8a2f5f},
-'The Drowned Knight':{c:['knight','ranger'],ab:['Cleave','Volley','Tidal Ring','Bulwark'],col:0x2f8f9a},
-'Vexra the Hollow':{c:['mage','rogue'],ab:['Shadow Step','Meteor','Frost Ring','Tidal Ring'],col:0x7a3fbf},
-'Ironhide':{c:['knight','mage'],ab:['Charge','Bulwark','Meteor','Quake'],col:0x6b7f99},
-'The Ashen King':{c:['knight','mage','rogue'],ab:['Cleave','Meteor','Shadow Step','Arrow Rain','Cinder Brood','Quake'],col:0x4a3a3a}};
+const BK={'Gravemaw':{c:['knight'],more:['Shockwave','Raise Guard'],ab:['Cleave','Bulwark','Quake'],col:0x6f8f5a},
+'Mother Cinder':{c:['mage'],more:['Cross Slam','Shockwave'],ab:['Meteor','Cinder Brood','Frost Ring','Mend'],col:0xc4532a},
+'Sable Arrow':{c:['ranger'],more:['Cross Slam','Raise Guard'],ab:['Volley','Roll','Arrow Rain','Frenzy'],col:0x3f7a3a},
+'Nyx the Unseen':{c:['rogue'],more:['Soul Drain','Cross Slam'],ab:['Shadow Step','Blade Storm','Shadow Twins','Frenzy'],col:0x8a2f5f},
+'The Drowned Knight':{c:['knight','ranger'],more:['Shockwave','Soul Drain'],ab:['Cleave','Volley','Tidal Ring','Bulwark'],col:0x2f8f9a},
+'Vexra the Hollow':{c:['mage','rogue'],more:['Soul Drain','Cross Slam'],ab:['Shadow Step','Meteor','Frost Ring','Tidal Ring'],col:0x7a3fbf},
+'Ironhide':{c:['knight','mage'],more:['Shockwave','Raise Guard'],ab:['Charge','Bulwark','Meteor','Quake'],col:0x6b7f99},
+'The Ashen King':{c:['knight','mage','rogue'],more:['Shockwave','Cross Slam','Raise Guard'],ab:['Cleave','Meteor','Shadow Step','Arrow Rain','Cinder Brood','Quake'],col:0x4a3a3a}};
 const MAPS={crypt:{n:'Sunken Crypt',d:'Torchlit stone arena',floor:0x6a5c90,bg:0x120d24},forest:{n:'Whisperwood',d:'Moonlit forest clearing',floor:0x4f8a46,bg:0x0c1f1a},ember:{n:'Ember Wastes',d:'Black rock and lava',floor:0x7a4438,bg:0x240c0a}};
 
 // Story unlocks. p.u counts rewards earned; survival heroes have no p.u and keep their three class abilities

@@ -26,7 +26,7 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
  const n=Object.keys(G.p).length,m=MOB[k];
  e.hp=e.mhp=boss?650*scale*(.6+.4*n):m.hp*scale;const late=G.mode=='wave'?Math.max(0,G.wave-15):0,tw=G.daily?.twist;
  e.hp=e.mhp*=1+.07*late+.002*late*late;if(tw=='swarm'&&!boss)e.hp=e.mhp*=.75;
- e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';const tough=G.mode=='story'&&G.hard;if(tough){e.hp=e.mhp*=1.6;e.dmg*=1.5}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
+ e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.stage:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}bound(e);if(boss)Object.assign(e,{ab:G.mode=='story'?weave(BK[boss].ab,[...BK[boss].more,...(G.hard?['Soul Drain']:[])]):BK[boss].ab,kit:BK[boss].c,wait:0});G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
 function bound(o){if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function loot(e){if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(['w','a','t']));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
@@ -116,8 +116,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),st=ST[
   if(e.boss){e.shield-=dt;e.fury-=dt;if(e.go&&e.wait<=dt){e.x=e.go.x;e.z=e.go.z;e.go=null}if(e.wait>0){e.wait-=dt;continue}}
   if(d>(sh?8:e.boss?(e.kit[0]=='ranger'||e.kit[0]=='mage'?8:2.8):1.2)){e.x+=Math.sin(a)*sp*dt;e.z+=Math.cos(a)*sp*dt}
   if(e.cd<=0){
-   if(e.boss){e.cd=(e.hp<e.mhp*.4?1.9:2.8)*(e.fury>0?.6:1);if(d<3)damage(t,e.dmg*.6);bossMove(e,t,alive);e.atk=.6}
-   else if(sh){e.cd=2.5;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=1.2;e.atk=.5;damage(t,e.dmg);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
+   if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(story&&low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):low?1.9:2.8)*(e.fury>0?.6:1);if(d<3)damage(t,e.dmg*.6);bossMove(e,t,alive);e.atk=.6}
+   else if(sh){e.cd=G.mode=='story'?1.9:2.5;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='story'?.95:1.2;e.atk=.5;damage(t,e.dmg);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
  for(const s of G.shots){s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
   if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){damage(p,s.d);s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
  G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||i>a.length-30);
@@ -146,9 +146,15 @@ function openShop(s){shopOpen=s;if(G?.tut!=null)G.t.shop=true;const e=$('#shop')
 function closeShop(){shopOpen=null;$('#shop').classList.add('hide')}
 
 // ---------- Bosses: class kits plus signature moves ----------
+// Story bosses alternate their usual moves with the extra ones
+const weave=(a,b)=>a.flatMap((m,i)=>i%2&&b[i>>1]?[m,b[i>>1]]:[m]).concat(b.slice(a.length>>1));
 function hazard(x,z,r,t,dmg,kind){G.haz.push({x,z,r,t,dmg,kind});ev({t:'w',x,z,r,d:t})}
 function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.x,t.z-e.z),D=e.dmg,fx=(k,r,o=e,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),to=(x,z)=>{e.x=x;e.z=z;bound(e)};
  say(e.name+': '+m,null,2);
+ if(m=='Shockwave'){for(let i=0;i<8;i++)hazard(e.x+Math.sin(i*.785)*4.5,e.z+Math.cos(i*.785)*4.5,2,.9,D);for(let i=0;i<12;i++)hazard(e.x+Math.sin(i*.524+.26)*9,e.z+Math.cos(i*.524+.26)*9,2.2,1.5,D);e.wait=.7}
+ if(m=='Cross Slam')for(let k=0;k<4;k++)for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a+k*1.571)*i*3,e.z+Math.cos(a+k*1.571)*i*3,1.8,.8+i*.18,D*1.1);
+ if(m=='Soul Drain'){alive.forEach(p=>hazard(p.x,p.z,3,1.1,D*.9,'drain'));fx('heal',3)}
+ if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:4+G.stage);fx('fury',2)}}
  if(m=='Cleave'){hazard(e.x,e.z,5,.9,D*1.4);e.wait=.9}
  if(m=='Bulwark'){e.shield=4;fx('shield',3)}
  if(m=='Quake')for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a)*i*3.2,e.z+Math.cos(a)*i*3.2,2.2,.6+i*.25,D*1.2);
@@ -165,7 +171,7 @@ function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.
  if(m=='Charge'){for(let i=1;i<=3;i++)hazard(e.x+(t.x-e.x)*i/3,e.z+(t.z-e.z)*i/3,2.5,.9,D);e.go={x:t.x,z:t.z};e.wait=.9}
  if(m=='Shadow Twins'||m=='Cinder Brood'){for(let i=0;i<3;i++)G.pend.push(m=='Shadow Twins'?1:0);fx('fury',2)}}
 function hazards(dt,alive){for(const h of G.haz){if((h.t-=dt)>0)continue;ev({t:'f',k:h.kind=='frost'?'frost':h.kind=='fire'?'meteor':'spin',x:h.x,z:h.z,r:h.r,c:0xff3b3b});
- for(const p of alive)if(dist(p,h)<h.r){damage(p,h.dmg);if(h.kind=='frost')p.slow=3;if(h.kind=='fire')p.burn=3}}
+ for(const p of alive)if(dist(p,h)<h.r){damage(p,h.dmg);if(h.kind=='frost')p.slow=3;if(h.kind=='fire')p.burn=3;if(h.kind=='drain'){const b=G.en.find(e=>e.boss);if(b)b.hp=Math.min(b.mhp,b.hp+b.mhp*.04)}}}
  G.haz=G.haz.filter(h=>h.t>0)}
 
 // ---------- Character screen ----------
@@ -192,20 +198,24 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
+function reset(){G=V=null;paused=false;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
 function menu(msg){reset();setMap();
  ['knight','ranger','mage','rogue'].forEach((k,i)=>sync('menu'+k,()=>hero(k),{x:i*2.4-3.6,z:0}));
  ui(`<div class="menu screen"><div id="corner"><button id="get" class="${canInstall()?'':'hide'}" aria-label="Download the app" title="Download the app">${icon('download')}</button><button id="menuSet" aria-label="Settings" title="Settings">${icon('gear')}</button></div><img class="logo" src="./logo.svg" alt="The Fifth Shard"><div>${msg||'Reclaim the five shards, or outlast the waves.'}</div><button class="primary" id="story">${icon('quest')}<span>Story</span></button><button id="solo">${icon('hero')}<span>Solo survival</span></button><button id="multi">${icon('friends')}<span>Multiplayer survival</span></button><button id="how">${icon('help')}<span>How to play</span></button><small id="off">${offlineText()}</small><small>${VER} · Best wave ${load('best',0)} · ${records().kills} survival kills${load('story')?' · Story saved, stage '+(load('story').stage+1):''}</small></div>`);
- on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=load('story');if(!s)return nameStep('story');dialog('Story','Auto-saved at stage '+(s.stage+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},s.stage);enterStage(s)}],['New game',()=>{pendingHard=false;nameStep('story')}],...(load('beaten')?[['New Heroic game',()=>{pendingHard=true;nameStep('story')}]]:[])])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
+ on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>{const s=load('story');if(!s)return newStory();dialog('Story','Auto-saved: '+(s.hard?'<b style="color:#ff5a4a">Heroic</b>':'Normal')+', stage '+(s.stage+1)+', '+PHASE[s.phase||'talk']+'. Level '+s.p.lv+'.',[['Continue',()=>{goFull();pendingTut=false;start('story',{me:s.p},s.stage);enterStage(s)}],['New game',newStory],['Back']])});on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
 addEventListener('pointerup',e=>{if(e.pointerType!='mouse'&&innerWidth>innerHeight)goFull()},true);
 screen.orientation?.addEventListener?.('change',()=>{if(screen.orientation.type.startsWith('landscape'))goFull()});
 const steps=n=>`<small>Step ${n} of 3: ${['Name','Hero','Lobby'][n-1]}</small>`;
+// Once Heroic is unlocked, a new story asks which way to play it
+function newStory(){pendingHard=false;if(!load('beaten'))return nameStep('story');const all=load('stars',{}),total=h=>ST.reduce((n,_,i)=>n+(all[h+i]||0),0);
+ ui(`<div class="menu screen"><h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of 15</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h')} of 15</em></button></div><button id="back">Back</button></div>`);
+ const go=h=>{pendingHard=h;nameStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
 function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  ui(`${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button id="back">Back</button><button class="primary" id="next">Choose hero</button></div>`);
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
@@ -252,7 +262,7 @@ function join(code){role='client';room=code;ui('<h2>Finding the lobby…</h2><bu
 
 // ---------- Game flow ----------
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
-function start(mode,who,stage=0){input.q=[];bestBefore=load('best',0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
+function start(mode,who,stage=0){endClear();input.q=[];bestBefore=load('best',0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
  G={daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
  Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
  if(mode=='story')enterStage();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}
@@ -359,9 +369,10 @@ function storyTick(dt,alive){
     if(type=='escort'){const o=G.things.find(o=>o.type=='escort'&&o.arrived);if(o&&!o.thanked){o.thanked=true;delivered(o)}}
     else if(have()>=n)finishStep();
   }else if(G.phase=='boss'&&!G.en.some(e=>e.boss)){
-    if(G.stage<4)unlock(G.stage*2+2);G.phase='done';G.haz=[];G.pend=[];G.en=[];
-    const got=1+(G.flags.chest&&G.flags.lore?1:0)+(G.deaths?0:1),all=load('stars',{}),k=(G.hard?'h':'')+G.stage;all[k]=Math.max(all[k]||0,got);save('stars',all);
-    autosave();say('The boss has fallen. '+'★'.repeat(got)+' Speak to '+ST[G.stage].g,null,3);
+    G.phase='done';G.haz=[];G.pend=[];G.en=[];
+    const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=load('stars',{}),k=(G.hard?'h':'')+G.stage;all[k]=Math.max(all[k]||0,got);save('stars',all);
+    ev({t:'clear',stage:G.stage,hard:G.hard,side,safe});if(G.stage<4)unlock(G.stage*2+2);
+    autosave();say('Speak to '+ST[G.stage].g,null,3);
   }
 }
 const starText=()=>{const a=load('stars',{});return ST.map((_,i)=>`Stage ${i+1} ${'★'.repeat(a[i]||0)||'-'}${a['h'+i]?' · Heroic '+'★'.repeat(a['h'+i]):''}`).join('<br>')};
@@ -370,7 +381,7 @@ function talk(){
   if(G.tut!=null)return G.tut<STEPS.length-1?dialog(s.g,'Finish the lesson first, then come and see me.',[['OK']]):dialog(s.g,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
   if(G.phase=='talk')dialog(s.g,s.hi[0],[['Tell me more',()=>dialog(s.g,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
   else if(G.phase=='done'){
-    if(G.stage==4){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}<br><br>Heroic mode is now open.`,[['Main menu',()=>{save('story',null);menu()}]])}
+    if(G.stage==4){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}<br><br>Heroic mode is now open. Pick it when you start a new story.`,[['Main menu',()=>{save('story',null);menu()}]])}
     dialog(s.g,'You did it. The shard is ours, and the road goes on.',[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
   }else if(G.phase=='quest')dialog(s.g,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
   else dialog(s.g,`✓ <b>All quests complete.</b> ${s.boss} waits just ahead.`,[['I am ready']]);
@@ -380,11 +391,19 @@ function chestFx(e){const n=e.broke?16:5;for(let i=0;i<n;i++){const coin=e.broke
   const a=rnd(6.28),v=1+rnd(e.broke?3.5:2);let vy=3+rnd(4);h.position.set(e.x,.8,e.z);anim(h,e.broke?1.4:.7,(o,q,dt)=>{vy-=14*dt;o.position.x+=Math.cos(a)*v*dt;o.position.z+=Math.sin(a)*v*dt;o.position.y=Math.max(.1,o.position.y+vy*dt);if(o.position.y>.12){o.rotation.x+=9*dt;o.rotation.z+=7*dt}o.scale.setScalar(q>.75?(1-q)*4:1)})}
  if(e.broke){burst(e.x,e.z,0xffd040,24,4,5,9,1);ring(e.x,e.z,3,0xffc83a)}}
 const FXS={slash:'swing',num:'hit',frost:'frost',meteor:'meteor',heal:'heal',shield:'shield',fury:'fury',dash:'dash',spin:'swing'};
+// Stage clear plays over the game itself; anything modal waits until it has finished
+let clearing=false,clearT=[];
+function endClear(){clearT.forEach(clearTimeout);clearT=[];clearing=false;$('#clear').classList.add('hide')}
+function stageClear(e){endClear();clearing=true;const d=$('#clear'),stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe]].sort((a,b)=>b[1]-a[1]);
+ d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
+ d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
+function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
 function events(list){for(const e of list){
+ if(e.t=='clear')stageClear(e);
  if(e.t=='b'){chestFx(e);sfx(e.broke?'meteor':'hit')}
  if(e.t=='over'&&!V.daily)track(V,myId);
  if(!e.to||e.to==myId)sfx(e.t=='f'?(e.cr&&e.k=='num'?'crit':FXS[e.k]):e.t=='w'?'warn':e.t=='u'?(e.name?'upgrade':'level'):e.t=='a'?'level':e.t=='over'?'lose':e.t=='s'?e.n:'');
- if(e.t=='a')dialog('Unlocked: '+reward(e.c,e.n),REWARD_TEXT[e.n-1],[['Continue']]);
+ if(e.t=='a')afterClear(()=>dialog('Unlocked: '+reward(e.c,e.n),REWARD_TEXT[e.n-1],[['Continue']]));
  if(e.t=='f')e.k?effect(e):ring(e.x,e.z,e.r,e.c);
  if(e.t=='u'){pillar(e.x,e.z,e.c);if(e.name&&e.to==myId){const u=$('#up');u.innerHTML=`<b style="color:#${e.c.toString(16).padStart(6,'0')}">${e.name}</b><br>Power ${e.a} → ${e.b} <b style="color:#5dff9a">▲ ${e.b-e.a}</b>`;u.classList.remove('hide');clearTimeout(u.t);u.t=setTimeout(()=>u.classList.add('hide'),2800)}}
  if(e.t=='w'){const o=new THREE.Mesh(DISC,addm(0xff2020,.35)),i=new THREE.Mesh(DISC,addm(0xff6020,.5));for(const m of[o,i]){m.rotation.x=-Math.PI/2;m.position.set(e.x,.12,e.z)}anim(o,e.d,m=>m.scale.setScalar(e.r));anim(i,e.d,(m,q)=>m.scale.setScalar(e.r*q+.01))}
@@ -454,7 +473,7 @@ function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
- $('#me').innerHTML=`<b>${esc(p.name)}</b> ${p.down?(p.rv>0?'(reviving '+Math.round(p.rv/3*100)+'%)':'(down)'):''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`<div class="pt">${esc(q.name)}${q.down?(q.rv>0?' reviving '+Math.round(q.rv/3*100)+'%':' down: stand beside them'):''}${bar(q.hp/q.mhp,'#ff9a2e')}</div>`).join('');
+ $('#me').innerHTML=`<b>${esc(p.name)}</b> ${V.mode=='story'&&G?.hard?'<span class="hb">HEROIC</span> ':''}${p.down?(p.rv>0?'(reviving '+Math.round(p.rv/3*100)+'%)':'(down)'):''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`<div class="pt">${esc(q.name)}${q.down?(q.rv>0?' reviving '+Math.round(q.rv/3*100)+'%':' down: stand beside them'):''}${bar(q.hp/q.mhp,'#ff9a2e')}</div>`).join('');
  const b=V.en.find(e=>e.boss);
  $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':'Next in '+Math.ceil(V.timer)+'s'}, ${V.en.length} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
