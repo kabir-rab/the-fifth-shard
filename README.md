@@ -9,8 +9,8 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 ## Start playing
 
 1. Open the game and turn your phone sideways.
-2. Pick **Story**, **Survival** or **Co-op**.
-3. Enter a name and choose a hero.
+2. The first time, tell the game your name. You can change it later in your profile.
+3. Pick **Story**, **Survival** or **Co-op**, then choose a hero.
 4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. To practise again later, tap **Tutorial** on the story map; your saved hero is not changed.
 
 ### Install it (optional)
@@ -181,6 +181,7 @@ The third stall. It is open in the story and during survival's vendor round. Dus
 Tap your hero or name on the main menu.
 
 - Choose the **hero, cape, title, pose, backdrop and pet** that stand for you, and edit your name.
+- In co-op you can also set an **alias** while choosing your hero. Friends see it instead of your name.
 - The look wears the gear from your saved story, and stays the same whichever hero you play.
 - It appears on the main menu, your stats and your share picture, and co-op picks that hero for you when it is free.
 - On the main menu, drag your hero to turn it and tap to see it move.

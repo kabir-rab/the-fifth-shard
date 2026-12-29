@@ -13,6 +13,7 @@ import * as I from './inventory.js';
 import * as F from './craft.js';
 import {forgeHtml,shopHead} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
+import {welcomeHtml} from '../ui/welcome.js';
 import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
 import {stall} from './stalls.js';
@@ -336,7 +337,9 @@ function menu(msg){reset();setMap();
  const profile=()=>profileScreen(ui,Object.assign(()=>menu(),{toString:()=>backArrow(),to:()=>menu()}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
- on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>nameStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):nameStep('host'))}
+ on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):heroStep('host'))
+ if(!me.name)welcome(()=>menu()); // the first thing a new player does
+}
 // What the achievement and stats screens need to know about this player
 // The player's own hero in 3D, on the title and profile screens
 let heroAct={e:'',at:0,fresh:false},turn=0;
@@ -362,7 +365,9 @@ function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mod
  Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
 addEventListener('pointerup',e=>{if(e.pointerType!='mouse'&&innerWidth>innerHeight)goFull()},true);
 screen.orientation?.addEventListener?.('change',()=>{if(screen.orientation.type.startsWith('landscape'))goFull()});
-const steps=n=>`<small>Step ${n} of 3: ${['Name','Hero','Lobby'][n-1]}</small>`;
+const steps=n=>`<small>Step ${n} of 2: ${['Hero','Lobby'][n-1]}</small>`;
+// In co-op a player may go by an alias. Without one, friends see their name
+const coName=()=>load('alias','')||me.name||'Hero';
 // The chapter map: carry on, or replay any stage this hero has reached
 function playStage(s,i){
   goFull();pendingTut=false;pendingHard=s.hard;start('story',{me:s.p},i);
@@ -381,24 +386,28 @@ function storyMap(){
   document.querySelector('.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
 }
 // Once Heroic is unlocked, a new story asks which way to play it
-function newStory(){pendingHard=false;if(!load('beaten'))return nameStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*3;
+function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*3;
  ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of ${most}</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h:')} of ${most}</em></button></div></div>`);
- const go=h=>{pendingHard=h;nameStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
-function nameStep(mode,err){const mp=mode=='host'||mode=='join';
- ui(`${backArrow()}${mp?steps(1):''}<h2>Name your hero</h2><input id="nm" maxlength="12" placeholder="Your name" value="${esc(me.name)}"><div>${err||''}</div><div class="row"><button class="primary" id="next">Choose hero</button></div>`);
- on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
+ const go=h=>{pendingHard=h;heroStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
+// Asked once, the first time the game is opened. It can be changed later in the profile
+function welcome(next,err){
+ ui(welcomeHtml(err));const input=$('#nm');
+ const done=()=>{const n=input.value.trim().slice(0,12);if(!n)return welcome(next,'Enter a name to continue.');me.name=n;save('name',n);goFull();next()};
+ on('#next',done);input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')done()};
+}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start'}));
+ ui(heroPickHtml({back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
+ const alias=$('#alias');if(alias){alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
  $('#ui').classList.add('pick');
  const show=()=>{picking=sel;$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
- on('#back',()=>nameStep(mode));
+ on('#back',()=>mode=='story'&&load('beaten')?newStory():menu());
  on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
   save('hero',sel);
-  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:me.name,c:sel,...P.worn()});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else tutorialPage()})}
+  if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:coName(),c:sel,...P.worn()});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else tutorialPage()})}
 
 // ---------- Multiplayer (host is the authority) ----------
 let lobbyMap='crypt',mapId='crypt',seenMap='',diffId=DIFF[load('diff')]?load('diff'):'normal',lobbyDiff='normal';
@@ -417,7 +426,7 @@ const send=(c,d)=>c.open&&c.send(d),cast=d=>{if(d.t=='lobby'){d.diff=diffId;d.ma
 let netTry=0,hasRelay=false; // netTry goes up whenever an attempt is abandoned
 async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+Math.random().toString(36).slice(2,8);ui(backArrow('Cancel')+'<h2>Opening lobby…</h2>');on('#back',()=>menu());
  const mine=++netTry,{options,relay}=await peerOptions();if(mine!==netTry)return;hasRelay=relay;
- const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:me.name,c:me.c,...P.worn()}};
+ const p=peer=new Peer(room,options);let opened=false;lobby={h:{name:coName(),c:me.c,...P.worn()}};
  const fail=type=>menu('Could not open a lobby ('+type+'). Check your connection.'),timer=setTimeout(()=>{if(peer===p&&!opened)fail('no answer')},20000);
  p.on('open',()=>{clearTimeout(timer);if(!opened){opened=true;lobbyScreen()}});
  // once the lobby is up, a dropped server link is repaired rather than closing the game
@@ -468,7 +477,7 @@ async function join(code){sheet=null;fan=false;role='client';room=code;
   hostConn.on('data',()=>{joined=true;clearTimeout(timer)});
   hostConn.on('data',d=>{if(d.t=='emote'){if(inLobby)playEmote(d.id,d.e|0,d.n|0);return}
    if(d.t=='full')return menu('That game is full or already running.');
-   if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return nameStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
+   if(d.t=='lobby'){if(DIFF[d.diff])lobbyDiff=d.diff;if(MAPS[d.map])lobbyMap=d.map;const first=d.you;if(first){myId=d.you;lobby=d.l;return heroStep('join')}lobby=d.l;if(lobby[myId]?.c)lobbyScreen()}
    if(d.t=='no'){lobby=d.l;heroStep('join',d.why)}
    if(d.t=='start'){if(!lobby[myId]?.c)return menu('The game started before you joined.');ui('');$('#game').classList.remove('hide');clearViews();netBag=null;P.newRun();input.q.push(['opt',load('bag',I.defaults())]);bestBefore=load(bestKey(d.diff),0);dailyBefore=dailyBest();hud()}
    if(d.t=='inv'){netBag=d.bag;return}
@@ -947,4 +956,6 @@ setInterval(()=>{if(V&&G?.tut==null)P.observe(V,bagOwner()||V.p.find(p=>p.id==my
   pumpBanner(!!G?.cine||clearing||!$('#dlg').classList.contains('hide')||!!$('#load'),sfx)},250);
 const shared=new URLSearchParams(location.search).get('card');
 if(shared){history.replaceState(0,'',location.pathname);const c=C.decode(shared);c?playerScreen(ui,backArrow(),go,c,()=>menu()):menu('That player card could not be read.')}
-const code=new URLSearchParams(location.search).get('join');if(code){join(code);history.replaceState(0,'',location.pathname)}
+const code=new URLSearchParams(location.search).get('join');if(code)history.replaceState(0,'',location.pathname);
+// A shared lobby link is followed at once, after a new player has given a name
+if(code){if(me.name)join(code);else welcome(()=>join(code))}

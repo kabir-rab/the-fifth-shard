@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.12.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.13.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -43,8 +43,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
 | Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Profile), three tiles (Story, Survival, Co-op), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it, corner icons for help, install and settings, offline status, version |
-| Name (step 1) | Name, up to 12 characters, remembered |
-| Hero (step 2) | Stats bars on the left, abilities on the right, a portrait per hero below (the secret one as ??? until earned), 3D preview. In co-op, taken heroes are disabled |
+| Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required. A lobby link is followed afterwards. No other mode asks for a name |
+| Hero | Stats bars on the left, abilities on the right, a portrait per hero below (the secret one as ??? until earned), 3D preview. In co-op, taken heroes are disabled |
 | Story choice | Normal or Heroic, only after the story has been finished once |
 | Story map | Five chapter columns with a node per stage and its stars; continue, replay, new game |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
@@ -253,7 +253,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 10. Co-op
 
 - The host is authoritative. Room id is `ew` plus six random characters; the join link is `?join=<room>`, shown as a QR code.
-- At most 4 players, unique names (ignoring case) and unique heroes. Joining is a stepper: name, hero, lobby.
+- At most 4 players, unique names (ignoring case) and unique heroes. Joining is a stepper: hero, lobby. The hero step has an optional alias (up to 12 characters, remembered), used instead of the name in co-op only.
 - Reliable data channel. Host sends state about every 80 ms; clients send input about every 60 ms.
 
 | Client to host | Host to client |
@@ -528,7 +528,7 @@ story    // {level, reach, phase, step, camp, hard, deaths, flags, p: hero with 
 stars    // {levelId: 1-3, "h:levelId": 1-3}
 beaten   // 1 once stage 20 is finished
 tutorial // 1 once done
-name, hero, diff, cfg, bag  // preferences
+name, alias, hero, diff, cfg, bag  // preferences
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
 ach      // counts, levels reached, titles, pages, chosen title, cape, look (av) and pet
