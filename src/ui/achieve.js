@@ -9,10 +9,15 @@ import {stats} from '../game/records.js';
 import {face,portrait} from './portrait.js';
 
 const fmt=n=>(n|0).toLocaleString('en-GB'),hex=c=>'#'+c.toString(16).padStart(6,'0');
-let uid=0;
+// The badge colours are defined once for the whole page, outside anything that can be hidden
+function gradients(){
+  if(document.getElementById('medalDefs'))return;
+  document.body.insertAdjacentHTML('beforeend',`<svg id="medalDefs" width="0" height="0" aria-hidden="true" style="position:absolute">${Object.entries({...A.TIERS,locked:['#4a4270','#2a2450']}).map(([k,[a,b]])=>`<linearGradient id="medal-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>`).join('')}</svg>`);
+}
 export function badge(icon,tier,size=46,level=''){
-  const t=A.TIERS[tier],[a,b]=t||['#4a4270','#2a2450'],c=t?A.HUE[icon]:A.HUE.lock,id='bg'+uid++;
-  return `<svg class="medal" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" style="${t?`filter:drop-shadow(0 0 6px ${a}88)`:''}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><path d="M32 2l26 15v30L32 62 6 47V17z" fill="url(#${id})"/><path d="M32 8l21 12v24L32 56 11 44V20z" fill="#140f2b"/><path d="M32 8l21 12v24L32 56 11 44V20z" fill="${c}" opacity=".18"/><path d="${A.ICONS[icon]}" transform="translate(17 17) scale(1.25)" fill="none" stroke="${c}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>${level?`<rect x="15" y="49" width="34" height="13" rx="6" fill="#140f2b" stroke="${a}" stroke-width="1.500"/><text x="32" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${level}</text>`:''}</svg>`;
+  const t=A.TIERS[tier],a=t?.[0],c=t?A.HUE[icon]:A.HUE.lock;
+  gradients();
+  return `<svg class="medal" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" >${t?`<path d="M32 2l26 15v30L32 62 6 47V17z" fill="none" stroke="${a}" stroke-opacity=".3" stroke-width="5"/>`:''}<path d="M32 2l26 15v30L32 62 6 47V17z" fill="url(#medal-${t?tier:'locked'})"/><path d="M32 8l21 12v24L32 56 11 44V20z" fill="#140f2b"/><path d="M32 8l21 12v24L32 56 11 44V20z" fill="${c}" opacity=".18"/><path d="${A.ICONS[icon]}" transform="translate(17 17) scale(1.25)" fill="none" stroke="${c}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>${level?`<rect x="15" y="49" width="34" height="13" rx="6" fill="#140f2b" stroke="${a}" stroke-width="1.500"/><text x="32" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${level}</text>`:''}</svg>`;
 }
 const medal=(a,level,size)=>badge(a.icon,level?A.tierOf(a,level):null,size,a.list&&level?A.roman(level):'');
 export const titleHtml=(tt,f)=>A.TITLES[tt]?`<span class="ttl" style="color:${A.TITLES[tt].color}">${A.titleName(tt,f)}</span> `:'';
@@ -45,16 +50,16 @@ let tab='all';
 const head=(back,title,right='')=>`${back}<header class="ahead"><h2>${title}</h2>${right}</header>`;
 function card(a,values,got){
   const level=got[a.id]|0,max=A.maxLevel(a);
-  if(a.hidden&&!level)return `<div class="acard">${badge('lock',null,46)}<div><b>Hidden</b><small>Keep playing to find it</small></div></div>`;
+  if(a.hidden&&!level)return `<div class="acard" data-id="${a.id}">${badge('lock',null,46)}<div><b>Hidden</b><small>Keep playing to find it</small></div></div>`;
   const done=level>=max,need=a.list?A.goal(a,done?level:level+1):a.need,have=Math.min(need,values[a.key]||0);
-  return `<div class="acard${done?' done':''}">${medal(a,level,46)}<div><b>${a.name}${a.list&&level?' '+A.roman(level):''}</b><small>${a.text(need)}</small><i class="bar"><i style="width:${need>1?have/need*100:done?100:0}%;background:${A.HUE[a.icon]}"></i></i><em>${need>1?fmt(have)+' / '+fmt(need):done?'':'Not yet'}${done?' ✓ Earned':''}</em></div></div>`;
+  return `<div class="acard${done?' done':''}" data-id="${a.id}">${medal(a,level,46)}<div><b>${a.name}${a.list&&level?' '+A.roman(level):''}</b><small>${a.text(need)}</small><i class="bar"><i style="width:${need>1?have/need*100:done?100:0}%;background:${A.HUE[a.icon]}"></i></i><em>${need>1?fmt(have)+' / '+fmt(need):done?'':'Not yet'}${done?' ✓ Earned':''}</em></div></div>`;
 }
 export function achievementsScreen(ui,back,go){
   P.check();
   const values=P.values(),got=P.got(),shown=P.list.filter(a=>tab=='all'||a.cat==tab)
     .sort((a,b)=>((got[b.id]|0)>0)-((got[a.id]|0)>0));
   ui(`<div class="screen ach">${head(back,'Achievements',`<span class="pts">★ ${fmt(P.points())}</span><button id="aTitles">Titles</button><button id="aShare" class="primary">Share</button>`)}
-<nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="agrid">${shown.map(a=>card(a,values,got)).join('')}</div></div>`);
+<nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="agrid" data-anim="${tab}">${shown.map(a=>card(a,values,got)).join('')}</div></div>`);
   P.markSeen();
   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{tab=b.dataset.cat;achievementsScreen(ui,back,go)});
   $('#back').onclick=go.menu;$('#aTitles').onclick=()=>titlesScreen(ui,back,go);$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
@@ -70,7 +75,7 @@ export function titlesScreen(ui,back,go){
   ui(`<div class="screen ach">${head(back,'Titles and capes',`<span class="pts">★ ${fmt(pts)}</span>`)}
 <div class="tcols"><div class="tlist">${rows}</div><div class="tside"><small>How friends see you</small><p>${titleHtml(w.tt,w.f)}${esc(name)}</p>
 ${A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''}<small>Cape colour</small><div class="capes">${capes}</div></div></div></div>`);
-  const again=()=>{const top=$('.tlist').scrollTop;titlesScreen(ui,back,go);$('.tlist').scrollTop=top};
+  const again=()=>titlesScreen(ui,back,go);
   document.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{P.wear({title:b.dataset.title});again()});
   document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{P.wear({form:+b.dataset.form});again()});
   document.querySelectorAll('[data-cape]').forEach(b=>b.onclick=()=>{P.wear({cape:+b.dataset.cape});again()});

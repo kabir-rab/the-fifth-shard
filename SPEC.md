@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.8.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.8.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -60,6 +60,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 **HUD:** top left, portrait with level, name, health and XP bars, Power and gold, then teammates. Top centre, wave and countdown. Top right, settings, character, bag, leave. Left half, floating joystick. Bottom right, a large Attack button with abilities and potion on an arc from about 8 o'clock to 2 o'clock, each with an icon, a label and a cooldown sweep. The quest button on the right opens a panel that slides in and pauses solo play.
 
 **Rules for all screens:** landscape lock (a "turn your phone" cover in portrait); safe-area insets; text large enough to read on a small phone; smooth transitions; respect reduced motion; back arrows rather than "Back" buttons.
+
+**Redrawing:** update only what changed. A tap or tab change must not flash the screen, replay its entrance or lose the scroll position. New screens and tabs ease in; do not draw the 3D world behind a screen that hides it.
 
 **Back button:** closes the top panel, otherwise asks before leaving a run, lobby or the app. Warn before closing a tab with a run in progress.
 

@@ -10,7 +10,7 @@ const skulls=(diff)=>`<div class="skulls">${Object.entries(DIFF).map(([k,d],i)=>
 
 export const runSelectHtml=({back,tab,map,diff,diffText,daily,twist:[twistName,twistText],best,day})=>`<div class="runs">${back}
 <header><div class="tabs"><button data-run="usual" class="${tab=='usual'?'on':''}">${icon('hero')}Usual play</button><button data-run="daily" class="daytab ${tab=='daily'?'on':''}">${icon('quest')}Daily challenge</button></div></header>
-${tab=='usual'?`<div class="mrow">${Object.entries(MAPS).map(([k,m])=>`<button class="card map mcard ${k==map?'sel':''}" data-map="${k}">${MAPART[k]}<b>${m.n}</b><small>${mapBest(k,diff)}</small></button>`).join('')}</div>
+${tab=='usual'?`<div class="mrow" data-anim="usual">${Object.entries(MAPS).map(([k,m])=>`<button class="card map mcard ${k==map?'sel':''}" data-map="${k}">${MAPART[k]}<b>${m.n}</b><small>${mapBest(k,diff)}</small></button>`).join('')}</div>
 <footer>${skulls(diff)}<small class="dt">${diffText}</small></footer><button class="primary go" id="next">Start run</button>`
-:`<div class="dcard">${MAPART[daily.map]}<div><em>${day}</em><b>${MAPS[daily.map].n}</b><span class="tw">${twistName}</span><small>${twistText}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small></div></div>
+:`<div class="dcard" data-anim="daily">${MAPART[daily.map]}<div><em>${day}</em><b>${MAPS[daily.map].n}</b><span class="tw">${twistName}</span><small>${twistText}. Normal difficulty, same waves for everyone.</small><small class="bt">${best?'Your best today: wave '+best:'Not played yet today'}</small></div></div>
 <button class="primary go" id="daily">Play daily</button>`}</div>`;

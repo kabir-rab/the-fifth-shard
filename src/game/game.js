@@ -16,6 +16,7 @@ import {CAPES,TITLES,titleName} from './achievements.js';
 import * as C from './card.js';
 import {achievementsScreen,statsScreen,playerScreen,pumpBanner,earnedHtml,titleHtml} from '../ui/achieve.js';
 import {blockArena,showArena} from './arena.js';
+import {morph} from '../ui/morph.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
 import {questHtml} from './quest.js';
@@ -244,10 +245,10 @@ function closeInv(){if(!invOpen)return;invOpen=false;paused=false;$('#inv').clas
 function drawInv(){
   const p=bagOwner();if(!invOpen||!p?.inv)return;
   const at=[p.ir,p.pot,p.hp<p.mhp,invTab,invSel,invSure].join();if(at==invKey)return;invKey=at;
-  const e=$('#inv'),top=e.querySelector('.grid')?.scrollTop||0;
-  e.innerHTML=invHtml({p,tab:invTab,sel:invSel,sure:invSure,thumb});e.querySelector('.grid').scrollTop=top;
+  const e=$('#inv');
+  morph(e,invHtml({p,tab:invTab,sel:invSel,sure:invSure,thumb}));
   $('#ix').onclick=closeInv;
-  e.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.tab;invSel='worn';invSure=false;e.querySelector('.grid').scrollTop=0;drawInv()});
+  e.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.tab;invSel='worn';invSure=false;drawInv()});
   e.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{invSel=b.dataset.id;invSure=false;drawInv()});
   e.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const o={equip:p.opt.equip,sell:[...p.opt.sell]},w=b.dataset.opt;if(w=='equip')o.equip=!o.equip;else o.sell[+w]=!o.sell[+w];setBagOpt(o);if(w=='equip'&&o.equip)act(['best']);drawInv()});
   e.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const what=b.dataset.do,it=p.inv.items.find(q=>I.key(q)==invSel);
@@ -265,18 +266,18 @@ function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=ne
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
 function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv].join();
  if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
- const st=stats(p),slot=(id,d,type,name,bonus,r)=>{$(id).innerHTML=`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`;$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
+ const st=stats(p),slot=(id,d,type,name,bonus,r)=>{morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  {const own=bagOwner(),auto=own?.opt?.equip!==false,n=own?.inv?own.inv.items.reduce((t,q)=>t+q.n,0):0,at=auto+','+n,e=$('#cbag');
   if(e.dataset.at!==at){e.dataset.at=at;e.innerHTML=`<button id="cinv">Inventory (${n})</button><button id="cbest">Equip best</button><button id="cauto" class="${auto?'on':''}">Auto-equip best: ${auto?'on':'off'}</button>`;
    on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={equip:!auto,sell:own?.opt?.sell||I.defaults().sell};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t']])$(id).onclick=()=>openInv(k);
- $('#cname').textContent=`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`);
- const saved=V.mode=='story'&&saveData();$('#rec').innerHTML=saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml();
- $('#stats').innerHTML=[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
+ morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`)));
+ const saved=V.mode=='story'&&saveData();morph($('#rec'),saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml());
+ morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
 // ---------- Screens ----------
-let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena','lobby');$('#ui').innerHTML=h;$('#ui').classList.toggle('hide',!h)};
+let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena','lobby');morph($('#ui'),h);$('#ui').classList.toggle('hide',!h)};
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 // Every way back is the same arrow in the top corner; the Back button on the phone presses it too
 const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${label}" title="${label}">${icon('back')}</button>`;
@@ -761,7 +762,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  // glide back from the film camera to the playing one
  if(blend){const k=(performance.now()-blend.at)/1000;if(k>=1||!G||G.cine)blend=null;else{const u=k*k*(3-2*k),to=cam.quaternion.clone();cam.position.lerpVectors(blend.pos,cam.position.clone(),u);cam.quaternion.copy(blend.turn).slerp(to,u)}}
- R.render(S,cam);talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
+ if(!invOpen&&!$('#ui>.ach'))R.render(S,cam); // full screens hide the world, so it is not drawn behind them
+ talk3d(me2);if(charOpen&&prev.h){prev.h.rotation.y=Math.sin(t*.8)*.7;prev.r.render(prev.sc,prev.c)}}
 bubbleHooks.snap=()=>P.flag('snap');
 menu();requestAnimationFrame(loop);
 // Count what has happened, and announce it when nothing more important is on screen

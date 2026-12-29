@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.8.1.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.8.2.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -68,6 +68,7 @@ scripts/                build checks
 - Solo and host run the simulation. A co-op client only sends input and draws the snapshots it receives.
 - One-off effects (sound, messages, damage numbers) travel as events in `G.ev`.
 - React renders the markup once. The game then changes the DOM directly, so do not add React state for game screens.
+- Draw screens that can redraw with `morph` (`src/ui/morph.js`), not `innerHTML`. Give list items an id or `data-` key, mark a tabbed area with `data-anim`, and mark script-filled boxes with `data-keep`.
 - The build is strict ES modules. An undeclared variable throws at run time, so test the built game, not only the source.
 
 ## Checks

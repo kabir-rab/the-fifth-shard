@@ -1,6 +1,7 @@
 // How to play, one short page at a time
 import {CL,EXTRA} from './data.js';
 import {icon} from './icons.js';
+import {morph} from '../ui/morph.js';
 const WHAT={nova:'Hits everything around you',shield:'Cuts incoming damage for a while',heal:'Heals you and nearby allies',fan:'Fires a spread of shots',dash:'Leaps forward and strikes',fury:'Attacks twice as fast',bomb:'Blast that leaves burning ground',frost:'Damages and slows nearby foes'};
 const rows=list=>'<ul class="tips">'+list.map(([ic,head,text])=>`<li>${icon(ic)}<div><b>${head}</b> ${text}</div></li>`).join('')+'</ul>';
 const legend=['Your level, Power, gold, health and XP','Wave and countdown (survival)','Drag here to move','Attack (hold)','Abilities and potion','Settings, character, bag, leave','Quest log (story)'];
@@ -23,10 +24,10 @@ export function mountHelp(el){
   let page=0,hero='knight';
   function draw(){
     const p=PAGES[page];
-    el.innerHTML=`<div class="dots">${PAGES.map((q,i)=>`<button data-p="${i}" class="${i==page?'on':i<page?'seen':''}" aria-label="${q.t}"></button>`).join('')}</div>
+    morph(el,`<div class="dots">${PAGES.map((q,i)=>`<button data-p="${i}" class="${i==page?'on':i<page?'seen':''}" aria-label="${q.t}"></button>`).join('')}</div>
      <h3>${icon(p.ic)}<span>${p.t}</span><small>${page+1} of ${PAGES.length}</small></h3>
-     <div class="page">${p.hero?`<div class="seg">${Object.entries(CL).map(([k,c])=>`<button data-h="${k}" class="${k==hero?'on':''}">${c.n}</button>`).join('')}</div>${heroCard(hero)}`:p.html()}</div>
-     <footer><button data-go="-1" ${page?'':'disabled'}>Previous</button><button data-go="1" class="primary">${page==PAGES.length-1?'Done':'Next'}</button></footer>`;
+     <div class="page" data-anim="${page}${p.hero?hero:''}">${p.hero?`<div class="seg">${Object.entries(CL).map(([k,c])=>`<button data-h="${k}" class="${k==hero?'on':''}">${c.n}</button>`).join('')}</div>${heroCard(hero)}`:p.html()}</div>
+     <footer><button data-go="-1" ${page?'':'disabled'}>Previous</button><button data-go="1" class="primary">${page==PAGES.length-1?'Done':'Next'}</button></footer>`);
     el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=+b.dataset.p;draw()});
     el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hero=b.dataset.h;draw()});
     el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=page+ +b.dataset.go;if(n>=PAGES.length)return document.querySelector('#sb').click();page=n;draw();el.parentNode.scrollTop=0});

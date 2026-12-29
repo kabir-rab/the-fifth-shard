@@ -31,7 +31,7 @@ export function invHtml({p,tab,sel,sure,thumb}){
   }
   return `<div class="bag">
   <header><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}${k=='m'?'':`<small>${count(p,k)}/${SLOTS}</small>`}</button>`).join('')}</nav><span class="dust" title="Enchanting dust">${icon('nova')}${p.inv.dust}</span><button id="ix" class="ib" aria-label="Close">${icon('close')}</button></header>
-  <div class="mid"><div class="grid">${grid}</div><aside>${detail}</aside></div>
+  <div class="mid"><div class="grid" data-anim="${tab}">${grid}</div><aside>${detail}</aside></div>
   <footer><button data-opt="equip" class="${p.opt.equip?'on':''}">Auto-equip best: ${p.opt.equip?'on':'off'}</button><button data-do="best">Equip best now</button>
   <span>Auto-sell at vendors:</span>${RAR.map(([n],r)=>`<button data-opt="${r}" class="chip${p.opt.sell[r]?' on':''}" style="--c:${hex(r)}" aria-pressed="${!!p.opt.sell[r]}" title="Sells for ${SELL(r)} gold each">${n}</button>`).join('')}</footer></div>`;
 }

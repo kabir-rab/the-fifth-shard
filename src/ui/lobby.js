@@ -44,5 +44,5 @@ ${isHost?`<button class="qrthumb" data-qr aria-label="Show the join code">${QR_I
 <div class="efan ${fan?'open':''}">${EMOTES.map(([key,,n],i)=>`<button data-emote="${i}" style="--i:${i}">${EMOTE_ICON[key]}<span>${n}</span></button>`).join('')}<button id="emoteBtn" aria-label="Emotes" aria-expanded="${!!fan}">${EMOTE_ICON.joke}<span>Emote</span></button></div>
 ${isHost?`<button id="setup">${icon('quest')}Change map and difficulty ›</button>`:''}${action}
 ${isHost?`<div class="sheet ${sheet=='map'?'':'hide'}" id="mapSheet"><div class="box"><h3>Map and difficulty</h3><div class="maps">${maps}</div>${diffs}<button class="primary" data-close>Done</button></div></div>
-<div class="sheet ${sheet=='qr'?'':'hide'}" id="qrSheet"><div class="box"><h3>Scan to join</h3><div id="qr"></div><div class="row"><button id="copy">Copy link</button><button data-close>Close</button></div></div></div>`:''}`;
+<div class="sheet ${sheet=='qr'?'':'hide'}" id="qrSheet"><div class="box"><h3>Scan to join</h3><div id="qr" data-keep></div><div class="row"><button id="copy">Copy link</button><button data-close>Close</button></div></div></div>`:''}`;
 }

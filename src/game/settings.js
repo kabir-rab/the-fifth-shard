@@ -3,6 +3,7 @@ import {cfg,applyGfx} from './render.js';
 import {applyVolume,sfx} from './audio.js';
 import {icon} from './icons.js';
 import {mountHelp} from './help.js';
+import {morph} from '../ui/morph.js';
 export function closeSettings(){$('#set').classList.add('hide')}
 // From the menu, Settings and How to play are separate. In game, help sits inside Settings.
 export function openSettings(onClose,view={}){
@@ -14,14 +15,14 @@ export function openSettings(onClose,view={}){
   const sw=(id,on,label)=>`<button id="${id}" class="sw ${on?'on':''}" aria-label="${label}" aria-pressed="${!!on}"><i></i></button>`;
   const sound=(id,ic,name,on,vol)=>row(ic,name,`<input type="range" min="0" max="100" value="${cfg[vol]??70}" data-vol="${vol}" aria-label="${name} volume">`+sw(id,cfg[on]!==false,name));
   e.classList.remove('hide');
-  box.innerHTML=`<header>${help&&inGame?btn('sbk','back','Back'):''}<h2>${help?'How to play':'Settings'}</h2>${help||!inGame?'':btn('sh','help','How to play')}${btn('sb','close','Close')}</header>`
+  morph(box,`<header>${help&&inGame?btn('sbk','back','Back'):''}<h2>${help?'How to play':'Settings'}</h2>${help||!inGame?'':btn('sh','help','How to play')}${btn('sb','close','Close')}</header>`
    +(help?`<div class="help"></div>`
    :row('image','Graphics',`<div class="seg">${['auto','low','medium','high'].map(k=>`<button data-q="${k}" class="${cfg.q==k?'on':''}">${k=='medium'?'Med':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`)
    +row('hash','Damage numbers',sw('sn',cfg.nums,'Damage numbers'))
    +sound('sm','music','Music','music','mvol')+sound('sx','volume','Effects','sfx','svol')
    +row('nova','Vibration',sw('sv',cfg.buzz!==false,'Vibration'))
    +row('full','Full screen',sw('sf',document.fullscreenElement,'Full screen'))
-   +`<small>${VER}</small>`);
+   +`<small>${VER}</small>`));
   $('#sb').onclick=done;
   if(help){if(inGame)$('#sbk').onclick=()=>again(false);mountHelp(box.querySelector('.help'));box.scrollTop=0;return}
   if(inGame)$('#sh').onclick=()=>again(true);
