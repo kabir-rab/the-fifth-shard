@@ -1,0 +1,37 @@
+// Run before every build: pets notice the right things, and never say too much.
+import assert from 'node:assert/strict';
+import {LINES,NAP,newMind,think} from '../src/game/petmind.js';
+import {PETS,petName} from '../src/game/avatar.js';
+
+const base={x:0,z:0,hp:1,down:false,pot:2,lv:1,gold:0,kills:0,boss:false,danger:false,shop:false,chests:0,wins:0,earned:0,pets:0,chest:null,page:null,next:null};
+const walk=(m,seconds,path,extra={},from=0)=>{const said=[];let last;for(let i=1;i<=seconds*10;i++){const t=from+i/10;last=think(m,{...base,...path(i/10),...extra},t,.1);if(last.line)said.push([t,last.line])}return{said,last}};
+const forward=t=>({z:-t*4}),still=()=>({});
+
+for(const[id]of PETS){
+  assert.ok(LINES[id],'every pet has things to say');
+  for(const e of['hello','walk','wander','nap','wake','pet','hurt','down','boss'])assert.ok(LINES[id][e]?.length,`pet ${id} can say "${e}"`);
+}
+// the crow moans about walking, soon and often, but never chatters non-stop
+const crow=walk(newMind(3),60,forward).said,walks=crow.filter(([,l])=>LINES[3].walk.includes(l));
+assert.ok(walks.length>=3&&walks[0][0]<12,'the crow complains about walking');
+for(let i=1;i<crow.length;i++)assert.ok(crow[i][0]-crow[i-1][0]>=8.9,'no more than one remark every nine seconds');
+assert.equal(new Set(walks.slice(0,3).map(w=>w[1])).size,3,'it does not repeat itself straight away');
+const pacing=walk(newMind(3),40,t=>({z:(t%4<2?t%4:4-t%4)*4})).said;
+assert.ok(pacing.some(([,l])=>LINES[3].wander.includes(l)),'walking back and forth is noticed');
+// naps when nothing happens, wakes when you move, and never naps beside a foe
+for(const[id]of PETS){
+  const m=newMind(id);assert.ok(walk(m,NAP[id]+2,still).last.asleep,'pet '+id+' naps');
+  assert.ok(!walk(m,1,forward,{},40).last.asleep,'and wakes');
+  assert.ok(!walk(newMind(id),30,still,{danger:true}).last.asleep,'not while foes are near');
+}
+// each skill belongs to one pet only
+const near={chest:{x:10,z:0},page:{x:0,z:10},next:{x:20,z:0}};
+assert.deepEqual([1,2,3,4].map(id=>walk(newMind(id),4,still,near).last.guide),[null,near.chest,near.page,near.next]);
+assert.equal(walk(newMind(2),2,still,{chest:{x:40,z:0}}).last.guide,null,'a far chest is not sniffed out');
+assert.equal(walk(newMind(3),2,still,near).last.fly,true,'the crow flies to the page');
+assert.equal(walk(newMind(4),4,forward,near).last.guide,null,'the cub only shows the way once you stop');
+// a fuss is answered at once; winning starts a dance
+const m=newMind(3);walk(m,2,still);assert.ok(LINES[3].pet.includes(think(m,{...base,pets:1},2.1,.1).line));
+assert.ok(think(m,{...base,pets:1,wins:1},2.2,.1).cheer);
+assert.deepEqual([petName('  Sir Pecks-a-lot the Third '),petName(null),petName('a\u0007b')],['Sir Pecks-a-','','ab']);
+console.log('Pets OK');

@@ -28,9 +28,15 @@ export function makePet(kind=1){
 }
 // Where it wants to be: just behind and beside its hero
 export const heel=p=>({x:p.x-Math.sin(p.r||0)*1.3+Math.cos(p.r||0)*.8,z:p.z-Math.cos(p.r||0)*1.3-Math.sin(p.r||0)*.8});
-export function movePet(m,at,t,id){
-  const dx=at.x-m.position.x,dz=at.z-m.position.z,far=Math.hypot(dx,dz);
+// how a pet carries itself: trotting, flying up to lead the way, curled up asleep, or dancing
+export function movePet(m,at,t,id,mood={}){
+  const dx=at.x-m.position.x,dz=at.z-m.position.z,far=Math.hypot(dx,dz),b=m.userData.body;
   if(far>.15)m.rotation.y=Math.atan2(dx,dz);
-  m.userData.body.position.y=.45+Math.abs(Math.sin(t*(far>.3?11:2.5)+id))*(far>.3?.28:.08);
-  m.userData.tail.rotation.z=Math.sin(t*7+id)*.5;
+  const asleep=mood.asleep&&far<.5,hop=Math.abs(Math.sin(t*(far>.3?11:2.5)+id))*(far>.3?.28:.08);
+  b.position.y=asleep?.24+Math.sin(t*1.6)*.02:mood.fly?1.7+Math.sin(t*5+id)*.2:mood.cheer?.45+Math.abs(Math.sin(t*9))*.8:.45+hop;
+  b.rotation.z=asleep?.55:0;b.rotation.y=mood.cheer?t*11:0;
+  m.userData.tail.rotation.z=asleep?0:Math.sin(t*(mood.cheer?18:7)+id)*.5;
+  return far;
 }
+// a few steps from its hero towards whatever it has found
+export const lead=(p,to)=>{const dx=to.x-p.x,dz=to.z-p.z,d=Math.hypot(dx,dz)||1,k=Math.min(d,3.8)/d;return{x:p.x+dx*k,z:p.z+dz*k}};

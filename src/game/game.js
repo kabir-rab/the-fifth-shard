@@ -23,8 +23,9 @@ import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
 import {stall} from './stalls.js';
 import {objective,puzzleSpots,tutorialSpots} from '../story/places.js';
-import {PETS} from './avatar.js';
-import {makePet,heel,movePet,FETCH,REACH} from './pet.js';
+import {PETS,petName} from './avatar.js';
+import {makePet,heel,movePet,lead,FETCH,REACH} from './pet.js';
+import {newMind,think} from './petmind.js';
 import {invHtml} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
@@ -193,7 +194,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
   if(p.busy>0){p.busy-=dt}else if(m>.15){const k=c.sp*(p.carry?.85:1)*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0&&!p.carry){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
-  G.drops=G.drops.filter(d=>dist(p,d)>(p.pt&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
+  G.drops=G.drops.filter(d=>dist(p,d)>(p.pt==1&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
  hazards(dt,alive);
  for(const f of G.zones){f.t-=dt;if((f.w-=dt)>0)continue;f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});const o=G.p[f.own];if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.burn=2.5;e.by=f.own})}
  G.zones=G.zones.filter(f=>f.t>0);
@@ -484,7 +485,7 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#share',()=>navigator.share({title:'The Fifth Shard',text:'Join my Fifth Shard game. Code '+showCode(room),url}).catch(()=>{}));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // A title and cape sent by another phone: only known ones are shown
-const lobbyLook=d=>({fc:cleanFace(d.fc)||[...PLAIN_FACE],pt:PETS.some(q=>q[0]===d.pt)?d.pt:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
+const lobbyLook=d=>({fc:cleanFace(d.fc)||[...PLAIN_FACE],pt:PETS.some(q=>q[0]===d.pt)?d.pt:0,pn:petName(d.pn),tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
 const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
@@ -824,7 +825,7 @@ function stageClear(e){endClear();clearing=true;$('#game').classList.add('cleari
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
 function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
 function events(list){for(const e of list){
- if(e.t=='clear')stageClear(e);
+ if(e.t=='clear'){petWins++;stageClear(e)}
  if(e.t=='b'){chestFx(e);sfx(e.broke?'meteor':'hit')}
  if(e.t=='over'&&!V.daily)track(V,myId);
  if(!e.to||e.to==myId)sfx(e.t=='f'?(e.cr&&e.k=='num'?'crit':FXS[e.k]):e.t=='w'?'warn':e.t=='u'?(e.name?'upgrade':'level'):e.t=='a'?'level':e.t=='over'?'lose':e.t=='s'?e.n:'');
@@ -858,7 +859,7 @@ function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?
 const keys={},input={x:0,z:0,a:0,q:[]};let joy=null,atk=false;
 onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k))};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const stick=$('#stick'),knob=stick.firstChild;
-$('#c').onpointerdown=e=>{if(e.clientX<innerWidth/2){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stick.style.left=e.clientX-55+'px';stick.style.bottom=innerHeight-e.clientY-55+'px'}};
+$('#c').onpointerdown=e=>{if(fuss(e.clientX,e.clientY))return;if(e.clientX<innerWidth/2){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stick.style.left=e.clientX-55+'px';stick.style.bottom=innerHeight-e.clientY-55+'px'}};
 onpointermove=e=>{if(joy?.id!=e.pointerId)return;let x=(e.clientX-joy.x)/45,y=(e.clientY-joy.y)/45,m=Math.max(1,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m;knob.style.transform=`translate(${joy.dx*35}px,${joy.dy*35}px)`};
 const release=e=>{if(joy?.id==e.pointerId){joy=null;knob.style.transform=''}};addEventListener('pointerup',release);addEventListener('pointercancel',release);
 $('#atk').onpointerdown=e=>{atk=true;e.currentTarget.setPointerCapture(e.pointerId)};$('#atk').onpointerup=$('#atk').onpointercancel=()=>atk=false;
@@ -927,8 +928,37 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  drawInv();
  if(shopOpen){if(!nearShop(p))closeShop();else if(shopOpen.forge)drawForge();else{$('#gold').textContent=p.gold+' gold';document.querySelectorAll('[data-buy]').forEach(b=>{const c=price(p,+b.dataset.buy);b.lastChild.textContent=c+'g';b.style.opacity=p.gold<c?.45:1})}}}
 // Everyone nearby who has something to say
+// ---------- Pets: what they see, where they go and what they say ----------
+let petWins=0,petFuss=0,myPet=null;
+// the next thing worth walking to
+function wayOn(things){
+  const goal=things.find(o=>o.type=='beacon'&&!o.on||o.goal||['shrine','goal','escort'].includes(o.type))||V.dr.find(d=>d.slot=='q');
+  if(goal||V.mode!='story'||!G)return goal||things.find(o=>o.type=='chest'&&!o.on)||null;
+  return(G.phase=='quest'?null:G.giver&&G.phase!='boss'?G.giver:G.L.end)||things.find(o=>o.type=='fire'&&!o.on)||null;
+}
+function runPet(p,t,dt){
+  const m=sync('pet'+p.id+'-'+p.pt+p.pn,()=>{const pet=makePet(p.pt);if(p.pn)label(pet,p.pn,1.45);pet.userData.mind=newMind(p.pt);return pet},heel(p));
+  const u=m.userData,mine=p.id==myId,things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
+  const mood=think(u.mind,{x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
+    chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,
+    chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things)},t,dt);
+  const at=mood.guide?lead(p,mood.guide):heel(p),far=movePet(m,at,t,String(p.id).length,mood);
+  // a trail in its own colour while it is on the move, and sparkles towards what it has found
+  if((u.spark=(u.spark||0)-dt)<0&&(far>.4||mood.guide||mood.cheer)){u.spark=mood.guide?.12:.2;const c=PETS.find(q=>q[0]==p.pt)?.[6]??0xff8a3d;
+    spark(m.position.x,u.body.position.y,m.position.z,c,.42,0,.25,0,.55);
+    if(mood.guide){const k=.35+Math.random()*.65;spark(at.x+(mood.guide.x-at.x)*k,.3,at.z+(mood.guide.z-at.z)*k,c,.34,0,.5,0,.7)}}
+  if(mine){myPet=m;if(mood.line)speak('mypet',mood.line,mood.asleep?3:3.6)}
+}
+// a tap on your own pet is a fuss, not the start of a walk
+function fuss(x,y){
+  if(!myPet?.parent||!V?.p.some(p=>p.id==myId&&p.pt))return false;
+  const v=new THREE.Vector3().copy(myPet.position);v.y+=.5;v.project(cam);
+  if(!(Math.hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y)<46))return false;
+  petFuss++;burst(myPet.position.x,myPet.position.z,0xff5a9a,10,1.2,3,4,.9,.45);sfx('coin');return true;
+}
 function talk3d(me){
  const who=[];
+ if(V&&myPet?.parent)who.push({id:'mypet',quiet:true,x:myPet.position.x,z:myPet.position.z,y:1.9});
  if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>p.c&&who.push({id:'lb'+id,x:slotX(i,cam.aspect),z:0,y:3.4}));updateBubbles(who,{x:999,z:999},cam,false);return}
  if(V){if(V.mode=='story'&&G){
    if(npc)who.push({id:'guide',who:G.lv.guide.name,x:G.giver.x,z:G.giver.z,y:4.3,phase:G.tut!=null?'tut':G.phase});
@@ -950,7 +980,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c,p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
-  for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id+'-'+p.pt,()=>makePet(p.pt),at);movePet(m,at,t,String(p.id).length)}
+  for(const p of V.p)if(p.pt)runPet(p,t,dt);
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.aim].join(),()=>thingMesh(o),o,o.y||0);

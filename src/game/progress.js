@@ -2,7 +2,7 @@
 import {load,save,CL} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
-import {HEROES,POSES,BACKS,PETS,petFor,gearFrom} from './avatar.js';
+import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
 import {dustTotal} from './inventory.js';
 import {CHAPTERS,LEVELS,migrate,migrateStars} from '../story/index.js';
@@ -81,7 +81,8 @@ export const titles=()=>{get();return state.titles};
 // the face the player created (null until they have)
 export const face=()=>clean(load('face',null));
 export const setFace=f=>{const v=clean(f);if(v)save('face',v);return v};
-export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:petFor(s.pet,petOpen)}};
+export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:petFor(s.pet,petOpen),pn:petName(s.petNames?.[petFor(s.pet,petOpen)])}};
+export function namePet(kind,name){const s=get();s.petNames={...s.petNames,[kind]:petName(name)};keep()}
 export function wear(change){Object.assign(get(),change);keep()}
 
 // Heroic rewards, read from the saved stars: the companion, and the secret hero

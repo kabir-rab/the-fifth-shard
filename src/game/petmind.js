@@ -1,0 +1,61 @@
+// What a pet notices, says and does. None of it touches a fight. Kept free of 3D so it can be tested.
+// 1 Ember Sprite, 2 Hoard Drake, 3 Grumpy Crow, 4 Bear Cub
+export const LINES={
+ 1:{hello:['Ready when you are!','Ooh, an adventure!'],walk:['Such a nice road!','Are we exploring? I love exploring.'],wander:['Back again? I did not mind that bit.'],still:['I will keep you warm while you think.'],nap:['Just resting my glow...'],wake:['Off we go!'],hurt:['Careful! You look faint.','Drink something, please?'],down:['No no no, get up!'],potion:['Feel better?'],level:['You are glowing! Almost as much as me.'],rich:['Look what we found!'],boss:['That one is very big.'],win:['We did it!','Brilliant!'],kills:['You are on a roll!'],chest:['Presents!'],shop:['Buy something shiny?'],pet:['Hee! That tickles.','Warm hands.','Again!'],earn:['A new achievement! I am so proud.']},
+ 2:{hello:['I expect a cut of everything.'],walk:['Walking earns nothing. Loot earns.','My wings are decorative. Carry me.'],wander:['We checked there. I counted.'],still:['Time is money. You are spending both.'],nap:['Dreaming of gold...'],wake:['Did somebody drop a coin?'],hurt:['Do not die. I have not been paid.'],down:['Get up! Who will carry the gold?'],potion:['That potion cost real money.'],level:['Stronger hero, bigger hoard.'],rich:['Gold! Let me hold it. Just hold it.','I have seen dragons with less.'],boss:['Big fellow. Big pockets, I hope.'],win:['To the winner, the loot. To me, the loot.'],kills:['Check their pockets. All of them.'],chest:['Open it! Open it!'],shop:['Haggle! Never pay the first price.'],pet:['Acceptable. Payment is also welcome.','Under the chin. Yes.'],earn:['An achievement. Does it come with gold?'],sniff:['I smell treasure. This way!','Gold nose never lies. Over here.']},
+ 3:{hello:['Oh. It is you. Wonderful.'],walk:['Walking again? My wings are tired of watching.','You walk like your boots owe you money.','Is this the scenic route or are you lost?','Left, right, left. Riveting stuff.','I could fly there in seconds. But no. We stroll.','Your walk has a certain... wobble.'],
+   wander:['We have been here. I recognise your footprints.','Forwards. Backwards. Pick one.','Circles. My favourite. Truly.','Do you want a map, or a chaperone?'],still:['Standing still. Your best work so far.','Take your time. The villagers are only doomed.','Are you thinking? Do not hurt yourself.'],nap:['Wake me when you do something.'],wake:['Oh, he moves. Alert the bards.'],
+   hurt:['You are leaking. Just so you know.','Perhaps dodge? Some heroes try it.'],down:['I have seen better naps. Get up.','Shall I write your eulogy now or later?'],potion:['Drinking on the job. Classy.'],level:['A new level. Same face.'],rich:['All that gold and still those boots.'],boss:['That one is bigger than your ego. Just.','I will watch from up here. Good luck.'],win:['You won. I am as shocked as you are.'],kills:['Yes, yes, very violent. Very impressive.'],chest:['You broke a box. Alert the minstrels.'],shop:['Buy a better sense of direction.'],
+   pet:['Fine. One pat. ONE.','Touch the feathers again and see.','...Do not stop. Tell anyone and I bite.'],earn:['A medal for turning up. How moving.'],caw:['CAW! Paper. Right here. You are welcome.','A lost page. You walked past it, naturally.']},
+ 4:{hello:['Hello, friend!'],walk:['Little legs, big walk.','Is there honey at the end?'],wander:['I think we have been round this tree.'],still:['Sitting is nice too.'],nap:['Bear nap...'],wake:['*yawn* Ready!'],hurt:['Stay close to me.'],down:['Please wake up.'],potion:['Was that honey?'],level:['You grew! Me next.'],rich:['Shiny. Can we eat it?'],boss:['Grr. I am being very brave.'],win:['Bear hug!'],kills:['So brave!'],chest:['Any snacks in there?'],shop:['Do they sell berries?'],pet:['Mmm. Behind the ears.','Best friend.'],earn:['Hooray for you!'],point:['This way, I think.','Follow my nose!']}};
+
+export const NAP={1:14,2:14,3:14,4:20}; // seconds of standing still before it curls up (the cub shows the way first)
+const URGENT={pet:1,caw:1,down:1,boss:1,nap:1,wake:1}; // said even if it spoke a moment ago
+const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+// o: {x,z,hp (0..1),down,pot,lv,gold,kills,boss,danger,shop,chests,wins,earned,pets, chest,page,next: {x,z} or null}
+export function newMind(kind){return{kind,last:null,still:0,walk:0,turns:[],heading:null,said:-99,count:{},asleep:false,cheer:0,z:0}}
+export function think(m,o,now,dt){
+  const was=m.last,L=LINES[m.kind]||LINES[1],out={line:null,asleep:false,guide:null,fly:false,cheer:false};
+  m.last={...o};
+  const say=event=>{const list=L[event];if(!list||out.line)return false;if(now-m.said<(URGENT[event]?1.5:9))return false;
+    const n=m.count[event]|0;m.count[event]=n+1;out.line=list[n%list.length];m.said=now;return true};
+  const moved=was?far(o,was):0,walking=moved>dt*.8&&moved<3; // a jump between stages is not a walk
+  if(walking){
+    m.still=0;m.walk+=dt;const h=Math.atan2(o.x-was.x,o.z-was.z);
+    if(m.heading!=null&&Math.abs(Math.atan2(Math.sin(h-m.heading),Math.cos(h-m.heading)))>2.3)m.turns.push(now);
+    m.heading=h;
+  }else{m.still+=dt;if(m.still>1)m.walk=0}
+  m.turns=m.turns.filter(t=>now-t<7);
+  // where this pet's own skill would take it
+  if(!o.down){
+    if(m.kind==2&&o.chest&&far(o,o.chest)<18){out.guide=o.chest;say('sniff')}
+    if(m.kind==3&&o.page&&far(o,o.page)<25){out.guide=o.page;out.fly=true;if(far(o,o.page)<12)say('caw')}
+    if(m.kind==4&&o.next&&m.still>2.5&&!o.danger&&m.still<NAP[4]&&far(o,o.next)>3){out.guide=o.next;say('point')}
+  }
+  const rest=m.still>=NAP[m.kind]&&!o.danger&&!o.down&&!o.boss&&!out.guide;
+  if(rest&&!m.asleep){m.asleep=true;say('nap')}else if(!rest&&m.asleep){m.asleep=false;say('wake')}
+  out.asleep=m.asleep;
+  if(!was){say('hello');return out}
+  // things worth remarking on, most pressing first
+  if(o.pets>was.pets){m.said=-99;say('pet')}
+  if(o.down&&!was.down)say('down');
+  if(o.boss&&!was.boss)say('boss');
+  if(o.wins>was.wins){m.cheer=now+2.6;say('win')}
+  if(o.earned>was.earned){m.cheer=now+2.6;say('earn')}
+  if(o.lv>was.lv)say('level');
+  if(o.hp<.3&&was.hp>=.3&&!o.down)say('hurt');
+  if(o.pot<was.pot)say('potion');
+  if(o.chests>was.chests)say('chest');
+  if(o.shop&&!was.shop)say('shop');
+  if((o.gold/100|0)>(was.gold/100|0))say('rich');
+  if((o.kills/20|0)>(was.kills/20|0))say('kills');
+  if(!m.asleep&&!o.danger){
+    if(m.turns.length>=3){if(say('wander'))m.turns=[]}
+    // the crow cannot help itself: it moans about walking far sooner than the others
+    else if(m.walk>(m.kind==3?7:18)){if(say('walk'))m.walk=0}
+    else if(m.still>5&&m.still<7&&!out.guide)say('still');
+  }
+  out.cheer=now<m.cheer;
+  return out;
+}

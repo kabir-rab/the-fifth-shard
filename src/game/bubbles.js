@@ -28,6 +28,7 @@ export function updateBubbles(speakers,player,cam,hidden){
   $('#bubbles').classList.toggle('hide',!!hidden);
   if(hidden||!player)return;
   for(const s of speakers){
+    if(s.quiet)continue; // pets speak for themselves
     const m=seen.get(s.id)||{near:false,visits:0,next:now+7000,far:false};seen.set(s.id,m);
     const d=Math.hypot(player.x-s.x,player.z-s.z),escort=s.who=='escort';
     if(!m.near&&d<4.5){m.near=true;m.visits++;if(m.visits==7&&!escort)bubbleHooks.snap?.();

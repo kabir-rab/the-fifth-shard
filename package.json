@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-levels.mjs && node scripts/check-inventory.mjs && node scripts/check-achievements.mjs && node scripts/check-puzzles.mjs && node scripts/check-layout.mjs && vite build",
+    "build": "node scripts/check-levels.mjs && node scripts/check-inventory.mjs && node scripts/check-achievements.mjs && node scripts/check-puzzles.mjs && node scripts/check-layout.mjs && node scripts/check-pets.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

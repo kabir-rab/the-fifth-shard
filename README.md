@@ -130,14 +130,16 @@ In the story the stalls stand beside the road, clear of quest items and puzzles.
 
 ## Pets
 
-A pet follows you and fetches coins, potions and materials. All four fetch the same; choose one in your profile under **Pet**.
+A pet trots behind you. None of them fights. Choose one in your profile under **Pet**.
 
-| Pet | How to win it |
-|---|---|
-| Ember Sprite | Finish Heroic mode |
-| Hoard Drake | A hidden achievement |
-| Grumpy Crow | A hidden achievement |
-| Bear Cub | A hidden achievement |
+| Pet | How to win it | Its skill |
+|---|---|---|
+| Ember Sprite | Finish Heroic mode | Fetches coins, potions and materials |
+| Hoard Drake | A hidden achievement | Sniffs out hidden chests and leads you with a gold sparkle |
+| Grumpy Crow | A hidden achievement | Flies to the lost page and caws. Complains about your walking |
+| Bear Cub | A hidden achievement | Stand still and it shows the way to the next thing to do |
+
+Every pet also chats in speech bubbles, leaves a trail, dances when you win, naps when you stop, and enjoys a tap. You can **name** yours; friends see the name in co-op.
 
 ## Survival
 
