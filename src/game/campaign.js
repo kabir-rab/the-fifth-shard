@@ -26,7 +26,8 @@ export function thingMesh(o){
   if(o.type=='chest'&&o.on)m('wreck',[[BOX,0x5a3820,0,.12,0,1.4,.2,.9],[BOX,0x7a4a26,-.75,.35,0,.15,.6,.8,0,0,.5],[BOX,0x7a4a26,.6,.2,.45,.9,.14,.3,.2,.7,.2],[BOX,0x7a4a26,.3,.3,-.5,1,.5,.14,-.6],[BOX,0xc9a14a,.9,.08,-.2,.12,.1,.8,0,.4,0],[CYL,0xffc83a,-.2,.27,.1,.3,.07,.3],[CYL,0xffc83a,.2,.27,-.15,.3,.07,.3],[CYL,0xffc83a,.95,.06,.55,.3,.07,.3]]);
   if(o.type=='lore'){m('lore',[[CYL,0x625580,0,.5,0,.7,1,.7],[BOX,0xeadfc8,0,1.15,0,.7,.1,.5,.4]]);if(!o.on)glow(g,0x8fe9ff,0,1.6,0,1.6)}
   if(o.type=='shrine'){m('shrine',[[CYL,0x8c7cb0,0,.2,0,2.4,.4,2.4],[OCT,0x3ee6c4,0,1.8,0,1,2,1]]);glow(g,0x3ee6c4,0,1.8,0,4);const r=part(g,new THREE.RingGeometry(6.6,7,40),0x3ee6c4,0,.1,0,1,1,1,1);r.rotation.x=-Math.PI/2}
-  if(o.type=='escort'){g.add(hero('hooded'));label(g,'Follow me',2.6)}
+  if(o.type=='escort'){g.add(hero('hooded'));label(g,o.name||'Follow me',2.6)}
+  if(o.type=='villager'){g.add(hero(o.skin));label(g,o.name,2.6)}
   if(o.type=='goal'){glow(g,0x3dff7a,0,1,0,4);part(g,CYL,0x3dff7a,0,3,0,.12,6,.12,1)}
   return g;
 }

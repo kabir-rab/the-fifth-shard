@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.5.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in story mode, or see how many waves you can survive with up to three friends. **Version 3.6.0**
 
 ## Start playing
 
@@ -61,6 +61,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 - Five stages. Walk the winding road, finish a chain of three quests, beat the boss, then talk to your guide.
 - A yellow ! means a quest is waiting, a silver ? means it is in progress (talk for a hint) and a green tick means it is done.
 - Finish the story to open Heroic mode.
+- People you escort or spare thank you. Townsfolk speak in bubbles, and get cheekier if you keep visiting.
 - Stars: one for clearing a stage, one for both the chest and lost page, one for never falling.
 
 ## Things you will find
