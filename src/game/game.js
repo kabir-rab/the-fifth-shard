@@ -405,12 +405,14 @@ function welcome(next,err){
 }
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
+// when the fourth ability arrives: in the story it is the fifth reward
+const fourthHow=()=>{const i=LEVELS.findIndex(l=>l.unlock?.boss==5||l.unlock?.goal==5);return `Story: beat stage ${i+1}, ${LEVELS[i].name}. Survival: reach wave 15.`};
 function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
+ ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,secretHow:P.secretHow(),go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
  const alias=$('#alias');if(alias){alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
  $('#ui').classList.add('pick');
- play('stand');turn=0;const show=()=>{const w=P.worn();picking=sel?{c:sel,fc:w.fc,cp:w.cp,pose:'stand',wv:0,w:0,a:0,t:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel):''};show();
+ play('stand');turn=0;const show=()=>{const w=P.worn();picking=sel?{c:sel,fc:w.fc,cp:w.cp,pose:'stand',wv:0,w:0,a:0,t:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel,fourthHow()):''};show();
  on('#look',()=>go.editLook(()=>heroStep(mode)));
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
  on('#back',()=>mode=='story'&&load('beaten')?newStory():mode=='host'?coopStep():menu());

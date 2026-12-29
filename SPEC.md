@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.17.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.18.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -62,6 +62,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
 
 **HUD:** top left, portrait with level, name, health and XP bars, Power and gold, then teammates. Top centre, wave and countdown. Top right, settings, character, bag, leave. Left half, floating joystick. Bottom right, a large Attack button with abilities and potion on an arc from about 8 o'clock to 2 o'clock, each with an icon, a label and a cooldown sweep. The quest button on the right opens a panel that slides in and pauses solo play.
+
+**Locked things:** secret class, capes, titles, backdrops, pet, unreached story stages, the fourth ability on the class screen and hidden achievements show a padlock (hidden achievements their lock medal). Hover, keyboard focus or tap opens a small pop-up with the name and how to unlock it, with current progress for ★ and Heroic stars; it stays on screen, closes on an outside tap, Escape, scroll or screen change (4 s after a tap), and a locked thing never acts. Hidden achievements reveal nothing.
 
 **Rules for all screens:** landscape lock (a "turn your phone" cover in portrait); safe-area insets; text large enough to read on a small phone; smooth transitions; respect reduced motion; back arrows rather than "Back" buttons.
 

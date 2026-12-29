@@ -9,6 +9,7 @@ import {BACKS} from '../game/avatar.js';
 import {stats} from '../game/records.js';
 import {face,figure} from './portrait.js';
 import {emblem,drawEmblem} from './emblem.js';
+import {lockAttrs} from './lock.js';
 import {profileScreen} from './profile.js';
 import {CAMERA,qrReader} from './scan.js';
 
@@ -54,7 +55,7 @@ let tab='all';
 const head=(back,title,right='')=>`${back}<header class="ahead"><h2>${title}</h2>${right}</header>`;
 function card(a,values,got){
   const level=got[a.id]|0,max=A.maxLevel(a);
-  if(a.hidden&&!level)return `<div class="acard" data-id="${a.id}">${badge('lock',null,46)}<div><b>Hidden</b><small>Keep playing to find it</small></div></div>`;
+  if(a.hidden&&!level)return `<div class="acard" data-id="${a.id}" tabindex="0" ${lockAttrs('Hidden achievement','A surprise: keep playing to find it.')}>${badge('lock',null,46)}<div><b>Hidden</b><small>Keep playing to find it</small></div></div>`;
   const done=level>=max,need=a.list?A.goal(a,done?level:level+1):a.need,have=Math.min(need,values[a.key]||0);
   return `<div class="acard${done?' done':''}" data-id="${a.id}">${medal(a,level,46)}<div><b>${a.name}${a.list&&level?' '+A.roman(level):''}</b><small>${a.text(need)}</small><i class="bar"><i style="width:${need>1?have/need*100:done?100:0}%;background:${A.HUE[a.icon]}"></i></i><em>${need>1?fmt(have)+' / '+fmt(need):done?'':'Not yet'}${done?' ✓ Earned':''}</em></div></div>`;
 }

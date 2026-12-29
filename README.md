@@ -54,6 +54,8 @@ Each time you play you pick a **class**. It changes the outfit and abilities, no
 
 ## Classes
 
+A **padlock** marks anything still locked: classes, capes, titles, backdrops, the pet, story stages and the fourth ability. Tap it, or point at it with a mouse, to see how to unlock it.
+
 | Class | Style | Abilities | Fourth ability |
 |---|---|---|---|
 | Knight | Tough melee defender | Cleave, Bulwark (shield), Rally (team heal) | Judgement |

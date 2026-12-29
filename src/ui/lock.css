@@ -1,0 +1,10 @@
+/* padlock on anything locked, and the pop-up that says how to open it */
+#ui [data-lock]{position:relative;cursor:help;opacity:1}
+#ui [data-lock]>*:not(.lockb){opacity:.42}
+#ui .lockb{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#120d24;border:1px solid #ffd257;font-style:normal;pointer-events:none;z-index:2;opacity:1}
+.lockb svg{width:11px;height:11px;fill:none;stroke:#ffd257;stroke-width:2.4;stroke-linecap:round}
+.lockpop{position:fixed;z-index:200;max-width:min(230px,70vw);padding:8px 11px;background:#171031;border:1px solid #ffd257;border-radius:4px 12px 4px 12px;box-shadow:0 6px 20px #000a;color:#fff;font-size:12px;line-height:1.35;pointer-events:none;animation:lockin .14s ease-out}
+.lockpop b{display:block;color:#ffd257;font-size:12px}.lockpop p{margin:2px 0 0}
+@keyframes lockin{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.lockpop{animation:none}}
+#ui .cmap [data-lock]>*:not(.lockb){opacity:.75}

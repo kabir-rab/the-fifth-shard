@@ -87,6 +87,7 @@ export function wear(change){Object.assign(get(),change);keep()}
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
 export const petOpen=()=>!!values().kingh;
 export const secretOpen=()=>!!values().secret;
+export function secretHow(){const stars=load('stars',{})||{},got=LEVELS.reduce((n,l)=>n+(stars['h:'+l.id]|0),0);return `Earn all three stars on every stage in Heroic mode. You have ${got} of ${LEVELS.length*3} Heroic stars.`}
 export const heroOpen=k=>!!CL[k]&&(!CL[k].secret||secretOpen());
 
 // The player's chosen look. Until they pick a hero it follows whichever they last played.
