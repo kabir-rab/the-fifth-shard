@@ -27,7 +27,7 @@ export function thingMesh(o){
   if(o.type=='shrine'&&o.skin=='bell'){m('bell',[[CYL,0x5a3820,-1.6,2,0,.35,4,.35],[CYL,0x5a3820,1.6,2,0,.35,4,.35],[BOX,0x5a3820,0,4,0,3.8,.35,.4],[CONE,0xc9a14a,0,2.9,0,2,2,2],[SPH,0xc9a14a,0,3.7,0,.8,.8,.8],[SPH,0x6a5020,0,1.8,0,.45,.45,.45]]);glow(g,0xffd040,0,3,0,3)}
   else if(o.type=='shrine'&&o.skin=='well'&&hasScenery()){g.add(decor([{n:'building_well_blue',x:0,z:0,h:2.4,r:1.6}]));glow(g,0x3ee6c4,0,1.8,0,3);const r=part(g,new THREE.RingGeometry(6.6,7,40),0x3ee6c4,0,.1,0,1,1,1,1);r.rotation.x=-Math.PI/2}
   else if(o.type=='shrine'){m('shrine',[[CYL,0x8c7cb0,0,.2,0,2.4,.4,2.4],[OCT,0x3ee6c4,0,1.8,0,1,2,1]]);glow(g,0x3ee6c4,0,1.8,0,4);const r=part(g,new THREE.RingGeometry(6.6,7,40),0x3ee6c4,0,.1,0,1,1,1,1);r.rotation.x=-Math.PI/2}
-  if(o.type=='escort'){g.add(hero('hooded'));label(g,o.name||'Follow me',2.6)}
+  if(o.type=='escort'){const v=hero('hooded');v.userData.stroll=true;g.add(v);label(g,o.name||'Follow me',2.6)}
   if(o.type=='villager'){g.add(hero(o.skin));label(g,o.name,2.6)}
   if(o.type=='grave'){m('grave',[[BOX,0x8d86a8,0,.9,-.3,1.1,1.8,.35],[CYL,0x8d86a8,0,1.8,-.3,1.1,.35,1.1,1.57],[BOX,0x2a2036,0,.1,.5,1.3,.2,1.4],[BOX,0x5a3a6a,0,1.2,-.1,.15,.8,.08],[BOX,0x5a3a6a,0,1.35,-.1,.55,.15,.08]]);glow(g,0x7dff9a,0,.6,.5,2.6);label(g,o.fin?o.name:'Break it',2.5)}
   if(o.type=='wall'){const snow=o.skin=='snow',l=[];for(let x=-36;x<=36;x+=2.4){const h=1.6+((x*7.3)%3+3)%3*.5,z=((x*3.1)%2)*.6;

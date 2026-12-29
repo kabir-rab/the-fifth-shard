@@ -262,9 +262,10 @@ function hero(kind,face){
     if(dt<.004)return;
     last=now;lock-=dt;
     if(halo)halo.children.forEach((m,i)=>{m.position.z=Math.sin(now/520+i*1.3)*.07;m.rotation.y+=dt*1.6});
-    const moving=px!==null&&Math.hypot(group.position.x-px,group.position.z-pz)/dt>.8;
-    px=group.position.x;pz=group.position.z;
-    if(!dead&&lock<=0)play(moving?(carrying?'Walking_A':'Running_A'):'Idle_A');
+    // where it stands in the world: a villager is carried along by the group around it, not by its own position
+    const at=group.matrixWorld.elements,moving=px!==null&&Math.hypot(at[12]-px,at[14]-pz)/dt>.8;
+    px=at[12];pz=at[14];
+    if(!dead&&lock<=0)play(moving?(carrying||u.stroll?'Walking_A':'Running_A'):'Idle_A',false,moving&&u.stroll?1.4:1);
     stowed-=dt;for(const w of held)w.visible=!plain&&!carrying&&stowed<=0;
     if(rest){for(const[b,q]of rest)b.quaternion.copy(q);rest=null}
     mixer.update(dt);
