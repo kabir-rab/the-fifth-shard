@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.13.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.14.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -56,7 +56,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Shop | One shared panel for all three stalls: header with icon, name, one-line purpose, gold and close. Apothecary has two tiles, Smithy a list, Rune Forge tabs. Each has one accent colour. The tutorial card hides while a shop is open |
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
-| Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; version. In game it links to help |
+| Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; Export and Import of the save file (menu only, not in game); version. In game it links to help |
 | Help | Stepper of short pages with previous and next |
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
 
@@ -312,6 +312,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 8. A shared card shows correctly on another device, and a tampered one is refused.
 9. A low-end phone stays playable in a late wave on Low.
 10. The menu shows the version, and `npm run build` passes.
+11. A save exported on one device and imported on another shows the same progress; a bad file changes nothing.
 
 ---
 
@@ -529,6 +530,9 @@ stars    // {levelId: 1-3, "h:levelId": 1-3}
 beaten   // 1 once stage 20 is finished
 tutorial // 1 once done
 name, alias, hero, diff, cfg, bag  // preferences
+// Save file: {game:'the-fifth-shard', format:1, version, saved, data:{key: stored string}}, every ew_ key.
+// Import checks the whole file, asks first, removes all ew_ keys, writes the file's, then reloads.
+// Other origin data is untouched; a failed write puts the old save back.
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
 ach      // counts, levels reached, titles, pages, chosen title, cape, look (av) and pet

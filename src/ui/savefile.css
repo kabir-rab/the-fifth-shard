@@ -1,0 +1,7 @@
+#imp{z-index:50;background:#0b0819e6}
+#imp .box{background:#1d1540;width:min(380px,92vw);max-height:92%;overflow:auto;text-align:center;font-size:13px}
+#imp h2{font-size:15px;margin:0 0 4px}#imp p{margin:6px 0;color:#d8ccff}#imp p b{color:#fff;font-size:15px}
+#imp .row{justify-content:center;gap:10px}
+.opt .files{display:flex;gap:4px}.opt .files button{padding:8px 12px;font-size:12px}
+.opt span small{display:block;color:#b9a8ff;font-size:10px}
+#ui .welcome button.restore{background:none;border:0;box-shadow:none;color:#3ee6c4;font-size:12px;font-weight:400;text-decoration:underline;padding:6px}

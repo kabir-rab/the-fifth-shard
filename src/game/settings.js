@@ -4,6 +4,7 @@ import {applyVolume,sfx} from './audio.js';
 import {icon} from './icons.js';
 import {mountHelp} from './help.js';
 import {morph} from '../ui/morph.js';
+import {exportSave,importSave} from '../ui/savefile.js';
 export function closeSettings(){$('#set').classList.add('hide')}
 // From the menu, Settings and How to play are separate. In game, help sits inside Settings.
 export function openSettings(onClose,view={}){
@@ -22,10 +23,12 @@ export function openSettings(onClose,view={}){
    +sound('sm','music','Music','music','mvol')+sound('sx','volume','Effects','sfx','svol')
    +row('nova','Vibration',sw('sv',cfg.buzz!==false,'Vibration'))
    +row('full','Full screen',sw('sf',document.fullscreenElement,'Full screen'))
+   +(inGame?'':row('download','Save data<small id="snote">Everything in one file</small>','<div class="files"><button id="sexp">Export</button><button id="simp">Import</button></div>'))
    +`<small>${VER}</small>`));
   $('#sb').onclick=done;
   if(help){if(inGame)$('#sbk').onclick=()=>again(false);mountHelp(box.querySelector('.help'));box.scrollTop=0;return}
   if(inGame)$('#sh').onclick=()=>again(true);
+  else{$('#snote').textContent='Everything in one file';$('#sexp').onclick=async()=>{const note=await exportSave();if(note&&$('#snote'))$('#snote').textContent=note};$('#simp').onclick=importSave}
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set('q',b.dataset.q));
   box.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{cfg[r.dataset.vol]=+r.value;save('cfg',cfg);applyVolume()};r.onchange=()=>sfx('coin')});
   $('#sn').onclick=()=>set('nums',!cfg.nums);$('#sv').onclick=()=>set('buzz',cfg.buzz===false);$('#sm').onclick=()=>set('music',cfg.music===false);$('#sx').onclick=()=>set('sfx',cfg.sfx===false);

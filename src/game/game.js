@@ -14,6 +14,7 @@ import * as F from './craft.js';
 import {forgeHtml,shopHead} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
 import {welcomeHtml} from '../ui/welcome.js';
+import {importSave} from '../ui/savefile.js';
 import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
 import {stall} from './stalls.js';
@@ -393,7 +394,7 @@ function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story'
 function welcome(next,err){
  ui(welcomeHtml(err));const input=$('#nm');
  const done=()=>{const n=input.value.trim().slice(0,12);if(!n)return welcome(next,'Enter a name to continue.');me.name=n;save('name',n);goFull();next()};
- on('#next',done);input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')done()};
+ on('#next',done);on('#wimp',importSave);input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')done()};
 }
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';

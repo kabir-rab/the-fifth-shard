@@ -193,11 +193,19 @@ Tap your hero or name on the main menu.
 - Each level earns ★: Bronze 10, Silver 20, Gold 40, Ember 60. ★ unlocks cape colours.
 - The hardest goals unlock **titles** shown before your name, such as *Slayer*.
 - **Share** makes a picture with a code. **Scan a player** reads someone else's and compares. If your browser can't scan in the game (such as on iPhone), use the Camera app.
-- Progress is kept on your device. Clearing your browser data removes it.
+- Progress is kept on your device. Clearing your browser data removes it, so [export a save file](#moving-or-backing-up-your-save) now and then.
 
 ## Settings
 
 Change graphics quality, damage numbers, music and effects volume, vibration and full screen. **If the game stutters, choose Low.**
+
+### Moving or backing up your save
+
+1. Open **Settings** from the main menu and tap **Export**. You get one file with your story, gear, achievements, records, profile and settings. On iPhone and iPad, choose **Save to Files**.
+2. Move the file to the other device.
+3. There, tap **Import** in Settings, or **I have a save file** on the welcome screen, and confirm.
+
+Importing **replaces** everything saved on that device; the two are not merged. Keep the file private if you don't want others to copy your progress.
 
 ## Credits and licence
 
