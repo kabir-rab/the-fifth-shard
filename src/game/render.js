@@ -106,7 +106,7 @@ const ice=decal(x=>{radial(x,'#dffbffdd','#6fd0ff99');x.strokeStyle='#fff';x.lin
 const scorch=decal(x=>{radial(x,'#ffb030cc','#a0200099');for(let i=0;i<60;i++){x.fillStyle=i%2?'#1a0800aa':'#ffd04088';x.fillRect(20+rnd(88),20+rnd(88),3+rnd(8),3)}});
 function patch(f,x,z,r,life){const o=f(r);o.position.x=x;o.position.z=z;anim(o,life,(o,q)=>{const s=r*2*Math.min(1,q*life*5)*(q>.8?(1-q)*5:1);o.scale.set(s,s,1)})}
 const flame=(x,z,r)=>spark(x+rnd(r*2)-r,.2,z+rnd(r*2)-r,pick([0xff3a10,0xff8a20,0xffd040]),.5+rnd(.7),0,1.5+rnd(2),0,.35+rnd(.3));
-function numText(x,z,text,color,s,y=2.2){if(!cfg.nums)return;const h=new THREE.Group();h.position.set(x+rnd(.8)-.4,y,z);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(256,64,c=>{c.font='bold 44px sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeText(text,128,48);c.fillStyle=color;c.fillText(text,128,48)}),depthTest:false}));h.add(sp);anim(h,.8,(o,q,dt)=>{o.position.y+=dt*2;sp.scale.set(s*4,s,1);if(q>=1){sp.material.map.dispose();sp.material.dispose()}})}
+function numText(x,z,text,color,s,y=2.2,pop=false){if(!cfg.nums)return;const h=new THREE.Group();h.position.set(x+rnd(.8)-.4,y,z);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(256,64,c=>{c.font=(pop?'900 54px':'bold 44px')+' sans-serif';c.textAlign='center';c.lineWidth=pop?10:7;c.strokeText(text,128,48);c.fillStyle=color;c.fillText(text,128,48)}),depthTest:false}));h.add(sp);anim(h,pop?1:.8,(o,q,dt)=>{o.position.y+=dt*(pop?q<.2?3.5:1.2:2);const k=pop?q<.12?.5+q*9:q<.28?1.58-(q-.12)*3.6:1:1;sp.scale.set(s*4*k,s*k,1);sp.material.opacity=q>.75?(1-q)*4:1;if(q>=1){sp.material.map.dispose();sp.material.dispose()}})}
 function slash(x,z,a,c,r,dir=1){const m=new THREE.Mesh(ARCG,addm(c));m.rotation.x=-Math.PI/2;m.position.set(x,.9,z);const base=a-Math.PI/2-1.2;anim(m,.22,(o,q)=>{o.rotation.z=base+(q-.5)*2.2*dir;o.scale.setScalar(r*(.75+q*.35))})}
 function pillar(x,z,c){const m=new THREE.Mesh(CYL,addm(c,.4));m.position.set(x,2,z);anim(m,.9,(o,q)=>o.scale.set(1.8*(1-q),4+q*3,1.8*(1-q)));burst(x,z,c,18,2,5,4)}
 function effect(e){const{x,z,k}=e;
@@ -121,7 +121,7 @@ function effect(e){const{x,z,k}=e;
  if(k=='fury'){burst(x,z,0xff2a4a,30,2,4);ring(x,z,2.5,0xff2a4a)}
  if(k=='dash'){burst(x,z,0xb06cff,20,3,2,0,.8,.7)}
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
- if(k=='num')numText(x,z,e.v,e.cr?'#ffd040':'#fff',(e.cr?.8:.45)+Math.min(.5,e.v/300))}
+ if(k=='num')numText(x,z,e.cr?e.v+'!':e.v,e.cr?'#ffd040':'#fff',(e.cr?.9:.45)+Math.min(.5,e.v/300),2.2,!!e.cr)}
 // Gear and level show on the hero
 function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
  if(m.userData.wear){m.userData.wear(g.a);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2)}

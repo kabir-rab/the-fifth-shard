@@ -529,14 +529,15 @@ applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=
 let qOpen=false,qKey='';
 function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
+import {meHtml,cooldown} from '../ui/hud.js';
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
+ const mine=meHtml(p,V.p.filter(q=>q!=p),V.mode=='story'&&G?.hard);if($('#me')._h!==mine||!$('#me').firstChild){$('#me')._h=mine;$('#me').innerHTML=mine}
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
- $('#me').innerHTML=`<b>${esc(p.name)}</b> ${V.mode=='story'&&G?.hard?'<span class="hb">HEROIC</span> ':''}${p.down?(p.rv>0?'(reviving '+Math.round(p.rv/3*100)+'%)':'(down)'):''}<br>Level ${p.lv}, <b style="color:#ffd040">Power ${p.pw}</b>, ${p.gold} gold${bar(p.hp/p.mhp,'#ff5470')}${bar(p.xp/(p.lv*60),'#3ee6c4')}<small>XP ${p.xp} / ${p.lv*60}</small><br>`+V.p.filter(q=>q!=p).map(q=>`<div class="pt">${esc(q.name)}${q.down?(q.rv>0?' reviving '+Math.round(q.rv/3*100)+'%':' down: stand beside them'):''}${bar(q.hp/q.mhp,'#ff9a2e')}</div>`).join('');
  const b=V.en.find(e=>e.boss);
  $('#obj').innerHTML=(V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
- [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);e.style.opacity=w>0?.5:1});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
+ [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);cooldown(e,p.cd[i])});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
  if(!V.daily)track(V,myId);
  drawPerks(p);
  $('#qbtn').classList.toggle('hide',V.mode!='story'||G?.tut!=null);if(qOpen)drawQuest();

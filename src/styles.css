@@ -63,7 +63,6 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 .opt input[type=range]{width:min(150px,32vw)}
 .snd button,.sw{width:50px;height:28px;padding:2px;border-radius:14px;flex:none}.sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:#2fbf9f}.sw.on i{transform:translateX(20px)}
 #top button{width:38px;height:38px;border-radius:10px}#top svg{width:20px;height:20px}
-#me{width:178px;font-size:12px;line-height:1.35}#me small{font-size:11px}#me .bar{height:6px;margin:2px 0}#me .pt{width:130px;margin-top:2px}
 #up{right:max(58px,env(safe-area-inset-right))}
 #qbtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:54px;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;pointer-events:auto;color:#ffd21a}#qbtn svg{width:20px;height:20px}
 #quest{position:fixed;top:0;right:0;bottom:0;width:min(330px,62vw);overflow-y:auto;z-index:3;padding:0 max(14px,env(safe-area-inset-right)) 16px 14px;background:#120d24d9;border-left:1px solid #6d58b8;font-size:12px;line-height:1.5;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s}
