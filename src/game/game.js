@@ -13,6 +13,7 @@ import * as I from './inventory.js';
 import * as F from './craft.js';
 import {forgeHtml} from '../ui/forge.js';
 import {stall} from './stalls.js';
+import {makePet,heel,movePet,FETCH,REACH} from './pet.js';
 import {invHtml} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
@@ -179,8 +180,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
   if(m>.15){const k=c.sp*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
-   if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
-  G.drops=G.drops.filter(d=>dist(p,d)>1.3||(take(p,d),false))}
+   if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
+  G.drops=G.drops.filter(d=>dist(p,d)>(p.pt&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
  hazards(dt,alive);
  for(const f of G.zones){f.t-=dt;if((f.w-=dt)>0)continue;f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});const o=G.p[f.own];if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.burn=2.5;e.by=f.own})}
  G.zones=G.zones.filter(f=>f.t>0);
@@ -379,7 +380,7 @@ function nameStep(mode,err){const mp=mode=='host'||mode=='join';
  on('#back',()=>menu());on('#next',()=>{const n=$('#nm').value.trim();if(!n)return nameStep(mode,'Enter a name to continue.');me.name=n;save('name',n);goFull();heroStep(mode)})}
 const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
-function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
+function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
  ui(heroPickHtml({back:backArrow(),steps:mp?steps(2):'',err,sel,free,go:mp?'Join lobby':'Start'}));
  $('#ui').classList.add('pick');
@@ -436,7 +437,7 @@ function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(
  on('#ready',()=>send(hostConn,{t:'ready',v:!lobby[myId]?.ready}));
  on('#back',()=>menu());on('#copy',()=>navigator.clipboard?.writeText(url));on('#go',()=>{pendingDaily=null;sheet=null;cast({t:'start',diff:diffId});start('wave',Object.fromEntries(Object.entries(lobby).filter(x=>x[1].c)))})}
 // A title and cape sent by another phone: only known ones are shown
-const lobbyLook=d=>({tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
+const lobbyLook=d=>({pt:d.pt?1:0,tt:Object.hasOwn(TITLES,d.tt)?d.tt:'',f:d.f?1:0,cp:CAPES[d.cp]?d.cp|0:0});
 const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.cape(CAPES[cp|0]?.[1]??null)}};
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
@@ -785,6 +786,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(p.c);if(V.p.length>1)label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color);return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=(p.wv|0)+','+tw;if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+  for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id,makePet,at);movePet(m,at,t,String(p.id).length)}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':''),()=>thingMesh(o),o);
@@ -795,7 +797,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}
   if(k<EMOTE_TIME){emotePose(m,a.e,k);if(u.arm&&!u.emote){if(a.e=='wave'||a.e=='hi')u.arm.rotation.z=2.4+Math.sin(k*12)*.4;if(a.e=='fight')u.arm.rotation.x=-2.2*Math.abs(Math.sin(k*8))}}})}
- if(picking?.c)drawLook(t);
+ if(picking?.c){drawLook(t);if(picking.pt){const m=sync('pet-look',makePet,{x:1.05,z:.3});movePet(m,{x:1.05,z:.3},t,1);m.rotation.y=-.5}}
  else if(picking){const m=sync('pick'+picking,()=>hero(picking),{x:0,z:0});capeOn(m,P.worn().cp);m.rotation.y=Math.sin(t*.9)*.5}
  if(V||inLobby||picking){views.forEach((m,k)=>{if(m.seen!=frame){if(!(k[0]=='e'&&m.userData.die?.(m)))S.remove(m);views.delete(k)}})}
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}

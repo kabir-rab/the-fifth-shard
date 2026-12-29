@@ -6,7 +6,7 @@ import {POSES,BACKS} from '../game/avatar.js';
 import {face} from './portrait.js';
 import {titleHtml} from './achieve.js';
 
-const TABS=[['cape','Cape'],['title','Title'],['pose','Pose'],['bg','Backdrop']];
+const TABS=[['cape','Cape'],['title','Title'],['pose','Pose'],['bg','Backdrop'],['pet','Pet']];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 let tab='cape';
 
@@ -22,12 +22,14 @@ export function profileScreen(ui,back,go,opts={}){
     title:()=>[['',['No title'],'#fff','Just your name'],...Object.entries(A.TITLES).map(([k,t])=>[k,t.names,t.color,t.how])]
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
+    pet:()=>[[0,'No pet','Walk alone',true],[1,'Ember Sprite',P.petOpen()?'Fetches coins, potions and materials':'Finish Heroic mode',P.petOpen()]]
+      .map(([k,n,note,open])=>opt('pet',k,w.pt==k,open,n,note,'<i style="background:'+(k?'#ff8a3d':'#3b2a70')+'"></i>')).join(''),
     pose:()=>POSES.map(([k,n])=>opt('pose',k,look.pose==k,true,n,look.pose==k?'On':'Try')).join(''),
     bg:()=>BACKS.map(([k,n,cost,c])=>opt('bg',k,look.bg==k,pts>=cost,n,pts>=cost?(look.bg==k?'On':'Use'):cost+' ★',`<i style="background:${c}"></i>`)).join('')};
   ui(`<div class="prof">${back}
 <header><h2>Your profile</h2><span class="pts">★ ${pts.toLocaleString('en-GB')}</span></header>
 <aside class="pme"><input id="pname" maxlength="12" value="${esc(go.name())}" aria-label="Your name">
-<div class="pheroes">${Object.entries(CL).map(([k,c])=>`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k)}<small>${c.n}</small></button>`).join('')}</div>
+<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k)}<small>${c.n}</small></button>`:`<button class="secret" disabled title="Earn every Heroic star"><b class="face">?</b><small>???</small></button>`).join('')}</div>
 <small class="pnote">Wears your story hero's gear.</small></aside>
 <div class="pstage" data-stage><p>${titleHtml(w.tt,w.f)}${esc(go.name())}</p></div>
 <aside class="pwear"><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="plist" data-anim="${tab}">${lists[tab]()}</div></aside>
@@ -39,6 +41,7 @@ export function profileScreen(ui,back,go,opts={}){
   pick('cape',v=>P.wear({cape:+v}));
   pick('title',v=>P.wear({title:v}));
   pick('form',v=>P.wear({form:+v}));
+  pick('pet',v=>P.wear({pet:+v}));
   pick('bg',v=>P.setAvatar({bg:v}));
   pick('pose',v=>{P.setAvatar({pose:v});go.play(v)});
   go.turnable($('.pstage'),()=>go.play(look.pose=='stand'?'wave':look.pose));

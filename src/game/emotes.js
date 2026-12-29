@@ -2,6 +2,10 @@
 export const EMOTES=[['wave','👋','Wave'],['hi','🙂','Hi'],['joke','😂','Joke'],['fight','⚔️','Fight']];
 export const EMOTE_TIME=2.2;
 export const QUIPS={
+  reaver:{wave:['This is my friendly wave. The axe is also waving.','I waved. Nothing broke. Personal best.'],
+    hi:['Hello. I have been asleep for a very long time. Is it still Tuesday?','Greetings. You must have collected a lot of stars to see me.'],
+    joke:['I tried knocking once. The door is still recovering.','Anger management? I manage to be angry just fine.','My axe has two hands because it needs a hug.'],
+    fight:['ONE swing. I am being generous.','Good. I was getting polite.']},
   knight:{wave:['I would wave both arms, but one is busy being noble.','This gauntlet weighs a lot. Please wave back quickly.'],
     hi:['Hail! I have rehearsed that in the armour all morning.','Greetings. Stand behind me. No, further behind.'],
     joke:['Why do knights never win at cards? The king is always in check.','I polish my armour so the monsters can see themselves lose.','My shield and I are very close. It has my front.'],

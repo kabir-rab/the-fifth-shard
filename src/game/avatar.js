@@ -2,7 +2,7 @@
 // Rules only, so they can be tested on their own. Title and cape are kept with the achievements.
 import {gearTiers} from './data.js';
 
-export const HEROES=['knight','ranger','mage','rogue'];
+export const HEROES=['knight','ranger','mage','rogue','reaver'];
 export const POSES=[['stand','Stand'],['wave','Wave'],['hi','Hi'],['joke','Joke'],['fight','Fight']];
 // [map, name, ★ needed, colour on the picture card]
 export const BACKS=[['crypt','Sunken Crypt',0,'#46307e'],['forest','Whisperwood',0,'#1f5a45'],['ember','Ember Wastes',300,'#7a2f1c']];

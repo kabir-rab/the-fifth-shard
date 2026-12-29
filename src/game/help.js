@@ -1,5 +1,6 @@
 // How to play, one short page at a time
 import {CL,EXTRA} from './data.js';
+import {heroOpen} from './progress.js';
 import {icon} from './icons.js';
 import {morph} from '../ui/morph.js';
 const WHAT={nova:'Hits everything around you',shield:'Cuts incoming damage for a while',heal:'Heals you and nearby allies',fan:'Fires a spread of shots',dash:'Leaps forward and strikes',fury:'Attacks twice as fast',bomb:'Blast that leaves burning ground',frost:'Damages and slows nearby foes'};
@@ -26,7 +27,7 @@ export function mountHelp(el){
     const p=PAGES[page];
     morph(el,`<div class="dots">${PAGES.map((q,i)=>`<button data-p="${i}" class="${i==page?'on':i<page?'seen':''}" aria-label="${q.t}"></button>`).join('')}</div>
      <h3>${icon(p.ic)}<span>${p.t}</span><small>${page+1} of ${PAGES.length}</small></h3>
-     <div class="page" data-anim="${page}${p.hero?hero:''}">${p.hero?`<div class="seg">${Object.entries(CL).map(([k,c])=>`<button data-h="${k}" class="${k==hero?'on':''}">${c.n}</button>`).join('')}</div>${heroCard(hero)}`:p.html()}</div>
+     <div class="page" data-anim="${page}${p.hero?hero:''}">${p.hero?`<div class="seg">${Object.entries(CL).filter(([k])=>heroOpen(k)).map(([k,c])=>`<button data-h="${k}" class="${k==hero?'on':''}">${c.n}</button>`).join('')}</div>${heroCard(hero)}`:p.html()}</div>
      <footer><button data-go="-1" ${page?'':'disabled'}>Previous</button><button data-go="1" class="primary">${page==PAGES.length-1?'Done':'Next'}</button></footer>`);
     el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=+b.dataset.p;draw()});
     el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hero=b.dataset.h;draw()});

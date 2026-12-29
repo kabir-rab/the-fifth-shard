@@ -40,6 +40,8 @@ export function catalogue(chapterNames){
     once('heroic','story','shield','Heroic Heart','Finish a chapter on Heroic','gold','heroic'),
     once('kingh','story','crown','King of Kings','Defeat the Ashen King on Heroic','ember','kingh'),
     once('neverfell','story','shield','Never Fallen','Finish every stage of a chapter without falling','gold','neverfell'),
+    once('pet','story','heart','Warm Company','Finish Heroic mode and gain a companion','gold','kingh'),
+    once('reaver','story','star','The Reaver Wakes','Earn every Heroic star and wake a secret hero','ember','secret',1,true),
     once('nopot','story','flask','Iron Will','Beat the Ashen King without a potion','ember','nopot'),
     grow('stars','story','star','Star Seeker','Earn # stage stars','stars',[10,20,30,40,50,60],0),
     grow('pages','story','book','Page Turner','Find # lost pages','pages',[5,10,15,20],0),
@@ -66,7 +68,8 @@ export const total=(list,got)=>list.reduce((n,a)=>n+points(a,got[a.id]|0),0);
 
 // Story values come from the saved stars, so progress made before this update counts
 export function storyValues(chapters,stars,safe){
-  const done=id=>!!(stars[id]||stars['h:'+id]),out={tut:0,stars:0,king:0,heroic:0,kingh:0,neverfell:0},all=chapters.flat();
+  const done=id=>!!(stars[id]||stars['h:'+id]),out={tut:0,stars:0,king:0,heroic:0,kingh:0,neverfell:0,secret:0},all=chapters.flat();
+  if(all.length&&all.every(id=>(stars['h:'+id]|0)>=3))out.secret=1; // every Heroic star
   chapters.forEach((ids,i)=>{out['ch'+i]=ids.filter(done).length;if(ids.every(id=>stars['h:'+id]))out.heroic=1;if(ids.every(id=>safe.includes(id)))out.neverfell=1});
   const last=all.at(-1);
   out.king=done(last)?all.length:all.filter(done).length>=all.length?all.length-1:all.filter(done).length;

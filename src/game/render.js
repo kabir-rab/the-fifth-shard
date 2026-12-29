@@ -34,11 +34,11 @@ const crypt=new THREE.Group();S.add(crypt);
 crypt.add(bake('props',()=>{const l=[];for(let i=0;i<60;i++){const a=i*2.4,d=14+(i*7%9),x=Math.cos(a)*d,z=Math.sin(a)*d,s=.2+(i%4)*.09;l.push([OCT,i%5?0x6b6288:0xd8d0bc,x,s*.3,z,s*1.4,s,s,i,a,0])}for(let i=-22;i<=22;i+=5.5)for(const [x,z] of [[i,-23],[i,23],[-23,i],[23,i]])l.push([CYL,0x625580,x,1.3,z,1,2.6,1],[CYL,0x8c7cb0,x,.2,z,1.5,.4,1.5],[CYL,0x8c7cb0,x,2.65,z,1.4,.3,1.4]);return l}));
 const flames=[];
 for(let i=-22;i<=22;i+=5.5)for(const [x,z] of [[i,-23],[i,23],[-23,i],[23,i]]){const f=part(crypt,CONE,0xffb03a,x,3.3,z,.6,1.1,.6,1);glow(crypt,0xff7a20,x,3.2,z,3);flames.push(f)}
-const WN={knight:['Longsword','War axe','Maul'],ranger:['Longbow','Recurve bow','Crossbow'],mage:['Orb staff','Moon staff','Crystal staff'],rogue:['Daggers','Sickles','Claws']};
+const WN={reaver:['Great axe','Splitter','Greatsword'],knight:['Longsword','War axe','Maul'],ranger:['Longbow','Recurve bow','Crossbow'],mage:['Orb staff','Moon staff','Crystal staff'],rogue:['Daggers','Sickles','Claws']};
 // Weapons: grip at origin, pointing up. h = handle parts, e = edge parts (glow when rare or better)
 const hooks={};
 function weapon(c,v=0,r=0){const m=hooks.weapon?.(c,v,r);if(m)return m;const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
- if(c=='knight'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
+ if(c=='knight'||c=='reaver'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
   e=[[[FLAT,E,0,.8,0,.24,1,.07],[CONE,E,0,1.42,0,.24,.26,.07]],[[CYL,E,.25,.95,0,.6,.07,.6,1.57],[CYL,E,-.25,.95,0,.6,.07,.6,1.57],[CONE,E,0,1.3,0,.14,.35,.14]],[[CYL,E,0,1.05,0,.45,.75,.45,0,0,1.57],[CONE,E,.5,1.05,0,.3,.3,.3,0,0,-1.57],[CONE,E,-.5,1.05,0,.3,.3,.3,0,0,1.57]]][v];if(!v)h.push([BOX,M,0,.24,0,.55,.1,.14])}
  if(c=='ranger'){h=[[BOX,0xeeeeee,0,.25,v==2?0:.02,v==2?.9:.015,.015,.015]];
   if(v<2){h[0]=[BOX,0xeeeeee,-.02,.25,0,.015,1.3,.015];e=[[ARC,E,0,.25,0,v?.8:.6,1.3,1,0,0,-1.57]];if(v)e.push([CONE,E,-.1,.95,0,.12,.3,.12,0,0,.9],[CONE,E,-.1,-.45,0,.12,.3,.12,0,0,2.2])}else{h.push([BOX,W,0,.3,0,.14,.8,.14]);e=[[ARC,E,0,.55,0,1,.6,1],[CONE,E,0,.85,0,.1,.3,.1]]}}
@@ -134,7 +134,7 @@ function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,p.lv].join();if(m.userData
  m.scale.setScalar(1+Math.min(.2,(p.lv-1)*.015))}
 function attackPose(m,p){const u=m.userData,c=CL[p.c],s=clamp(p.acd/c.rate,0,1),q=1-s;u.arm.rotation.y=u.arm.rotation.z=0;u.arm.position.z=u.off.position.z=0;
  if(u.orb)u.orb.rotation.y=performance.now()/400;
- if(s>0){if(p.c=='knight'){u.arm.rotation.x=-1.5;u.arm.rotation.y=1.5-q*3;m.rotation.y+=(.5-q)*.8}
+ if(s>0){if(p.c=='knight'||p.c=='reaver'){u.arm.rotation.x=-1.5;u.arm.rotation.y=1.5-q*3;m.rotation.y+=(.5-q)*.8}
   if(p.c=='ranger'){u.arm.rotation.x=u.off.rotation.x=-1.55;u.arm.position.z=-.35*Math.sin(q*3.14)}
   if(p.c=='mage'){u.arm.rotation.x=-2.7*Math.sin(q*3.14);u.off.rotation.x=-1.4*s;m.position.y+=.25*Math.sin(q*3.14)}
   if(p.c=='rogue'){const h=p.n%2?u.arm:u.off;h.rotation.x=-1.6;h.position.z=.5*Math.sin(q*3.14);m.rotation.y+=(p.n%2?-.4:.4)*s}}

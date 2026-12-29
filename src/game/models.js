@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MOB,CL,RAR,WEAR} from './data.js';
-import {AN,anim,glow,label,part,shadow,BOX,hooks} from './render.js';
+import {AN,anim,glow,label,part,shadow,BOX,RING,hooks} from './render.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
@@ -66,11 +66,11 @@ function paint(root,tint){
     o.material=materials[key];
   });
 }
-const HEROES={knight:'Knight',ranger:'Ranger',mage:'Mage',rogue:'Rogue',hooded:'Rogue_Hooded',barbarian:'Barbarian'};
+const HEROES={knight:'Knight',ranger:'Ranger',mage:'Mage',rogue:'Rogue',reaver:'Barbarian',hooded:'Rogue_Hooded',barbarian:'Barbarian'};
 // [weapon, hand] for the three weapon designs of each class
-const ARMS={knight:[['sword_1handed','r'],['axe_1handed','r'],['sword_2handed','r']],ranger:[['bow_withString','l'],['crossbow_1handed','r'],['crossbow_2handed','r']],
+const ARMS={reaver:[['axe_2handed','r'],['axe_1handed','r'],['sword_2handed','r']],knight:[['sword_1handed','r'],['axe_1handed','r'],['sword_2handed','r']],ranger:[['bow_withString','l'],['crossbow_1handed','r'],['crossbow_2handed','r']],
   mage:[['staff','r'],['wand','r'],['staff','r']],rogue:[['dagger','r'],['axe_1handed','r'],['dagger','r']]};
-const HERO_ITEMS=['sword_1handed','sword_2handed','axe_1handed','shield_badge_color','bow_withString','crossbow_1handed','crossbow_2handed','staff','wand','dagger'];
+const HERO_ITEMS=['axe_2handed','sword_1handed','sword_2handed','axe_1handed','shield_badge_color','bow_withString','crossbow_1handed','crossbow_2handed','staff','wand','dagger'];
 function prepare(store,name,scene){
   merge(scene);scene.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(scene);
@@ -103,7 +103,8 @@ function hero(kind){
   const model=heroes[kind];
   if(!model||!clips.Idle_A)return null;
   const group=new THREE.Group(),skeletons=[],body=clone(model.scene,skeletons),hands={},u=group.userData;
-  body.scale.setScalar(model.scale);group.add(body);paint(body,0xffffff);shadow(group,1.2);
+  body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'?0xff8468:0xffffff);shadow(group,1.2);
+  if(kind=='reaver'){glow(group,0xff4a1c,0,1.1,0,2.4);const ember=part(group,RING,0xff4a1c,0,.06,0,.85,.85,1,1);ember.rotation.x=-Math.PI/2} // the Reaver smoulders
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
   // cape, helmet and hat change colour with better armour
@@ -174,6 +175,7 @@ function hero(kind){
         if(p.cast>0&&p.ck=='nova')m.rotation.y+=p.cast*25;
         else if(swing>0){
           if(p.c=='knight')m.rotation.y+=(.5-q)*1.2;
+          if(p.c=='reaver')m.rotation.y+=(.5-q)*2;
           if(p.c=='rogue')m.rotation.y+=(p.n%2?-.6:.6)*swing;
           if(p.c=='mage')m.position.y=.25*Math.sin(q*3.14);
         }

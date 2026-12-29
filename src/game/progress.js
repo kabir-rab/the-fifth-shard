@@ -1,5 +1,5 @@
 // Keeps this phone's counts, hands out achievements and remembers what is worn.
-import {load,save} from './data.js';
+import {load,save,CL} from './data.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,gearFrom} from './avatar.js';
@@ -66,7 +66,7 @@ export function observe(V,me){
     s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
     run.fell=run.fell||!!me.down;
     if(!run.fell)s.c.untouched=Math.max(s.c.untouched|0,V.wave|0);
-    if(V.wave>=10){if(!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
+    if(V.wave>=10){if(!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
   }
   keep();check();
 }
@@ -77,14 +77,19 @@ export const near=()=>A.nearest(list,values(),get().got);
 export const unseen=()=>get().unseen.length;
 export function markSeen(){get().unseen=[];keep()}
 export const titles=()=>{get();return state.titles};
-export const worn=()=>{const s=get();return{tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0}};
+export const worn=()=>{const s=get();return{tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:s.pet!==0&&petOpen()?1:0}};
 export function wear(change){Object.assign(get(),change);keep()}
+
+// Heroic rewards, read from the saved stars: the companion, and the secret hero
+export const petOpen=()=>!!values().kingh;
+export const secretOpen=()=>!!values().secret;
+export const heroOpen=k=>!!CL[k]&&(!CL[k].secret||secretOpen());
 
 // The player's chosen look. Until they pick a hero it follows whichever they last played.
 export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};
 export const avatarAsked=()=>!!get().av?.asked;
 export function avatar(lastHero,story){
   const a=get().av||{},back=BACKS.find(b=>b[0]==a.bg);
-  return{c:HEROES.includes(a.c)?a.c:lastHero,pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,...gearFrom(story)};
+  return{pt:worn().pt,c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,...gearFrom(story)};
 }
-export const avatarHero=()=>HEROES.includes(get().av?.c)?get().av.c:'';
+export const avatarHero=()=>HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?get().av.c:'';
