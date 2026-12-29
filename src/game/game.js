@@ -213,7 +213,9 @@ const price=(p,i)=>Math.round(ITEMS[i][2]*(1+(i&&i<4?.4*((p.b||{})[i]|0):0)));
 function buy(p,i){const s=SHOPS.find(s=>s.items.includes(i));if(!s||p.down||dist(p,s)>4||!(G.mode=='story'||G.shopT>0))return;const c=price(p,i);if(p.gold<c)return say('Not enough gold',p.id,0);if(i==4&&p.hp>=p.mhp)return;
  p.gold-=c;const was=power(p);if(i==0){if(G.daily?.twist=='nopotion'){p.gold+=c;return say('No potions today',p.id,0)}p.pot++}if(i&&i<4){const k=I.KINDS[i-1];p.up[k]+=I.UPGRADE[k];I.apply(p)}p.mhp=stats(p).mhp;if(i==2)p.hp=Math.min(p.mhp,p.hp+30);if(i==4)p.hp=p.mhp;
  if(i&&i<4){p.b=p.b||{};p.b[i]=(p.b[i]|0)+1;ev({t:'u',to:p.id,x:p.x,z:p.z,c:s.c,name:ITEMS[i][0],a:was,b:power(p)})}else say(ITEMS[i][0]+' bought',p.id,1)}
-for(const s of SHOPS){s.g=stall(s);s.g.position.set(s.x,0,s.z);s.g.visible=false;S.add(s.g)}
+for(const s of SHOPS){s.home=[s.x,s.z];s.g=stall(s);s.g.position.set(s.x,0,s.z);s.g.visible=false;S.add(s.g)}
+// story roads move the stalls, so they go back to their arena places afterwards
+function homeStalls(){for(const s of SHOPS){[s.x,s.z]=s.home;s.g.position.set(s.x,0,s.z)}}
 let shopOpen=null;const nearShop=p=>V&&(V.mode=='story'||V.shop>0)&&SHOPS.find(s=>dist(p,s)<3.5);
 const LOOK={Apothecary:['apo','“Drink first, ask later.”'],Smithy:['smith','“Hot iron, fair price.”'],'Rune Forge':['rune','']};
 let forgeTab='enhance',forgeRar=1,forgeDesign=0,forgeKey='';
@@ -316,7 +318,7 @@ const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${l
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>b[0]=='Back'?`<button data-i="${i}" class="backb" aria-label="Back" title="Back">${icon('back')}</button>`:`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){stopCutscene();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();SHOPS.forEach((q,i)=>{q.x=[7,-8][i];q.z=3;q.g.position.set(q.x,0,q.z)});endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
+function reset(){stopCutscene();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
