@@ -40,6 +40,8 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 | Abilities | 1, 2, 3 |
 | Fourth ability (story) | 4 |
 | Potion | Q |
+| Inventory | I |
+| Close inventory or character screen | Escape |
 
 ## Heroes
 
@@ -124,7 +126,11 @@ The Back button closes the open panel, or asks before you leave a run, a lobby o
 ## Loot and shops
 
 - Loot is Common, Rare, Epic or Legendary. Bosses drop Epic or Legendary.
-- Better gear equips itself. Weaker gear is sold for gold.
+- Open your **inventory** with the bag button (or **I**). Tabs hold weapons, armour, charms and misc items, with 40 slots per gear tab and alike items stacked.
+- Tap an item to **equip** or **destroy** it. Destroying gives enchanting dust, kept for a future version.
+- **Auto-equip best** is on to start with. Turn it off in the inventory or on the character screen to choose for yourself.
+- **Auto-sell** sells the rarities you pick when you speak to a vendor (Common to start with). Gear stronger than what you wear is never sold.
+- If a tab is full, the weakest item is sold to make room.
 - Upgrades show on your hero: armour recolours your cape and helmet or hat (Ranger and Rogue gain a cap), weapons take the same colour, and a charm orbits you. Teal is common, blue rare, purple epic, orange legendary.
 - Vendors sell potions, healing and upgrades. Each gear upgrade costs more than the last.
 
