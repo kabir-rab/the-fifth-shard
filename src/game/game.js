@@ -314,7 +314,7 @@ function charInfo(p){const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t']])$(id).onclick=()=>openInv(k);
  morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[p.c].n}`+(p.u==null?'':`, ${p.u}/9 unlocks`)));
  const saved=V.mode=='story'&&saveData();morph($('#rec'),saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml());
- morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Move',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
+ morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
 // ---------- Screens ----------
 let inLobby=false,picking=null;let preview=false;const ui=h=>{inLobby=false;picking=null;preview=false;$('#ui').classList.remove('pick','arena','lobby');morph($('#ui'),h);$('#ui').classList.toggle('hide',!h)};
@@ -856,7 +856,7 @@ function exitApp(){
 }
 // desktop: warn before a tab with a run in progress is closed
 addEventListener('beforeunload',e=>{if((G&&!G.over)||(!G&&V)){e.preventDefault();e.returnValue=''}});
-applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);$('#invB').innerHTML=icon('bag');on('#invB',()=>openInv());on('#cx',closeChar);
+applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);$('#invB').innerHTML=icon('bag');on('#invB',()=>openInv());$('#cx').innerHTML=icon('close');on('#cx',closeChar);
 let qOpen=false,qKey='';
 function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore,G.lv?.id].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}

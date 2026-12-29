@@ -62,7 +62,7 @@ export default function App() {
  <button id="talk" className="hud hide" style={{pointerEvents:'auto'}}>Talk</button>
   <button id="use" className="hud hide">Press</button><div id="pz" className="hud hide" />
 </div>
-<div id="char" className="screen hide"><div className="box"><div className="row" style={{justifyContent:'space-between',alignItems:'center'}}><b id="cname"></b><button id="cx" style={{padding:'4px 14px'}}>Close</button></div><div className="doll"><div id="sw" className="slot" /><div id="st" className="slot" /><canvas id="pv" /><div id="sa" className="slot" /><div id="sp" className="slot" /></div><div id="cbag" /><div id="stats" /><div id="rec" /></div></div>
+<div id="char" className="screen hide"><div className="box"><div className="row" style={{justifyContent:'space-between',alignItems:'center'}}><b id="cname"></b><button id="cx" className="ib" aria-label="Close" /></div><div className="doll"><div id="sw" className="slot" /><div id="st" className="slot" /><canvas id="pv" /><div id="sa" className="slot" /><div id="sp" className="slot" /></div><div id="cbag" /><div id="stats" /><div id="rec" /></div></div>
 <div id="inv" className="screen hide" />
 <div id="set" className="screen hide"><div className="box" id="setbox" /></div>
 <div id="dlg" className="screen hide" />

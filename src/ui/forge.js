@@ -12,7 +12,7 @@ const costs=(p,c)=>Object.entries(c).map(([id,n])=>chip(p,id,n)).join('');
 const HINT={enhance:'Destroy gear in your bag for dust of its rarity: weapons give 3, others 2.',
   forge:'Each rarity needs its own dust. Iron drops from foes, soul gems from elites, cores from bosses.',
   refine:'Five of one dust make one of the next: Pale → Azure → Violet → Ember.'};
-export const shopHead=(ic,name,about,gold)=>`<header class="shead"><i>${icon(ic)}</i><div><h2>${name}</h2><small>${about}</small></div><span id="gold">${gold}</span><button id="shut" aria-label="Close">✕</button></header>`;
+export const shopHead=(ic,name,about,gold)=>`<header class="shead"><i>${icon(ic)}</i><div><h2>${name}</h2><small>${about}</small></div><span id="gold">${gold}</span><button id="shut" class="ib" aria-label="Close">${icon('close')}</button></header>`;
 export const FORGE_TABS=[['enhance','Enhance'],['forge','Forge weapon'],['refine','Refine dust']];
 
 export function forgeHtml({p,tab,r,v,names,thumb}){
