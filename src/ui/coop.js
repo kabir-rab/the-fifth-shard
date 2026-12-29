@@ -1,5 +1,6 @@
 // Co-op: host a game, or join one by typing its number or scanning its QR code
 import {icon} from '../game/icons.js';
+import {CAMERA,qrReader} from './scan.js';
 
 export const showCode=room=>/^ew\d{6}$/.test(room)?room.slice(2,5)+' '+room.slice(5):room.slice(2).toUpperCase();
 // Only the room is taken from a scanned code; the game never visits the address in it
@@ -19,16 +20,16 @@ export async function joinScan(ui,back,onBack,onRoom){
   ui(`<div class="screen coop">${back}<h2>Scan to join</h2><div class="coscan"><video id="cam" playsinline muted></video><p id="scanNote">Starting the camera…</p></div></div>`);
   $('#back').onclick=()=>{stopJoinScan();onBack()};
   const cannot=why=>{if($('#scanNote')){$('#scanNote').innerHTML=why+'<br>Open your <b>Camera app</b> and point it at the code, or go back and type the number.';$('#cam').classList.add('hide')}};
-  let detector;
-  try{if(!globalThis.BarcodeDetector||!(await globalThis.BarcodeDetector.getSupportedFormats()).includes('qr_code'))throw 0;detector=new globalThis.BarcodeDetector({formats:['qr_code']})}
-  catch{return cannot('This browser cannot scan inside the game.')}
+  let read;
+  try{read=await qrReader()}
+  catch{return cannot('The scanner could not load.')}
   try{
-    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const s=await navigator.mediaDevices.getUserMedia(CAMERA);
     if(mine!=looking||!$('#cam')){s.getTracks().forEach(t=>t.stop());return}
     stream=s;const v=$('#cam');v.srcObject=s;await v.play();$('#scanNote').textContent="Point at the host's QR code";
     const look=async()=>{
       if(mine!=looking)return;if(!v.isConnected)return stopJoinScan();
-      try{for(const f of await detector.detect(v)){const room=roomFrom(f.rawValue);if(room){stopJoinScan();return onRoom(room)}$('#scanNote').textContent='That is not a join code'}}catch{}
+      try{for(const text of await read(v)){const room=roomFrom(text);if(room){stopJoinScan();return onRoom(room)}$('#scanNote').textContent='That is not a join code'}}catch{}
       setTimeout(look,250)};
     look();
   }catch{cannot('The camera is not available. Allow camera access and try again.')}

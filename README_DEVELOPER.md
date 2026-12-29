@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.15.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.16.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -12,6 +12,7 @@
 | three.js 0.128 | 3D |
 | PeerJS 1.5 | Co-op, peer to peer |
 | `qrcode` 1.5 | Join codes and share cards |
+| `jsqr` 1.4 | Reading QR codes where the browser can't, such as on iPhone |
 | Sora and Unbounded (`@fontsource`) | Fonts, bundled for offline use |
 
 There is no backend. All progress is in the browser's `localStorage`.
@@ -111,4 +112,4 @@ Phones first try to connect directly, using public STUN servers. Some Wi-Fi and 
 
 ## Licences
 
-Code: [MIT](LICENSE). Models: KayKit packs, CC0 (licence files are beside them in `public/models/`).
+Code: [MIT](LICENSE). QR reading: [jsQR](https://github.com/cozmo/jsQR), Apache 2.0. Models: KayKit packs, CC0 (licence files are beside them in `public/models/`).

@@ -9,6 +9,7 @@ import {BACKS} from '../game/avatar.js';
 import {stats} from '../game/records.js';
 import {face,figure} from './portrait.js';
 import {profileScreen} from './profile.js';
+import {CAMERA,qrReader} from './scan.js';
 
 const fmt=n=>(n|0).toLocaleString('en-GB'),hex=c=>'#'+c.toString(16).padStart(6,'0');
 // The badge colours are defined once for the whole page, outside anything that can be hidden
@@ -153,16 +154,16 @@ export async function scanScreen(ui,back,go){
   $('#back').onclick=prev;
   const cannot=why=>{if($('#scanNote')){$('#scanNote').innerHTML=why;$('#cam').classList.add('hide')}};
   const manual='Open your <b>Camera app</b> and point it at their code. It opens their card in the browser.';
-  let detector;
-  try{if(!globalThis.BarcodeDetector||!(await globalThis.BarcodeDetector.getSupportedFormats()).includes('qr_code'))throw 0;detector=new globalThis.BarcodeDetector({formats:['qr_code']})}
-  catch{return cannot('This browser cannot scan inside the game.<br>'+manual)}
+  let read;
+  try{read=await qrReader()}
+  catch{return cannot('The scanner could not load.<br>'+manual)}
   try{
-    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const s=await navigator.mediaDevices.getUserMedia(CAMERA);
     if(mine!=looking||!$('#cam')){s.getTracks().forEach(t=>t.stop());return}
     stream=s;const v=$('#cam');v.srcObject=s;await v.play();$('#scanNote').textContent='Point at the code on their card';
     const look=async()=>{
       if(mine!=looking||!v.isConnected)return stopScan();
-      try{for(const f of await detector.detect(v)){const c=C.fromScan(f.rawValue);if(c){stopScan();return playerScreen(ui,back,go,c,prev)}$('#scanNote').textContent='That is not a player card'}}catch{}
+      try{for(const text of await read(v)){const c=C.fromScan(text);if(c){stopScan();return playerScreen(ui,back,go,c,prev)}$('#scanNote').textContent='That is not a player card'}}catch{}
       setTimeout(look,250)};
     look();
   }catch{cannot('The camera is not available. Allow camera access and try again, or:<br>'+manual)}

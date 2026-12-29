@@ -1,6 +1,6 @@
 {
   "name": "the-fifth-shard",
-  "version": "4.15.0",
+  "version": "4.16.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "three": "0.128.0",
     "peerjs": "1.5.4",
     "qrcode": "1.5.4",
+    "jsqr": "1.4.0",
     "@fontsource/sora": "^5.1.0",
     "@fontsource/unbounded": "^5.1.0"
   },

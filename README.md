@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. **Version 4.15.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. **Version 4.16.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -138,7 +138,7 @@ Two to four players, each with a different hero.
 1. One player picks **Co-op**, then **Host**. **Join code** shows a QR code and a six-digit number, with buttons to share the link.
 2. Friends join in any of three ways:
    - **Type the number:** Co-op, then enter it under **Join a game**.
-   - **Scan in the game:** Co-op, then **Scan QR code** (not every browser can; iPhones can't).
+   - **Scan in the game:** Co-op, then **Scan QR code** and allow the camera.
    - **Camera app:** point it at the QR code, or open the shared link.
 3. Tap **Ready up**. **Emote** lets you wave, joke or show off while you wait.
 4. The host picks the map and difficulty, then starts.
@@ -197,7 +197,7 @@ Tap your hero or name on the main menu.
 - Growing goals have no end: **Tide Turner** gains a level every 25 waves.
 - Each level earns ★: Bronze 10, Silver 20, Gold 40, Ember 60. ★ unlocks cape colours.
 - The hardest goals unlock **titles** shown before your name, such as *Slayer*.
-- **Share** makes a picture with a code. **Scan a player** reads someone else's and compares. If your browser can't scan in the game (such as on iPhone), use the Camera app.
+- **Share** makes a picture with a code. **Scan a player** reads someone else's and compares. Allow the camera when asked, or use your Camera app instead.
 - Progress is kept on your device. Clearing your browser data removes it, so [export a save file](#moving-or-backing-up-your-save) now and then.
 
 ## Settings
@@ -214,7 +214,7 @@ Importing **replaces** everything saved on that device; the two are not merged. 
 
 ## Credits and licence
 
-Characters, weapons, animations and scenery are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). The game is released under the [MIT licence](LICENSE).
+Characters, weapons, animations and scenery are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). QR codes are read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) where the browser has no reader. The game is released under the [MIT licence](LICENSE).
 
 ---
 Building or changing the game? See the [developer guide](README_DEVELOPER.md) and the [specification](SPEC.md).

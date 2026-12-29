@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.15.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.16.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -18,7 +18,7 @@ A 3D action RPG in the browser, played in landscape on phones and computers.
 
 - Vite 5 with `@vitejs/plugin-react` and `vite-plugin-pwa`; `base: './'`; ES modules.
 - React 18 renders the loading screen and fixed markup once. Game code is plain JavaScript that updates the DOM.
-- three.js 0.128.0, PeerJS 1.5.4, qrcode 1.5.4, `@fontsource/sora` (400, 700) and `@fontsource/unbounded` (800).
+- three.js 0.128.0, PeerJS 1.5.4, qrcode 1.5.4, jsqr 1.4.0 (loaded only when a scan needs it), `@fontsource/sora` (400, 700) and `@fontsource/unbounded` (800).
 - `localStorage` for saves, Web Audio for sound, Wake Lock, Fullscreen, Vibration, Web Share and BarcodeDetector where available. Each must fail quietly.
 - GitHub Actions: Node 22, `npm install`, `npm run build`, publish `dist/`; also runnable by hand.
 - Build checks before Vite: story data, bag rules, achievement rules and share cards.
@@ -253,7 +253,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 10. Co-op
 
 - The host is authoritative. Room id is `ew` plus six digits (retry if taken); the digits are the game number players type, shown as `123 456`. The join link is `?join=<room>`, shown as a QR code with the number, Share and Copy.
-- The Co-op tile opens Host or Join. Join takes the typed number, or scans the QR code with `BarcodeDetector` where the browser has it (only the room id is read from it), else explains the camera app.
+- The Co-op tile opens Host or Join. Join takes the typed number, or scans the QR code with `BarcodeDetector` where the browser has it and jsQR elsewhere, such as on iPhone (only the room id is read from it). If the camera or scanner fails, it explains the camera app.
 - Leaving: a guest sends `bye`, a host `end`, on Back, Leave or `pagehide`. Both sides send `hb` every 2 s. A guest silent for 15 s is sent `gone` and removed; a host silent for 45 s ends the game for the guest. Silence during the listener's own sleep is not counted.
 - At most 4 players, unique names (ignoring case) and unique heroes. Joining is a stepper: hero, lobby. The hero step has an optional alias (up to 12 characters, remembered), used instead of the name in co-op only.
 - Reliable data channel. Host sends state about every 80 ms; clients send input about every 60 ms.
@@ -282,7 +282,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - **Stats screen:** survival and story totals, with Share and Scan.
 - **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
 - **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
-- **Scan:** camera with BarcodeDetector where supported; otherwise tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures.
+- **Scan:** camera with BarcodeDetector where supported, else jsQR (`src/ui/scan.js` serves both scanners). If the camera or scanner fails, tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures.
 - Players updating from an older version are credited with what their saves already show.
 
 ## 12. Look, sound and feel
