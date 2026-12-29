@@ -371,14 +371,15 @@ function thing(type,x,z,extra={}){const o={id:++G.nid,type,x,z,t:0,...extra};G.t
 function autosave(){const p=G.p.me;if(!p||G.tut!=null)return;G.reach=Math.max(G.reach|0,G.stage);G.cp={level:G.lv.id,reach:G.reach,phase:G.phase,step:G.step,camp:G.camp,hard:G.hard,deaths:G.deaths,flags:{...G.flags},p:JSON.parse(JSON.stringify(p))};save('story',G.cp);ev({t:'m',text:'Progress saved',col:0})}
 const near=(p,o,r)=>dist(p,o)<r;
 function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power));for(let i=0;i<n;i++)spawn(pool[(i+from)%pool.length],1+G.lv.power*.35,null,at,true)}
-function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=1.4;return e}
+function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=MOB[k].hp>=140?.85:1.35;return e} // brutes already hit hard
 function startStep(){
   const[type,n]=quest(),s=G.step,at=G.L.pts[[2,4,6][s]];G.got=0;G.k0=G.kills;G.hold=0;
-  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal'].includes(o.type)&&!o.goal);G.drops=G.drops.filter(d=>d.slot!='q');
+  G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.drops=G.drops.filter(d=>d.slot!='q');
   if(type=='kill')camp(at,n+2);
   if(type=='hunt')G.target=elite(at,G.lv.elite);
   if(type=='relic')for(const r of G.L.relics[s].slice(0,n))drop(r.x,r.z,3,'q');
   if(type=='beacon')for(let i=0;i<n;i++)thing('beacon',at.x+Math.cos(i*6.28/n+.5)*4.5,at.z+Math.sin(i*6.28/n+.5)*4.5);
+  if(type=='flee'){const b=G.L.pts[[3,5,7][s]],me=G.p.me;thing('goal',b.x,b.z+3);thing('wall',0,me.z+11,{skin:quest()[3]});camp({x:(me.x+b.x)/2,z:(me.z+b.z)/2},4)}
   if(type=='defend')thing('shrine',at.x,at.z,{skin:quest()[3]});
   if(type=='smash'){const kind=quest()[3];for(let i=0;i<n;i++)thing(kind,at.x+Math.cos(i*6.28/n+.9)*4.5,at.z+Math.sin(i*6.28/n+.9)*4.5,{goal:1});camp(at,3)}
   if(type=='escort'){const a=G.L.pts[[1,3,5][s]];thing('escort',a.x+2,a.z,{name:G.lv.escort?.name||'Lost scout'});const b=G.L.pts[[3,4,6][s]];thing('goal',b.x-2,b.z+(s==0?4:-3))}
@@ -394,19 +395,20 @@ function delivered(o){
 function thank(p){const[name,skin,text]=G.lv.thanks;
   if(skin){const v=thing('villager',p.x+2,p.z-1,{skin,name});bound(v);speak('t'+v.id,'Thank you!',5)}
   dialog(name,text,[['Glad to help']])}
-const have=()=>{const t=quest()[0];return t=='kill'?G.kills-G.k0:t=='relic'?G.got:t=='beacon'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='defend'?Math.floor(G.hold):t=='smash'?quest()[1]-G.things.filter(o=>o.goal).length:G.hunted?1:0};
+const have=()=>{const t=quest()[0];return t=='kill'?G.kills-G.k0:t=='relic'?G.got:t=='beacon'?G.things.filter(o=>o.type=='beacon'&&o.on).length:t=='defend'?Math.floor(G.hold):t=='smash'?quest()[1]-G.things.filter(o=>o.goal).length:t=='flee'?(G.fled?1:0):G.hunted?1:0};
 const gates=()=>{G.gateZ=G.phase=='boss'||G.phase=='done'?null:G.L.pts[[3,5,7][G.step]].z};
 function finishStep(){
   const done=G.step++,p=G.p.me;G.hunted=false;
   if(done==0&&G.lv.unlock?.goal)unlock(G.lv.unlock.goal);
-  if(G.step>=3){questReward();G.phase='boss';G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);G.things=G.things.filter(o=>!['gate','shrine','escort','goal'].includes(o.type));gates();finale();say('The last gate is open. '+foe(G.lv)+' awaits',null,3)}
-  else{G.things=G.things.filter(o=>!(o.type=='gate'&&o.n==done));gates();startStep()}
+  if(G.step>=3){questReward();G.phase='boss';G.giver=G.L.meet;npc.position.set(G.giver.x,0,G.giver.z);G.things=G.things.filter(o=>!['gate','shrine','escort','goal','wall'].includes(o.type));gates();finale();say('The last gate is open. '+foe(G.lv)+' awaits',null,3)}
+  else{G.things=G.things.filter(o=>!(o.type=='wall'||o.type=='gate'&&o.n==done));gates();startStep()}
   autosave();
   if(done==1){const[q,a,b]=G.lv.choice;dialog('A choice',q,[[a+' (+2 potions, heal)',()=>{p.pot+=2;p.hp=p.mhp;G.flags.mercy=1;autosave();thank(p)}],[b+' (rare gear, ambush)',()=>{take(p,{slot:pick(['w','a','t']),r:Math.min(3,2+(G.hard?1:0)),v:rnd(3)|0});camp({x:p.x,z:p.z-6},5);G.en.slice(-5).forEach(e=>e.idle=false);G.flags.mercy=0;autosave()}]])}
 }
 function finale(){
   const l=G.lv,f=l.finale,at=G.L.end;
-  if(f?.type=='elite')f.elites.forEach(([name,k],i)=>{const e=elite({x:at.x+(i-(f.elites.length-1)/2)*6,z:at.z},name,k);e.fin=true;e.hp=e.mhp*=2/Math.sqrt(f.elites.length);e.dmg*=1.15});
+  if(f?.type=='elite')f.elites.forEach(([name,k],i)=>{const e=elite({x:at.x+(i-(f.elites.length-1)/2)*6,z:at.z},name,k);e.fin=true;e.hp=e.mhp*=2.8/Math.sqrt(f.elites.length)*(MOB[k].hp>=140?.65:1);e.dmg*=f.elites.length>1?.9:1});
+  else if(f?.type=='smash'){thing(f.kind,at.x,at.z,{fin:1,need:Math.round(SMASH[f.kind]*(2.5+Math.max(0,l.power)*.5)),name:f.name.replace(/^the /,'')});camp({x:at.x,z:at.z+5},5)}
   else spawn(2,1+l.power*.4,l.boss);
 }
 // The stage is won when nothing that guards the end is left
@@ -471,6 +473,10 @@ function storyTick(dt,alive){
     if((o.type=='grave'||o.type=='nest')&&near(p,o,10)&&(o.t-=dt)<0){o.t=o.type=='nest'?3.5:5;if(G.en.length<14){const e=spawn(G.lv.mobs[rnd(G.lv.mobs.length)|0],.8+G.lv.power*.3,null,{x:o.x,z:o.z});e.idle=false}}
     if(o.type=='lore'&&!o.on&&near(p,o,2.2)){o.on=true;G.flags.lore=1;p.pot++;autosave();dialog('A lost page',G.lv.lore,[['Keep it']])}
     if(o.type=='trap'&&near(p,o,13)&&(o.t-=dt)<0){o.t=3;hazard(o.x+rnd(3)-1.5,o.z+rnd(3)-1.5,2.6,1.1,14*(1+G.lv.power*.35))}
+    if(o.type=='wall'){o.z-=(G.hard?3.3:2.8)*dt;const goal=G.things.find(q=>q.type=='goal');
+      if(p.z>o.z-1){damage(p,p.mhp*.12*dt);if(o.skin=='snow')p.slow=.3}
+      if((o.t-=dt)<0){o.t=2.2;hazard(p.x+rnd(8)-4,p.z-2-rnd(5),2.2,1.2,10*(1+G.lv.power*.3))}
+      if(goal&&near(p,goal,3.5))G.fled=true}
     if(o.type=='ambush'&&near(p,o,6)){G.things.splice(G.things.indexOf(o),1);camp({x:p.x,z:p.z},5);G.en.slice(-5).forEach(e=>e.idle=false);say('Ambush!',null,3)}
     if(o.type=='beacon'&&!o.on){o.t=near(p,o,2.5)?o.t+dt:0;if(o.t>1.5){o.on=true;ev({t:'s',n:'fury'});spawn(rnd(2)|0,1+G.lv.power*.35)}}
     if(o.type=='shrine'&&near(p,o,7)){G.hold+=dt;if((o.t-=dt)<0){o.t=2.5-Math.min(0,G.lv.power)*3;spawn(pick([0,1,G.lv.mobs.at(-1)]),1+G.lv.power*.35,null,{x:o.x+rnd(10)-5,z:o.z+rnd(10)-5})}}

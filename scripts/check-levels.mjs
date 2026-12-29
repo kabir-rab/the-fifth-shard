@@ -17,13 +17,14 @@ for(const l of LEVELS){
   need(text(l.guide?.name)&&['knight','ranger','mage','rogue','barbarian','hooded'].includes(l.guide?.model),id,'guide needs a name and a known model');
   need(l.hi?.length==2&&l.hi.every(text),id,'needs two greeting lines (hi)');
   need(l.goals?.length==3,id,'needs exactly three goals');
-  for(const[type,n,line,skin]of l.goals||[]){const g=GOALS[type];if(type=='smash')need(!!SMASH[skin],id,'smash needs one of '+Object.keys(SMASH));need(!!g,id,'unknown goal type '+type);
+  for(const[type,n,line,skin]of l.goals||[]){const g=GOALS[type];if(type=='flee')need(['fire','snow'].includes(skin),id,'flee needs fire or snow');if(type=='smash')need(!!SMASH[skin],id,'smash needs one of '+Object.keys(SMASH));need(!!g,id,'unknown goal type '+type);
     need(n>=1&&n<=(g?.max??99)&&text(line),id,`goal "${type}" needs 1 to ${g?.max??99} and a description`)}
   need(l.mobs?.length&&l.mobs.every(k=>MOB[k]),id,'mobs must list known mob numbers');
   if(l.goals?.some(g=>g[0]=='hunt'))need(text(l.elite),id,'a hunt goal needs an elite name');
   const bosses=[].concat(l.boss||[]);
   need(bosses.length||FINALES[l.finale?.type],id,'needs a boss, or a finale of a known type');
   if(l.finale?.type=='elite')need(l.finale.elites?.length&&l.finale.elites.every(([n,k])=>text(n)&&MOB[k]),id,'elite finale needs named elites with known mob numbers');
+  if(l.finale?.type=='smash')need(SMASH[l.finale.kind]&&text(l.finale.name),id,'smash finale needs a name and one of '+Object.keys(SMASH));
   need(bosses.every(b=>BK[b]),id,'unknown boss '+bosses.join(', '));
   need(text(l.hint)&&text(l.lore),id,'needs a hint and a lost page (lore)');
   need(l.choice?.length==3&&l.choice.every(text),id,'choice needs a question, a safe and a risky option');

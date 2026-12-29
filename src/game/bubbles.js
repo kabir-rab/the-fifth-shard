@@ -9,6 +9,7 @@ const LINES={
  'Scholar Ilse':['I have catalogued your visits. It is a worrying number.','Some people read. You pace.','Fascinating. The hero has forgotten which way is forward.','Footnote twelve: subject returns again. Why?'],
  Apothecary:['No refunds. Especially for the dead.','The green one is soup. Tell no one.','Window shopping? I do not even have a window.','Side effects include surviving.'],
  Smithy:['I sell swords, not courage. Courage is out of stock.','Touch it, you bought it.','Browsing is free. Breathing on the anvil is not.','That blade looks tired. So do you.'],
+ other:['I give the quests. You do the walking.','Still here? The road is that way.','Staring will not finish it any faster.','I would help, but someone has to stand right here.'],
  saved:['Still safe. Thanks for checking. Again.','You walked me here. Now you are just showing off.','Go be heroic somewhere else. I am resting.','Unless you brought snacks, we are done here.'],
  escort:['Are we there yet?','If something jumps out, I am hiding behind you.','I had a map. A wolf has it now.','You walk like someone with armour. Lucky you.']};
 const HELLO={Apothecary:'Potions! Freshly bottled, mostly.',Smithy:'Sharp things, sharp prices.',saved:'Thank you again. Truly.',escort:'Lead on. I will be right behind you. Very behind.'};
@@ -28,7 +29,7 @@ export function updateBubbles(speakers,player,cam,hidden){
     const m=seen.get(s.id)||{near:false,visits:0,next:now+7000,far:false};seen.set(s.id,m);
     const d=Math.hypot(player.x-s.x,player.z-s.z),escort=s.who=='escort';
     if(!m.near&&d<4.5){m.near=true;m.visits++;
-      const lines=LINES[s.who],first=HELLO[s.who]||GUIDE_PHASE[s.phase],n=m.visits-(HELLO[s.who]||m.visits<3?2:3);
+      const lines=LINES[s.who]||(s.phase&&LINES.other),first=HELLO[s.who]||GUIDE_PHASE[s.phase],n=m.visits-(HELLO[s.who]||m.visits<3?2:3);
       // visit 1 greets, visit 2 repeats the useful bit, after that it gets cheeky
       if(m.visits==1||(!HELLO[s.who]&&m.visits==2))speak(s.id,first);else if(lines)speak(s.id,lines[Math.max(0,n)%lines.length]);
     }else if(m.near&&d>6.5)m.near=false;

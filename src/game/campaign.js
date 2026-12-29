@@ -1,8 +1,8 @@
 import {decor,hasScenery} from './scenery.js';
 // Story campaign data and the props used by its quests
 import * as THREE from 'three';
-import {BOX,SPH,CYL,CONE,OCT,bake,glow,part,label,hero} from './render.js';
-export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'Follow the white beams to the side clearings.',beacon:'Stand beside each brazier until it catches.',smash:'Attack each one until it breaks. Look around the clearing.',hunt:'The elite hits hard. Keep moving and use your potion.',defend:'Stay inside the glowing ring. The timer stops if you leave.',escort:'Stay close and they will follow you to the green light.'};
+import {BOX,SPH,CYL,CONE,OCT,bake,glow,part,label,hero,LIT} from './render.js';
+export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'Follow the white beams to the side clearings.',beacon:'Stand beside each brazier until it catches.',smash:'Attack each one until it breaks. Look around the clearing.',flee:'Do not stop. Run for the green light and only fight what blocks you.',hunt:'The elite hits hard. Keep moving and use your potion.',defend:'Stay inside the glowing ring. The timer stops if you leave.',escort:'Stay close and they will follow you to the green light.'};
 export function thingMesh(o){
   const g=new THREE.Group(),m=(key,list)=>g.add(bake(key,()=>list));
   if(o.type=='gate'){const l=[[BOX,0x5a3820,0,2.3,0,15,.35,.4],[BOX,0x5a3820,0,.8,0,15,.3,.4]];for(let x=-7;x<=7;x+=1)l.push([CYL,0x8d86a8,x,1.4,0,.3,2.8,.3],[CONE,0xc9a14a,x,3,0,.4,.5,.4]);m('gate',l)}
@@ -19,6 +19,9 @@ export function thingMesh(o){
   if(o.type=='escort'){g.add(hero('hooded'));label(g,o.name||'Follow me',2.6)}
   if(o.type=='villager'){g.add(hero(o.skin));label(g,o.name,2.6)}
   if(o.type=='grave'){m('grave',[[BOX,0x8d86a8,0,.9,-.3,1.1,1.8,.35],[CYL,0x8d86a8,0,1.8,-.3,1.1,.35,1.1,1.57],[BOX,0x2a2036,0,.1,.5,1.3,.2,1.4],[BOX,0x5a3a6a,0,1.2,-.1,.15,.8,.08],[BOX,0x5a3a6a,0,1.35,-.1,.55,.15,.08]]);glow(g,0x7dff9a,0,.6,.5,2.6);label(g,o.fin?o.name:'Break it',2.5)}
+  if(o.type=='wall'){const snow=o.skin=='snow',l=[];for(let x=-36;x<=36;x+=2.4){const h=1.6+((x*7.3)%3+3)%3*.5,z=((x*3.1)%2)*.6;
+    if(snow)l.push([SPH,0xf0f6ff,x,.6,z,3.4,h*1.4,2.6],[OCT,0xc8d8ea,x+1,h*.8,z+.5,1,1.3,1]);else l.push([CONE,0xff6a1a,x,h*.7,z,2.2,h*1.6,1.6],[CONE,0xffc23a,x+.9,h*.5,z+.5,1.2,h,1])}
+    g.add(bake('wall'+o.skin,()=>l,snow?undefined:LIT));for(let x=-30;x<=30;x+=10)glow(g,snow?0xbfe4ff:0xff5a14,x,1.5,.8,snow?4:6)}
   if(o.type=='cage'){const l=[[BOX,0x5a3820,0,.1,0,1.8,.2,1.8],[BOX,0x5a3820,0,2.3,0,1.8,.2,1.8]];for(let i=-2;i<=2;i++)for(const s of[-.85,.85])l.push([CYL,0x8a8f9a,i*.42,1.2,s,.12,2.2,.12],[CYL,0x8a8f9a,s,1.2,i*.42,.12,2.2,.12]);m('cage',l);g.add(hero('hooded'));label(g,'Break the cage',3)}
   if(o.type=='nest'){const l=[[SPH,0x3a2a30,0,.3,0,3.2,1,3.2]];for(let i=0;i<9;i++){const a=i*2.4,d=i<5?.9:.35;l.push([SPH,0xd9c6a0,Math.cos(a)*d,.8+(i<5?0:.5),Math.sin(a)*d,.6,.85,.6])}m('nest',l);glow(g,0xb6ff4a,0,1.3,0,3);label(g,o.name||'Break it',3)}
   if(o.type=='banner'){m('banner',[[CYL,0x5a3820,0,1.7,0,.18,3.4,.18],[BOX,0xb3262e,.6,2.7,0,1.1,1.3,.08],[BOX,0xffc83a,.6,2.7,.06,.35,.35,.05,0,0,.78],[SPH,0xffc83a,0,3.5,0,.35,.35,.35]]);glow(g,0xff3a2a,0,2.6,0,2.2);label(g,'Tear it down',4)}
