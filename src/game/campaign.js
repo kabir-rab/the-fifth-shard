@@ -8,10 +8,13 @@ export function thingMesh(o){
   const g=new THREE.Group(),m=(key,list)=>g.add(bake(key,()=>list));
   if(o.type=='gate'){const l=[[BOX,0x5a3820,0,2.3,0,15,.35,.4],[BOX,0x5a3820,0,.8,0,15,.3,.4]];for(let x=-7;x<=7;x+=1)l.push([CYL,0x8d86a8,x,1.4,0,.3,2.8,.3],[CONE,0xc9a14a,x,3,0,.4,.5,.4]);m('gate',l)}
   if(o.type=='stone'){m('stone',[[CYL,0x4a3f66,0,.1,0,2.2,.2,2.2],[CYL,0x8c7cb0,0,.24,0,1.7,.1,1.7],[CYL,0x625580,0,.6,0,.7,.7,.7]]);
-    if(o.kind=='count'){part(g,OCT,0x3ee6c4,0,1.3,0,.5,.6,.5,1);label(g,String(o.v),2.3)}
-    else{const c=o.kind=='colours'?COLOURS[o.v]:o.v?0x3ee6c4:0x2a2440;part(g,OCT,c,0,1.4,0,.7,.9,.7,1);if(o.kind=='colours'||o.v)glow(g,c,0,1.4,0,1.8)}
+    {const c=o.kind=='colours'?COLOURS[o.v]:o.v?0x3ee6c4:0x2a2440;part(g,OCT,c,0,1.4,0,.7,.9,.7,1);if(o.kind=='colours'||o.v)glow(g,c,0,1.4,0,1.8)}
     if(o.kind=='colours')part(g,CYL,COLOURS[o.aim],0,.32,0,1.6,.08,1.6,1)} // the floor shows the colour wanted
-  if(o.type=='board'){m('board',[[CYL,0x5a3820,-.9,1,0,.18,2,.18],[CYL,0x5a3820,.9,1,0,.18,2,.18],[BOX,0x7a4a26,0,1.9,0,2.3,.9,.16]]);label(g,o.txt,2.9)}
+  if(o.type=='crate'){m('crate',[[BOX,0x9a6a38,0,.55,0,1.05,1.05,1.05],[BOX,0x5a3820,0,.08,0,1.15,.16,1.15],[BOX,0x5a3820,0,1.04,0,1.15,.16,1.15],[BOX,0x5a3820,-.53,.55,.53,.14,1.1,.14],[BOX,0x5a3820,.53,.55,.53,.14,1.1,.14]]);
+    if(o.c!=null){part(g,BOX,COLOURS[o.c],0,.55,0,1.1,.36,1.1,1);part(g,OCT,COLOURS[o.c],0,1.3,0,.4,.45,.4,1)}label(g,o.txt,2)}
+  if(o.type=='pad'){m('pad',[[CYL,0x4a3f66,0,.05,0,2.3,.1,2.3],[CYL,0x8c7cb0,0,.12,0,1.8,.06,1.8]]);label(g,'Pad '+(o.n+1),.7)}
+  if(o.type=='plate'){m('plate',[[CYL,0x3a3150,0,.04,0,5,.08,5],[CYL,0xc9a14a,0,.09,0,4.4,.05,4.4],[CYL,0x625580,0,.13,0,3.9,.05,3.9]]);label(g,'Scales',.8)}
+  if(o.type=='stone'||o.type=='crate'){const ring=part(g,new THREE.RingGeometry(.9,1.15,24),0x3ee6c4,0,.4,0,1,1,1,1);ring.rotation.x=-Math.PI/2;ring.visible=false;g.userData.sel=ring}
   if(o.type=='post'){m('post',[[CYL,0x5a3820,0,.8,0,.18,1.6,.18],[BOX,0x7a4a26,0,1.55,0,1.3,.5,.14]]);label(g,'Puzzle nearby',2.4)}
   if(o.type=='fire'){m('fire',[[CYL,0x5a3820,0,.2,0,.25,1.6,.25,0,0,1.57],[CYL,0x5a3820,0,.2,0,.25,1.6,.25,1.57,0,0]]);if(o.on){part(g,CONE,0xffb03a,0,.9,0,.8,1.3,.8,1);glow(g,0xff7a20,0,1,0,3.5)}}
   if(o.type=='beacon'){m('brazier',[[CYL,0x625580,0,.7,0,.35,1.4,.35],[CYL,0xc9a14a,0,1.5,0,1.1,.3,1.1]]);if(o.on){part(g,CONE,0xffb03a,0,2.2,0,.8,1.2,.8,1);glow(g,0xff7a20,0,2.2,0,3)}else if(o.fl){part(g,CONE,0x6fd8ff,0,2.3,0,.9,1.5,.9,1);glow(g,0x6fd8ff,0,2.4,0,4.5)}else glow(g,0xffd21a,0,3,0,.9)}

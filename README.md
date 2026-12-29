@@ -42,6 +42,7 @@ Your phone's Back button closes the open panel, or asks before you leave.
 | Attack (hold) | J or Space |
 | Abilities | 1, 2, 3, and 4 for the fourth |
 | Potion | Q |
+| Press, pick up or drop | E |
 | Bag | I |
 | Close bag or character screen | Escape |
 
@@ -92,17 +93,22 @@ In the story you start with no abilities and earn them as you go. In survival yo
 | Stall | Walk up and tap **Shop** |
 | **Puzzle nearby** sign | Leave the road for a stone puzzle |
 
-### Stone puzzles
+### Puzzles
 
-Every stage has one, off to the side of the road. It is optional.
+Every stage has one, off to the side of the road. It is optional. Nothing changes until you tap a button: walking past is safe.
+
+- **Stones:** stand beside one and tap **Press**.
+- **Crates:** tap **Pick up**, walk, then tap **Drop**. Your weapon is put away while you carry.
+- A card at the top of the screen shows the rule and your progress. **Reset** starts it again.
 
 | Puzzle | How to solve it |
 |---|---|
-| Light the stones | Stepping on a stone flips it and the ones beside it. Light them all |
-| Match the colours | Each stone's floor shows the colour it needs. Stepping on a stone changes it and the next one down (the last one changes the first): red, blue, gold, red |
-| Count | Stones add their numbers. Make the board's total exactly; going over starts again |
+| Light the stones | Pressing a stone flips it and the ones beside it. Light them all |
+| Match the floor | Each stone's floor shows the colour it needs. Pressing a stone changes it and the one to its right (the last changes the first): red, blue, gold, red |
+| Weigh the crates | Put crates on the plate so their numbers add up to the target exactly |
+| Sort the crates | Put each coloured crate on a numbered pad so that every clue is true |
 
-Solving pays 4 dust, 2 iron, a soul gem and some gold. Later chapters pay rarer dust and more gold.
+**First solve of a stage:** an Epic or Legendary item, 12 dust, 6 iron, 3 soul gems, a boss core, gold, 3 potions and XP. Playing the stage again pays a smaller reward. Heroic counts separately.
 
 ## The three stalls
 

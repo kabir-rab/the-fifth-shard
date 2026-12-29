@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.11.3.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.12.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -181,17 +181,20 @@ The Ashen King starts with the first shard's moves and wakes another at 75%, 50%
 
 ### Tutorial
 
-A new story opens the tutorial page, which leads to the lessons or straight to stage 1. The story map replays it without touching the saved story, returning to the menu. Skippable at any time, 14 lessons each with its own goal (A.6), including a stone puzzle, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
+A new story opens the tutorial page, which leads to the lessons or straight to stage 1. The story map replays it without touching the saved story, returning to the menu. Skippable at any time, 15 lessons each with its own goal (A.6), including a stone puzzle, carrying a crate, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
 
-### Stone puzzles
+### Puzzles
 
-One optional puzzle per stage, 14 units to the side of the seventh road point, on whichever side is farther from the road, with a sign at the road's edge and a board beside the stones. A stone is pressed when the hero steps within 1.35 units, and again only after stepping off. Kind rotates by stage number; size and difficulty follow the chapter.
+One optional puzzle per stage, 14 units to the side of the seventh road point, on whichever side is farther from the road, with a sign at the road's edge. Kind rotates by stage number (lights, weights, colours, order); size follows the chapter. **Walking never changes a puzzle.** One contextual button (and the E key) reads Press, Pick up or Drop for whatever is within 2.1 units, and a ring marks that object. A card at the top shows title, rule, progress, clues and Reset while the hero is within 13 units.
 
 - **Lights:** 3 stones (chapters 1–2) or 4. A press flips that stone and its neighbours. All lit wins.
-- **Colours:** 3 or 4 stones, three colours. A press advances that stone and the next, wrapping round, in the order red, blue, gold. Each stone's floor disc shows its goal colour.
-- **Count:** stones 1,2,3 or 1,3,4,5. Presses add up; hit the target exactly, and going over resets to zero.
+- **Colours:** 3 or 4 stones, three colours. A press advances that stone and the one to its right, wrapping round, in the order red, blue, gold. Each stone's floor disc shows its goal colour.
+- **Weights:** numbered crates (2,3,4,6 or 2,3,5,7,8) and a plate. The crates on the plate must total a target that needs 2 or 3 of them.
+- **Order:** 3 or 4 coloured crates and numbered pads left to right. Clues (on a pad, not on a pad, on an end, left of, next to, not next to) have exactly one answer, with no spare clue. Chapters 3–5 never name a pad outright.
 
-Lights and colours are dealt by scrambling the answer, so one always exists. Reward, once per visit to the stage and saved with it: 4 dust of rarity 1,1,2,2,3 by chapter, 2 iron, 1 soul gem and 40 × chapter number gold.
+**Carrying:** pick-up animation, both arms held out, weapons hidden, walking pace 85%, no attacks or abilities. The hero drops the crate if downed. A crate dropped more than 11 units from the puzzle returns to its place.
+
+**Reward:** the first solve of a stage (per difficulty) pays 12 dust of rarity 1,1,2,2,3 by chapter, 6 iron, 3 soul gems, 1 boss core, 150 × chapter number gold, 3 potions, XP of 45 × level, and an item that is always an upgrade (Epic in chapters 1–2, Legendary after). Later solves pay 3 dust, 2 iron and 40 × chapter number gold. A full-width banner with each reward and confetti celebrates it.
 
 ## 8. Survival
 
@@ -462,11 +465,12 @@ export const CAPES=[['As worn',null,0],['Crimson',0xd42a3a,100],['Emerald',0x1fb
 7. **Chests.** The gate is open. Find the chest and attack it until it breaks.
 8. **Your gear.** Better loot equips itself. Tap the hero button to see your gear and stats, then close it.
 9. **Lost pages.** Glowing pages hide in side clearings. Walk up to this one to read it.
-10. **Stone puzzle.** Light every stone. Stepping on one also flips the stones beside it.
-11. **Dust.** A blunt sword is in your bag. Open the bag, tap it and choose Destroy. Gear gives dust of its rarity.
-12. **Three stalls.** Apothecary heals. Smithy upgrades. The Rune Forge spends your dust. Visit the Rune Forge, then close it.
-13. **Danger circles.** Traps and boss attacks show a red circle. Move out before it fills.
-14. **Quests.** Follow the road to Elder Mira, under the yellow !, and tap Talk.
+10. **Stone puzzle.** Stand by a stone and tap Press (or E). It also flips the stones beside it. Light them all.
+11. **Carry crates.** Tap Pick up, carry a crate to the gold plate and tap Drop. Your weapon is put away while you carry.
+12. **Dust.** A blunt sword is in your bag. Open the bag, tap it and choose Destroy. Gear gives dust of its rarity.
+13. **Three stalls.** Apothecary heals. Smithy upgrades. The Rune Forge spends your dust. Visit the Rune Forge, then close it.
+14. **Danger circles.** Traps and boss attacks show a red circle. Move out before it fills.
+15. **Quests.** Follow the road to Elder Mira, under the yellow !, and tap Talk.
 
 ## A.7 Dialogue: emotes, bubbles and hints
 

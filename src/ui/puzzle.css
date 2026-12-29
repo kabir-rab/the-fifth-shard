@@ -1,0 +1,19 @@
+/* what to do, what is left and the clues: kept in the top middle, clear of the thumbs */
+#pz{position:absolute;left:50%;top:6px;translate:-50% 0;width:min(300px,44vw);padding:5px 9px 6px;background:#1d1540ee;border:1px solid #6d58b8;border-radius:4px 16px 4px 16px;font-size:11px;line-height:1.35;text-align:center}
+#pz header{display:flex;align-items:center;gap:6px}
+#pz header i{color:#3ee6c4;display:grid;place-items:center}#pz header svg{width:16px;height:16px}
+#pz header b{flex:1;text-align:left;font-size:12px}
+#pz button{pointer-events:auto;font-size:10px;padding:2px 10px;margin:0}
+#pz p{margin:2px 0;color:#d8ccff}
+#pz ul{margin:2px 0;padding:0;list-style:none;font-weight:700}#pz li.bad{color:#ff8a8a}
+#pz strong{color:#ffd257}
+#game.puzzling #toast{top:auto;bottom:84px}
+/* one button for whatever is in reach */
+#use{position:fixed;z-index:2;left:50%;bottom:20px;translate:-50% 0;min-width:120px;padding:11px 22px;font-size:14px;font-weight:800;pointer-events:auto;border:2px solid #3ee6c4;animation:popin .2s ease-out}
+#game.carrying #atk,#game.carrying #pad [data-s]{opacity:.3;pointer-events:none}
+/* the reward for a puzzle */
+#clear .prizes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px auto 0;max-width:min(560px,94vw)}
+#clear .prizes span{padding:5px 12px;border-radius:4px 14px 4px 14px;background:#140f2cf2;border:2px solid var(--c);color:var(--c);font-weight:800;font-size:13px;box-shadow:0 0 12px var(--c);animation:starIn .5s cubic-bezier(.2,1.8,.4,1) both}
+#clear .confetti{position:fixed;inset:0;overflow:hidden;z-index:-1}
+#clear .confetti i{position:absolute;top:-14px;width:7px;height:12px;background:var(--c);animation:fall 2.6s linear both}
+@keyframes fall{to{translate:0 110vh;rotate:720deg}}

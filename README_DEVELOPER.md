@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.11.3.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.12.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -84,7 +84,7 @@ scripts/                build checks
 | `scripts/check-levels.mjs` | Story data is complete and playable |
 | `scripts/check-inventory.mjs` | Bag rules |
 | `scripts/check-achievements.mjs` | Goals, titles, saved looks, and share cards including hostile input |
-| `scripts/check-puzzles.mjs` | Every stone puzzle that can be dealt has an answer |
+| `scripts/check-puzzles.mjs` | Every puzzle that can be dealt has an answer, and clue puzzles only one |
 
 The repository has no browser or gameplay tests. Play the changed parts by hand before merging.
 

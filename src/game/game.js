@@ -13,6 +13,7 @@ import * as I from './inventory.js';
 import * as F from './craft.js';
 import {forgeHtml,shopHead} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
+import {puzzleHtml,solvedHtml} from '../ui/puzzle.js';
 import * as Z from './puzzles.js';
 import {stall} from './stalls.js';
 import {makePet,heel,movePet,FETCH,REACH} from './pet.js';
@@ -67,7 +68,8 @@ function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting(
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(['w','a','t']));loot(e);G.kills++;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(['w','a','t']));
  if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
- for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
+ gainXp(xp)}
+function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 function damage(p,d){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
 function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c,pierce:foe?0:pk(p,'reach'),hit:[]})}
@@ -77,7 +79,7 @@ function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=(o.need
  o.on=true;G.chk=(G.chk|0)+1;I.addMat(p,'iron',2);I.addMat(p,'gem');
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(['w','a','t']),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
  G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(['w','a','t']),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
-function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
+function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down||p.carry)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
  const box=(type=='nova'||type=='dash')&&chestAt(p,5);if(box)strike(p,box);
  if(type=='nova'){fx('spin',5,p,CL[p.c].col);near(p,5).forEach(e=>hurt(e,s.dmg*v,p))}
  if(type=='frost'){fx('frost',8);near(p,8).forEach(e=>{e.slow=4;hurt(e,s.dmg*v,p)})}
@@ -180,8 +182,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
   for(const q of p.in.q.splice(0))Array.isArray(q)?invAct(p,q):q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
-  if(m>.15){const k=c.sp*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
-  if(p.in.a&&p.acd<=0){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
+  if(p.busy>0){p.busy-=dt}else if(m>.15){const k=c.sp*(p.carry?.85:1)*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
+  if(p.in.a&&p.acd<=0&&!p.carry){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
   G.drops=G.drops.filter(d=>dist(p,d)>(p.pt&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
  hazards(dt,alive);
@@ -322,7 +324,7 @@ const backArrow=(label='Back')=>`<button id="back" class="backb" aria-label="${l
 function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset.ask='';d.classList.remove('hide');d.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div>${text}</div><div class="row">${btns.map((b,i)=>b[0]=='Back'?`<button data-i="${i}" class="backb" aria-label="Back" title="Back">${icon('back')}</button>`:`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
-function reset(){stopCutscene();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
+function reset(){stopCutscene();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};old?.destroy();lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
@@ -494,33 +496,97 @@ function autosave(quiet){const p=G.p.me;if(!p||G.tut!=null)return;G.reach=Math.m
 const near=(p,o,r)=>dist(p,o)<r;
 function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power));for(let i=0;i<n;i++)spawn(pool[(i+from)%pool.length],1+G.lv.power*.35,null,at,true)}
 function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=MOB[k].hp>=140?.85:1.35;return e} // brutes already hit hard
-// Stone puzzles: a row of stones and a board that shows the aim
-function puzzle(kind,level,at,across,done){
-  const pz=Z.make(kind,level);pz.solved=!!done;if(done&&pz.goal)pz.v=[...pz.goal];
-  const n=pz.v.length,spot=(i,d=0)=>across?{x:at.x+(i-(n-1)/2)*3.1,z:at.z+d}:{x:at.x+d,z:at.z+(i-(n-1)/2)*3.1};
-  G.things=G.things.filter(o=>o.type!='stone'&&o.type!='board');G.pz=pz;
-  for(let i=0;i<n;i++){const q=spot(i);thing('stone',q.x,q.z,{i,kind})}
-  const b=across?{x:at.x,z:at.z-3.4}:{x:at.x+(at.side||1)*3.4,z:at.z};
-  thing('board',b.x,b.z,{kind});paintPuzzle();
+// Puzzles. Stones are pressed and crates are carried, both only when the player taps the button.
+function puzzle(kind,level,at,done){
+  const pz=Z.make(kind,level);pz.solved=!!done;
+  if(done){if(kind=='lights'||kind=='colours')pz.v=[...pz.goal];if(kind=='weights'){pz.v=[pz.target];pz.on=[true]}if(kind=='order')pz.at=[...pz.sol]}
+  G.things=G.things.filter(o=>!['stone','crate','pad','plate'].includes(o.type));G.pz=pz;G.carry=null;if(G.p.me)G.p.me.carry=false;
+  const row=(i,n,gap,dz)=>({x:at.x+(i-(n-1)/2)*gap,z:at.z+dz}),start=JSON.stringify(pz);
+  G.pzAt={x:at.x,z:at.z,kind,start,plate:{x:at.x,z:at.z-2.5},pads:[],homes:[]};
+  if(kind=='weights'){thing('plate',G.pzAt.plate.x,G.pzAt.plate.z);
+    pz.v.forEach((w,i)=>{const h=row(i,pz.v.length,2.4,3);G.pzAt.homes.push(h);thing('crate',h.x,h.z,{i,txt:String(w)})})}
+  else if(kind=='order'){const mix=[...Array(pz.n).keys()].sort(()=>Math.random()-.5);
+    for(let k=0;k<pz.n;k++){const q=row(k,pz.n,3.2,-2);G.pzAt.pads.push(q);thing('pad',q.x,q.z,{n:k})}
+    for(let c=0;c<pz.n;c++){const h=row(mix[c],pz.n,2.8,3);G.pzAt.homes[c]=h;thing('crate',h.x,h.z,{i:c,c,txt:Z.COLOUR_NAMES[c]})}}
+  else for(let i=0;i<pz.v.length;i++){const q=row(i,pz.v.length,3.1,0);thing('stone',q.x,q.z,{i,kind})}
+  if(done)for(const o of G.things)if(o.type=='crate')Object.assign(o,crateSpot(o.i,kind=='weights'?true:pz.at[o.i]));
+  paintPuzzle();
 }
-function paintPuzzle(){const pz=G.pz;for(const o of G.things){
-  if(o.type=='stone'){o.v=pz.v[o.i];if(pz.kind=='colours')o.aim=pz.goal[o.i]}
-  if(o.type=='board')o.txt=Z.boardText(pz)}}
-function puzzleTick(p,o){
-  if(o.type=='board'){ // the rule is repeated each time the hero comes back
-    if(!near(p,o,14))o.told=false;else if(!o.told&&near(p,o,9)&&!G.pz.solved){o.told=true;say(Z.HOW[G.pz.kind],null,1)}return}
-  const on=near(p,o,1.35);
-  if(on&&!o.in){const r=Z.press(G.pz,o.i);if(r){paintPuzzle();ev({t:'s',n:r=='over'?'warn':'coin'});
-    if(r=='over')say('Too many. Start the count again',null,0);
-    if(r=='solved')solved(p)}}
-  o.in=on;
+function paintPuzzle(){const pz=G.pz;for(const o of G.things)if(o.type=='stone'){o.v=pz.v[o.i];if(pz.kind=='colours')o.aim=pz.goal[o.i]}}
+// where a crate sits on the plate (spot true) or on a numbered pad
+const crateSpot=(i,spot)=>spot===true?{x:G.pzAt.plate.x+[-1,1,0,-1,1][i]*.95,z:G.pzAt.plate.z+[-.6,-.6,.5,.9,.9][i]}:{x:G.pzAt.pads[spot].x,z:G.pzAt.pads[spot].z};
+const carried=()=>G.things.find(o=>o.id===G.carry);
+// What the button would do where the hero stands
+function reach(p){
+  if(!G?.pz||!p||p.down||G.cine)return null;
+  if(G.carry!=null)return{label:'Drop'};
+  if(G.pz.solved)return null;
+  const type=Z.boxes(G.pz.kind)?'crate':'stone';
+  let best=null;for(const o of G.things)if(o.type==type&&dist(p,o)<2.1&&(!best||dist(p,o)<dist(p,best)))best=o;
+  return best&&{label:type=='crate'?'Pick up':'Press',o:best};
 }
+function use(){
+  const p=G?.p.me,at=reach(p);if(!at||paused||p.busy>0)return;
+  if(G.carry!=null)return dropCrate(p);
+  const o=at.o;p.r=Math.atan2(o.x-p.x,o.z-p.z);
+  if(o.type=='stone'){const r=Z.press(G.pz,o.i);if(!r)return;p.busy=.25;paintPuzzle();ev({t:'s',n:'coin'});ev({t:'f',x:o.x,z:o.z,r:1.6,c:0x3ee6c4});if(r=='solved')solved(p);return}
+  const r=Z.place(G.pz,o.i,G.pz.kind=='weights'?false:-1);G.carry=o.id;p.carry=true;p.busy=.45;o.lift=0;ev({t:'s',n:'click'});
+  if(r=='solved')solved(p); // taking a crate off can leave the plate exactly right
+}
+function dropCrate(p,quiet){
+  const o=carried();if(!o){G.carry=null;p.carry=false;return}
+  const front={x:p.x+Math.sin(p.r)*1.2,z:p.z+Math.cos(p.r)*1.2},pz=G.pz,at=G.pzAt;
+  let spot,to=front;
+  if(pz.kind=='weights'){spot=dist(front,at.plate)<2.8||dist(p,at.plate)<2.2;if(spot)to=crateSpot(o.i,true)}
+  else{spot=at.pads.findIndex(q=>dist(front,q)<1.7);if(spot<0)spot=at.pads.findIndex(q=>dist(p,q)<1.4);if(spot>=0)to=crateSpot(o.i,spot)}
+  const r=Z.place(pz,o.i,spot);
+  if(r=='taken')return say('That pad already has a crate',p.id,0);
+  if((spot===false||spot===-1)&&dist(front,at)>11){to=at.homes[o.i];if(!quiet)say('The crate slides back to its place',p.id,0)}
+  Object.assign(o,{x:to.x,z:to.z,y:0});G.carry=null;p.carry=false;p.busy=.35;ev({t:'s',n:'click'});
+  if(r=='over')say('Too heavy. Take one off the plate',p.id,0);
+  if(r=='wrong')say('All down, but a clue is broken',p.id,0);
+  if(r=='solved')solved(p);
+}
+function resetPuzzle(){
+  const p=G?.p.me,at=G?.pzAt;if(!at||G.pz.solved)return;
+  Object.assign(G.pz,JSON.parse(at.start));G.carry=null;p.carry=false;
+  for(const o of G.things)if(o.type=='crate')Object.assign(o,at.homes[o.i],{y:0});
+  paintPuzzle();ev({t:'s',n:'click'});
+}
+// The carried crate rides in front of the hero
+function puzzleTick(dt,p){
+  if(G.carry==null)return;
+  const o=carried();if(!o||p.down)return dropCrate(p,true);
+  o.lift=Math.min(1,(o.lift||0)+dt/.45);o.x=p.x+Math.sin(p.r)*.85;o.z=p.z+Math.cos(p.r)*.85;o.y=.85*o.lift;o.r=p.r;
+}
+let pzKey='';
+function drawPuzzle(){
+  const p=G?.p.me,on=!!(p&&G.pz&&G.pzAt&&!G.pz.solved&&G.mode=='story'&&G.tut==null&&dist(p,G.pzAt)<13&&!G.cine&&!clearing);
+  const box=$('#pz');box.classList.toggle('hide',!on);$('#game').classList.toggle('puzzling',on);$('#game').classList.toggle('carrying',!!p?.carry);
+  const at=G&&!shopOpen&&!paused&&reach(p),b=$('#use');b.classList.toggle('hide',!at);G&&(G.useId=at?.o?.id??G.carry??null);
+  if(at&&b.textContent!=at.label)b.textContent=at.label;
+  const key=on?JSON.stringify(G.pz):'';if(key==pzKey)return;pzKey=key;
+  if(on){box.innerHTML=puzzleHtml(G.pz);$('#pzReset').onclick=resetPuzzle}
+}
+// A stage's puzzle pays grandly the first time, with something to show for it
 function solved(p){
-  ev({t:'f',k:'fury',x:p.x,z:p.z,r:5});ev({t:'s',n:'fury'});
+  ev({t:'f',k:'fury',x:G.pzAt.x,z:G.pzAt.z,r:7});ev({t:'s',n:'fury'});
+  for(let i=0;i<5;i++)ev({t:'f',k:'fury',x:G.pzAt.x+rnd(10)-5,z:G.pzAt.z+rnd(8)-4,r:2.5});
+  views.get('p'+p.id)?.userData.emote?.('hi',1.2);
   if(G.tut!=null)return say('Solved!',null,3);
-  const q=Z.prize(G.lv.chapter);G.flags.pz=1;I.addMat(p,'d'+q.dust,q.amount);I.addMat(p,'iron',q.iron);I.addMat(p,'gem',q.gem);p.gold+=q.gold;
-  say(`Puzzle solved! +${q.amount} ${I.MATS['d'+q.dust][0]}, materials and ${q.gold} gold`,p.id,3);autosave();
+  const seen=load('puzzles',{}),k=starKey(G.lv.id,G.hard),first=!seen[k],q=Z.prize(G.lv.chapter,first),dust=I.MATS['d'+q.dust];
+  G.flags.pz=1;seen[k]=1;save('puzzles',seen);
+  for(const[id,n]of[['d'+q.dust,q.amount],['iron',q.iron],['gem',q.gem],['core',q.core]])if(n)I.addMat(p,id,n);
+  p.gold+=q.gold;p.pot+=q.potions;
+  const chips=[[`+${q.amount} ${dust[0]}`,dust[1]],[`+${q.iron} ${I.MATS.iron[0]}`,I.MATS.iron[1]]];
+  if(q.gem)chips.push([`+${q.gem} ${I.MATS.gem[0]}`,I.MATS.gem[1]],[`+${q.core} ${I.MATS.core[0]}`,I.MATS.core[1]]);
+  chips.push([`+${q.gold} gold`,'#ffd040']);if(q.potions)chips.push([`+${q.potions} potions`,'#3ee6c4']);
+  if(q.xp){const xp=p.lv*45;gainXp(xp);chips.push([`+${xp} XP`,'#3ee6c4'])}
+  if(q.gear){const slot=pick(['w','a','t']);take(p,{slot,r:q.gear,v:rnd(3)|0,force:1});chips.push([`${RAR[q.gear][0]} ${slot=='w'?'weapon':slot=='a'?'armour':'charm'}`,RAR[q.gear][1]])}
+  puzzleBanner(chips);autosave();
 }
+function puzzleBanner(chips){endClear();clearing=true;$('#game').classList.add('clearing');const d=$('#clear');d.innerHTML=solvedHtml(G.stage+1,chips);d.classList.remove('hide');sfx('clear');
+  [700,1100,1500].forEach(ms=>clearT.push(setTimeout(()=>sfx('star'),ms)));clearT.push(setTimeout(endClear,4800))}
 function startStep(){
   const[type,n]=quest(),s=G.step,at=G.L.pts[[2,4,6][s]];G.got=0;G.k0=G.kills;G.hold=0;
   G.things=G.things.filter(o=>!['beacon','shrine','escort','goal','wall'].includes(o.type)&&!o.goal);G.fled=false;G.queue=[];G.tolls=0;G.bellT=2;G.seq=null;G.drops=G.drops.filter(d=>d.slot!='q');
@@ -609,11 +675,11 @@ function enterStage(load){
   Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,queue:[],hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load){delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(load.p)),{in:p.in})}
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
-  p.u=p.u??0;Object.assign(p,{sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
   [3,5,7].forEach((k,i)=>{thing('fire',L.pts[k].x+2.5,L.pts[k].z+3,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
-  puzzle(Z.KINDS[G.stage%Z.KINDS.length],G.lv.chapter,L.puzzle,false,G.flags.pz);thing('post',L.sign.x,L.sign.z);
+  puzzle(Z.KINDS[G.stage%Z.KINDS.length],G.lv.chapter,L.puzzle,G.flags.pz);thing('post',L.sign.x,L.sign.z);
   thing('chest',L.pockets[0].x,L.pockets[0].z,{on:G.flags.chest});thing('lore',L.pockets[1].x,L.pockets[1].z,{on:G.flags.lore});
   for(const k of[1,5]){const a=L.pts[k],b=L.pts[k+1];thing('trap',(a.x+b.x)/2,(a.z+b.z)/2,{t:2})}
   if(!late){const a=L.pts[[2,4,6][G.stage%3]];thing('ambush',a.x,a.z-3);camp(L.pts[1],4);camp(L.pts[3],3);camp(L.pts[5],3);if(!G.flags.lore)elite(L.pockets[1],'Lore Guardian')}
@@ -642,9 +708,9 @@ function startTalk(e){
 }
 function storyTick(dt,alive){
   const p=alive[0];
+  if(G.p.me)puzzleTick(dt,G.p.me);
   if(waiting()&&G.phase=='boss'&&p){const boss=G.en.find(e=>e.boss);if(boss){boss.idle=true;if(dist(p,boss)<19)return startTalk(boss)}}
   if(p)for(const o of[...G.things]){
-    if(o.type=='stone'||o.type=='board')puzzleTick(p,o);
     if(o.type=='fire'&&!o.on&&near(p,o,3)){o.on=true;G.camp=o.n;p.hp=p.mhp;say('Campfire lit. Healed and saved',null,1);autosave()}
     if(o.type=='chest'||SMASH[o.type])o.shake-=dt;
     if((o.type=='grave'||o.type=='nest')&&near(p,o,10)&&(o.t-=dt)<0){o.t=o.type=='nest'?3.5:5;if(G.en.length<14){const e=spawn(G.lv.mobs[rnd(G.lv.mobs.length)|0],.8+G.lv.power*.3,null,{x:o.x,z:o.z});e.idle=false}}
@@ -746,7 +812,7 @@ function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?
 
 // ---------- Input, HUD, loop ----------
 const keys={},input={x:0,z:0,a:0,q:[]};let joy=null,atk=false;
-onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k))};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k))};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const stick=$('#stick'),knob=stick.firstChild;
 $('#c').onpointerdown=e=>{if(e.clientX<innerWidth/2){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stick.style.left=e.clientX-55+'px';stick.style.bottom=innerHeight-e.clientY-55+'px'}};
 onpointermove=e=>{if(joy?.id!=e.pointerId)return;let x=(e.clientX-joy.x)/45,y=(e.clientY-joy.y)/45,m=Math.max(1,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m;knob.style.transform=`translate(${joy.dx*35}px,${joy.dy*35}px)`};
@@ -754,6 +820,7 @@ const release=e=>{if(joy?.id==e.pointerId){joy=null;knob.style.transform=''}};ad
 $('#atk').onpointerdown=e=>{atk=true;e.currentTarget.setPointerCapture(e.pointerId)};$('#atk').onpointerup=$('#atk').onpointercancel=()=>atk=false;
 document.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=()=>input.q.push(+b.dataset.s));$('#potB').onpointerdown=()=>input.q.push(3);
 $('#bagB').innerHTML=icon('hero');$('#leave').innerHTML=icon('leave');
+$('#use').onclick=use;
 on('#talk',()=>{const p=V?.p.find(p=>p.id==myId),s=p&&nearShop(p);s?(act(['vendor']),openShop(s)):talk()});
 // The phone's Back button closes what is open, and asks before leaving anything
 const ask=(title,text,yes,go)=>{dialog(title,text,[['Stay'],[yes,go]]);$('#dlg').dataset.ask='1'};
@@ -835,9 +902,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const p of V.p)if(p.pt){const at=heel(p),m=sync('pet'+p.id,makePet,at);movePet(m,at,t,String(p.id).length)}
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
-  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.txt,o.aim].join(),()=>thingMesh(o),o);
+  for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.aim].join(),()=>thingMesh(o),o,o.y||0);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
-   if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close}}
+   if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close;if(o.type=='crate'){if(G?.carry===o.id){m.position.x=o.x;m.position.z=o.z;m.rotation.y=o.r}else m.rotation.y=0}if(m.userData.sel)m.userData.sel.visible=G?.useId===o.id&&G.carry!==o.id}}
   for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
  else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name,()=>{const h=hero(p.c);return h},{x:slotX(i,cam.aspect),z:0});capeOn(m,p.cp);const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
@@ -854,7 +921,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode=='story'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G){marker(npc,G.tut!=null?'talk':G.phase);npc.userData.mark.visible=!G.cine}
  drawTut();
- SHOPS.forEach(s=>s.g.visible=shops);$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
+ SHOPS.forEach(s=>s.g.visible=shops);drawPuzzle();$('#talk').textContent=sh?'Shop':'Talk';$('#talk').classList.toggle('hide',!(sh||quest)||!!shopOpen);
  const side=4.6*Math.tan(24*Math.PI/180)*cam.aspect*.66;
  if(G?.cine){const c=G.cine,{pos,look}=frameAt(c.shot,(performance.now()-c.at)/1000,c.cast);cam.position.set(...pos);cam.lookAt(...look)}
  else if(picking?.c&&$('#ui [data-stage]'))frameStage($('#ui [data-stage]'));

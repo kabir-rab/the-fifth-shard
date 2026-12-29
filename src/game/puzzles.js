@@ -1,42 +1,102 @@
-// Stone puzzles. Rules only, so every one can be checked to have an answer.
-export const KINDS=['lights','colours','count'];
-export const COLOURS=[0xff5a6a,0x4a9dff,0xffd21a],COLOUR_NAMES=['red','blue','gold'];
+// Puzzles. Rules only, so every one can be checked to have an answer.
+// Nothing moves until the player presses a button: walking past a puzzle never changes it.
+export const KINDS=['lights','weights','colours','order'];
+export const COLOURS=[0xff5a6a,0x4a9dff,0xffd21a,0x4ade6a],COLOUR_NAMES=['Red','Blue','Gold','Green'];
+export const TITLES={lights:'Light the stones',colours:'Match the floor',weights:'Weigh the crates',order:'Sort the crates'};
 export const HOW={
-  lights:'Light every stone. Stepping on one flips it and the stones beside it.',
-  colours:'Make each crystal match its floor. Stepping on one changes it and the next one down.',
-  count:'Step on stones to add their numbers. Make the total on the board exactly.'};
+  lights:'Press a stone to flip it and the stones beside it. Light them all.',
+  colours:'Press a stone to change it and the one to its right (the last changes the first). Match each floor.',
+  weights:'Carry crates onto the plate. Their numbers must add up to the target exactly.',
+  order:'Carry each crate onto a numbered pad so that every clue is true.'};
+export const boxes=kind=>kind=='weights'||kind=='order';
 
-// One move on the stone values, without judging it
+const same=(a,b)=>a.length==b.length&&a.every((x,i)=>x==b[i]);
 function turn(kind,v,i){
   const out=[...v],n=v.length;
   if(kind=='lights')for(const k of[i-1,i,i+1])if(k>=0&&k<n)out[k]^=1;
-  if(kind=='colours')for(const k of[i,(i+1)%n])out[k]=(out[k]+1)%COLOURS.length;
+  if(kind=='colours')for(const k of[i,(i+1)%n])out[k]=(out[k]+1)%3;
   return out;
 }
-const same=(a,b)=>a.every((x,i)=>x==b[i]);
-// level 0 to 4 sets the size. Puzzles start from an answer and are scrambled, so one always exists.
+const shuffle=(list,rand)=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const orders=n=>n<2?[[0]]:orders(n-1).flatMap(o=>Array.from({length:n},(_,i)=>[...o.slice(0,i),n-1,...o.slice(i)]));
+
+// A clue about which pad each crate is on. at[c] is the pad of colour c, counted from 0
+export function holds(c,at){
+  const a=at[c.a],b=at[c.b];
+  return c.t=='is'?a==c.k:c.t=='not'?a!=c.k:c.t=='end'?a==0||a==at.length-1:c.t=='lt'?a<b:c.t=='by'?Math.abs(a-b)==1:Math.abs(a-b)>1;
+}
+export function clueText(c){
+  const a=COLOUR_NAMES[c.a],b=COLOUR_NAMES[c.b];
+  return c.t=='is'?`${a} is on pad ${c.k+1}`:c.t=='not'?`${a} is not on pad ${c.k+1}`:c.t=='end'?`${a} is on an end pad`
+    :c.t=='lt'?`${a} is left of ${b}`:c.t=='by'?`${a} is next to ${b}`:`${a} is not next to ${b}`;
+}
+// Clues that leave exactly one answer, with none to spare. Easy ones may name a pad outright
+function clues(sol,easy,rand){
+  const n=sol.length,all=[],every=orders(n);
+  for(let a=0;a<n;a++){
+    all.push({t:'end',a});
+    for(let k=0;k<n;k++){all.push({t:'not',a,k});if(easy)all.push({t:'is',a,k})}
+    for(let b=0;b<n;b++)if(a!=b)all.push({t:'lt',a,b},{t:'by',a,b},{t:'far',a,b});
+  }
+  const fits=list=>every.filter(at=>list.every(c=>holds(c,at))).length;
+  let picked=[];
+  for(const c of shuffle(all.filter(c=>holds(c,sol)),rand)){
+    if(fits([...picked,c])<fits(picked))picked.push(c);
+    if(fits(picked)==1)break;
+  }
+  for(const c of[...picked]){const rest=picked.filter(q=>q!=c);if(fits(rest)==1)picked=rest}
+  return picked;
+}
+
+// level 0 to 4 sets the size. Every puzzle starts from an answer, so one always exists.
 export function make(kind,level,rand=Math.random){
   const hard=Math.max(0,Math.min(4,level|0));
-  if(kind=='count'){const v=hard<2?[1,2,3]:[1,3,4,5];return{kind,v,total:0,target:(hard<2?7:11)+hard+(rand()*3|0),solved:false}}
-  const n=hard<2?3:4,goal=kind=='lights'?Array(n).fill(1):Array.from({length:n},()=>rand()*COLOURS.length|0);
+  if(kind=='weights'){
+    const v=hard<2?[2,3,4,6]:[2,3,5,7,8],take=hard<2?2:3;
+    for(;;){const target=shuffle(v,rand).slice(0,take).reduce((a,b)=>a+b);
+      if(!v.includes(target))return{kind,v:shuffle(v,rand),target,on:v.map(()=>false),solved:false}}
+  }
+  if(kind=='order'){
+    const n=hard<2?3:4,sol=shuffle([...Array(n).keys()],rand);
+    return{kind,n,sol,clues:clues(sol,hard<2,rand),at:Array(n).fill(-1),solved:false};
+  }
+  const n=hard<2?3:4,goal=kind=='lights'?Array(n).fill(1):Array.from({length:n},()=>rand()*3|0);
   let v=goal;
   for(let tries=0;tries<40&&same(v,goal);tries++)for(let i=0;i<2+hard+(rand()*3|0);i++)v=turn(kind,v,rand()*n|0);
   if(same(v,goal))v=turn(kind,v,0);
   return{kind,v,goal,solved:false};
 }
-// Step on stone i. Returns 'solved', 'over' (the count started again), 'turn' or null
+// Press stone i. Returns 'solved', 'turn' or null
 export function press(pz,i){
-  if(pz.solved||!(i>=0&&i<pz.v.length))return null;
-  if(pz.kind=='count'){
-    pz.total+=pz.v[i];
-    if(pz.total==pz.target){pz.solved=true;return'solved'}
-    if(pz.total>pz.target){pz.total=0;return'over'}
-    return'turn';
-  }
+  if(pz.solved||boxes(pz.kind)||!(i>=0&&i<pz.v.length))return null;
   pz.v=turn(pz.kind,pz.v,i);
   return(pz.solved=same(pz.v,pz.goal))?'solved':'turn';
 }
-// What the board beside the stones says
-export const boardText=pz=>pz.solved?'Solved':pz.kind=='count'?`Make ${pz.target} · now ${pz.total}`:pz.kind=='lights'?'Light them all':'Match each floor';
-// Solving a stage's puzzle pays in dust of the chapter's rarity
-export const prize=chapter=>({dust:Math.min(3,1+(chapter>>1)),amount:4,iron:2,gem:1,gold:40*(chapter+1)});
+export const total=pz=>pz.v.reduce((n,w,i)=>n+(pz.on[i]?w:0),0);
+// Put crate i down. spot: true or false for the plate, or a pad number (-1 for the ground)
+export function place(pz,i,spot){
+  if(pz.solved)return null;
+  if(pz.kind=='weights'){pz.on[i]=!!spot;const sum=total(pz);return(pz.solved=sum==pz.target)?'solved':sum>pz.target?'over':'turn'}
+  if(pz.kind=='order'){
+    if(spot>=0&&pz.at.some((q,c)=>c!=i&&q==spot))return'taken';
+    pz.at[i]=spot;
+    if(pz.at.some(q=>q<0))return'turn';
+    return(pz.solved=pz.clues.every(c=>holds(c,pz.at)))?'solved':'wrong';
+  }
+  return null;
+}
+// What the card at the top of the screen says about progress
+export function status(pz){
+  if(pz.solved)return'Solved';
+  if(pz.kind=='lights')return`${pz.v.filter(x=>x).length} of ${pz.v.length} lit`;
+  if(pz.kind=='colours')return`${pz.v.filter((x,i)=>x==pz.goal[i]).length} of ${pz.v.length} match`;
+  if(pz.kind=='weights')return`Plate: ${total(pz)} · Target: ${pz.target}${total(pz)>pz.target?' · too heavy':''}`;
+  const placed=pz.at.filter(q=>q>=0).length;
+  return placed==pz.n?'Every crate is down, but a clue is broken':`${placed} of ${pz.n} on pads`;
+}
+// The first solve of a stage's puzzle pays grandly. Playing the stage again pays a little.
+export function prize(chapter,first=true){
+  const dust=Math.min(3,1+(chapter>>1));
+  return first?{dust,amount:12,iron:6,gem:3,core:1,gold:150*(chapter+1),potions:3,gear:chapter<2?2:3,xp:true}
+    :{dust,amount:3,iron:2,gem:0,core:0,gold:40*(chapter+1),potions:0,gear:0,xp:false};
+}

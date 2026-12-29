@@ -118,11 +118,17 @@ function hero(kind){
   u.tint=color=>paint(body,color);
   const mixer=new THREE.AnimationMixer(body),actions={};
   const bone=re=>{let b=null;body.traverse(o=>{if(!b&&re.test(o.name))b=o});return b},upper=bone(/^upperarm.?r$/i),lower=bone(/^lowerarm.?r$/i),hand=bone(/^wrist.?r$/i);
-  let waving=0,rest=null;
+  let waving=0,rest=null,carrying=false,stowed=0,arms=null;
+  // while carrying, the weapon is put away and both arms are held out in front
+  const holdOut=()=>{arms=arms||['r','l'].map(k=>[bone(new RegExp('^upperarm.?'+k+'$','i')),bone(new RegExp('^lowerarm.?'+k+'$','i')),bone(new RegExp('^wrist.?'+k+'$','i'))]);
+    group.updateWorldMatrix(true,true);const q=group.getWorldQuaternion(new THREE.Quaternion()),way=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q);rest=[];
+    for(const[up,low,end]of arms)if(up&&low&&end){const side=Math.sign(group.worldToLocal(up.getWorldPosition(new THREE.Vector3())).x)||1;
+      rest.push([up,up.quaternion.clone()],[low,low.quaternion.clone()]);aim(up,low,way(side*.25,-.45,.9));aim(low,end,way(-side*.12,.05,1))}};
+  u.carry=on=>{if(!!on===carrying)return;carrying=!!on;if(!dead)play('PickUp',true,1.6);if(!on)stowed=.5};
   // turns a bone so it points a chosen way, whatever axes the rig uses
   const aim=(b,child,dir)=>{const from=child.getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3())).normalize(),turn=new THREE.Quaternion().setFromUnitVectors(from,dir.normalize()),parent=b.parent.getWorldQuaternion(new THREE.Quaternion());
     b.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));b.updateWorldMatrix(false,true)};
-  const raiseArm=t=>{if(!upper||!lower||!hand)return;group.updateWorldMatrix(true,true);rest=[upper.quaternion.clone(),lower.quaternion.clone()];
+  const raiseArm=t=>{if(!upper||!lower||!hand)return;group.updateWorldMatrix(true,true);rest=[[upper,upper.quaternion.clone()],[lower,lower.quaternion.clone()]];
     const q=group.getWorldQuaternion(new THREE.Quaternion()),side=Math.sign(group.worldToLocal(upper.getWorldPosition(new THREE.Vector3())).x)||-1,way=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q);
     aim(upper,lower,way(side,.35,.2));aim(lower,hand,way(side*.1+Math.sin(t*11)*.55,1,.15))};
   u.emote=(name,seconds)=>{if(dead)return;waving=0;
@@ -146,10 +152,12 @@ function hero(kind){
     last=now;lock-=dt;
     const moving=px!==null&&Math.hypot(group.position.x-px,group.position.z-pz)/dt>.8;
     px=group.position.x;pz=group.position.z;
-    if(!dead&&lock<=0)play(moving?'Running_A':'Idle_A');
-    if(rest){upper.quaternion.copy(rest[0]);lower.quaternion.copy(rest[1]);rest=null}
+    if(!dead&&lock<=0)play(moving?(carrying?'Walking_A':'Running_A'):'Idle_A');
+    stowed-=dt;for(const w of held)w.visible=!carrying&&stowed<=0;
+    if(rest){for(const[b,q]of rest)b.quaternion.copy(q);rest=null}
     mixer.update(dt);
     if(waving>0){waving-=dt;raiseArm(waving)}
+    else if(carrying&&!dead&&lock<=0)holdOut();
   }
   let driver=null;body.traverse(o=>{if(o.isSkinnedMesh&&!driver)driver=o});
   if(driver)driver.onBeforeRender=tick;
@@ -164,6 +172,7 @@ function hero(kind){
     u.setWeapon(0,0);
     // called each frame for players: attacks, spells, hits and falling
     u.hero=(m,p)=>{
+      u.carry(p.carry);
       const rate=CL[p.c].rate,swing=Math.max(0,Math.min(1,p.acd/rate)),q=1-swing;
       m.rotation.z=0;m.position.y=0;
       if(p.down){if(!dead){dead=true;play('Death_A',true,1.3)}}
