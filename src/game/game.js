@@ -10,6 +10,7 @@ import {SMASH} from '../story/rules.js';
 import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
+import {swapKey,swapStatus,trySwap} from './petswap.js';
 import * as F from './craft.js';
 import {SETS,hasSet,setCount,setName,setValue} from './sets.js';
 import {itemModel} from './items.js';
@@ -89,7 +90,7 @@ function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting(
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 // by is the foe that struck, for the Dawnwarden shield to throw the hit back at
-function damage(p,d,by){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;if(p.sh>0&&by?.hp>0&&hasSet(p,'knight',4))hurt(by,d,p,true);p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
+function damage(p,d,by){if(p.down)return;p.hurtT=5;if(G.daily?.twist=='glass')d*=1.4;if(p.sh>0&&by?.hp>0&&hasSet(p,'knight',4))hurt(by,d,p,true);p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
 function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c,pierce:foe?0:pk(p,'reach'),hit:[]})}
 const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||SMASH[q.type])&&dist(o,q)<r+(q.fin?1:0));
@@ -151,6 +152,7 @@ function invAct(p,[type,x,y]){
   if(type=='destroy'){const n=I.destroy(p,x,y);if(n)say('+'+n+' enchanting dust',p.id,2)}
   if(type=='destroymany'){const{n,dust}=I.destroyMany(p,x);if(n)say(n+' item'+(n>1?'s':'')+' turned to dust, +'+dust+' dust',p.id,2)}
   if(type=='opt')I.setOptions(p,x);
+  if(type=='pet')swapPet(p,x,y);
   if((type=='forge'||type=='enhance'||type=='refine')&&atForge(p))craft(p,type,x,y);
   if(type=='vendor'&&(G.mode!='wave'||G.shopT>0)&&SHOPS.some(s=>dist(p,s)<4)){const{n,gold}=I.vendorSell(p),d=I.vendorDust(p),s=k=>k+' item'+(k>1?'s':''),told=[n&&'Sold '+s(n)+' for '+gold+' gold',d.n&&s(d.n)+' turned to dust, +'+d.dust+' dust'].filter(Boolean);if(told.length){say(told.join('. '),p.id,3);ev({t:'s',n:'coin',to:p.id})}}
 }
@@ -220,7 +222,7 @@ function waveTick(dt,alive){
 function questReward(){const{item:[slot,r],gold}=G.lv.reward;for(const p of Object.values(G.p)){p.gold+=gold;take(p,{slot,r,v:rnd(3)|0})}}
 function unlock(n){for(const p of Object.values(G.p))if(p.u<n){p.u=n;ev({t:'a',n,c:p.bh||p.c})}}
 function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
- for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.ms){p.sw-=dt;for(const k in p.cdk)p.cdk[k]=p.cdk[k].map(c=>Math.max(0,c-dt))}if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
+ for(const p of P){p.cd=p.cd.map(c=>Math.max(0,c-dt));if(p.ms){p.sw-=dt;for(const k in p.cdk)p.cdk[k]=p.cdk[k].map(c=>Math.max(0,c-dt))}if(p.offer&&role!='solo'&&(p.offerT-=dt)<=0)choosePerk(p,0);if(p.rw&&role!='solo'&&(p.rwT-=dt)<=0)chooseReward(p,0);p.acd-=dt;if(p.hurtT>0)p.hurtT-=dt;p.sh-=dt;p.fr-=dt;p.cast-=dt;p.slow-=dt;p.burn-=dt;if(p.burn>0&&!p.down)damage(p,p.mhp*.025*dt);
   for(const q of p.in.q.splice(0))Array.isArray(q)?invAct(p,q):q>=40?shiftForm(p,ROLES[q-40]):q>=30?chooseReward(p,q-30):q>=20?choosePerk(p,q-20):q==3?potion(p):q>=10?buy(p,q-10):skill(p,q==4?3:q);
   if(p.down)continue;const c=CL[p.c],m=Math.hypot(p.in.x,p.in.z);
   if(p.busy>0){p.busy-=dt}else if(m>.15){const k=c.sp*(p.carry?.85:1)*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
@@ -252,7 +254,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
  if(!alive.length&&G.mode=='end')return wildFall();
  if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:roleOf(p),dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
-function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,ek:G.ek|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
+function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p),swap:swapStatus(p,stageKey(),G.en,G.over)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,ek:G.ek|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
  if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
@@ -332,8 +334,29 @@ function charPet(p){
 //  left: changes still allowed on this map
 //  why: '' when a change is allowed, 'combat' while fighting, 'spent' when none are left
 //  pets: every pet in order, {id, name, color, open: won by this player, on: walking with them}
-const petSwap=p=>({left:2,why:'',pets:[]});
-function pickPet(id){}
+// The rules are in petswap.js. The host works out left and why for everyone, and sends them in the snapshot
+const petSwap=p=>({left:p.swap?.left??0,why:p.swap?p.swap.why:'spent',
+  pets:PETS.map(([id,name,,color])=>({id,name,color,open:P.petOpen(id),on:p.pt===id}))});
+// Asked for on this device. A friend's phone only saves the choice once the host has made the change
+const petWant=new Set();
+function pickPet(id){
+  const p=V?.p.find(p=>p.id==myId);
+  if(!p||p.pt===id||petSwap(p).why||!PETS.some(q=>q[0]===id)||!P.petOpen(id))return;
+  petWant.add(id);act(['pet',id,petName(load('ach',{}).petNames?.[id])]);
+  if(role=='client')return;
+  V=snapshot();const now=V.p.find(q=>q.id==myId);keepPet(now); // solo is paused here, so redraw at once
+  if(charOpen)charInfo(now);
+}
+// The pet now walking with this player becomes their saved choice
+function keepPet(p){if(petWant.delete(p.pt))P.wear({pet:p.pt})}
+// What the count of changes belongs to
+const stageKey=()=>swapKey({mode:G.mode,tut:G.tut,level:G.lv?.id,hard:G.hard,seed:G.w?.seed,map:G.w?.n,wave:G.wave});
+// Host and solo: the change itself, saved with a story or Endless World run so that leaving does not give it back
+function swapPet(p,id,name){
+  if(!trySwap(p,id,petName(name),stageKey(),G.en,G.over)||p.id!=myId)return;
+  if(G.mode=='end')saveHero();
+  if(G.mode=='story'&&G.tut==null&&G.cp){Object.assign(G.cp.p,{pt:p.pt,pn:p.pn,psw:p.psw});save('story',G.cp)}
+}
 function preview3d(){if(!prev){const r=new THREE.WebGLRenderer({canvas:$('#pv'),alpha:true,antialias:true}),sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,160/190,.1,30),l=new THREE.DirectionalLight(0xffd2a8,.8);
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(160,190,false);c.position.set(0,1.7,4.3);c.lookAt(0,1.1,0);l.position.set(3,5,4);sc.add(l,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));prev={r,sc,c,h:null}}}
 function openChar(){const p=V?.p.find(p=>p.id==myId);if(!p)return;if(G?.tut!=null)G.t.char=true;closeShop();paused=role=='solo';charOpen=true;charKey='';charTab='hero';$('#char').classList.remove('hide');preview3d();charInfo(p)}
@@ -391,7 +414,7 @@ function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
 function sayBye(){if(role=='client'&&hostConn)send(hostConn,{t:'bye'});if(role=='host')cast({t:'end'})}
-function reset(){stopCutscene();stopJoinScan();sayBye();saveHero();hideWilds();$('#game').classList.remove('endless');G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};seen={};hostSeen=0;if(old)setTimeout(()=>old.destroy(),300);lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying','endless');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
+function reset(){stopCutscene();stopJoinScan();sayBye();saveHero();hideWilds();$('#game').classList.remove('endless');G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};seen={};hostSeen=0;if(old)setTimeout(()=>old.destroy(),300);lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying','endless');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;petWant.clear();$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
@@ -603,10 +626,11 @@ const wipe=()=>Object.assign(G,{en:[],pend:[],shots:[],drops:[],haz:[],zones:[],
 function enterWorld(){$('#game').classList.add('endless');
   const p=G.p.me,s=saveData();delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(s.p)),{in:p.in});
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
-  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,hurtT:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
   Object.assign(G,{tier:1,secs:0,made:0,saveT:15,bkSaved:0,lv0:p.lv});
   hideStage();if(npc){S.remove(npc);npc=null}setMap('crypt'); // nothing of the story is left standing
   const run=load('endless',{}).run;
+  p.psw=run?.psw; // the run keeps its own count of pet changes, apart from the story's
   if(run&&!run.done){Object.assign(G,{secs:run.secs|0,kills:run.kills|0,bk:run.bk|0,bkSaved:run.bk|0,tier:run.tier||1});buildMap(run.n,run.seed,run)}
   else buildMap(run?run.n+1:0);
   say('The Endless World. Everything you find is yours to keep',null,3);
@@ -637,8 +661,8 @@ function pocketSets(){const p=G?.p.me;if(!p||G.mode!='end')return;const left=G.d
 function saveHero(){
   const s=G?.mode=='end'&&G.w&&saveData(),p=s&&G.p.me;if(!p)return;
   pocketSets();
-  const{in:_,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};save('story',s);
-  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier};
+  const{in:_,psw,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),psw:s.p.psw,down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};save('story',s);
+  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier,psw};
   save('endless',{lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
 }
 addEventListener('pagehide',saveHero);addEventListener('visibilitychange',()=>{if(document.hidden)saveHero()});
@@ -763,7 +787,7 @@ function wildFall(){
 function wildRise(){
   const p=G.p.me;if(G.carry!=null)dropCrate(p,true);pocketSets();wipe();
   if(G.cpn>2){G.cpn=2;G.boss=0;G.limit=G.w.gates[1].z-1;const z=G.w.gates[2].z;G.things=G.things.filter(o=>o.type!='gate'||o.z!=z)} // the boss waits behind its gate again
-  const at=spawnPoint();Object.assign(p,{x:at.x,z:at.z,down:false,hp:p.mhp,slow:0,burn:0,sh:2});G.fallen=false;saveHero();
+  const at=spawnPoint();Object.assign(p,{x:at.x,z:at.z,down:false,hp:p.mhp,slow:0,burn:0,sh:2,hurtT:0});G.fallen=false;saveHero();
 }
 // the corner map
 let mini=null,miniT=0;
@@ -1011,7 +1035,8 @@ function enterStage(load){
   Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,queue:[],hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load){delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(load.p)),{in:p.in})}
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
-  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
+  if(p.psw&&p.psw.k!==stageKey())delete p.psw; // another stage starts its count afresh
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,hurtT:0,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
   [3,5,7].forEach((k,i)=>{thing('fire',L.fires[i].x,L.fires[i].z,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
@@ -1209,6 +1234,7 @@ function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}
 import {meHtml,cooldown} from '../ui/hud.js';
 function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
+ keepPet(p);
  const mine=meHtml(p,V.p.filter(q=>q!=p),V.mode=='story'&&G?.hard);if($('#me')._h!==mine||!$('#me').firstChild){$('#me')._h=mine;$('#me').innerHTML=mine}
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  const b=V.en.find(e=>e.boss);
