@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds, then runs the browser tests. All of them, or name some: sh tests/run.sh inv coop
 T=$(cd "$(dirname "$0")" && pwd)
-ALL="world helm gettip ench pettalk capes master petlive pets locks creator leave save name exit pz tut hud all smooth v10 coop join inv inv2 inv3 ach av film mimic"
+ALL="world helm gettip ench pettalk capes master petlive pets locks creator leave save name exit pz tut hud all smooth v10 coop join inv inv2 inv3 ach av film mimic sets"
 sh "$T/build.sh" || exit 1
 cd "$T/.out"
 bad=0

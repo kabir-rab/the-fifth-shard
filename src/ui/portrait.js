@@ -37,7 +37,7 @@ export function outfit(look){
   const h=hero(look.c,look.fc);
   if(look.plain){h.userData.plain?.();return h}
   h.userData.cape?.(CAPES[look.cp]?.[1]??null);
-  arm(h,[look.c,look.wv,look.w]);dress(h,asPlayer(look));
+  const p=asPlayer(look);arm(h,[look.c,look.wv,look.w,p.st.includes('w')&&look.c]);dress(h,p);
   return h;
 }
 // Full-body pictures for the stats screen and the share card, one at a time on their own canvas

@@ -9,6 +9,8 @@ import {HEADGEAR,CROWN,HEAD_Y} from './headgear.js';
 import {CAPES} from './achievements.js';
 import {crestFor,paintCape,CLOTH} from './crests.js';
 import {AN,anim,glow,label,part,shadow,tex,BOX,RING,hooks} from './render.js';
+import {SETS} from './sets.js';
+import './setgear.js';
 
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
@@ -152,12 +154,16 @@ function wearFace(body,kind,face,skeletons){
   if(ring)add('rogue','ring',RING_AT);
   own.parent.remove(own);
 }
-function weaponModel(c,v=0,tier=0){
+// A set weapon is one glowing colour
+const blazes={},blaze=colour=>blazes[colour]||(blazes[colour]=new THREE.MeshLambertMaterial({color:colour,emissive:new THREE.Color(colour).multiplyScalar(.7)}));
+const aura=(g,c,colour)=>{for(const[y,s]of[[c=='ranger'?0:.8,1.5],[.35,1.1],[1.1,.8]])glow(g,colour,0,y,0,s)};
+function weaponModel(c,v=0,tier=0,set){
   const [item,side]=ARMS[c][v],source=heroItems[item];
   if(!source)return null;
-  const g=new THREE.Group(),w=source.clone(true),rarity=Math.max(0,tier-1),colour=rarity&&RAR[rarity][1];
+  const g=new THREE.Group(),w=source.clone(true),rarity=set?0:Math.max(0,tier-1),colour=rarity&&RAR[rarity][1];
   paint(w,0xffffff);g.add(w);g.userData.side=side;
   if(tier)w.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)}); // upgraded weapons take the tier colour
+  if(set){w.traverse(o=>{if(o.isMesh)o.material=blaze(SETS[set].col)});aura(g,c,SETS[set].col)}
   if(rarity){
     glow(g,colour,0,c=='ranger'?0:.8,0,.6+rarity*.3);
     if(rarity>1)glow(g,colour,0,.35,0,.8);
@@ -209,6 +215,12 @@ function hero(kind,face){
   if(mine)wearFace(body,kind,face,skeletons);
   body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'&&!mine?0xff8468:0xffffff);shadow(group,1.2);
   if(master){body.traverse(o=>{if(/Helmet/.test(o.name))o.visible=false});crown(body)}
+  // Set pieces can go on at any moment, so remember where each bone stands before it first moves
+  body.updateMatrixWorld(true);
+  const stand={},root=new THREE.Matrix4().copy(body.matrixWorld).invert();
+  body.traverse(o=>{if(o.isBone){const k=o.name.toLowerCase().replace(/[^a-z]/g,'');stand[k]=[o,new THREE.Matrix4().multiplyMatrices(root,o.matrixWorld).invert()]}});
+  u.unit=model.scale;
+  u.attach=(name,mesh)=>{const[bone,back]=stand[name]||[];if(bone){mesh.applyMatrix4(back);bone.add(mesh)}else body.add(mesh)};
   const glowRings={},glowRing=c=>glowRings[c]||(glowRings[c]=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,transparent:true,opacity:.85}));
   if(kind=='reaver'){glow(group,0xff4a1c,0,1.1,0,2.4);const ember=part(group,RING,0xff4a1c,0,.06,0,.85,.85,1,1);ember.rotation.x=-Math.PI/2} // the Reaver smoulders
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
@@ -216,7 +228,7 @@ function hero(kind,face){
   // the cape changes colour with better armour, the helmet or hat with a better helmet
   const gear=[],hats=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;(HAT_PART.test(o.name)?hats:gear).push(o)}if(o.name=='head')head.push(o)});
   const cap=HEADGEAR[kind]&&head[0]?makeHead(HEADGEAR[kind]):null;if(cap)head[0].add(cap);
-  let capeColor=master?PLATE.cape:null,worn=0,helmed=0,form=master?'knight':kind,halo=null;
+  let capeColor=master?PLATE.cape:null,worn=0,helmed=0,dark=null,form=master?'knight':kind,halo=null;
   if(master){
     halo=new THREE.Group();halo.position.set(...HALO.at.map(n=>n*model.scale));group.add(halo);
     HALO.angles.forEach((a,i)=>{const id=ROLES[i],m=piece('gem',CL[id].col,HALO.size,1);m.position.set(Math.sin(a)*HALO.radius*model.scale,Math.cos(a)*HALO.radius*model.scale,0);m.rotation.z=-a;m.userData.role=id;halo.add(m)});
@@ -226,11 +238,14 @@ function hero(kind,face){
   u.hasCape=gear.length>0;
   u.wear=(tier,helm=helmed)=>{worn=tier;helmed=helm;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;
     for(const o of hats)o.material=helm?dye(helm,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=helm>0;if(helm)cap.children.forEach(o=>o.material=cloth2(helm))}
+    // a set helm turns the hat to the set's dark metal; the Reaver's set brings horns of its own
+    if(dark!=null&&!master){for(const o of hats)o.material=capeDye(dark,o.isSkinnedMesh);if(cap){cap.visible=kind!='reaver'&&!plain;cap.children.forEach(o=>o.material=capeDye(dark,false))}}
     for(const o of gear)if(/Cape/.test(o.name)){
       if(!mine){if(capeColor!=null)o.material=capeDye(capeColor,o.isSkinnedMesh);continue}
       // a player's cape always carries a crest: the one for its colour, or their class's on the cape as worn
       const earned=Math.max(0,CAPES.findIndex(c=>c[1]===capeColor)),own=capeColor??(tier?WEAR[tier]:null);
       o.geometry=flatCape(o.geometry);o.material=cloth(crestFor(kind,earned),own==null?mine.cloth:typeof own=='number'?css(own):own,o.isSkinnedMesh)}};
+  u.setHat=colour=>{if(colour===dark)return;dark=colour;u.wear(worn)};
   // a cape colour earned with achievements stays on over better armour
   u.cape=color=>{capeColor=color??(master?PLATE.cape:null);u.wear(worn)};
   if(mine||master)u.wear(0);
@@ -290,11 +305,11 @@ function hero(kind,face){
   let driver=null;body.traverse(o=>{if(o.isSkinnedMesh&&!driver)driver=o});
   if(driver)driver.onBeforeRender=tick;
   if(ARMS[kind]){
-    u.setWeapon=(v=0,tier=0)=>{
+    u.setWeapon=(v=0,tier=0,set)=>{
       held.forEach(w=>w.parent.remove(w));held=[];
-      const kind=form,main=weaponModel(kind,ARMS[kind][v]?v:0,tier);
+      const kind=form,main=weaponModel(kind,ARMS[kind][v]?v:0,tier,set);
       if(main&&hands[main.userData.side]){hands[main.userData.side].add(main);held.push(main)}
-      const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,tier):null;
+      const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,tier,set):null;
       if(off&&hands.l){paint(off,0xffffff);if(tier&&kind=='knight')off.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});hands.l.add(off);held.push(off)}
     };
     u.setWeapon(0,0);
@@ -326,7 +341,7 @@ function hero(kind,face){
 }
 hooks.hero=hero;
 hooks.head=headItem;
-hooks.weapon=(c,v,r)=>ARMS[c]?weaponModel(c,v,r+1):null; // dropped loot shows the colour it will have when worn
+hooks.weapon=(c,v,r,set)=>ARMS[c]?weaponModel(c,v,r+1,set):null; // dropped loot shows the colour it will have when worn
 
 // Mob type: model, weapon, off-hand and tint
 const LOOK=[['Minion','Blade'],['Rogue','Blade'],['Warrior','Axe','Shield_Large_A'],['Mage','Staff'],['Rogue','Crossbow'],
