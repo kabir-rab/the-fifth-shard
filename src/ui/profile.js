@@ -5,6 +5,7 @@ import * as P from '../game/progress.js';
 import {POSES,BACKS,PETS} from '../game/avatar.js';
 import {face} from './portrait.js';
 import {emblem} from './emblem.js';
+import {shownHeroes} from './heropick.js';
 import {titleHtml} from './achieve.js';
 import {lockAttrs,LOCK} from './lock.js';
 import {crestFor,crestSvg,CRESTS} from '../game/crests.js';
@@ -23,7 +24,7 @@ export function profileScreen(ui,back,go,opts={}){
   const stars=n=>`Earn ${n.toLocaleString('en-GB')} ★ from achievements. You have ${pts.toLocaleString('en-GB')}.`;
   const lists={
     cape:()=>A.CAPES.map(([n,c,cost],i)=>opt('cape',i,w.cp==i,pts>=cost,n,pts>=cost?(w.cp==i?'On':'Wear'):cost+' ★',`<i style="background:${c==null?'#6a55b0':hex(c)}">${crestSvg(crestFor(look.c,i))}</i>`,stars(cost))).join('')
-      +`<small class="pnote">${look.c=='reaver'?'The Reaver wears no cape.':'Crest: '+(CRESTS[crestFor(look.c,w.cp)]?.name||'')+'. Drag the hero to turn them.'}</small>`,
+      +`<small class="pnote">${look.c=='reaver'?'The Reaver wears no cape.':CL[look.c].bossHero?'A boss hero keeps its own look. A cape colour shows only if it has a cape.':'Crest: '+(CRESTS[crestFor(look.c,w.cp)]?.name||'')+'. Drag the hero to turn them.'}</small>`,
     title:()=>[['',['No title'],'#fff','Just your name'],...Object.entries(A.TITLES).map(([k,t])=>[k,t.names,t.color,t.how])]
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
@@ -35,7 +36,7 @@ export function profileScreen(ui,back,go,opts={}){
   ui(`<div class="prof">${back}
 <header><h2>Your profile</h2><span class="pts">★ ${pts.toLocaleString('en-GB')}</span></header>
 <aside class="pme"><input id="pname" maxlength="12" value="${esc(go.name())}" aria-label="Your name">
-<div class="pheroes">${Object.entries(CL).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k,'',w.fc)}<small>${emblem(k)} ${c.n}</small></button>`:`<button class="secret" ${lockAttrs('Secret class',P.secretHow(k))}><b class="face">?</b><small>???</small>${LOCK}</button>`).join('')}</div>
+<div class="pheroes">${shownHeroes(P.heroOpen).map(([k,c])=>P.heroOpen(k)?`<button data-h="${k}" class="${look.c==k?'on':''}" aria-pressed="${look.c==k}">${face(k,'',w.fc)}<small>${emblem(k)} ${c.n}</small></button>`:`<button class="${c.bossHero?'bosslock':'secret'}" ${lockAttrs(c.bossHero?'Boss hero':'Secret class',P.secretHow(k))}><b class="face">?</b><small>???</small>${LOCK}</button>`).join('')}</div>
 <button id="pface">Edit look</button><small class="pnote">Wears your story hero's gear.</small></aside>
 <div class="pstage" data-stage><p>${titleHtml(w.tt,w.f)}${esc(go.name())}</p></div>
 <aside class="pwear"><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="plist" data-anim="${tab}">${lists[tab]()}</div></aside>

@@ -1,0 +1,68 @@
+/* v4.35.0 block C: the daily tasks screen. Two columns on a landscape phone: tasks, then the run of days and the heroes */
+.screen.daily{justify-content:flex-start;align-items:center;gap:6px;overflow:auto;background:radial-gradient(circle at 50% 0,#241a50,#0b0818 75%);
+  padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.daily header,.dy-cols{width:100%;max-width:900px;flex:none}
+.daily header{display:flex;align-items:center;gap:8px;min-height:40px;padding-left:50px}
+.daily h2{flex:1;font-size:16px}
+.dy-count{font-weight:800;font-size:12px;color:#ffd257;white-space:nowrap}.dy-count.all{color:#3ee6c4}
+.dy-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px}
+.daily ul{list-style:none}
+.daily h3{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#b9a6ff}
+
+.dy-tasks,.dy-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dy-tasks ul{display:flex;flex-direction:column;gap:5px}
+.dy-tasks ul+h3{margin-top:2px}
+.dy-task{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 7px;background:#1c1538dd;border:1px solid #3a2f66;border-radius:4px 14px}
+.dy-task>div{flex:1;min-width:0}
+.dy-task p{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;line-height:1.3}
+.dy-task p b{flex:none;font-size:11px;color:#ffd257;white-space:nowrap}
+.dy-task .bar{display:block;height:6px;margin:4px 0 1px;background:#0b0818}.dy-task .bar i{background:linear-gradient(90deg,#b06cff,#ff8a3d)}
+.dy-task.done{border-color:#3ee6c4aa;background:linear-gradient(100deg,#143c40dd,#1c1538dd)}
+.dy-task.done .bar i{background:#3ee6c4}.dy-task.done p b{color:#3ee6c4}
+.dy-mark{flex:none;width:18px;height:18px;display:grid;place-items:center;border:2px solid #6d58b8;border-radius:3px 7px}
+.dy-task.done .dy-mark{background:#3ee6c4;border-color:#3ee6c4}
+.dy-mark svg{width:14px;height:14px;fill:none;stroke:#08231f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dy-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dy-none{font-size:12px;opacity:.7}
+
+.dy-box{padding:7px 9px;background:#1d1540ee;border:1px solid #8a78c8;border-radius:6px 18px;box-shadow:inset 0 1px 0 #ffffff1f}
+.dy-track h3{color:#ffd257}.dy-track h3 span{color:#f3eeff}
+.dy-track p{font-size:10px;line-height:1.35;color:#d9d2ff}
+.dy-path{display:flex;align-items:center;gap:2px;margin:3px 0 4px}
+/* each shard is a cut crystal; every other one sits lower, so the fifteen read as a path */
+.dy-shard{flex:1;min-width:0;max-width:22px;height:26px;margin-top:-8px;background:#4a3f7c;clip-path:polygon(50% 0,100% 28%,70% 100%,30% 100%,0 28%);position:relative}
+.dy-shard:nth-child(even){margin:8px 0 0}
+.dy-shard::after{content:'';position:absolute;inset:2px;background:#161030;clip-path:inherit}
+.dy-shard.lit{background:#fff1bd}.dy-shard.lit::after{background:linear-gradient(115deg,#ffe58a 45%,#ff8a2a 55%);inset:1px}
+.dy-shard.today{background:#3ee6c4;animation:dy-glow 1s ease-in-out infinite alternate}.dy-shard.today::after{background:#173f45}
+@keyframes dy-glow{to{filter:brightness(1.5)}}
+.dy-shard.last{margin:0}
+.dy-prize{flex:none;margin-left:3px;padding:2px;background:#4a3f7c;border-radius:50%}
+.dy-prize .dy-bust{width:44px;height:44px}
+.dy-prize.lit{background:#ffd257}.dy-prize.today{background:#3ee6c4}
+
+.dy-bust{position:relative;display:block;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--c),#161030 80%)}
+.dy-bust img,.dy-bust svg{position:absolute;inset:0;width:100%;height:100%}
+.dy-bust svg{fill:#d9d2ff}.dy-bust img[src]{z-index:1}.dy-bust img[src]+svg{display:none}
+/* not yet won: the shape only */
+.dy-prize:not(.lit) .dy-bust img,.dy-heroes li:not(.won) img{filter:brightness(0)}
+.dy-prize:not(.lit) .dy-bust svg,.dy-heroes li:not(.won) svg{fill:#05030c}
+
+.dy-heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.dy-heroes li{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;text-align:center;background:#1c1538dd;border:1px solid #3a2f66;border-radius:4px 12px}
+.dy-heroes b{display:block;font-size:9px;line-height:1.2}
+.dy-heroes small{display:block;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#b9a8ff}
+.dy-heroes li.won{border-color:#ffd257;background:linear-gradient(100deg,#3a2a18dd,#1c1538dd)}.dy-heroes .won small{color:#ffd257}
+.dy-heroes li.next{border-color:#3ee6c4;box-shadow:0 0 10px #3ee6c488}.dy-heroes .next small{color:#3ee6c4;font-weight:700}
+.dy-heroes li.locked .dy-bust{filter:saturate(.35)}.dy-heroes li.locked b{color:#b9a8ff}
+
+.daily #twist{flex:none;min-height:40px;padding:8px}
+/* wider screens: the same layout, a size up */
+@media(min-width:800px){
+  .dy-cols{gap:14px}
+  .dy-task p,.dy-task p b{font-size:12px}
+  .dy-track p{font-size:11px}
+  .dy-shard{height:30px}
+  .dy-bust{width:40px;height:40px}.dy-prize .dy-bust{width:50px;height:50px}
+  .dy-heroes b{font-size:10px}
+}

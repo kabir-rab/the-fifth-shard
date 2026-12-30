@@ -1,4 +1,4 @@
-const VER='v4.34.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v4.35.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -10,9 +10,27 @@ const CL={
  reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]},
  // The master class. It only ever fights as one of the other five; these numbers are what the class picker shows
  showoff:{n:'Paragon',secret:true,master:true,d:'Master of all five classes, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
+// Bosses as heroes, won with the daily ladder. Each fights with the gear, weapon and fourth ability of a class (base)
+export const BOSSHERO=1.12; // a little stronger than the classes, short of the master
+for(const[k,n,base,col,desc,sk]of[
+  ['gravemaw','Gravemaw','knight',0x6f8f5a,'The warden of the graves, hard to move',[['Cleave','nova',5,2.3],['Bulwark','shield',12,4],['Quake','bomb',10,2.8]]],
+  ['cinder','Mother Cinder','mage',0xc4532a,'Fire from the sky, frost for those who come close',[['Meteor','bomb',6,3],['Frost ring','frost',9,1],['Mend','heal',14,.4]]],
+  ['ironhide','Ironhide','knight',0x6b7f99,'A walking wall that charges',[['Charge','dash',5,6],['Bulwark','shield',12,4],['Meteor','bomb',8,3]]],
+  ['sable','Sable Arrow','ranger',0x3f7a3a,'Arrows like rain, and never where you aim',[['Volley','fan',5,1.4],['Roll','dash',4,6],['Arrow rain','bomb',8,2.8]]],
+  ['drowned','The Drowned Knight','knight',0x2f8f9a,'Blade, bolts and the tide',[['Cleave','nova',5,2.2],['Volley','fan',7,1.3],['Tidal ring','nova',10,3]]],
+  ['nyx','Nyx the Unseen','rogue',0x8a2f5f,'Gone before the blow lands',[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]],
+  ['vexra','Vexra the Hollow','mage',0x7a3fbf,'Steps through shadow, leaves it burning',[['Shadow step','dash',5,6],['Meteor','bomb',6,3],['Frost ring','frost',9,1]]],
+  ['ashen','The Ashen King','knight',0x4a3a3a,'The last to kneel',[['Cleave','nova',5,2.5],['Shadow step','dash',4,6],['Quake','bomb',9,3.4]]]]){
+  const b=CL[base];
+  CL[k]={n,base,col,d:desc,sk,secret:true,bossHero:true,hp:Math.round(b.hp*BOSSHERO),dmg:Math.round(b.dmg*BOSSHERO),rng:b.rng,rate:b.rate,sp:b.sp};
+}
+export const BOSS_HEROES=Object.keys(CL).filter(k=>CL[k].bossHero);
+export const baseOf=k=>CL[k]?.base||k;
 export const ROLES=['knight','ranger','mage','rogue','reaver'],MASTER=1.25; // the master hits and lasts a quarter better in every form
 // The class a player chose: a master is still the Paragon whichever form it is wearing
-export const roleOf=p=>p.ms?'showoff':p.c;
+export const roleOf=p=>p.bh||(p.ms?'showoff':p.c);
+// whose gear, sets and headwear a hero uses: a boss uses its base class's
+export const gearOf=p=>p.ms?'showoff':p.c;
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
 {hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1},
 // The Endless World's foes, three to a land: woods, ember, barrows, frost. skel: [model, weapon, off hand, tint]; shape: built in code
@@ -39,7 +57,7 @@ const MAPS={crypt:{n:'Sunken Crypt',d:'Torchlit stone arena',floor:0x6a5c90,bg:0
 // Story unlocks. p.u counts rewards earned; survival heroes have no p.u and keep their three class abilities
 const EXTRA={knight:['Judgement','bomb',12,3],ranger:['Frost trap','frost',11,1.2],mage:['Arcane burst','nova',8,2.4],rogue:['Knife fan','fan',7,1.3],reaver:['Earthsplitter','bomb',9,3.6]};
 const unlocked=(p,i)=>p.ms||(p.u==null?i<3||!!p.x4:p.u>=[1,2,3,5][i]);
-const reward=(c,n)=>[CL[c].sk[0][0],CL[c].sk[1][0],CL[c].sk[2][0],'Life Leech',EXTRA[c][0],'Swiftness','Empowered '+CL[c].sk[0][0],'Second Wind','Mastery'][n-1];
+const reward=(c,n)=>[CL[c].sk[0][0],CL[c].sk[1][0],CL[c].sk[2][0],'Life Leech',EXTRA[baseOf(c)][0],'Swiftness','Empowered '+CL[c].sk[0][0],'Second Wind','Mastery'][n-1];
 const REWARD_TEXT=['New ability','New ability','New ability','Heal for 4% of the damage you deal','A new fourth ability','Move 15% faster','50% stronger with a shorter cooldown','Once per stage, get back up after falling','All cooldowns 20% shorter'];
 
 // Worn gear colour by tier: 0 is the starting look, then common, rare, epic, legendary
