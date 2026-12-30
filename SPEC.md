@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.27.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.28.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -255,6 +255,18 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 **Daily challenge:** seeded from the UTC date: map, one twist (A.3) and identical waves. Normal difficulty. Best wave kept for the day.
 
 **Records:** runs, total waves, kills, bosses, and best per map and difficulty.
+
+## 8a. Endless World
+
+Solo only. It opens from the story map (**Endless world**) once stage 20 is finished, and uses the story hero with level, gear, bag, gold and abilities.
+
+- **Land:** generated as the hero moves, in squares of 24. The kind of land changes every 70 units from the start and repeats: Whisperwood, Ember Wastes, Grey Barrows, Frostfields. Each has its own colours, scenery, obstacles and foes.
+- **Foe level:** 1 + one for every 45 s, every 60 kills and every 70 units from the start. No top. Health, damage, speed and XP rise with it.
+- **Foes:** they appear around the hero, up to 9 + level (at most 28). Every 25th is an elite. Foes left far behind are dropped; a boss catches up.
+- **Bosses:** a random boss after 3 minutes or 150 kills, whichever comes first. Both counts wait while a boss is alive.
+- **Shops:** one stall at a time sets up nearby at random, shown with its direction and distance. It packs up when left far behind or after a while.
+- **Loot:** item values and the chance of better rarities rise with the foe level.
+- **Saving:** everything gained is written back to the story hero every 15 s, after a boss, and on leaving or falling. Falling loses nothing. The best foe level, time and bosses are kept.
 
 ## 9. Bosses
 
@@ -561,6 +573,7 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 story    // {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
 stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished
+endless  // {lv, secs, bosses}: best of the Endless World
 tutorial // 1 once done
 name, alias, hero, diff, cfg, bag  // preferences
 face     // [hair style, hair colour, skin, facial hair, eyes, earring], indexes; none until created
@@ -835,7 +848,7 @@ export default {name:'What the Water Kept',levels:[
 // Chapter 5. One entry per stage, in play order. See README.md in this folder.
 export default {name:'Crown of Ash',levels:[
   {id:'cinder',name:'Cinder Fields',power:3.25,
-   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4.27.0,
+   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4a2620,
    guide:{name:'Captain Hollis',model:'knight'},
    hi:['The King\'s army is camped across the fields. His banners keep them on their feet long after they should fall.','Tear the banners down first. Then we can talk about winning.'],
    goals:[['smash',3,'Tear down the war banners','banner'],['beacon',3,'Set fire to the siege stores'],['kill',16,'Break the King\'s line']],

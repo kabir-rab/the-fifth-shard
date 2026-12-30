@@ -1,6 +1,6 @@
 // The story map: one card per chapter, one node per stage
 import {lockAttrs,LOCK} from './lock.js';
-export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back})=>{
+export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back,endless})=>{
   const key=l=>(hard?'h:':'')+l.id,got=levels.reduce((n,l)=>n+(stars[key(l)]||0),0);
   let i=0;
   const cards=chapters.map((c,ci)=>{
@@ -10,7 +10,7 @@ export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back})=>{
   return `<div class="screen cmap">${back}<header><h2>Your story${hard?' <em>Heroic</em>':''}</h2><small>Level ${level} hero · ★ ${got} of ${levels.length*4}</small></header>
   <div class="chaps">${cards}</div>
   <nav class="cpages"><button class="cnav" data-step="-1" aria-label="Previous chapter">‹</button>${chapters.map((c,n)=>`<button class="cdot" data-chap="${n}" aria-label="Chapter ${n+1}: ${c.name}"></button>`).join('')}<button class="cnav" data-step="1" aria-label="Next chapter">›</button></nav>
-  <footer><button id="tutB">Tutorial</button><button id="newS">New game</button><button id="cont" class="primary">Continue: stage ${now+1}</button></footer></div>`;
+  <footer><button id="tutB">Tutorial</button><button id="newS">New game</button><button id="endB" ${endless?'':lockAttrs('Endless World','Finish the story to open it.')}>Endless world${endless?'':LOCK}</button><button id="cont" class="primary">Continue: stage ${now+1}</button></footer></div>`;
 };
 // Swiping, the arrows, the dots and dragging with a mouse. Opens on the chapter being played.
 export function wireChapters(root,current){

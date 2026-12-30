@@ -89,7 +89,7 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 #tut.mini{width:auto;max-width:204px;border-radius:22px;padding:5px 12px 8px 5px}#tut.mini .more{display:none}
 #tut.fresh{animation:tutin .45s ease-out,tutglow .7s ease-in-out .45s 3 alternate}
 @keyframes tutin{from{opacity:0;translate:-110% 0}}@keyframes tutglow{to{box-shadow:0 0 18px 6px #ffd21a99}}
-.tutorial #toast{top:auto;bottom:84px}
+.tutorial #toast,.endless #toast{top:auto;bottom:84px}
 .teach{outline:3px solid #ffd21a;outline-offset:3px;animation:teach .8s ease-in-out infinite alternate}@keyframes teach{to{box-shadow:0 0 18px 6px #ffd21a}}
 .picking #obj{visibility:hidden}
 #perks{left:50%;top:24px;transform:translateX(-50%);width:min(400px,52vw);text-align:center;z-index:2;animation:fadein .25s;text-shadow:0 1px 3px #000}
