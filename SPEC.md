@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.36.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.37.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -143,6 +143,8 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 **Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
 
 **More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (three stars on every Heroic stage).
+
+**Changing pet:** from the Pet tab. Two changes per story stage, Endless World map and 10-wave Survival stage; retrying or resuming does not refill them. Refused in combat (a living foe within 10 units, an awake boss within 24, damage in the last 5 s) or while down. Choosing the current pet costs nothing. The host decides in co-op. The choice is saved to the profile. The character screen header shows the name, level, class and story rewards, with the Hero/Pet switch in the middle.
 
 **Pet settings** (`cfg.petTalk`, default off; `cfg.petTag`, default on): in Settings and on the in-game character screen's Pet tab (pet preview, name, skill, how it was won). With auto talk off only the tap and skill lines are said (`pet`, `sniff`, `caw`, `point`, `solve`).
 

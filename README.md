@@ -7,7 +7,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.36.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.37.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -150,6 +150,8 @@ A pet trots behind you. None of them fights. Choose one in your profile under **
 | Grabby the Mimic | Clear 10 Endless World maps | A walking chest. Grumbles about your loot; no bonus |
 
 **Pet auto talk** is off to start: a pet speaks when you tap it or when it uses its skill. Turn auto talk on, or hide the pet's name label, in **Settings** or on your character screen under **Pet**.
+
+**Change pet** on that same Pet tab: tap any pet you have won. You get two changes per story stage, Endless World map or 10 Survival waves, and none during combat (a foe nearby, or damage in the last five seconds).
 
 Every pet also can chat in speech bubbles, leaves a trail, dances when you win, naps when you stop, and enjoys a tap. You can **name** yours; friends see the name in co-op.
 

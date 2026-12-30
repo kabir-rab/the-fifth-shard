@@ -49,7 +49,7 @@ for(const k of BOSSES){
   const cd=await t(()=>__t.G.p.me.cd);ok(cd.every(c=>c>0),k+' abilities fire '+names+' '+cd.map(c=>c.toFixed(1)));
   // set pieces and a helmet of the base class go on without trouble
   await t(()=>{const p=__t.G.p.me;p.st='waht';p.g={w:9,a:9,t:9,h:9};p.wr=p.ar=p.tr=p.hr=3});await wait(400);
-  await pg.click('#bagB');await wait(400);ok((await pg.textContent('#cname')).includes('level'),k+' character screen');await pg.click('#cx');await wait(100);
+  await pg.click('#bagB');await wait(400);ok((await pg.textContent('#cname')).includes('Level'),k+' character screen');await pg.click('#cx');await wait(100);
   await pg.click('#invB');await wait(300);await pg.keyboard.press('Escape');await wait(100);
   if(k=='vexra')await pg.screenshot({path:'bhgame.png'});
 }
