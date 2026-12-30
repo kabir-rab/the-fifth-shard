@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.32.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.33.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -278,7 +278,8 @@ Solo only. It uses the story hero with level, gear, bag, gold and abilities.
 
 - **A run:** an unlimited chain of seeded maps. Each starts at a village, has three stretches of winding road with one or two paths that leave it and rejoin, passes through three of the four lands (woods, ember, barrows, frost) and ends at a boss gate. The land changes gradually, and its edges bound walking.
 - **No breaks:** there is no loading screen or jump. The road runs from the boss arena into the next map's village, which is in view beforehand, and the way back shuts once the hero is in it. Ground and road fade from one land into the next, and road edges fade into the fields.
-- **Paths:** every land has a village on one of its paths; the others hold an elite fight with a rich chest or a dead-end chest. Bends, lengths, where paths split and rejoin, tracks across, trails that stop, and where the houses stand are all rolled from the map's seed, so no two maps run the same way. A corner map shows them.
+- **Paths:** every land has a village on one of its paths; the others hold an elite fight with a rich chest or a dead-end chest. Bends, lengths, where paths split and rejoin, tracks across, trails that stop, and where the houses stand are all rolled from the map's seed, so no two maps run the same way.
+- **Corner map (Endless World only):** the roads, the hero, foes (red; elites orange; the boss large), groups not yet met (dim), unopened chests, unsolved puzzles, the shop, set pieces lying on the ground, checkpoints and the boss. There is no panel at the top of the screen.
 - **Checkpoints:** two, then the boss gate. Each shuts behind the hero. Falling returns to the last one; beaten foes, opened chests and solved puzzles stay done. 
 - **Foes:** 150 to 180 a map, 12 types of their own, as patrols, camps and guards. Nothing respawns around the hero.
 - **Puzzles:** two or three a map, of the four story kinds. A wrong answer, or running out of moves, sets off an ambush: 35% one elite, otherwise four to six foes, at most three times a puzzle.

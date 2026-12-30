@@ -117,17 +117,24 @@ export function showWilds(at,M,open,next){
   const first=!strips.size;
   for(const k of[kz,kz-1,kz+1,kz-2])if(!strips.has(k)&&k>=Math.floor((ahead||M).bounds.z0/STRIP)-1&&k<=Math.floor(M.bounds.z1/STRIP)){strip(k);if(!first)break}
 }
-// The corner map: the paths around the hero and what lies on them
+// The corner map: the paths around the hero, the foes, and whatever is still left to do
 export function drawMini(cv,M,s){
-  const x=cv.getContext('2d'),w=cv.width,h=cv.height,k=w/(M.bounds.x1-M.bounds.x0),top=s.z-h*.68/k;
+  const x=cv.getContext('2d'),w=cv.width/2,h=cv.height/2,k=w/(M.bounds.x1-M.bounds.x0),top=s.z-h*.68/k;
   const X=v=>(v-M.bounds.x0)*k,Y=v=>(v-top)*k,dot=(p,c,r)=>{x.fillStyle=c;x.beginPath();x.arc(X(p.x),Y(p.z),r,0,6.29);x.fill()};
-  x.clearRect(0,0,w,h);x.lineCap='round';
+  // a sign: a coloured badge with a mark on it
+  const sign=(p,c,mark)=>{dot(p,'#120d24',5.5);dot(p,c,4.5);x.fillStyle='#fff';x.font='bold 7.5px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(mark,X(p.x),Y(p.z)+.5)};
+  const chest=p=>{const cx=X(p.x),cy=Y(p.z);x.fillStyle='#120d24';x.fillRect(cx-5,cy-4.5,10,9);x.fillStyle='#ffb020';x.fillRect(cx-4,cy-3.5,8,7);x.fillStyle='#5a3000';x.fillRect(cx-4,cy-1,8,1);x.fillRect(cx-1,cy-1.5,2,3)};
+  x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,w,h);x.lineCap='round';
   for(const g of M.segs){if(g.lock!==undefined&&!s.open.includes(g.lock))continue;x.strokeStyle='#d8ccff';x.lineWidth=Math.max(2,g.r*k*1.1);x.beginPath();x.moveTo(X(g.ax),Y(g.az));x.lineTo(X(g.bx),Y(g.bz));x.stroke()}
-  for(const c of M.circles)dot(c,'#d8ccff',c.r*k*.8);
-  M.gates.forEach((g,i)=>{x.fillStyle=i<s.cpn?'#ff5a6a':'#ffd21a';x.fillRect(X(g.x)-7,Y(g.z)-1.5,14,3)});
-  if(M.shop)dot(M.shop,'#4a9dff',3);
-  for(const c of M.chests)if(!s.opened.includes(c.id)&&c.puzzle===undefined||s.solved.includes(c.puzzle)&&!s.opened.includes(c.id))dot(c,'#ff9a2e',2.5);
-  for(const p of M.puzzles)if(!s.solved.includes(p.id)){dot(p,'#1fb59a',4);x.fillStyle='#fff';x.font='bold 7px sans-serif';x.textAlign='center';x.fillText('?',X(p.x),Y(p.z)+2.5)}
-  dot(M.arena,'#b3262e',4);
+  for(const c of M.circles)if(!c.ghost)dot(c,'#d8ccff',c.r*k*.8);
+  M.gates.forEach((g,i)=>{x.fillStyle=i<s.cpn?'#3dbb6a':'#ffd21a';x.fillRect(X(g.x)-7,Y(g.z)-1.5,14,3)});
+  // groups not met yet, as long as one of them is still standing
+  M.groups.forEach(g=>{if(!s.live[g.id]&&(s.dead[g.id]|0)!=(1<<g.foes.length)-1)dot(g,'#b3262ecc',2)});
+  if(M.shop)sign(M.shop,'#3a7de0','$');
+  for(const c of M.chests)if(!s.opened.includes(c.id)&&(c.puzzle===undefined||s.solved.includes(c.puzzle)))chest(c);
+  for(const p of M.puzzles)if(!s.solved.includes(p.id))sign(p,'#159a85','?');
+  sign(M.arena,'#b3262e','!');
+  for(const d of s.sets)sign(d,'#b040d0','\u2605');
+  for(const e of s.foes){dot(e,'#120d24',e.boss?5:e.elite?3.6:2.6);dot(e,e.boss?'#ff2a2a':e.elite?'#ff9020':'#ff4a4a',e.boss?4:e.elite?2.8:1.9)}
   dot({x:s.x,z:s.z},'#120d24',4.5);dot({x:s.x,z:s.z},'#3dff7a',3);
 }
