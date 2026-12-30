@@ -91,6 +91,8 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 #tut.fresh{animation:tutin .45s ease-out,tutglow .7s ease-in-out .45s 3 alternate}
 @keyframes tutin{from{opacity:0;translate:-110% 0}}@keyframes tutglow{to{box-shadow:0 0 18px 6px #ffd21a99}}
 .tutorial #toast,.endless #toast{top:auto;bottom:84px}
+#mini{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));top:92px;width:80px;height:110px;background:#0a0818a8;border:1px solid #6d58b8;border-radius:8px;pointer-events:none}.endless #mini{display:block}.endless.puzzling #mini{opacity:.6}
+#pz .risk{color:#ff9a8a;font-weight:700}
 .teach{outline:3px solid #ffd21a;outline-offset:3px;animation:teach .8s ease-in-out infinite alternate}@keyframes teach{to{box-shadow:0 0 18px 6px #ffd21a}}
 .picking #obj{visibility:hidden}
 #perks{left:50%;top:24px;transform:translateX(-50%);width:min(400px,52vw);text-align:center;z-index:2;animation:fadein .25s;text-shadow:0 1px 3px #000}

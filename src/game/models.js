@@ -334,12 +334,12 @@ const LOOK=[['Minion','Blade'],['Rogue','Blade'],['Warrior','Axe','Shield_Large_
 const BOSS={knight:['Warrior','Axe','Shield_Large_A'],mage:['Mage','Staff'],ranger:['Rogue','Crossbow'],rogue:['Rogue','Blade','Blade']};
 
 function build(e,boss){
-  const [name,right,left,tint=0xffffff]=e.boss?[BOSS[boss.c[0]][0],BOSS[boss.c[0]][1],BOSS[boss.c[0]][2],boss.col|0x808080]:LOOK[e.k];
+  const [name,right,left,tint=0xffffff]=e.boss?[BOSS[boss.c[0]][0],BOSS[boss.c[0]][1],BOSS[boss.c[0]][2],boss.col|0x808080]:MOB[e.k].skel||LOOK[e.k];
   const {scene,scale}=models[name],group=new THREE.Group(),skeletons=[],body=clone(scene,skeletons);
   body.scale.setScalar(scale);group.add(body);
   const hands={};
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
-  for(const [side,item] of [['r',right],['l',left]])if(item&&hands[side])hands[side].add(weapons[item].clone(true));
+  for(const [side,item] of [['r',right],['l',left]])if(item&&weapons[item]&&hands[side])hands[side].add(weapons[item].clone(true));
   paint(body,tint);
   // free bone textures when the enemy leaves the scene
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
@@ -364,7 +364,7 @@ function build(e,boss){
     const moved=Math.hypot(m.position.x-(u.px??m.position.x),m.position.z-(u.pz??m.position.z))>.004;
     m.position.y=0;u.px=m.position.x;u.pz=m.position.z;lock-=dt;
     // skip animation work for enemies well off screen
-    if(focus&&Math.hypot(m.position.x-focus.position.x,m.position.z-focus.position.z)>26)return;
+    if(focus&&Math.hypot(m.position.x-focus.position.x,m.position.z-focus.position.z)>34)return;
     if(enemy.atk&&!u.attacking)play('Throw',true,1.8);
     else if(enemy.hp<hp&&lock<=0)play('Hit_A',true,1.6);
     else if(lock<=0)play(moved?(!e.boss&&MOB[e.k].sp>4?'Running_A':'Walking_A'):'Idle_A');
@@ -381,6 +381,6 @@ function build(e,boss){
   return group;
 }
 export function skeletonMesh(e,bosses){
-  if(!models.Minion||!weapons.Blade||!clips.Idle_A)return null;
+  if(!models.Minion||!weapons.Blade||!clips.Idle_A||!e.boss&&MOB[e.k].shape)return null;
   try{return build(e,e.boss?bosses[e.boss]:null)}catch(err){console.warn('Skeleton model failed',err);return null}
 }
