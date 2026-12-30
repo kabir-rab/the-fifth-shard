@@ -38,6 +38,7 @@ import {blockArena,showArena} from './arena.js';
 import {outfit} from '../ui/portrait.js';
 import {profileScreen} from '../ui/profile.js';
 import {morph} from '../ui/morph.js';
+import {drawHead,drawPet} from '../ui/character.js';
 import {MAPART} from './mapart.js';
 import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
 import {questHtml} from './quest.js';
@@ -323,18 +324,16 @@ function hazards(dt,alive){for(const h of G.haz){if((h.t-=dt)>0)continue;ev({t:'
 // ---------- Character screen ----------
 let prev=null,charOpen=false,charKey='',charTab='hero';
 function charPet(p){
-  const pet=p.pt&&PETS.find(q=>q[0]==p.pt),tab=charTab;
-  $('#char').classList.toggle('pet',tab=='pet');
-  morph($('#ctabs'),[['hero','Hero'],['pet','Pet']].map(([k,n])=>`<button data-ct="${k}" class="${k==tab?'on':''}">${n}</button>`).join(''));
-  $('#ctabs').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{charTab=b.dataset.ct;charInfo(p)});
+  const pet=p.pt&&PETS.find(q=>q[0]==p.pt);
   if(prev.kind!=(p.pt|0)){if(prev.pet)prev.sc.remove(prev.pet);prev.kind=p.pt|0;prev.pet=null;if(pet){prev.pet=makePet(p.pt);prev.sc.add(prev.pet)}}
-  const sw=(k,name,note)=>`<div class="opt"><span>${name}<small>${note}</small></span><button data-cfg="${k}" class="sw ${cfg[k]?'on':''}" aria-label="${name}" aria-pressed="${!!cfg[k]}"><i></i></button></div>`;
-  const won=pet&&(P.list.find(a=>a.id==pet[2])?.name);
-  morph($('#cpet'),(pet?`<h3 style="--c:${pet[3]}">${esc(p.pn||pet[1])}${p.pn?`<small>${pet[1]}</small>`:''}</h3><p><b>Skill</b> ${pet[5]}</p><p><b>Won with</b> ${won||pet[4]}</p>`
-    :`<h3>No pet</h3><p>Win one, then pick it in your profile under Pet.</p>`)
-    +sw('petTalk','Pet auto talk',cfg.petTalk?'Chats as you play':'Speaks only when tapped or using its skill')+sw('petTag','Pet name label',cfg.petTag?'Shown over named pets':'Hidden'));
-  $('#cpet').querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>{const k=b.dataset.cfg;cfg[k]=!cfg[k];save('cfg',cfg);charInfo(p)});
+  drawPet({p,pet,tab:charTab,cfg,swap:petSwap(p),onTab:k=>{charTab=k;charInfo(p)},onCfg:k=>{cfg[k]=!cfg[k];save('cfg',cfg);charInfo(p)},onPick:pickPet});
 }
+// Changing pet from the character screen. swap is what the screen is told:
+//  left: changes still allowed on this map
+//  why: '' when a change is allowed, 'combat' while fighting, 'spent' when none are left
+//  pets: every pet in order, {id, name, color, open: won by this player, on: walking with them}
+const petSwap=p=>({left:2,why:'',pets:[]});
+function pickPet(id){}
 function preview3d(){if(!prev){const r=new THREE.WebGLRenderer({canvas:$('#pv'),alpha:true,antialias:true}),sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,160/190,.1,30),l=new THREE.DirectionalLight(0xffd2a8,.8);
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(160,190,false);c.position.set(0,1.7,4.3);c.lookAt(0,1.1,0);l.position.set(3,5,4);sc.add(l,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));prev={r,sc,c,h:null}}}
 function openChar(){const p=V?.p.find(p=>p.id==myId);if(!p)return;if(G?.tut!=null)G.t.char=true;closeShop();paused=role=='solo';charOpen=true;charKey='';charTab='hero';$('#char').classList.remove('hide');preview3d();charInfo(p)}
@@ -379,7 +378,7 @@ function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,t
   if(e.dataset.at!==at){e.dataset.at=at;e.innerHTML=`<button id="cinv">Inventory (${n})</button><button id="cbest">Equip best</button><button id="cauto" class="${auto?'on':''}">Auto-equip best: ${auto?'on':'off'}</button>`;
    on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={...(own?.opt||I.defaults()),equip:!auto};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t'],['#shm','h']])$(id).onclick=()=>openInv(k);
- morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[roleOf(p)].n}`+(p.ms?`, as ${CL[p.c].n}`:p.bh?'':p.u==null?'':`, ${p.u}/9 unlocks`)));
+ drawHead(p);
  const saved=V.mode=='story'&&saveData();morph($('#rec'),(p.st?setHtml(roleOf(p),p.st.length):'')+(V.mode=='end'?`<div class="rec">Endless World: best foe level ${Math.max(load('endless',{}).lv|0,V.end.lv)}</div>`:saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml()));
  morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
