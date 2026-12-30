@@ -53,7 +53,7 @@ import * as THREE from 'three';
 import Peer from 'peerjs';
 import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers,ROLES,MASTER,roleOf,gearOf,BOSSHERO,HEAD} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers,ROLES,MASTER,roleOf,gearOf,baseOf,BOSSHERO,HEAD} from './data.js';
 import * as T from './tasks.js';
 import {IC,icon,WIC} from './icons.js';
 import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap} from './render.js';
@@ -83,7 +83,7 @@ function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting(
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(crit&&hasSet(p,'rogue',4))p.cd[0]=0;if(p.fr>0&&hasSet(p,'reaver',4))p.fr=Math.max(p.fr,4); // Nightbloom and Ashbringer
- if(G.mode=='end')wildKill(e,p);if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
+ if(G.mode=='end')wildKill(e,p);if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr||e.elite)G.ek=(G.ek|0)+1;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
  if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:MOB[e.k].xp||[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):G.mode=='end'?Math.round(base*W.foeScale(G.tier).xp):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
@@ -100,7 +100,7 @@ function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=(o.need
  G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(I.KINDS),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down||p.carry)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.bh||p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
  const box=(type=='nova'||type=='dash')&&chestAt(p,5);if(box)strike(p,box);
- if(type=='nova'){fx('spin',5,p,CL[p.c].col);const struck=near(p,5).filter(e=>e.hp>0);struck.forEach(e=>hurt(e,s.dmg*v,p));
+ if(type=='nova'){fx('spin',5,p,CL[p.bh||p.c].col);const struck=near(p,5).filter(e=>e.hp>0);struck.forEach(e=>hurt(e,s.dmg*v,p));
   if(i==0&&struck.length&&hasSet(p,'reaver',2)){p.hp=Math.min(p.mhp,p.hp+p.mhp*.04*Math.min(8,struck.length));fx('heal',2)}}
  if(type=='frost'){fx('frost',8);near(p,8).forEach(e=>{e.slow=4;hurt(e,s.dmg*v,p)})}
  if(type=='bomb'){const t=nearest(p,13)||p,at={x:t.x,z:t.z},meteor=p.c=='mage'&&i==0,
@@ -251,12 +251,12 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
  if(!alive.length&&G.mode=='end')return wildFall();
  if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:roleOf(p),dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
-function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
+function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,ek:G.ek|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
  if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
  if(G.mode=='end')o.end={lv:G.tier,secs:G.secs,map:G.w.n+1,land:W.TERRAINS[W.terrainAt(G.w,G.p.me.z)].n,cp:G.cpn,boss:G.boss};
- if(G.mode=='story'){const s=G.lv,pl=Object.values(G.p)[0],next=G.phase=='quest'&&G.step==0?s.unlock?.goal:G.phase=='boss'?s.unlock?.boss:0;o.obj='Stage '+(G.stage+1)+': '+s.name+'<br>'+(G.phase=='talk'?'Speak to '+s.guide.name:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+foe(s):'Return to '+s.guide.name)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
+ if(G.mode=='story'){const s=G.lv,pl=Object.values(G.p)[0],next=G.phase=='quest'&&G.step==0?s.unlock?.goal:G.phase=='boss'?s.unlock?.boss:0;o.obj='Stage '+(G.stage+1)+': '+s.name+'<br>'+(G.phase=='talk'?'Speak to '+s.guide.name:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+foe(s):'Return to '+s.guide.name)+(next?'<br><small>Reward: '+reward(pl.bh||pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
 const SHOPS=[{n:'Apothecary',x:7,z:3,c:0x3ee6c4,items:[0,4]},{n:'Smithy',x:-8,z:3,c:0xff8a3d,items:[1,2,3]},{n:'Rune Forge',x:0,z:9,c:0xb06cff,items:[],forge:true}],ITEMS=[['Potion','potion',25],['Weapon +10% damage','atk',60],['Armour +30 health','shield',50],['Charm +4% crit','fury',70],['Full heal','heal',20]];
@@ -555,7 +555,7 @@ const capeOn=(m,cp)=>{const u=m.userData;if(u.cp!==(cp|0)&&u.cape){u.cp=cp|0;u.c
 // Emotes: the host picks the line so everyone reads the same one, and ignores rapid tapping
 let emotes={};
 function hostEmote(id,e){const p=lobby[id],now=performance.now();if(!p?.c||!EMOTES[e]||now-(emotes[id]?.at||-1e9)<1500)return;const n=rnd(60)|0;cast({t:'emote',id,e,n});playEmote(id,e,n)}
-function playEmote(id,e,n){const p=lobby[id];if(!p?.c||!EMOTES[e])return;const name=EMOTES[e][0],lines=QUIPS[p.c][name];emotes[id]={e:name,at:performance.now(),fresh:true};speak('lb'+id,lines[n%lines.length],3.2);sfx(name=='fight'?'fury':name=='joke'?'coin':'click')}
+function playEmote(id,e,n){const p=lobby[id];if(!p?.c||!EMOTES[e])return;const name=EMOTES[e][0],lines=QUIPS[baseOf(p.c)][name];emotes[id]={e:name,at:performance.now(),fresh:true};speak('lb'+id,lines[n%lines.length],3.2);sfx(name=='fight'?'fury':name=='joke'?'coin':'click')}
 function joinFailed(code,why){netTry++;const old=peer;peer=null;hostConn=null;old?.destroy();
  ui(`${backArrow()}<h2>Could not join</h2><div class="why">${why}</div><div class="row"><button class="primary" id="retry">Try again</button></div>`);
  on('#back',()=>menu());on('#retry',()=>{menu();join(code)})}
@@ -778,13 +778,14 @@ function drawCorner(now){
 // ---------- Daily tasks ----------
 // Kills, bosses, elites, chests and waves are read from what is on screen, so a co-op guest counts them too
 let counted=null;
-const COUNTED={kill:'kills',boss:'bk',elite:'elk',chest:'chk'};
+const COUNTED={kill:'kills',boss:'bk',elite:'ek',chest:'chk'};
 function tally(v){
   if(!v)return;
   const now=Object.fromEntries(Object.entries(COUNTED).map(([e,k])=>[e,v[k]|0]));
   if(counted)for(const e in now){const d=now[e]>=counted[e]?now[e]-counted[e]:now[e];if(d>0)task(e,d)}
-  counted=now;
-  if(v.mode=='wave'&&v.wave){task('wave',v.wave);if(v.daily)task('twist',v.wave)}
+  const seen=counted?.wave;
+  counted={...now,wave:v.wave};
+  if(v.mode=='wave'&&v.wave&&v.wave!=seen){task('wave',v.wave);if(v.daily)task('twist',v.wave)}
 }
 function task(event,n=1){
   const r=T.report(event,n,{mode:V?.mode||G?.mode});
@@ -1279,7 +1280,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw+','+setW(p);m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw,setW(p)])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.bh||p.c);const ring=part(h,RING,CL[p.bh||p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw+','+setW(p);m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw,setW(p)])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const p of V.p)if(p.pt)runPet(p,t,dt);
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}

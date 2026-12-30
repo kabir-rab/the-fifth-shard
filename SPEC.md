@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.34.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.35.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -268,6 +268,13 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 **Daily challenge:** seeded from the UTC date: map, one twist (A.3) and identical waves. Normal difficulty. Best wave kept for the day.
 
 **Records:** runs, total waves, kills, bosses, and best per map and difficulty.
+
+## 8b. Daily tasks and the boss ladder
+
+- **Five tasks a day** (`tasks.js`), alternating 3 + 2 and 2 + 3 by date: Endless World tasks (story stage tasks until it opens; fixed when the day starts) and Survival tasks, solo or co-op, including a wave target in the day's twist run. Events count only in the matching mode. The day is the player's local date.
+- **The ladder:** a day counts when all five are done. 15 consecutive counted days win the next boss hero; a missed day restarts only the current 15. A clock set back never counts a day twice. No server, so a changed device date cannot be detected.
+- **Screen:** today's tasks with progress, a path of 14 shards with the next hero's locked portrait as the 15th, all eight heroes, and a button to today's twist run.
+- **Boss heroes** (`bh`, in ladder order: gravemaw, cinder, ironhide, sable, drowned, nyx, vexra, ashen): each has its own three abilities, its boss's look at hero size, and 1.12x the health and damage of its base class, whose weapons, gear, sets and fourth ability it uses. They do not count towards Master of Arms and have no cape crest.
 
 ## 8a. Endless World
 
@@ -608,6 +615,7 @@ face     // [hair style, hair colour, skin, facial hair, eyes, earring], indexes
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
 ach      // counts, levels reached, titles, pages, chosen title, cape, look (av) and pet
+tasks    // today's daily tasks, the run of days and the boss heroes won
 ```
 
 ## A.10 Story

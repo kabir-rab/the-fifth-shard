@@ -11,7 +11,7 @@ for(const[w,h,touch]of[[844,390,true],[667,375,true],[1280,720,false]]){
   // class picker: the secret class and the fourth ability
   await t(()=>__t.heroStep('story'));await wait(500);
   const was=await t(()=>document.querySelector('.card.sel').dataset.k);
-  ok(await t(()=>document.querySelectorAll('.hpick [data-lock] .lockb').length)==3,w+' picker shows three padlocks');
+  ok(await t(()=>document.querySelectorAll('.hpick [data-lock] .lockb').length)==4,w+' picker shows four padlocks');
   await check('.card.secret','Heroic','secret class');ok(await t(()=>document.querySelector('.card.sel').dataset.k)==was,w+' a locked card is not picked');
   await pg.screenshot({path:'lk_pick'+w+'.png'});
   await check('#skills .later','wave 15','fourth ability');
