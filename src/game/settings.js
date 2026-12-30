@@ -8,8 +8,8 @@ import {exportSave,importSave} from '../ui/savefile.js';
 export function closeSettings(){$('#set').classList.add('hide')}
 // From the menu, Settings and How to play are separate. In game, help sits inside Settings.
 export function openSettings(onClose,view={}){
-  const{inGame,help}=view;
-  const e=$('#set'),box=$('#setbox'),done=()=>{closeSettings();onClose()},again=h=>openSettings(onClose,{inGame,help:h}),
+  const{inGame,help,tutorial}=view;
+  const e=$('#set'),box=$('#setbox'),done=()=>{closeSettings();onClose()},again=h=>openSettings(onClose,{inGame,help:h,tutorial}),
     set=(k,v)=>{cfg[k]=v;save('cfg',cfg);applyGfx();again(false)};
   const btn=(id,ic,label)=>`<button id="${id}" class="ib" aria-label="${label}">${icon(ic)}</button>`;
   const row=(ic,name,control)=>`<div class="opt">${icon(ic)}<span>${name}</span>${control}</div>`;
@@ -27,7 +27,7 @@ export function openSettings(onClose,view={}){
    +(inGame?'':row('download','Save data<small id="snote">Everything in one file</small>','<div class="files"><button id="sexp">Export</button><button id="simp">Import</button></div>'))
    +`<small>${VER}</small>`));
   $('#sb').onclick=done;
-  if(help){if(inGame)$('#sbk').onclick=()=>again(false);mountHelp(box.querySelector('.help'));box.scrollTop=0;return}
+  if(help){if(inGame)$('#sbk').onclick=()=>again(false);mountHelp(box.querySelector('.help'),tutorial);box.scrollTop=0;return}
   if(inGame)$('#sh').onclick=()=>again(true);
   else{$('#snote').textContent='Everything in one file';$('#sexp').onclick=async()=>{const note=await exportSave();if(note&&$('#snote'))$('#snote').textContent=note};$('#simp').onclick=importSave}
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set('q',b.dataset.q));
