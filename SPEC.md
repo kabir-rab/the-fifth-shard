@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.35.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.36.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -133,6 +133,8 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 | Forge Legendary | 10 Ember dust, 8 iron, 2 gems, 1 core, 400 gold | |
 | Enchant level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, helmet n + 1 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour, +8 helmet or +4 charm; maximum +5 |
 | Refine | 5 of one dust | 1 of the next |
+
+Refine all on a row refines every set of five of that dust, keeps the remainder and does not carry on to the next row. No confirmation.
 
 A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.
 
@@ -339,6 +341,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 11. Achievements, titles, capes, stats
 
 - Achievements are in five groups: Story, Survival, Endless World, Collector, Co-op. Full list in A.5. Some are hidden until earned.
+- A new achievement is counted on the menu button, on its category tab and on All, and its tile is marked NEW and listed first. It counts as viewed once the tile has been on screen; the mark stays until the tab is changed or the screen left.
 - Growing ones have levels with no end. Badge colour by level: 1 to 2 Bronze, 3 to 4 Silver, 5 to 6 Gold, 7+ Ember. Points per level: 10, 20, 40, 60 ★.
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).

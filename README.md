@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.35.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.36.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -200,7 +200,7 @@ The third stall. It is open in the story and during survival's vendor round. Dus
 |---|---|
 | Enchant | Strengthen the weapon, armour or charm you wear, up to +5 |
 | Forge weapon | Make a new Rare, Epic or Legendary weapon in the design you pick |
-| Refine dust | Turn 5 of one dust into 1 of the next |
+| Refine dust | Turn 5 of one dust into 1 of the next, one at a time or all of a row at once |
 
 | Material | Comes from |
 |---|---|
