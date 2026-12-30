@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.28.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.32.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -154,6 +154,19 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Story map:** chapter cards snap to the centre; swipe from anywhere on them, or use arrows, dots or mouse drag. It opens on the current chapter.
 
+### Class sets
+
+Four Legendary pieces (weapon, armour, charm, helmet) for each class, from the Endless World only. A piece drops from 2.5% of bosses and 0.1% of other foes, in a random slot, always for the player's own class. Set pieces glow, and are never sold, dusted or discarded automatically. One still on the ground is put in the bag before the land is cleared away.
+
+| Class | Set | 2 pieces | 4 pieces |
+|---|---|---|---|
+| Knight | Dawnwarden | Bulwark lasts 50% longer | While shielded, hits are thrown back |
+| Ranger | Thornstalker | Volley fires 3 more arrows | Roll leaves a frost trap |
+| Mage | Starcaller | Meteor covers 30% more ground | Every third Meteor falls three times |
+| Rogue | Nightbloom | +15% crit chance | Critical kills reset Shadow step |
+| Reaver | Ashbringer | Whirlwind heals for each foe hit | Blood rage lasts while killing |
+| Quintessence | Fifth Light | +10% damage in every form | Changing form sets off a burst |
+
 ## 7. Story
 
 ### Road
@@ -258,15 +271,20 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 
 ## 8a. Endless World
 
-Solo only. It opens from the story map (**Endless world**) once stage 20 is finished, and uses the story hero with level, gear, bag, gold and abilities.
+Solo only. It uses the story hero with level, gear, bag, gold and abilities.
 
-- **Land:** generated as the hero moves, in squares of 24. The kind of land changes every 70 units from the start and repeats: Whisperwood, Ember Wastes, Grey Barrows, Frostfields. Each has its own colours, scenery, obstacles and foes.
-- **Foe level:** 1 + one for every 45 s, every 60 kills and every 70 units from the start. No top. Health, damage, speed and XP rise with it.
-- **Foes:** they appear around the hero, up to 9 + level (at most 28). Every 25th is an elite. Foes left far behind are dropped; a boss catches up.
-- **Bosses:** a random boss after 3 minutes or 150 kills, whichever comes first. Both counts wait while a boss is alive.
-- **Shops:** one stall at a time sets up nearby at random, shown with its direction and distance. It packs up when left far behind or after a while.
-- **Loot:** item values and the chance of better rarities rise with the foe level.
-- **Saving:** everything gained is written back to the story hero every 15 s, after a boss, and on leaving or falling. Falling loses nothing. The best foe level, time and bosses are kept.
+- **Getting in:** the story map has an Endless World card after chapter 5, with the four lands blended into one picture. It is locked until stage 20 has been finished. Once the current story's twenty stages are done, the map opens on the card and Continue goes there.
+- **Story mode shown:** the story map header says Normal mode or Heroic mode. Each stage says which as it loads and keeps a small tag at the top of the screen.
+
+- **A run:** an unlimited chain of seeded maps. Each starts at a village, has three stretches of winding road with one or two paths that leave it and rejoin, passes through three of the four lands (woods, ember, barrows, frost) and ends at a boss gate. The land changes gradually, and its edges bound walking.
+- **No breaks:** there is no loading screen or jump. The road runs from the boss arena into the next map's village, which is in view beforehand, and the way back shuts once the hero is in it. Ground and road fade from one land into the next, and road edges fade into the fields.
+- **Paths:** every land has a village on one of its paths; the others hold an elite fight with a rich chest or a dead-end chest. Bends, lengths, where paths split and rejoin, tracks across, trails that stop, and where the houses stand are all rolled from the map's seed, so no two maps run the same way. A corner map shows them.
+- **Checkpoints:** two, then the boss gate. Each shuts behind the hero. Falling returns to the last one; beaten foes, opened chests and solved puzzles stay done. 
+- **Foes:** 150 to 180 a map, 12 types of their own, as patrols, camps and guards. Nothing respawns around the hero.
+- **Puzzles:** two or three a map, of the four story kinds. A wrong answer, or running out of moves, sets off an ambush: 35% one elite, otherwise four to six foes, at most three times a puzzle.
+- **Shops:** at most one a map.
+- **Foe level:** 1 + 3 for each map + 1 for each checkpoint + 1 for every 70 kills. No top.
+- **Saving:** the hero is written back to the story save, and the run (map, checkpoint, what is cleared) is kept, so leaving resumes it.
 
 ## 9. Bosses
 
@@ -312,7 +330,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 
 ## 11. Achievements, titles, capes, stats
 
-- Achievements are in four groups: Story, Survival, Collector, Co-op. Full list in A.5. Some are hidden until earned.
+- Achievements are in five groups: Story, Survival, Endless World, Collector, Co-op. Full list in A.5. Some are hidden until earned.
 - Growing ones have levels with no end. Badge colour by level: 1 to 2 Bronze, 3 to 4 Silver, 5 to 6 Gold, 7+ Ember. Points per level: 10, 20, 40, 60 ★.
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
@@ -323,6 +341,12 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
 - **Scan:** camera with BarcodeDetector where supported, else jsQR (`src/ui/scan.js` serves both scanners). If the camera or scanner fails, tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures.
 - Players updating from an older version are credited with what their saves already show.
+
+### Endless World achievements
+
+Wayfarer (1, 5, 10, 25, 50 maps), Gatekeeper (5, 25, 100 gates), Road Warden (25, 100, 500 patrols), Riddle Breaker (5, 25, 50 puzzles), Four Lands, Unscathed (a map without falling), First Glow (a set piece), Full Radiance (all four worn), It Followed Me Home (10 maps). Hidden: Against All Odds (a set piece from a normal foe), Wrong Answer (5 elite ambushes).
+
+**Grabby the Mimic:** a walking chest that comes with It Followed Me Home. Vanity only. It grumbles about your loot and follows the pet auto talk setting.
 
 ## 12. Look, sound and feel
 

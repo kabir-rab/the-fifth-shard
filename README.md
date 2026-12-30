@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.28.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.32.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -142,6 +142,7 @@ A pet trots behind you. None of them fights. Choose one in your profile under **
 | Grumpy Crow | A hidden achievement | Flies to the lost page and caws. Complains about your walking |
 | Bear Cub | A hidden achievement | Stand still and it shows the way to the next thing to do |
 | Know-It-Owl | Four stars on every stage, Normal and Heroic | Walk up to a puzzle and it solves it for you |
+| Grabby the Mimic | Clear 10 Endless World maps | A walking chest. Grumbles about your loot; no bonus |
 
 **Pet auto talk** is off to start: a pet speaks when you tap it or when it uses its skill. Turn auto talk on, or hide the pet's name label, in **Settings** or on your character screen under **Pet**.
 

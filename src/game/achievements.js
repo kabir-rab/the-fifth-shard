@@ -13,10 +13,12 @@ export const ICONS={
  star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100-4.400-4.300 6.100-.900z',
  flask:'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.500 15h9',
  talk:'M4 5h16v11H11l-5 4v-4H4zM8 10.500h.100M12 10.500h.100M16 10.500h.100',
- lock:'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3'};
-export const HUE={skull:'#ff5a6a',wave:'#3ee6c4',crown:'#ffb43e',chest:'#c98bff',heart:'#5dff9a',shard:'#6fc8ff',coin:'#ffd257',shield:'#8fa8ff',book:'#8fe9ff',star:'#ffd257',flask:'#ff8ad8',talk:'#9dff6a',lock:'#6f679c'};
+ lock:'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3',
+ map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+ gate:'M4 21V9a8 8 0 0116 0v12M9 21V6M15 21V6M4 13h16M4 17h16'};
+export const HUE={skull:'#ff5a6a',wave:'#3ee6c4',crown:'#ffb43e',chest:'#c98bff',heart:'#5dff9a',shard:'#6fc8ff',coin:'#ffd257',shield:'#8fa8ff',book:'#8fe9ff',star:'#ffd257',flask:'#ff8ad8',talk:'#9dff6a',map:'#8fd66a',gate:'#ff9a5a',lock:'#6f679c'};
 export const TIERS={bronze:['#d98b52','#7a4322',10,'Bronze'],silver:['#cfd8ea','#66718c',20,'Silver'],gold:['#ffd257','#a96a00',40,'Gold'],ember:['#ff6a3d','#7b1fa2',60,'Ember']};
-export const CATS={story:'Story',survival:'Survival',collector:'Collector',coop:'Co-op'};
+export const CATS={story:'Story',survival:'Survival',collector:'Collector',coop:'Co-op',world:'Endless World'};
 export const roman=n=>{let out='';for(const[v,s]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=s;n-=v}return out};
 const levelTier=l=>l<3?'bronze':l<5?'silver':l<7?'gold':'ember';
 const fmt=n=>n.toLocaleString('en-GB');
@@ -53,7 +55,18 @@ export function catalogue(chapterNames){
     once('hoard','collector','coin','Dragon Hoard','Hold 1,000 gold at once and gain a Hoard Drake','silver','gold',1000,true),
     once('snap','collector','talk','Just One More Word','Pester someone until they snap and gain a Grumpy Crow','bronze','snap',1,true),
     grow('medic','coop','heart','Field Medic','Revive # friends','revives',[5,15,30],30),
-    once('full','coop','wave','Full House','Reach wave 10 with four players','gold','full')];
+    once('full','coop','wave','Full House','Reach wave 10 with four players','gold','full'),
+    {...grow('wayfarer','world','map','Wayfarer','','maps',[1,5,10,25,50],0),text:n=>n==1?'Clear your first Endless World map':'Clear '+n+' Endless World maps'},
+    once('mimic','world','chest','It Followed Me Home','Clear 10 Endless World maps and gain Grabby the Mimic','gold','maps',10),
+    grow('gatekeeper','world','gate','Gatekeeper','Beat # gate bosses','gates',[5,25,100],0),
+    grow('warden','world','shield','Road Warden','Beat # patrols','patrols',[25,100,500],0),
+    grow('riddles','world','book','Riddle Breaker','Solve # map puzzles','solved',[5,25,50],0),
+    once('lands','world','wave','Four Lands','Beat foes in the woods, the ember lands, the barrows and the frost','silver','lands',4),
+    once('unscathed','world','heart','Unscathed','Clear a whole map without falling','silver','unscathed'),
+    once('glow','world','shard','First Glow','Find your first set piece','silver','glow'),
+    once('radiance','world','star','Full Radiance','Wear all four set pieces','ember','worn',4),
+    once('odds','world','coin','Against All Odds','Get a set piece from a normal foe','ember','odds',1,true),
+    once('wrong','world','skull','Wrong Answer','Set off 5 elite puzzle ambushes','bronze','ambushes',5,true)];
 }
 export const goal=(a,level)=>level<=a.list.length?a.list[level-1]:a.step?a.list.at(-1)+(level-a.list.length)*a.step:a.list.at(-1);
 export const maxLevel=a=>a.list?(a.step?Infinity:a.list.length):1;

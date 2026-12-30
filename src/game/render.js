@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers,roleOf} from './data.js';
+import {SETS} from './sets.js';
 import {MATS} from './inventory.js';
 import {drawEmblem} from '../ui/emblem.js';
 // ---------- 3D ----------
@@ -38,19 +39,20 @@ for(let i=-22;i<=22;i+=5.5)for(const [x,z] of [[i,-23],[i,23],[-23,i],[23,i]]){c
 const WN={reaver:['Great axe','Splitter','Greatsword'],knight:['Longsword','War axe','Maul'],ranger:['Longbow','Recurve bow','Crossbow'],mage:['Orb staff','Moon staff','Crystal staff'],rogue:['Daggers','Sickles','Claws']};
 // Weapons: grip at origin, pointing up. h = handle parts, e = edge parts (glow when rare or better)
 const hooks={};
-function weapon(c,v=0,r=0){const m=hooks.weapon?.(c,v,r);if(m)return m;const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
+// set is the class of a set weapon, which glows in the set's colour
+function weapon(c,v=0,r=0,set){const m=hooks.weapon?.(c,v,r,set);if(m)return m;if(c=='showoff')c='knight';const g=new THREE.Group(),E=set?SETS[set].col:r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
  if(c=='knight'||c=='reaver'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
   e=[[[FLAT,E,0,.8,0,.24,1,.07],[CONE,E,0,1.42,0,.24,.26,.07]],[[CYL,E,.25,.95,0,.6,.07,.6,1.57],[CYL,E,-.25,.95,0,.6,.07,.6,1.57],[CONE,E,0,1.3,0,.14,.35,.14]],[[CYL,E,0,1.05,0,.45,.75,.45,0,0,1.57],[CONE,E,.5,1.05,0,.3,.3,.3,0,0,-1.57],[CONE,E,-.5,1.05,0,.3,.3,.3,0,0,1.57]]][v];if(!v)h.push([BOX,M,0,.24,0,.55,.1,.14])}
  if(c=='ranger'){h=[[BOX,0xeeeeee,0,.25,v==2?0:.02,v==2?.9:.015,.015,.015]];
   if(v<2){h[0]=[BOX,0xeeeeee,-.02,.25,0,.015,1.3,.015];e=[[ARC,E,0,.25,0,v?.8:.6,1.3,1,0,0,-1.57]];if(v)e.push([CONE,E,-.1,.95,0,.12,.3,.12,0,0,.9],[CONE,E,-.1,-.45,0,.12,.3,.12,0,0,2.2])}else{h.push([BOX,W,0,.3,0,.14,.8,.14]);e=[[ARC,E,0,.55,0,1,.6,1],[CONE,E,0,.85,0,.1,.3,.1]]}}
  if(c=='mage'){h=[[CYL,W,0,.45,0,.09,1.7,.09],[CYL,M,0,1.25,0,.18,.1,.18]];e=[[[SPH,E,0,1.52,0,.38,.38,.38],[TOR,E,0,1.52,0,.55,.55,.55]],[[ARC,E,0,1.6,0,.6,.6,1.6,0,0,3.14],[SPH,E,0,1.62,0,.2,.2,.2]],[[OCT,E,0,1.65,0,.3,.7,.3],[OCT,E,.22,1.45,0,.15,.35,.15,0,0,-.5],[OCT,E,-.22,1.45,0,.15,.35,.15,0,0,.5]]][v]}
  if(c=='rogue'){h=[[CYL,W,0,0,0,.09,.28,.09],[BOX,M,0,.17,0,.28,.06,.1]];e=[[[FLAT,E,0,.45,0,.16,.5,.05],[CONE,E,0,.8,0,.16,.22,.05]],[[ARC,E,.22,.45,0,.45,.6,1.4,0,0,.5],[FLAT,E,0,.3,0,.08,.25,.06]],[[CONE,E,0,.5,0,.09,.65,.05],[CONE,E,.13,.45,0,.08,.55,.05,0,0,-.25],[CONE,E,-.13,.45,0,.08,.55,.05,0,0,.25]]][v]}
- g.add(bake('wh'+c+v,()=>h),bake('we'+c+v+r,()=>e,r?LIT:PH));
+ g.add(bake('wh'+c+v,()=>h),bake('we'+c+v+r+(set||''),()=>e,r?LIT:PH));
  if(r){const y=c=='mage'?1.5:c=='ranger'?.3:.8;glow(g,E,0,y,0,.6+r*.35);if(r>1)glow(g,E,0,y-.45,0,.8);if(r>2)for(let i=0;i<4;i++)glow(g,0xffe9a0,Math.cos(i*1.57)*.35,y-.4+i*.28,Math.sin(i*1.57)*.35,.25)}
  return g}
 function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.add(bake(key,list));p.add(g);return g}
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
-function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1));w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
+function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2],k[3]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1),k[3]);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
  if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
 function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
@@ -62,7 +64,7 @@ function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;if(!CL[k])k=k==
  u.l=leg(g,0x34284f,-.17,'h');u.r=leg(g,0x34284f,.17,'h');const hand=()=>[[CYL,c,0,-.2,0,.16,.45,.16],[SPH,S2,0,-.42,0,.19,.19,.19]];
  u.arm=limb(g,'a'+k,hand,.46,1.12);u.off=limb(g,'a'+k,hand,-.46,1.12);arm(g,[k,0,0]);return g}
 const BC=[0x6f8f5a,0x4a3a3a,0x7a3fbf,0x6b7f99,0xc4532a,0x2f8f9a],eyes=(l,y,z,c=0xffe23a)=>{for(const s of[-1,1])l.push([SPH,c,.12*s,y,z,.11,.09,.07])};
-function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e.k],k=e.boss?4:mob.look??e.k,bi=Math.max(0,BOSSES.indexOf(e.boss)),bk=e.boss?BK[e.boss]:null,c=bk?bk.col:mob.look!=null?mob.col:[0x86a860,0xe0662f,0x9a5560,0x2e7f8c][k],bone=0xe8e0cc,key='m'+(mob?e.k:'b')+bi;shadow(g,1.3);
+function mobMesh(e){if(!e.boss&&MOB[e.k].shape)return beastMesh(e);const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e.k],k=e.boss?4:mob.look??e.k,bi=Math.max(0,BOSSES.indexOf(e.boss)),bk=e.boss?BK[e.boss]:null,c=bk?bk.col:mob.look!=null?mob.col:[0x86a860,0xe0662f,0x9a5560,0x2e7f8c][k],bone=0xe8e0cc,key='m'+(mob?e.k:'b')+bi;shadow(g,1.3);
  g.add(bake(key,()=>{const l=[],horns=(y,s,a)=>{for(const d of[-1,1])l.push([CONE,bone,.3*d,y,0,.16*s,.55*s,.16*s,0,0,-a*d])};
   if(k==0){l.push([BODY,c,0,.45,0,.9,.8,.8,.3],[SPH,c,0,1.34,.24,.66,.6,.6],[BOX,0x2a1a1a,0,1.18,.52,.3,.1,.06],[FLAT,0x5a4a38,0,.55,0,.75,.35,.6]);for(let i=-2;i<3;i++)l.push([CONE,bone,i*.06,1.22,.54,.05,.1,.05,3.14],[CONE,0x4f6b38,0,1.3-Math.abs(i)*.2,-.22,.14,.3,.14,-1.2]);for(const s of[-1,1])l.push([CONE,c,.42*s,1.4,.18,.2,.45,.1,0,0,-1.3*s])}
   if(k==1){l.push([BODY,c,0,.5,0,.7,.7,.65],[SPH,c,0,1.3,.05,.65,.6,.6],[CONE,c,0,.6,-.45,.12,.8,.12,-2],[CONE,0x40101a,0,.33,-.82,.22,.25,.08,-2]);horns(1.68,.9,.5);for(const s of[-1,1])l.push([FLAT,0x7a2030,.55*s,1.15,-.28,.7,.55,.04,0,0,.6*s],[CONE,0x7a2030,.95*s,1.45,-.28,.2,.45,.05,0,0,-1*s])}
@@ -83,9 +85,28 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e
  u.off=limb(g,'mo'+key,()=>[[CYL,c,0,-.25,0,.2,.55,.2],[SPH,c,0,-.52,0,.26,.26,.26]],k==2||k==4?-.72:-.45,1.12);
  if(bk)bk.c.slice(0,2).forEach((q,i)=>{const w=weapon(q,i,3);w.position.set(0,-.55,.3);w.rotation.x=q=='ranger'||q=='mage'?.2:1;w.scale.setScalar(.8);(i?u.off:u.arm).add(w)});if(k==3)glow(g,0x6ffcff,.45,.7,.35,.8);if(k==4)glow(g,c,0,1,-.2,3.2);
  g.scale.setScalar(e.boss?2.2:MOB[e.k].s*(e.elite?1.5:1));if(e.elite){label(g,e.elite,2.9);glow(g,0xffd21a,0,.4,0,2.2)}u.bar=part(g,BOX,0xff5470,0,2.4,0,1,.08,.08,1);return g}
+// The Endless World's beasts, built from simple shapes: a body, two legs and two things that swing
+function beastMesh(e){const g=new THREE.Group(),u=g.userData,m=MOB[e.k],c=m.col,key='b'+e.k,bone=0xe8e0cc,at=(list,x,y,z,tag)=>{const q=new THREE.Group();q.position.set(x,y,z);q.add(bake(key+tag,list));g.add(q);return q};shadow(g,1.3);
+ if(m.shape=='wolf'){const paw=(x,z,tag)=>at(()=>[[CYL,c,0,-.22,0,.17,.46,.17],[SPH,c,0,-.44,.05,.22,.16,.28]],x,.5,z,tag);
+  g.add(bake(key,()=>{const l=[[SPH,c,0,.72,-.05,.66,.62,1.25],[SPH,c,0,.85,.3,.7,.7,.65],[SPH,c,0,1.02,.68,.5,.46,.48],[CONE,c,0,.96,.98,.28,.42,.26,1.57],[SPH,0x1a1416,0,.97,1.19,.1,.09,.08],[CONE,c,0,.95,-.78,.24,.7,.24,-2.2]];for(const s of[-1,1])l.push([CONE,c,.17*s,1.33,.6,.17,.3,.12],[CONE,bone,.08*s,.84,1.02,.05,.12,.05,3.14]);eyes(l,1.1,.9);return l}));
+  u.l=paw(-.22,-.42,'b');u.r=paw(.22,-.42,'b');u.arm=paw(-.24,.38,'f');u.off=paw(.24,.38,'f')}
+ else{const tree=m.shape=='tree',giant=m.shape=='giant',imp=m.shape=='imp',big=tree||giant;
+  g.add(bake(key,()=>{const l=[];
+   if(tree){l.push([CYL,0x5a3a22,0,.95,0,.85,1.2,.7],[CYL,0x6b4a2a,0,1.6,0,.6,.5,.55],[SPH,c,0,2.05,0,1.15,.8,1],[SPH,0x6f9a48,.35,2.2,-.1,.7,.55,.7],[SPH,0x46682e,-.4,2.1,.05,.65,.5,.65],[BOX,0x1d120a,0,1.05,.36,.34,.12,.06]);eyes(l,1.45,.33)}
+   if(giant){l.push([BODY,c,0,.5,0,1.5,1.05,1.2],[SPH,c,0,1.75,.12,.66,.6,.6],[SPH,0x7ab0d8,0,1.68,.36,.42,.34,.2],[BOX,0x8a6a4a,0,.72,0,1.05,.24,.85]);for(const s of[-1,1])l.push([SPH,0xc8d8ea,.6*s,1.5,0,.55,.45,.6],[CONE,0x9fd8ff,.62*s,1.82,0,.22,.4,.22,0,0,-.5*s],[CONE,bone,.3*s,2,.05,.14,.4,.14,0,0,-.8*s]);eyes(l,1.8,.43,0x2a50ff)}
+   if(imp){l.push([BODY,c,0,.5,0,.6,.6,.55],[SPH,c,0,1.3,.04,.62,.56,.56],[CONE,c,0,.55,-.4,.1,.7,.1,-2],[OCT,0xffc23a,0,.55,-.72,.2,.3,.2]);for(const s of[-1,1])l.push([CONE,0x40101a,.22*s,1.68,0,.13,.4,.13,0,0,-.5*s],[FLAT,0x9a2a10,.45*s,1.05,-.25,.6,.45,.04,0,0,.6*s]);eyes(l,1.34,.3)}
+   if(m.shape=='bandit'){l.push([BODY,c,0,.5,0,.85,.75,.7],[SPH,0xd8a078,0,1.45,0,.5,.52,.5],[SPH,0x3a4a22,0,1.62,-.08,.64,.52,.64],[CONE,0x3a4a22,0,1.8,-.26,.36,.48,.36,-.9],[BOX,0x6d2020,0,1.34,.23,.4,.18,.08],[TOR,0x3a2a1c,0,.8,0,.6,.5,1.4,1.57],[CYL,0x5a3820,-.18,1.05,-.34,.2,.7,.2,0,0,.45]);eyes(l,1.5,.24,0x1a1010)}
+   return l}));
+  u.l=leg(g,tree?0x4a2e1a:c,big?-.3:-.18,key);u.r=leg(g,tree?0x4a2e1a:c,big?.3:.18,key);
+  const hand=()=>big?[[CYL,tree?0x5a3a22:c,0,-.4,0,.3,.85,.3],[SPH,tree?c:0xc8d8ea,0,-.85,0,.5,.5,.5]]:[[CYL,c,0,-.22,0,.17,.48,.17],[SPH,imp?0xffc23a:0xd8a078,0,-.48,0,.2,.2,.2]],
+   bow=()=>[...hand(),[TOR,0x7a4a26,0,-.45,.12,.2,1.1,.5,0,1.57,0],[BOX,0xeeeeee,0,-.45,-.02,.02,1,.02]];
+  u.arm=at(m.shape=='bandit'?bow:hand,big?.78:.44,big?1.45:1.12,0,'a');u.off=at(hand,big?-.78:-.44,big?1.45:1.12,0,'o');
+  if(imp)glow(g,0xff6a1a,0,.9,0,1.5)}
+ g.scale.setScalar(m.s*(e.elite?1.5:1));if(e.elite){label(g,e.elite,2.9);glow(g,0xffd21a,0,.4,0,2.2)}u.bar=part(g,BOX,0xff5470,0,2.5,0,1,.08,.08,1);return g}
 function dropMesh(d){
  const model=hooks.item?.(d.slot=='m'?d.m:d.slot=='p'?'potion':d.slot=='i'?d.id:'');
  if(d.slot=='i'){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;if(model){model.scale.setScalar(1.45);model.position.y=.15;s.add(model)}return g} // a picture for the bag
+ if(d.set)return setDrop(d);
  if(d.slot=='h'&&d.c){const worn=hooks.head?.(d.c,d.r);if(worn){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;worn.position.y=.15;s.add(worn);return g}}
  const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:d.slot=='m'?parseInt(MATS[d.m][1].slice(1),16):RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
  if(d.slot=='w'){const w=weapon(d.c,d.v,d.r);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
@@ -98,6 +119,11 @@ function dropMesh(d){
  else if(d.slot=='t')s.add(bake('amu'+d.r,()=>[[TOR,0xffd451,0,.25,0,.65,.65,.65],[TOR,0xffd451,0,-.15,0,.35,.35,1],[OCT,c,0,-.15,0,.3,.38,.2]]));
  else s.add(bake('relic',()=>[[OCT,0xffffff,0,0,0,.5,.8,.5],[TOR,0xffd451,0,0,0,.9,.9,.9,1.2]],LIT));
  glow(g,c,0,.7,0,d.slot=='c'?1.1:1.2+(d.r||0)*.35);if(d.r>1&&d.slot!='c'){const b=part(g,CYL,c,0,2.2,0,.07,3.5,.07,1);glow(g,c,0,.1,0,2.6)}return g}
+// A set piece: its own shape, in a tall beam of the set's colour
+function setDrop(d){const g=new THREE.Group(),s=new THREE.Group(),c=SETS[d.set].col;g.add(s);g.userData.s=s;shadow(g,.9);
+ if(d.slot=='w'){const w=weapon(d.set,0,3,d.set);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
+ else{const o=hooks.setItem?.(d.set,d.slot);if(o)s.add(o)}
+ glow(g,c,0,.7,0,2.4);part(g,CYL,c,0,2.6,0,.09,4.4,.09,1);glow(g,c,0,.1,0,3.2);return g}
 const views=new Map();
 function sync(key,make,o,y=0){let m=views.get(key);if(!m){m=make();m.position.set(o.x,y,o.z);views.set(key,m);S.add(m)}
  m.seen=frame;m.position.x+=(o.x-m.position.x)*.35;m.position.z+=(o.z-m.position.z)*.35;m.position.y=y;return m}
@@ -133,11 +159,15 @@ function effect(e){const{x,z,k}=e;
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
  if(k=='num')numText(x,z,e.cr?e.v+'!':e.v,e.cr?'#ffd040':'#fff',(e.cr?.9:.45)+Math.min(.5,e.v/300),2.2,!!e.cr)}
 // Gear and level show on the hero
-function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,g.h,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
- if(m.userData.wear){m.userData.wear(g.a,g.h);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2)glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
+function dress(m,p){const g=gearTiers(p),st=p.st||'',cls=p.sc||roleOf(p),key=[g.a,g.t,g.h,p.lv,st,cls].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
+ // set pieces bring their own look and light in place of the rarity colours
+ const has=k=>st.includes(k);
+ if(m.userData.wear){m.userData.wear(has('a')?0:g.a,g.h);if(g.a>2&&!has('a'))glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2&&!has('h'))glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
+ hooks.setwear?.(m,cls,st,d);
  // with no cape to colour, armour shows on the shoulders
- if(g.a&&!m.userData.hasCape)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
- if(g.t){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
+ if(g.a&&!has('a')&&!m.userData.hasCape)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
+ m.userData.orb=null;
+ if(g.t&&!has('t')){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
  if(p.lv>2){const c=p.lv>9?0xff9a2e:p.lv>5?0xb45cff:0x4a9dff,o=new THREE.Mesh(RING,addm(c));o.rotation.x=-Math.PI/2;o.position.y=.08;o.scale.setScalar(.9);d.add(o)}
  m.scale.setScalar(1+Math.min(.2,(p.lv-1)*.015))}
 function attackPose(m,p){const u=m.userData,c=CL[p.c],s=clamp(p.acd/c.rate,0,1),q=1-s;u.arm.rotation.y=u.arm.rotation.z=0;u.arm.position.z=u.off.position.z=0;

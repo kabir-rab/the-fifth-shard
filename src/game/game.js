@@ -11,6 +11,7 @@ import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
 import * as F from './craft.js';
+import {SETS,hasSet,setCount,setName,setValue} from './sets.js';
 import {itemModel} from './items.js';
 import {forgeHtml,shopHead,stallTip} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
@@ -26,8 +27,8 @@ import {stall} from './stalls.js';
 import {objective,puzzleSpots,tutorialSpots} from '../story/places.js';
 import {PETS,petName} from './avatar.js';
 import {makePet,heel,movePet,lead,FETCH,REACH} from './pet.js';
-import {newMind,think} from './petmind.js';
-import {invHtml,enchanted,nextFate} from '../ui/inventory.js';
+import {newMind,think,bagCount,newFind} from './petmind.js';
+import {invHtml,enchanted,nextFate,setHtml,hex} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
 import * as C from './card.js';
@@ -41,7 +42,8 @@ import {EMOTES,EMOTE_TIME,QUIPS,pose as emotePose} from './emotes.js';
 import {questHtml} from './quest.js';
 import {layout,keepOnRoad,showStage,hideStage,marker,tutorialLevel} from './story.js';
 import * as W from './world.js';
-import {showWilds,hideWilds} from './wilds.js';
+import {showWilds,hideWilds,drawMini} from './wilds.js';
+import {rollSet,setPiece} from './sets.js';
 import {stats as records,endRun,track,mapBest,recordsHtml,canInstall,install} from './records.js';
 import {sfx,music,hush} from './audio.js';
 import {openSettings,closeSettings} from './settings.js';
@@ -57,7 +59,7 @@ import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BO
 let G=null,V=null,myId='me',role='solo',paused=false,npc=null,netBag=null;const bagSent={};
 const bagOpt=o=>({...load('bag',o)}); // the bag settings follow the player from game to game
 const pk=(p,id)=>(p.pk||{})[id]|0;
-const stats=p=>{const c=CL[p.c],l=(1+.12*(p.lv-1))*(p.ms?MASTER:1);return{dmg:c.dmg*l*(1+p.g.w/100)*(1+.15*pk(p,'dmg')),mhp:Math.round((c.hp*l+p.g.a+(p.g.h|0))*(1+.2*pk(p,'hp'))),crit:.08+p.g.t/200+(p.g.h|0)/2000+.08*pk(p,'crit')}};
+const stats=p=>{const c=CL[p.c],l=(1+.12*(p.lv-1))*(p.ms?MASTER:1);return{dmg:c.dmg*l*(1+p.g.w/100)*(1+.15*pk(p,'dmg'))*(hasSet(p,'showoff',2)?1.1:1),mhp:Math.round((c.hp*l+p.g.a+(p.g.h|0))*(1+.2*pk(p,'hp'))),crit:.08+p.g.t/200+(p.g.h|0)/2000+.08*pk(p,'crit')+(hasSet(p,'rogue',2)?.15:0)}};
 function mkPlayer(id,name,role,i){const ms=CL[role]?.master?1:0,c=ms?ROLES[0]:role,p={id,name,c,...(ms?{ms,sw:0,cdk:{}}:{}),x:i*2-3,z:4,r:Math.PI,lv:1,xp:0,gold:0,pot:2,g:{w:0,a:0,t:0,h:0},b:{},pk:{},sd:0,sk:0,sr:0,gn:{...I.START},cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,in:{x:0,z:0,a:0,q:[]}};p.hp=p.mhp=stats(p).mhp;return p}
 const power=p=>{const s=stats(p);return Math.round(s.dmg*(1+s.crit)/CL[p.c].rate+s.mhp/5)},ev=e=>G.ev.push(e),say=(text,to,col)=>ev({t:'m',text,to,col});
 function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.cos(a)*19,z:Math.sin(a)*19,idle,boss,cd:2,slow:0,tele:0,n:0};
@@ -66,7 +68,7 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
  e.hp=e.mhp*=1+.07*late+.002*late*late;if(tw=='swarm'&&!boss)e.hp=e.mhp*=.75;
  e.dmg=(boss?22:m.dmg)*(G.mode=='wave'?(1+.04*G.wave+.001*G.wave*G.wave)*(1+.035*late)*(tw=='glass'?1.4:1):.7+.3*scale);e.sp=(boss?2.6:m.sp*(1+Math.min(.3,G.wave*.008)))*(tw=='fast'?1.3:1);e.name=boss||'';if(G.mode=='wave'){const D=DIFF[G.diff],early=clamp((16-G.wave)/12,0,1),ramp=clamp(G.wave/14,0,1);e.hp=e.mhp*=(1+(D.hp-1)*ramp)*(1+.05*early);e.dmg*=(1+(D.dmg-1)*ramp)*(1+.08*early)}
  if(G.mode=='story'&&G.tut==null){e.hp=e.mhp*=boss?1.6+.55*G.lv.power:1.25;e.dmg*=boss?1.35:1.45;e.sp*=1.08;if(G.hard){e.hp=e.mhp*=1.4;e.dmg*=1.28}}if(G.mode=='story'){if(boss){at=G.L.end;e.idle=true}const src=at||G.en.find(q=>q.boss)||G.p.me;e.x=src.x+(boss?0:rnd(5)-2.5);e.z=src.z+(boss?0:rnd(5)-2.5)}if(G.mode=='end')wild(e,k,boss,at);bound(e);if(boss)Object.assign(e,{ab:weave(BK[boss].ab,[...BK[boss].more,...(G.hard||G.mode=='wave'&&G.diff!='normal'?['Soul Drain']:[])]),kit:BK[boss].c,wait:0});if(boss&&G.mode=='story')toughen(e,G.lv.power,G.lv.bossMoves);G.en.push(e);if(boss){ev({t:'s',n:'boss'});say(boss+' has arrived',null,3)}return e}
-function bound(o){if(G.mode=='end')W.blockWorld(o,o.k===undefined?0:o.id%2?.07:-.07);else if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
+function bound(o){if(G.mode=='end'){if(G.w)W.block(G.w,o,G.open,G.limit)}else if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function matDrop(x,z,m){drop(x,z,0,'m');G.drops.at(-1).m=m}
 function loot(e){
@@ -78,27 +80,34 @@ function loot(e){
 function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
- if(e.hp>0)return;if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
- if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):G.mode=='end'?Math.round(base*W.foeScale(G.tier).xp):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
+ if(e.hp>0)return;if(crit&&hasSet(p,'rogue',4))p.cd[0]=0;if(p.fr>0&&hasSet(p,'reaver',4))p.fr=Math.max(p.fr,4); // Nightbloom and Ashbringer
+ if(G.mode=='end')wildKill(e,p);if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
+ if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:MOB[e.k].xp||[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):G.mode=='end'?Math.round(base*W.foeScale(G.tier).xp):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
-function damage(p,d){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
+// by is the foe that struck, for the Dawnwarden shield to throw the hit back at
+function damage(p,d,by){if(p.down)return;if(G.daily?.twist=='glass')d*=1.4;if(p.sh>0&&by?.hp>0&&hasSet(p,'knight',4))hurt(by,d,p,true);p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
 function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c,pierce:foe?0:pk(p,'reach'),hit:[]})}
 const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||SMASH[q.type])&&dist(o,q)<r+(q.fin?1:0));
 function strike(p,o){o.hits=(o.hits|0)+1;o.shake=.35;const broke=o.hits>=(o.need||SMASH[o.type]||3);ev({t:'b',x:o.x,z:o.z,broke});if(!broke)return;
  if(SMASH[o.type]){G.things.splice(G.things.indexOf(o),1);p.gold+=10+G.wave;say(o.type=='cage'?'A captive is free':o.type=='grave'?'Grave destroyed':o.type=='nest'?'Nest destroyed':'Banner down',null,1);return}
  o.on=true;G.chk=(G.chk|0)+1;I.addMat(p,'iron',2);I.addMat(p,'gem');
+ if(G.mode=='end')return wildChest(p,o);
  if(G.mode=='wave'){const n=25+4*G.wave;for(const q of Object.values(G.p))q.gold+=n;say(p.name+' opened a chest. Everyone gets '+n+' gold',null,3);take(p,{slot:pick(I.KINDS),r:G.wave>20?3:G.wave>8?2:1,v:rnd(3)|0});return}
  G.flags.chest=1;const gold=Math.max(30,Math.round(60*(G.lv.power+1)));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);take(p,{slot:pick(I.KINDS),r:G.tut!=null?1:G.hard?3:2,v:rnd(3)|0});autosave()}
 function skill(p,i){if(!unlocked(p,i)||p.cd[i]>0||p.down||p.carry)return;let[nm,type,cd,v]=i==3?EXTRA[p.c]:CL[p.c].sk[i];if(i==0&&p.u>=7){v*=1.5;cd*=.75}if(p.u>=9)cd*=.8;cd*=Math.pow(.85,pk(p,'cd'));p.cd[i]=cd;p.cast=.45;p.ck=type;const s=stats(p),fx=(k,r,o=p,c)=>ev({t:'f',k,x:o.x,z:o.z,r,c}),near=(o,r)=>G.en.filter(e=>dist(o,e)<r);
  const box=(type=='nova'||type=='dash')&&chestAt(p,5);if(box)strike(p,box);
- if(type=='nova'){fx('spin',5,p,CL[p.c].col);near(p,5).forEach(e=>hurt(e,s.dmg*v,p))}
+ if(type=='nova'){fx('spin',5,p,CL[p.c].col);const struck=near(p,5).filter(e=>e.hp>0);struck.forEach(e=>hurt(e,s.dmg*v,p));
+  if(i==0&&struck.length&&hasSet(p,'reaver',2)){p.hp=Math.min(p.mhp,p.hp+p.mhp*.04*Math.min(8,struck.length));fx('heal',2)}}
  if(type=='frost'){fx('frost',8);near(p,8).forEach(e=>{e.slow=4;hurt(e,s.dmg*v,p)})}
- if(type=='bomb'){const t=nearest(p,13)||p,at={x:t.x,z:t.z};fx('meteor',5,at);G.zones.push({...at,t:3.5,w:.35,own:p.id,hit:s.dmg*v})}
- if(type=='fan')for(let k=-3;k<=3;k++)shoot(p,p.r+k*.18,s.dmg*v);
- if(type=='dash'){fx('dash',2);p.x+=Math.sin(p.r)*v;p.z+=Math.cos(p.r)*v;bound(p);p.sh=.6;fx('dash',2);near(p,3).forEach(e=>hurt(e,s.dmg*1.5,p))}
- if(type=='shield'){p.sh=v;fx('shield',2)}
+ if(type=='bomb'){const t=nearest(p,13)||p,at={x:t.x,z:t.z},meteor=p.c=='mage'&&i==0,
+   wide=meteor&&hasSet(p,'mage',2)?Math.sqrt(1.3):1, // 30% more ground
+   falls=meteor&&hasSet(p,'mage',4)&&(p.mc=(p.mc|0)+1)%3==0?3:1;
+  fx('meteor',5*wide,at);for(let n=0;n<falls;n++){const late=n*.45;G.zones.push({...at,t:3.5+late,w:.35+late,fall:late,wide,own:p.id,hit:s.dmg*v})}}
+ if(type=='fan'){const n=i==0&&hasSet(p,'ranger',2)?10:7;for(let k=0;k<n;k++)shoot(p,p.r+(k-(n-1)/2)*.18,s.dmg*v)}
+ if(type=='dash'){if(i==1&&hasSet(p,'ranger',4))G.zones.push({x:p.x,z:p.z,t:8,w:.4,seen:0,own:p.id,trap:s.dmg*1.2});fx('dash',2);p.x+=Math.sin(p.r)*v;p.z+=Math.cos(p.r)*v;bound(p);p.sh=.6;fx('dash',2);near(p,3).forEach(e=>hurt(e,s.dmg*1.5,p))}
+ if(type=='shield'){p.sh=hasSet(p,'knight',2)?v*1.5:v;fx('shield',2)}
  if(type=='fury'){p.fr=v;fx('fury',2)}
  if(type=='heal')for(const q of Object.values(G.p))if(!q.down&&dist(p,q)<10){q.hp=Math.min(q.mhp,q.hp+q.mhp*v);fx('heal',2,q)}}
 // The master takes another class's shape. Each shape keeps its own cooldowns, and they run down while it waits
@@ -106,19 +115,29 @@ function shiftForm(p,k){
   if(!p.ms||p.down||p.carry||p.sw>0||k==p.c||!ROLES.includes(k))return;
   const part=p.mhp?p.hp/p.mhp:1;p.cdk={...p.cdk,[p.c]:p.cd};p.cd=p.cdk[k]||[0,0,0,0];delete p.cdk[k];p.c=k;p.sw=1.5;p.mhp=stats(p).mhp;p.hp=p.mhp*part;
   ev({t:'f',x:p.x,z:p.z,r:3,c:CL[k].col});ev({t:'s',n:'fury'});
+  if(hasSet(p,'showoff',4)){ev({t:'f',k:'spin',x:p.x,z:p.z,r:5,c:CL[k].col});const d=stats(p).dmg*1.5;G.en.filter(e=>dist(p,e)<5).forEach(e=>hurt(e,d,p))}
 }
 function potion(p){if(G.daily?.twist=='nopotion')return say('No potions in today\'s challenge',p.id,0);if(G.mode=='story'&&G.phase=='boss'&&G.stage==LEVELS.length-1&&p.pot&&p.hp<p.mhp)G.flags.drank=1;if(p.pot&&!p.down&&p.hp<p.mhp){p.pot--;p.hp=Math.min(p.mhp,p.hp+p.mhp*Math.min(.9,.5+.25*pk(p,'potion')));ev({t:'f',x:p.x,z:p.z,r:2,c:0x3ee6c4})}}
 function take(p,d){if(d.slot=='m'){I.addMat(p,d.m);say('+1 '+I.MATS[d.m][0],p.id,1);ev({t:'s',n:'coin',to:p.id});return}
  if(d.slot=='q'){G.got++;say('Found '+G.got+' of '+quest()[1],null,1);return}
  if(d.slot=='c'){const n=4+(rnd(8)|0);p.gold+=n;ev({t:'s',n:'coin',to:p.id});say('+'+n+' gold',p.id,3);return}
  if(d.slot=='p'){p.pot++;say('Potion +1',p.id,1);return}
- const k=d.slot;let val=(d.r+1)*(k=='a'?20:9)+rnd(8)+(G.mode=='end'?W.gearBonus(G.tier):Math.max(0,Math.min(G.wave+Math.round((G.lv?.power||0)*4),40)));
+ const k=d.slot;let set=d.set;
+ // a set piece goes to the player of its class; with none here, it takes the finder's class
+ if(set&&set!=roleOf(p)){const owner=Object.values(G.p).find(q=>roleOf(q)==set);if(owner){say(SETS[set].n+' piece sent to '+owner.name,p.id,3);p=owner}else set=roleOf(p)}
+ const bonus=G.mode=='end'?W.gearBonus(G.tier):Math.max(0,Math.min(G.wave+Math.round((G.lv?.power||0)*4),40));
+ let val=set?setValue(k,bonus):(d.r+1)*(k=='a'?20:9)+rnd(8)+bonus;
  val=Math.round(val/5)*5; // rounded, so that alike finds stack
  if(d.force)val=Math.max(val,I.worn(p,k)+(k=='a'?25:12));
- const v=d.v|0,item={k,r:d.r,v:k=='w'?v:0,c:k=='w'?p.c:'',val,name:RAR[d.r][0]+' '+(k=='w'?WN[p.c][v]:k=='h'?HEAD[roleOf(p)]:GEAR[k][v])};
+ const v=set?0:d.v|0,r=set?3:d.r,item={k,r,v:k=='w'?v:0,c:k=='w'?set||p.c:'',val,name:set?setName(set,k):RAR[r][0]+' '+(k=='w'?WN[p.c][v]:k=='h'?HEAD[roleOf(p)]:GEAR[k][v]),...(set?{set}:{})};
  const was=power(p),got=I.gain(p,item);
  if(got.sold)say('Bag full: sold '+got.sold.item.name+' for '+got.sold.gold+' gold',p.id,0);
- if(got.equipped){fit(p);ev({t:'u',to:p.id,x:p.x,z:p.z,c:RAR[d.r][1],col:d.r,name:item.name,a:was,b:power(p)})}else say('Bagged: '+item.name,p.id,d.r)}
+ if(got.equipped){fit(p);ev({t:'u',to:p.id,x:p.x,z:p.z,c:set?SETS[set].col:RAR[r][1],col:r,name:item.name,a:was,b:power(p)})}else say('Bagged: '+item.name,p.id,r)}
+// The class of a worn set weapon, if there is one
+const setW=p=>p.st?.includes('w')?roleOf(p):'';
+// Tell the achievements whenever the number of set pieces worn changes
+let setsOn=0;
+const countSet=me=>{const n=setCount(me);if(n!=setsOn){setsOn=n;P.endless('setworn',n)}};
 // Health follows what is worn
 const fit=p=>{p.mhp=stats(p).mhp;p.hp=Math.min(p.hp,p.mhp)};
 // Anything a hero does with their own bag
@@ -141,7 +160,7 @@ function craft(p,type,x,y){
   if(type=='refine'&&F.refine(p,x))say('+1 '+I.MATS['d'+(x+1)][0],p.id,2);
 }
 // Waves come from a seeded source in the daily challenge, so everyone gets the same ones
-const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
+const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4&&e.hp>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
 const rollTrait=()=>G.wave>=12&&wr()<DIFF[G.diff].elite?1+(wr()*4|0):0;
 function startTwist(){const[type,text]=MAPTWIST[G.map];G.twist=type;
  for(let i=0,n={graves:3,vines:10,lava:5}[type];i<n;i++){const a=i*6.28/n+wr()*.8,r=7+wr()*9,at=bound({x:Math.cos(a)*r,z:Math.sin(a)*r});thing(type=='graves'?'grave':type=='vines'?'vine':'lava',at.x,at.z,{t:1+wr()*2,r:type=='lava'?1.5:3,age:0,shake:0})}
@@ -206,30 +225,35 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down);
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
   G.drops=G.drops.filter(d=>dist(p,d)>(p.pt==1&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
  hazards(dt,alive);
- for(const f of G.zones){f.t-=dt;if((f.w-=dt)>0)continue;f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});const o=G.p[f.own];if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.burn=2.5;e.by=f.own})}
+ for(const f of G.zones){f.t-=dt;
+  if(f.fall>0&&(f.fall-=dt)<=0)ev({t:'f',k:'meteor',x:f.x,z:f.z,r:5*f.wide}); // a later fall of the same Meteor
+  if((f.w-=dt)>0)continue;const o=G.p[f.own],wide=f.wide||1;
+  if(f.trap){f.w=.2;if(!o)continue;if(G.en.some(e=>e.hp>0&&dist(f,e)<2.5)){ev({t:'f',k:'frost',x:f.x,z:f.z,r:4});G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.slow=4;hurt(e,f.trap,o)});f.t=0}else if(f.seen++%4==0)ev({t:'f',k:'frost',x:f.x,z:f.z,r:1.2});continue}
+  f.w=.5;ev({t:'f',k:'burning',x:f.x,z:f.z});if(!o)continue;if(f.hit){G.en.filter(e=>dist(f,e)<5*wide).forEach(e=>hurt(e,f.hit,o));f.hit=0}G.en.filter(e=>dist(f,e)<4*wide).forEach(e=>{e.burn=2.5;e.by=f.own})}
  G.zones=G.zones.filter(f=>f.t>0);
- for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;if(e.idle){if(!(e.boss&&G.mode=='story'&&waiting())&&alive.some(p=>dist(p,e)<(e.boss?14:11)))e.idle=false;else continue}bound(e);const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
+ for(const e of G.en){if(e.burn>0){e.burn-=dt;if((e.bt=(e.bt||0)-dt)<=0&&G.p[e.by]){e.bt=.6;hurt(e,stats(G.p[e.by]).dmg*.3,G.p[e.by])}}if(e.hp<=0||!alive.length)continue;if(G.mode=='end'&&!e.boss&&roam(e,dt,alive))continue;if(e.idle){if(!(e.boss&&G.mode=='story'&&waiting())&&alive.some(p=>dist(p,e)<(e.boss?14:11)))e.idle=false;else continue}bound(e);const t=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,t),a=Math.atan2(t.x-e.x,t.z-e.z);
   e.slow-=dt;e.cd-=dt;e.atk-=dt;e.r=a;const sp=e.sp*(e.slow>0?.4:1),sh=!e.boss&&MOB[e.k].shoot;
   if(e.boss){e.shield-=dt;e.fury-=dt;if(e.go&&e.wait<=dt){e.x=e.go.x;e.z=e.go.z;e.go=null}if(e.wait>0){e.wait-=dt;continue}}
   if(d>(sh?8:e.boss?(e.kit[0]=='ranger'||e.kit[0]=='mage'?8:2.8):1.2)){e.x+=Math.sin(a)*sp*dt;e.z+=Math.cos(a)*sp*dt}
   if(e.cd<=0){
-   if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):(low?1.6:2.4)*DIFF[G.diff].cd)*(e.fury>0?.6:1)*(e.pace||1);if(story)bossPhase(e,G,{say,ev});if(d<3)damage(t,e.dmg*.6);bossMove(e,t,alive);e.atk=.6}
-   else if(sh){e.cd=G.mode=='wave'&&G.wave<8?2.3:1.9;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='wave'&&G.wave<8?1.1:.95;e.atk=.5;damage(t,e.dmg);leech(e);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
+   if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):(low?1.6:2.4)*DIFF[G.diff].cd)*(e.fury>0?.6:1)*(e.pace||1);if(story)bossPhase(e,G,{say,ev});if(d<3)damage(t,e.dmg*.6,e);bossMove(e,t,alive);e.atk=.6}
+   else if(sh){e.cd=G.mode=='wave'&&G.wave<8?2.3:1.9;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='wave'&&G.wave<8?1.1:.95;e.atk=.5;damage(t,e.dmg,e);leech(e);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
  for(const s of G.shots){s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
-  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){damage(p,s.d);leech(G.en.find(q=>q.id==s.own));s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
- G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||i>a.length-30);
+  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){const by=G.en.find(q=>q.id==s.own);damage(p,s.d,by);leech(by);s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
+ G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||d.set||i>a.length-30);
  while(G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.lv.power*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
  if(G.over)return;
  if(G.mode=='wave'){if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
   if(G.wave&&G.wave%10==0){if(clear){G.shopT=45;for(const p of P){if(p.down){p.down=false;p.hp=p.mhp/2}p.rw=rewards(p);p.rwT=20}ev({t:'clear',surv:G.wave/10,diff:G.diff});say('The vendors have arrived',null,3)}}else{if(clear&&!busy&&G.timer>3)G.timer=3;if(!clear&&G.timer<=10&&G.timer>0&&G.warned!=G.wave){G.warned=G.wave;ev({t:'s',n:'warn'});say('Next wave in 10s: '+(G.en.length+G.pend.length)+' foes still standing',null,3)}if(G.timer<=0)newWave()}}}
  else if(G.mode=='end'){if(alive[0])endTick(dt,alive[0])}
  else{storyTick(dt,alive);if(G.tut!=null)tutorialTick(dt,alive[0])}
+ if(!alive.length&&G.mode=='end')return wildFall();
  if(!alive.length){G.over=true;for(const p of P)p.offer=p.rw=null;ev({t:'over',sum:G.mode=='wave'?{wave:G.wave,diff:G.diff,daily:G.daily,players:Object.values(G.p).map(p=>({name:p.name,tt:p.tt,f:p.f,c:roleOf(p),dmg:Math.round(p.sd||0),kills:p.sk||0,rev:p.sr||0}))}:null})}}
 function snapshot(){const o={p:Object.values(G.p).map(({in:_,inv,eq,opt,up,...p})=>({...p,pw:power(p)})),en:G.en.map(({id,k,x,z,r,hp,mhp,boss,name,slow,burn,shield,kit,elite,atk,tr,ph})=>({atk:atk>0,tr,ph,id,k,x,z,r,hp,mhp,boss,name,elite,kit,sd:shield>0,fz:slow>0,bn:burn>0})),sh:G.shots.map(({id,x,z,foe,k,vx,vz})=>({id,x,z,foe,k,a:Math.atan2(vx,vz)})),dr:G.drops,wave:G.wave,timer:G.timer,left:G.en.length+G.pend.length,elk:G.elk|0,chk:G.chk|0,diff:G.diff,map:G.map,kills:G.kills,bk:G.bk|0,shop:G.shopT,ev:G.ev,mode:G.mode,obj:'',daily:G.daily,
   special:G.special=='shrine'?(G.things.some(o=>o.type=='shrine')?'Hold the shrine '+Math.floor(G.hold)+'/'+G.need+'s':''):SPECIAL_NAME[G.special]||'',
   th:G.mode=='wave'?G.things.map(({id,type,x,z,on,shake,r})=>({id,type,x,z,on,shake,r})):undefined};
  if(G.twist&&G.things.some(o=>o.type!='chest'))o.twist=G.twist;
- if(G.mode=='end'){const p=G.p.me,s=G.stall?.s,boss=G.en.some(e=>e.boss);o.end={lv:G.tier,secs:G.secs,boss:boss?null:[W.BOSS_EVERY-G.since,W.BOSS_KILLS-(G.kills-G.mark)],land:W.biomeAt(p.x,p.z).n,shop:s?{n:s.n,d:Math.round(dist(p,s)),to:W.heading(p,s)}:null}}
+ if(G.mode=='end')o.end={lv:G.tier,secs:G.secs,map:G.w.n+1,land:W.TERRAINS[W.terrainAt(G.w,G.p.me.z)].n,cp:G.cpn,boss:G.boss};
  if(G.mode=='story'){const s=G.lv,pl=Object.values(G.p)[0],next=G.phase=='quest'&&G.step==0?s.unlock?.goal:G.phase=='boss'?s.unlock?.boss:0;o.obj='Stage '+(G.stage+1)+': '+s.name+'<br>'+(G.phase=='talk'?'Speak to '+s.guide.name:G.phase=='quest'?quest()[2]:G.phase=='boss'?'Defeat '+foe(s):'Return to '+s.guide.name)+(next?'<br><small>Reward: '+reward(pl.c,next)+'</small>':'')}return o}
 
 // ---------- Icons and shops ----------
@@ -273,7 +297,7 @@ function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.
  if(m=='Shockwave'){for(let i=0;i<8;i++)hazard(e.x+Math.sin(i*.785)*4.5,e.z+Math.cos(i*.785)*4.5,2,.9,D);for(let i=0;i<12;i++)hazard(e.x+Math.sin(i*.524+.26)*9,e.z+Math.cos(i*.524+.26)*9,2.2,1.5,D);e.wait=.7}
  if(m=='Cross Slam')for(let k=0;k<4;k++)for(let i=1;i<=4;i++)hazard(e.x+Math.sin(a+k*1.571)*i*3,e.z+Math.cos(a+k*1.571)*i*3,1.8,.8+i*.18,D*1.1);
  if(m=='Soul Drain'){alive.forEach(p=>hazard(p.x,p.z,3,1.1,D*.9,'drain'));fx('heal',3)}
- if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:G.mode=='wave'?MAPMOB[G.map]:G.mode=='end'?W.biomeAt(e.x,e.z).foes[2]:G.lv.mobs.at(-1));fx('fury',2)}}
+ if(m=='Raise Guard'){const n=G.hard?4:3;if(G.en.length<14){for(let i=0;i<n;i++)G.pend.push(i?0:G.mode=='wave'?MAPMOB[G.map]:G.mode=='end'?W.TERRAINS[W.terrainAt(G.w,e.z)].foes[0]:G.lv.mobs.at(-1));fx('fury',2)}}
  if(m=='Shard Storm'){for(let i=0;i<18;i++)hazard(e.x+Math.sin(i*.75)*(2.5+i*.55),e.z+Math.cos(i*.75)*(2.5+i*.55),2,.7+i*.09,D);e.wait=1}
  if(m=='Cleave'){hazard(e.x,e.z,5,.9,D*1.4);e.wait=.9}
  if(m=='Bulwark'){e.shield=4;fx('shield',3)}
@@ -291,7 +315,7 @@ function bossMove(e,t,alive){const m=e.ab[e.n++%e.ab.length],a=Math.atan2(t.x-e.
  if(m=='Charge'){for(let i=1;i<=3;i++)hazard(e.x+(t.x-e.x)*i/3,e.z+(t.z-e.z)*i/3,2.5,.9,D);e.go={x:t.x,z:t.z};e.wait=.9}
  if(m=='Shadow Twins'||m=='Cinder Brood'){for(let i=0;i<3;i++)G.pend.push(m=='Shadow Twins'?1:0);fx('fury',2)}}
 function hazards(dt,alive){for(const h of G.haz){if((h.t-=dt)>0)continue;ev({t:'f',k:h.kind=='frost'?'frost':h.kind=='fire'?'meteor':'spin',x:h.x,z:h.z,r:h.r,c:0xff3b3b});
- for(const p of alive)if(dist(p,h)<h.r){damage(p,h.dmg);if(h.kind=='frost')p.slow=3;if(h.kind=='fire')p.burn=3;if(h.kind=='drain'){const b=G.en.find(e=>e.boss);if(b)b.hp=Math.min(b.mhp,b.hp+b.mhp*.04)}}}
+ for(const p of alive)if(dist(p,h)<h.r){damage(p,h.dmg,G.en.find(e=>e.boss));if(h.kind=='frost')p.slow=3;if(h.kind=='fire')p.burn=3;if(h.kind=='drain'){const b=G.en.find(e=>e.boss);if(b)b.hp=Math.min(b.mhp,b.hp+b.mhp*.04)}}}
  G.haz=G.haz.filter(h=>h.t>0)}
 
 // ---------- Character screen ----------
@@ -343,18 +367,18 @@ function drawInv(){
 }
 function setBagOpt(o){save('bag',o);act(['opt',o]);if(role=='client'&&netBag){netBag.opt=o;invKey=charKey=''}}
 const thumbs={};
-function thumb(d){if(d.slot=='i'&&!itemModel(d.id))return '';const k=[d.slot,d.c,d.v,d.r,d.id].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
+function thumb(d){if(d.slot=='i'&&!itemModel(d.id))return '';const k=[d.slot,d.c,d.v,d.r,d.id,d.set].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
-function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,tier.h,p.hr|0,p.ar|0,p.tr|0,p.lv,p.fc].join();
- if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
- const st=stats(p),eq=bagOwner()?.eq||{},slot=(id,d,type,name,bonus,r,it)=>{$(id).classList.toggle('ench',!!it?.plus);bonus+=enchanted(it);morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
+function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,tier.h,p.hr|0,p.ar|0,p.tr|0,p.lv,p.fc,p.st].join();
+ if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w,setW(p)]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
+ const st=stats(p),eq=bagOwner()?.eq||{},slot=(id,d,type,name,bonus,r,it)=>{$(id).classList.toggle('ench',!!it?.plus);$(id).classList.toggle('setp',!!it?.set);bonus+=enchanted(it);const col=hex(it?.set?SETS[it.set].col:RAR[r|0][1]);morph($(id),`<img src="${thumb({...d,set:it?.set,...(it?.set&&d.slot=='w'?{c:it.set}:{})})}" alt=""><div><small>${it?.set?SETS[it.set].n+' '+type.toLowerCase():type}</small><b style="color:${col}">${name}</b>${bonus}</div>`);$(id).style.borderColor=col;$(id).style.setProperty?.('--c',col)};
  slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr,eq.w);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar,eq.a);slot('#shm',{slot:'h',c:roleOf(p),r:p.hr|0},'Helmet',p.gn.h||I.START.h,`+${p.g.h|0} health, +${I.headCrit(p.g.h|0)}% crit`,p.hr,eq.h);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr,eq.t);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  {const own=bagOwner(),auto=own?.opt?.equip!==false,n=own?.inv?own.inv.items.reduce((t,q)=>t+q.n,0):0,at=auto+','+n,e=$('#cbag');
   if(e.dataset.at!==at){e.dataset.at=at;e.innerHTML=`<button id="cinv">Inventory (${n})</button><button id="cbest">Equip best</button><button id="cauto" class="${auto?'on':''}">Auto-equip best: ${auto?'on':'off'}</button>`;
    on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={...(own?.opt||I.defaults()),equip:!auto};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t'],['#shm','h']])$(id).onclick=()=>openInv(k);
  morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[roleOf(p)].n}`+(p.ms?`, as ${CL[p.c].n}`:p.u==null?'':`, ${p.u}/9 unlocks`)));
- const saved=V.mode=='story'&&saveData();morph($('#rec'),V.mode=='end'?`<div class="rec">Endless World: best foe level ${Math.max(load('endless',{}).lv|0,V.end.lv)}</div>`:saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml());
+ const saved=V.mode=='story'&&saveData();morph($('#rec'),(p.st?setHtml(roleOf(p),p.st.length):'')+(V.mode=='end'?`<div class="rec">Endless World: best foe level ${Math.max(load('endless',{}).lv|0,V.end.lv)}</div>`:saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml()));
  morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
 // ---------- Screens ----------
@@ -366,7 +390,7 @@ function dialog(title,text,btns){paused=role=='solo';const d=$('#dlg');d.dataset
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.classList.add('hide');paused=false;btns[b.dataset.i][1]?.()})}
 let peer=null,conns={},hostConn=null,lobby={},me={name:load('name',''),c:''},room='';
 function sayBye(){if(role=='client'&&hostConn)send(hostConn,{t:'bye'});if(role=='host')cast({t:'end'})}
-function reset(){stopCutscene();stopJoinScan();sayBye();saveHero();hideWilds();G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};seen={};hostSeen=0;if(old)setTimeout(()=>old.destroy(),300);lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying','endless');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
+function reset(){stopCutscene();stopJoinScan();sayBye();saveHero();hideWilds();$('#game').classList.remove('endless');G=V=null;paused=false;netTry++;const old=peer;peer=null;hostConn=null;conns={};seen={};hostSeen=0;if(old)setTimeout(()=>old.destroy(),300);lobby={};role='solo';myId='me';$('#game').classList.add('hide');$('#dlg').classList.add('hide');drawPerks();clearBubbles();endClear();$('#pz').classList.add('hide');$('#use').classList.add('hide');$('#game').classList.remove('puzzling','carrying','endless');pzKey='';views.forEach(m=>S.remove(m));views.clear();if(npc)S.remove(npc);npc=null;seenMap='';toggleQuest(false);$('#qbtn').classList.add('hide');hideStage();homeStalls();endRun();closeSettings();closeShop();closeChar();closeInv();netBag=null;$('#up').classList.add('hide')}
 // The service worker is only ready once every game file has been saved
 let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play offline':'';
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
@@ -396,7 +420,7 @@ function turnable(el,tap){let from=null,moved=0;
  el.onpointerdown=e=>{if(e.target.closest('button'))return;from=e.clientX;moved=0;el.setPointerCapture?.(e.pointerId)};
  el.onpointermove=e=>{if(from==null)return;turn+=(e.clientX-from)*.02;moved+=Math.abs(e.clientX-from);from=e.clientX};
  el.onpointerup=()=>{if(from!=null&&moved<8)tap();from=null};el.onpointercancel=()=>from=null}
-function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.h,l.cp,l.fc,l.plain].join(),()=>outfit(l),{x:0,z:0});
+function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.h,l.cp,l.fc,l.plain,l.st,l.sc].join(),()=>outfit(l),{x:0,z:0});
  if(l.pose!='stand'&&performance.now()-heroAct.at>7000)play(l.pose);
  const k=(performance.now()-heroAct.at)/1000;m.rotation.set(0,turn+Math.sin(t*.7)*.12,0);
  if(heroAct.fresh){heroAct.fresh=false;m.userData.emote?.(heroAct.e,EMOTE_TIME)}
@@ -421,15 +445,17 @@ function playStage(s,i){
 }
 function storyMap(){
   const s=saveData();if(!s)return newStory();
-  const now=levelIndex(s.level);
-  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),endless:!!endHero()}));
-  wireChapters($('#ui .cmap'),LEVELS[now].chapter);
+  const now=levelIndex(s.level),last=LEVELS.length-1;
+  // all twenty stages done: stage 20 is cleared, or the hero has gone back to an earlier one since
+  const finished=!!endHero()&&s.reach>=last&&(now==last?s.phase=='done':!!starData()[starKey(LEVELS[last].id,s.hard)]);
+  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),endless:!!endHero(),finished}));
+  wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
-  on('#back',()=>menu());on('#cont',()=>playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
+  on('#back',()=>menu());on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const i=+b.dataset.level;
     if(i==now)return playStage(s,i);
     dialog('Stage '+(i+1)+': '+LEVELS[i].name,(i<now?'Play this stage again':'Go to this stage')+' with your level '+s.p.lv+' hero? Progress inside stage '+(now+1)+' starts over.',[['Play',()=>playStage(s,i)],['Cancel']])});
-  document.querySelector('.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
+  document.querySelector(finished?'#endB':'.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
 }
 // Once Heroic is unlocked, a new story asks which way to play it
 function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
@@ -566,49 +592,185 @@ function start(mode,who,stage=0){endClear();P.newRun();input.q=[];const diff=pen
   if(mode!='story')homeStalls(); // a story road moves the stalls
  if(mode=='story')enterStage();else if(mode=='end')enterWorld();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}
 // ---------- The Endless World ----------
-// Opens after the story, for the same hero. What they find and learn there is theirs to keep
+// Opens after the story, for the same hero. What they find and learn there is theirs to keep.
+// A run is a row of maps, each laid out from a seed (world.js). It is remembered, so leaving carries on where it was
 const FAR=1e8,endHero=()=>load('beaten')&&saveData()||null;
 function playEndless(){const s=endHero();if(!s)return storyMap();ready(()=>{reset();start('end',{me:{...me,c:roleOf(s.p)}})})}
 const closeStall=()=>{for(const s of SHOPS){s.x=s.z=FAR;s.g.position.set(FAR,0,FAR)}G.stall=null};
+const spawnPoint=()=>G.cpn?{x:G.w.gates[G.cpn-1].x,z:G.w.gates[G.cpn-1].z-4}:G.w.start;
+const wipe=()=>Object.assign(G,{en:[],pend:[],shots:[],drops:[],haz:[],zones:[],live:{},streamT:0});
 function enterWorld(){$('#game').classList.add('endless');
   const p=G.p.me,s=saveData();delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(s.p)),{in:p.in});
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
-  p.u=p.u??0;Object.assign(p,{x:0,z:0,carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
-  Object.assign(G,{tier:1,secs:0,since:0,mark:0,made:0,spawnT:1,shopIn:20,saveT:15,bkSaved:0,lv0:p.lv});closeStall();setMap('crypt');
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
+  Object.assign(G,{tier:1,secs:0,made:0,saveT:15,bkSaved:0,lv0:p.lv});
+  hideStage();if(npc){S.remove(npc);npc=null}setMap('crypt'); // nothing of the story is left standing
+  const run=load('endless',{}).run;
+  if(run&&!run.done){Object.assign(G,{secs:run.secs|0,kills:run.kills|0,bk:run.bk|0,bkSaved:run.bk|0,tier:run.tier||1});buildMap(run.n,run.seed,run)}
+  else buildMap(run?run.n+1:0);
   say('The Endless World. Everything you find is yours to keep',null,3);
 }
-// What the hero has becomes the story hero's, so nothing found is lost
+// Lays out a map and stands the hero on it. The one before is forgotten
+function buildMap(n,seed=Math.random()*4294967296>>>0,run={}){
+  wipe();setUp(W.generate(seed,n,run.from),run);
+  const at=spawnPoint(),p=G.p.me;p.x=at.x;p.z=at.z;p.r=Math.PI;
+  if(G.w.from&&!G.cpn)shutBehind();
+}
+// Makes a map the one in play. The map beyond it is made too, so that it can be seen
+function setUp(M,run={}){
+  const n=M.n,next=W.after(M);G.w=M;G.nx=W.generate(next.seed,next.n,next.from);
+  Object.assign(G,{things:[],cpn:run.cp|0,boss:0,dead:{...run.dead},opened:[...run.opened||[]],solved:[...run.solved||[]],amb:{...run.amb},lands:[...run.lands||[]],fell:run.fell|0,fallen:false,
+    entering:false,pz:null,pzAt:null,pzc:null,carry:null,pzs:M.puzzles.map(q=>({...q}))});
+  G.open=M.puzzles.filter(q=>q.reward=='shortcut'&&G.solved.includes(q.id)).map(q=>q.id);
+  G.limit=G.cpn?M.gates[G.cpn-1].z-1:Infinity;
+  M.gates.forEach((g,i)=>{if(i<G.cpn)thing('gate',g.x,g.z);if(i<2)thing('fire',g.x+3.5,g.z-5,{n:i,on:i<G.cpn})});
+  for(const c of M.chests)if(c.puzzle===undefined||G.solved.includes(c.puzzle))wildBox(c);
+  thing('gate',M.arena.x,M.arena.z-M.arena.r+1); // the way on, shut until the boss falls
+  closeStall();if(M.shop){const s=SHOPS[M.shop.i];s.x=M.shop.x;s.z=M.shop.z;s.g.position.set(s.x,0,s.z);G.stall={s}}
+  G.tier=Math.max(G.tier,W.levelFor(n,G.cpn,G.kills));
+}
+const wildBox=c=>thing('chest',c.x,c.z,{cid:c.id,rich:c.rich,shake:0,on:G.opened.includes(c.id)});
+// A set piece still on the ground is too rare to lose: it goes in the bag before the land is cleared away
+function pocketSets(){const p=G?.p.me;if(!p||G.mode!='end')return;const left=G.drops.filter(d=>d.set);if(!left.length)return;G.drops=G.drops.filter(d=>!d.set);for(const d of left)take(p,d)}
+// What the hero has becomes the story hero's, so nothing found is lost. The run is kept too
 function saveHero(){
-  const s=G?.mode=='end'&&saveData(),p=s&&G.p.me;if(!p)return;
+  const s=G?.mode=='end'&&G.w&&saveData(),p=s&&G.p.me;if(!p)return;
+  pocketSets();
   const{in:_,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};save('story',s);
-  const best=load('endless',{});save('endless',{lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0)});
+  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier};
+  save('endless',{lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
 }
 addEventListener('pagehide',saveHero);addEventListener('visibilitychange',()=>{if(document.hidden)saveHero()});
 // Where a foe of the Endless World appears, and how strong it is
 function wild(e,k,boss,at){
-  const F=W.foeScale(G.tier),m=MOB[k],p=G.p.me,a=rnd(6.28),d=boss?14:15+rnd(7);
+  const F=W.foeScale(G.tier),m=MOB[k],near=G.en.find(q=>q.boss)||G.p.me,a=rnd(6.28),d=5+rnd(5);
   e.hp=e.mhp=boss?650*F.scale*F.bossHp:m.hp*F.scale*F.hp;e.dmg=boss?22*F.bossDmg:m.dmg*(.7+.3*F.scale)*F.dmg;e.sp=boss?2.8:m.sp*1.08*(1+Math.min(.25,G.tier*.006));
-  e.x=at?at.x:p.x+Math.cos(a)*d;e.z=at?at.z:p.z+Math.sin(a)*d;
+  e.x=at?at.x:near.x+Math.cos(a)*d;e.z=at?at.z:near.z+Math.sin(a)*d;
 }
+// Groups wait along the paths. Only those near the hero are brought to life; the fallen stay fallen
+function wildGroups(p){
+  for(const g of G.w.groups){
+    const dead=G.dead[g.id]|0;if(dead==(1<<g.foes.length)-1||g.z>G.limit)continue;
+    if(G.live[g.id]){if(dist(p,g)>60&&!G.en.some(e=>e.g===g.id&&dist(p,e)<60)){G.en=G.en.filter(e=>e.g!==g.id);delete G.live[g.id]}continue}
+    if(dist(p,g)>46)continue;
+    const left=g.foes.map((k,i)=>[k,i]).filter(([,i])=>!(dead>>i&1));if(G.en.length+left.length>40)continue;
+    G.live[g.id]=1;
+    for(const[k,i]of left){const a=i*2.4,r=i?1.4+i*.3:0,dx=Math.cos(a)*r,dz=Math.sin(a)*r,e=spawn(k,1,null,{x:g.x+dx,z:g.z+dz},true);
+      Object.assign(e,{g:g.id,i,home:{x:e.x,z:e.z}});
+      if(g.kind=='patrol'){e.pa=bound({x:g.a.x+dx,z:g.a.z+dz});e.pb=bound({x:g.b.x+dx,z:g.b.z+dz})}
+      if(g.elite&&!i){e.elite='Champion';e.hp=e.mhp*=3.5;e.dmg*=1.15}
+      else if(++G.made%25==0)trait(e,1+(Math.random()*4|0))}
+  }
+}
+// A foe that has not noticed anyone walks its stretch, or stands. It gives up a long chase and goes back
+function roam(e,dt,alive){
+  if(!e.home)return false;
+  const p=alive.reduce((a,b)=>dist(e,a)<dist(e,b)?a:b),d=dist(e,p);
+  if(!e.idle){if(d<24&&dist(e,e.home)<36)return false;e.idle=true;e.back=true;return true}
+  if(d<(e.back?7:12)){e.idle=e.back=false;return false}
+  e.slow-=dt;const to=e.back?e.home:e.pa&&(e.to?e.pa:e.pb);if(!to)return true;
+  const l=dist(e,to);
+  if(l<.7){if(e.back)e.back=false;else e.to=!e.to;return true}
+  const v=Math.min(l,e.sp*(e.back?1:.4)*(e.slow>0?.4:1)*dt);e.x+=(to.x-e.x)/l*v;e.z+=(to.z-e.z)/l*v;e.r=Math.atan2(to.x-e.x,to.z-e.z);bound(e);
+  return true;
+}
+// Every foe the hero beats: it stays beaten, and now and then leaves a piece of a class set
+function wildKill(e,p){
+  if(e.g!==undefined){const g=G.w.groups[e.g],dead=G.dead[e.g]=(G.dead[e.g]|0)|1<<e.i;if(g.kind=='patrol'&&dead==(1<<g.foes.length)-1)P.endless('patrol')}
+  const land=W.terrainAt(G.w,e.z);if(!G.lands.includes(land)){G.lands.push(land);P.endless('terrain',land)}
+  if(!rollSet(!!e.boss,Math.random()))return;
+  const item=setPiece(roleOf(p),pick(I.KINDS));if(!item)return;
+  drop(e.x,e.z,item.r??3,item.slot);Object.assign(G.drops.at(-1),item,{c:roleOf(p),life:1e9});P.endless('setfound',{boss:!!e.boss});
+}
+function wildChest(p,o){
+  G.opened.push(o.cid);const gold=Math.round(60*W.foeScale(G.tier).xp*(o.rich?2:1));p.gold+=gold;say('The chest breaks open! +'+gold+' gold',p.id,3);
+  take(p,{slot:pick(I.KINDS),r:Math.max(o.rich?2:1,W.gearRarity(Math.random(),G.tier+(o.rich?12:4))),v:rnd(3)|0});
+  if(o.rich){p.pot++;say('Potion +1',p.id,1)}
+  saveHero();
+}
+// ---------- its puzzles: only the one nearby is set out, and each keeps its own state ----------
+const isPz=o=>['stone','crate','pad','plate'].includes(o.type),stones=pz=>pz&&!Z.boxes(pz.kind);
+function nearPuzzle(q){
+  if(G.pzc===q)return;
+  if(G.pzc){G.pzc.kept={pz:G.pz,pzAt:G.pzAt,things:G.things.filter(isPz)};G.things=G.things.filter(o=>!isPz(o))}
+  G.pzc=q;
+  if(q.kept){G.pz=q.kept.pz;G.pzAt=q.kept.pzAt;G.things.push(...q.kept.things);return}
+  puzzle(q.kind,Math.min(4,1+G.w.n),{x:q.x,z:q.z},G.solved.includes(q.id));
+  if(stones(G.pz))q.moves=q.budget=W.moveBudget(G.pz);
+}
+// stone puzzles allow a few presses more than are needed; after that the noise draws foes and the stones reset
+function wildPress(r){
+  const q=G.pzc;if(!q||r=='solved'||(G.amb[q.id]|0)>=W.MAX_AMBUSH)return;
+  if(--q.moves>0)return;
+  say('Out of moves. The stones reset',null,0);wildAmbush();resetPuzzle();q.moves=q.budget;
+}
+function wildAmbush(){
+  const q=G.pzc;if(!q||(G.amb[q.id]|0)>=W.MAX_AMBUSH)return;
+  G.amb[q.id]=(G.amb[q.id]|0)+1;
+  const{elite,n}=W.ambush(Math.random(),Math.random()),foes=W.TERRAINS[q.terrain].foes;
+  for(let i=0;i<n;i++){const a=i*6.28/n+rnd(6.28),e=spawn(elite?foes[2]:foes[rnd(1)<.7?0:1],1,null,{x:q.x+Math.cos(a)*7,z:q.z+Math.sin(a)*7});
+    if(elite){e.elite='Ambusher';e.hp=e.mhp*=4;e.dmg*=1.2}}
+  if(elite)P.endless('ambush');
+  say(elite?'Ambush! Something big heard that':'Ambush!',null,3);ev({t:'s',n:'warn'});
+}
+function wildSolved(p){
+  const q=G.pzc;G.solved.push(q.id);P.endless('puzzle');
+  const gold=Math.round(80*W.foeScale(G.tier).xp);p.gold+=gold;
+  if(q.reward=='shortcut'){G.open.push(q.id);say('Solved! +'+gold+' gold. The way north is open',null,3)}
+  else{const c=G.w.chests[q.chest];wildBox(c);ev({t:'f',k:'fury',x:c.x,z:c.z,r:3});say('Solved! +'+gold+' gold. A chest appears',null,3)}
+  saveHero();
+}
+// ---------- gates, the boss and the next map ----------
+// Walking through a checkpoint shuts it: there is no going back
+function passGate(i){
+  const g=G.w.gates[i],p=G.p.me;pocketSets();G.cpn=i+1;G.limit=g.z-1;thing('gate',g.x,g.z);ev({t:'s',n:'click'});
+  G.en=G.en.filter(e=>e.z<g.z);G.drops=G.drops.filter(d=>d.z<g.z);for(const id in G.live)if(G.w.groups[id].z>g.z)delete G.live[id];
+  P.endless('gate');
+  if(i<2){for(const o of G.things)if(o.type=='fire'&&o.n==i)o.on=true;p.hp=p.mhp;say('Checkpoint. The gate shuts behind you',null,1)}
+  else{G.boss=1;say('The boss gate shuts behind you',null,3);spawn(2,1,pick(BOSSES),{x:G.w.arena.x,z:G.w.arena.z-7})}
+  saveHero();
+}
+// The boss falls and the road on opens. There is nothing to load: the next map is already there
+function bossDown(){
+  pocketSets();P.endless('map',{fell:G.fell>0});
+  Object.assign(G,{en:[],pend:[],shots:[],haz:[],zones:[],live:{},streamT:0});
+  if(G.carry!=null)dropCrate(G.p.me,true);
+  setUp(G.nx);G.entering=true;
+  say('The boss is beaten. The road north is open',null,3);saveHero();
+}
+// Once in the next village, the way back closes
+function shutBehind(){const s=G.w.start;G.entering=false;G.limit=s.z+11;thing('gate',s.x,s.z+12)}
 function endTick(dt,p){
+  if(G.fallen)return;
   G.secs+=dt;
-  const lv=W.levelFor(G.secs,G.kills,Math.hypot(p.x,p.z));if(lv>G.tier){G.tier=lv;say('Foe level '+lv,null,2)}
-  // foes left far behind are forgotten; a boss catches up
-  G.en=G.en.filter(e=>e.boss||dist(p,e)<40);
-  const boss=G.en.find(e=>e.boss);
-  if(boss&&dist(p,boss)>34){const a=rnd(6.28);boss.x=p.x+Math.cos(a)*14;boss.z=p.z+Math.sin(a)*14;bound(boss)}
-  if((G.spawnT-=dt)<=0&&G.en.length<W.foesWanted(G.tier)){G.spawnT=.35;const e=spawn(pick(W.biomeAt(p.x,p.z).foes),1);if(++G.made%25==0)trait(e,1+(Math.random()*4|0))}
-  if(boss){G.since=0;G.mark=G.kills}
-  else{G.since+=dt;if(W.bossDue(G.since,G.kills-G.mark)){spawn(2,1,pick(BOSSES));G.since=0;G.mark=G.kills}}
-  // one stall at a time, somewhere nearby
-  if(G.stall){const s=G.stall.s,d=dist(p,s);G.stall.t-=dt;if(d>W.SHOP_LEAVES||G.stall.t<=0&&d>5){say('The '+s.n+' has packed up',null,0);closeStall();G.shopIn=W.SHOP_EVERY}}
-  else if((G.shopIn-=dt)<=0){const s=pick(SHOPS),a=rnd(6.28),at=W.blockWorld({x:p.x+Math.cos(a)*18,z:p.z+Math.sin(a)*18});s.x=at.x;s.z=at.z;s.g.position.set(s.x,0,s.z);G.stall={s,t:W.SHOP_LASTS};say('A '+s.n+' has set up to the '+W.heading(p,s),null,3)}
+  const lv=W.levelFor(G.w.n,Math.min(2,G.cpn),G.kills);if(lv>G.tier){G.tier=lv;say('Foe level '+lv,null,2)}
+  const gate=G.w.gates[G.cpn];if(gate&&p.z<gate.z-3)passGate(G.cpn);
+  if((G.streamT-=dt)<=0){G.streamT=.25;wildGroups(p);G.en=G.en.filter(e=>e.boss||e.g!==undefined||dist(p,e)<55)}
+  if(G.boss==1&&!G.en.some(e=>e.boss)&&!G.pend.length)bossDown();
+  if(G.entering&&p.z<G.w.start.z+2){shutBehind();say('Map '+(G.w.n+1)+'. The road goes on',null,3);saveHero()}
+  if(G.carry==null){const q=G.pzs.find(q=>dist(p,q)<22);if(q)nearPuzzle(q)}
+  else if(dist(p,G.pzAt)>24)dropCrate(p,true);
+  puzzleTick(dt,p);
   if((G.saveT-=dt)<=0||(G.bk|0)!=G.bkSaved){G.saveT=15;G.bkSaved=G.bk|0;saveHero()}
 }
-const endPanel=e=>`<h2>Foe level ${e.lv}</h2>${e.land}, ${W.clock(e.secs)}`+(e.boss?`<br><small>Boss in ${W.clock(Math.max(0,e.boss[0]))} or ${Math.max(0,e.boss[1])} kills</small>`:'')+(e.shop?`<br><b style="color:#ffd040">${e.shop.n} ${W.ARROWS[e.shop.to]} ${e.shop.d}</b>`:'');
-function endSummary(){
-  saveHero();const p=G.p.me,up=p.lv-G.lv0;paused=false;
-  dialog('You have fallen',`<p>Foe level <b>${G.tier}</b> after ${W.clock(G.secs)}, with ${G.kills} foes and ${G.bk|0} bosses beaten.</p><p>${esc(p.name)} is now level ${p.lv}${up?` (up ${up})`:''}. Everything you found is in your bag.</p>`+earnedHtml(),[['Go again',playEndless],['Main menu',()=>menu()]]);
+// Falling costs the walk back from the last checkpoint. Everything picked up stays
+function wildFall(){
+  if(G.fallen)return;G.fallen=true;G.fell++;saveHero();
+  dialog('You have fallen',`<p>Foe level <b>${G.tier}</b>, map ${G.w.n+1}. Everything you found is in your bag, and the foes you beat stay beaten.</p>`+earnedHtml(),
+    [[G.cpn?'Back to the checkpoint':'Back to the village',wildRise],['Main menu',()=>{wildRise();menu()}]]);
+}
+function wildRise(){
+  const p=G.p.me;if(G.carry!=null)dropCrate(p,true);pocketSets();wipe();
+  if(G.cpn>2){G.cpn=2;G.boss=0;G.limit=G.w.gates[1].z-1;const z=G.w.gates[2].z;G.things=G.things.filter(o=>o.type!='gate'||o.z!=z)} // the boss waits behind its gate again
+  const at=spawnPoint();Object.assign(p,{x:at.x,z:at.z,down:false,hp:p.mhp,slow:0,burn:0,sh:2});G.fallen=false;saveHero();
+}
+const endPanel=e=>`<h2>Map ${e.map} · Foe level ${e.lv}</h2>${e.land}, ${W.clock(e.secs)}<br><small>${e.boss?'Boss fight':e.cp<2?`Ahead: checkpoint ${e.cp+1} of 2`:'Ahead: the boss gate'}</small>`;
+// the corner map
+let mini=null,miniT=0;
+function drawCorner(now){
+  if(!G?.w||G.mode!='end'||now-miniT<200)return;miniT=now;
+  if(!mini){mini=document.createElement('canvas');mini.id='mini';mini.width=96;mini.height=132;$('#game').append(mini)}
+  const p=G.p.me;drawMini(mini,G.w,{x:p.x,z:p.z,cpn:G.cpn,open:G.open,opened:G.opened,solved:G.solved});
 }
 // ---------- Story campaign ----------
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
@@ -656,7 +818,7 @@ function use(){
   const p=G?.p.me,at=reach(p);if(!at||paused||p.busy>0)return;
   if(G.carry!=null)return dropCrate(p);
   const o=at.o;p.r=Math.atan2(o.x-p.x,o.z-p.z);
-  if(o.type=='stone'){const r=Z.press(G.pz,o.i);if(!r)return;p.busy=.25;paintPuzzle();ev({t:'s',n:'coin'});ev({t:'f',x:o.x,z:o.z,r:1.6,c:0x3ee6c4});if(r=='solved')solved(p);return}
+  if(o.type=='stone'){const r=Z.press(G.pz,o.i);if(!r)return;p.busy=.25;paintPuzzle();ev({t:'s',n:'coin'});ev({t:'f',x:o.x,z:o.z,r:1.6,c:0x3ee6c4});if(r=='solved')solved(p);if(G.mode=='end')wildPress(r);return}
   const r=Z.place(G.pz,o.i,G.pz.kind=='weights'?false:-1);G.carry=o.id;p.carry=true;p.busy=.45;o.lift=0;ev({t:'s',n:'click'});
   if(r=='solved')solved(p); // taking a crate off can leave the plate exactly right
 }
@@ -673,6 +835,7 @@ function dropCrate(p,quiet){
   if(r=='over')say('Too heavy. Take one off the plate',p.id,0);
   if(r=='wrong')say('All down, but a clue is broken',p.id,0);
   if(r=='solved')solved(p);
+  if(G.mode=='end'&&!quiet&&(r=='over'||r=='wrong'))wildAmbush();
 }
 function resetPuzzle(){
   const p=G?.p.me,at=G?.pzAt;if(!at||G.pz.solved)return;
@@ -696,12 +859,14 @@ function puzzleTick(dt,p){
 }
 let pzKey='';
 function drawPuzzle(){
-  const p=G?.p.me,on=!!(p&&G.pz&&G.pzAt&&!G.pz.solved&&G.mode=='story'&&G.tut==null&&dist(p,G.pzAt)<13&&!G.cine&&!clearing);
+  const p=G?.p.me,on=!!(p&&G.pz&&G.pzAt&&!G.pz.solved&&(G.mode=='story'&&G.tut==null||G.mode=='end')&&dist(p,G.pzAt)<13&&!G.cine&&!clearing);
   const box=$('#pz');box.classList.toggle('hide',!on);$('#game').classList.toggle('puzzling',on);$('#game').classList.toggle('carrying',!!p?.carry);
   const at=G&&!shopOpen&&!paused&&reach(p),b=$('#use');b.classList.toggle('hide',!at);G&&(G.useId=at?.o?.id??G.carry??null);
   if(at&&b.textContent!=at.label)b.textContent=at.label;
-  const key=on?JSON.stringify(G.pz):'';if(key==pzKey)return;pzKey=key;
-  if(on){box.innerHTML=puzzleHtml(G.pz);$('#pzReset').onclick=resetPuzzle}
+  // in the Endless World, mistakes draw foes
+  const q=G?.mode=='end'&&G.pzc,risk=on&&q&&(G.amb[q.id]|0)<W.MAX_AMBUSH?stones(G.pz)?`${q.moves} moves left before foes come`:'A wrong load draws foes':'';
+  const key=on?JSON.stringify(G.pz)+risk:'';if(key==pzKey)return;pzKey=key;
+  if(on){box.innerHTML=puzzleHtml(G.pz)+(risk?`<br><small class="risk">${risk}</small>`:'');$('#pzReset').onclick=resetPuzzle}
 }
 // A stage's puzzle pays grandly the first time, with something to show for it
 function solved(p){
@@ -709,6 +874,7 @@ function solved(p){
   for(let i=0;i<5;i++)ev({t:'f',k:'fury',x:G.pzAt.x+rnd(10)-5,z:G.pzAt.z+rnd(8)-4,r:2.5});
   views.get('p'+p.id)?.userData.emote?.('hi',1.2);
   if(G.tut!=null)return say('Solved!',null,3);
+ if(G.mode=='end')return wildSolved(p);
   const seen=load('puzzles',{}),k=starKey(G.lv.id,G.hard),first=!seen[k],q=Z.prize(G.lv.chapter,first),dust=I.MATS['d'+q.dust];
   G.flags.pz=1;seen[k]=1;save('puzzles',seen);
   for(const[id,n]of[['d'+q.dust,q.amount],['iron',q.iron],['gem',q.gem],['core',q.core]])if(n)I.addMat(p,id,n);
@@ -824,7 +990,7 @@ function enterStage(load){
   if(!late){const a=L.pts[[2,4,6][G.stage%3]];thing('ambush',a.x,a.z-3);camp(L.pts[1],4);camp(L.pts[3],3);camp(L.pts[5],3);if(!G.flags.lore)elite(L.pockets[1],'Lore Guardian')}
   G.giver=late?L.meet:L.giver;if(npc)S.remove(npc);npc=hero(s.guide.model);npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.guide.name,2.6);S.add(npc);
   gates();if(G.phase=='quest')startStep();if(G.phase=='boss')finale();
-  autosave();
+  autosave();say(`Stage ${G.stage+1} · ${G.hard?'Heroic':'Normal'} mode`,null,G.hard?3:0);
 }
 // Each chapter's boss has words with the guide first: a short film, shown once
 function startTalk(e){
@@ -929,8 +1095,7 @@ function events(list){for(const e of list){
  if(e.t=='w'){const o=new THREE.Mesh(DISC,addm(0xff2020,.35)),i=new THREE.Mesh(DISC,addm(0xff6020,.5));for(const m of[o,i]){m.rotation.x=-Math.PI/2;m.position.set(e.x,.12,e.z)}anim(o,e.d,m=>m.scale.setScalar(e.r));anim(i,e.d,(m,q)=>m.scale.setScalar(e.r*q+.01))}
  if(e.t=='m'&&(!e.to||e.to==myId)){const d=document.createElement('div');d.textContent=e.text;d.style.color='#'+RAR[e.col||0][1].toString(16);$('#toast').append(d);setTimeout(()=>d.remove(),2200);while($('#toast').children.length>4)$('#toast').firstChild.remove()}
  if(e.t=='over'){if(e.sum?.daily)saveDaily(e.sum.wave);else if(V.mode=='wave')save(bestKey(V.diff),Math.max(load(bestKey(V.diff),0),V.wave));
-  if(V.mode=='end')endSummary();
-  else if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=levelIndex(c.level);enterStage(c)}],['Main menu',()=>menu()]]);
+  if(V.mode=='story')dialog('You have fallen','You restart from your last auto-save.',[['Try again',()=>{const c={...G.cp,deaths:G.cp.deaths+1};G.stage=levelIndex(c.level);enterStage(c)}],['Main menu',()=>menu()]]);
   else{paused=false;summary(e.sum)}}}}
 import {resultsHtml,countUp} from '../ui/results.js';
 function summary(s){const d=s.daily,before=d?dailyBefore:bestBefore,hard=s.diff&&s.diff!='normal';P.observe(V,bagOwner()||V?.p.find(p=>p.id==myId));P.check();
@@ -1016,7 +1181,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const mine=meHtml(p,V.p.filter(q=>q!=p),V.mode=='story'&&G?.hard);if($('#me')._h!==mine||!$('#me').firstChild){$('#me')._h=mine;$('#me').innerHTML=mine}
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  const b=V.en.find(e=>e.boss);
- $('#obj').innerHTML=(V.end?endPanel(V.end):V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
+ $('#obj').innerHTML=(V.end?endPanel(V.end):V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'')+(V.mode=='story'&&G&&G.tut==null?`<div class="modetag${G.hard?' heroic':''}">${G.hard?'Heroic':'Normal'}</div>`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);cooldown(e,p.cd[i])});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');
@@ -1041,8 +1206,10 @@ function runPet(p,t,dt){
   const m=sync('pet'+p.id+'-'+p.pt+p.pn,()=>{const pet=makePet(p.pt);if(p.pn){label(pet,p.pn,1.45);pet.userData.tag=pet.children.at(-1)}pet.userData.mind=newMind(p.pt);return pet},heel(p));
   const u=m.userData,mine=p.id==myId;if(u.tag)u.tag.visible=cfg.petTag;
   const things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
+  const bag=mine&&bagOwner(); // a new find is something to remark on
+  if(bag?.inv&&u.ir!==bag.ir){u.ir=bag.ir;const now=bagCount(bag),found=newFind(u.bag,now);u.bag=now;if(found)u.loot={...found,n:(u.loot?.n|0)+1}}
   const mood=think(u.mind,{chatty:cfg.petTalk,x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
-    chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,
+    chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,loot:u.loot,
     chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things),puzzle:V.mode=='story'&&G?.tut==null&&G?.pz&&!G.pz.solved?G.pzAt:null},t,dt);
   const at=mood.guide?lead(p,mood.guide):heel(p),far=movePet(m,at,t,String(p.id).length,mood);
   // a trail in its own colour while it is on the move, and sparkles towards what it has found
@@ -1081,7 +1248,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(hostConn&&V&&(netT+=dt)>.06){netT=0;send(hostConn,{t:'in',...input});input.q=[]}
  let focus=null;
  const pose=(m,swing)=>{const u=m.userData,moving=Math.hypot(m.position.x-u.px,m.position.z-u.pz)>.01,w=moving?Math.sin(t*11+m.id)*.7:0;u.px=m.position.x;u.pz=m.position.z;if(u.l){u.l.rotation.x=w;u.r.rotation.x=-w}u.arm.rotation.x=swing>0?-2.2*swing:-w*.6;u.off.rotation.x=w*.6};
- if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw;m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
+ if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.c);const ring=part(h,RING,CL[p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw+','+setW(p);m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw,setW(p)])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const p of V.p)if(p.pt)runPet(p,t,dt);
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
@@ -1099,8 +1266,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(V&&(hudT+=dt)>.12){hudT=0;hud()}
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
- const fogged=V?.twist=='vines';S.fog.near+=((fogged?17:24)-S.fog.near)*.05;S.fog.far+=((fogged?31:55)-S.fog.far)*.05;
- stepFx(dt);showWilds(V?.end?V.p.find(p=>p.id==myId):null);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
+ const fogged=V?.twist=='vines';S.fog.near+=((V?.end?36:fogged?17:24)-S.fog.near)*.05;S.fog.far+=((V?.end?84:fogged?31:55)-S.fog.far)*.05;
+ stepFx(dt);showWilds(V?.end?V.p.find(p=>p.id==myId):null,G?.w,G?.open,G?.nx);drawCorner(now);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode!='wave'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G){marker(npc,G.tut!=null?'talk':G.phase);npc.userData.mark.visible=!G.cine}
  drawTut();
@@ -1111,7 +1278,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  else if(picking&&$('#ui').classList.contains('pick')){cam.position.set(0,1.9,5.4);cam.lookAt(0,.55,0)}
  else if(picking){cam.position.set(side,1.9,4.6);cam.lookAt(side,.95,0)}
  else if(preview){cam.position.set(Math.sin(t*.12)*15,11,Math.cos(t*.12)*15);cam.lookAt(0,0,0)}
- else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
+ else if(inLobby){cam.position.set(0,3.6,9.5);cam.lookAt(0,1.6,0)}else if(focus&&V?.end){cam.position.set(focus.position.x,16.5,focus.position.z+14);cam.lookAt(focus.position.x,0,focus.position.z-4)}
+ else if(focus){cam.position.set(focus.position.x,13,focus.position.z+11);cam.lookAt(focus.position.x,0,focus.position.z)}else{cam.position.set(Math.sin(t*.2)*9,4.5,Math.cos(t*.2)*9);cam.lookAt(0,1,0)}
  // glide back from the film camera to the playing one
  if(blend){const k=(performance.now()-blend.at)/1000;if(k>=1||!G||G.cine)blend=null;else{const u=k*k*(3-2*k),to=cam.quaternion.clone();cam.position.lerpVectors(blend.pos,cam.position.clone(),u);cam.quaternion.copy(blend.turn).slerp(to,u)}}
  if(!invOpen&&!$('#ui>.ach'))R.render(S,cam); // full screens hide the world, so it is not drawn behind them
@@ -1121,7 +1289,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 bubbleHooks.snap=()=>P.flag('snap');
 menu();requestAnimationFrame(loop);
 // Count what has happened, and announce it when nothing more important is on screen
-setInterval(()=>{if(V&&G?.tut==null)P.observe(V,bagOwner()||V.p.find(p=>p.id==myId));
+setInterval(()=>{if(V&&G?.tut==null){const me=bagOwner()||V.p.find(p=>p.id==myId);if(me)countSet(me);P.observe(V,me)}
   pumpBanner(!!G?.cine||clearing||!$('#dlg').classList.contains('hide')||!!$('#load'),sfx)},250);
 const shared=new URLSearchParams(location.search).get('card');
 if(shared){history.replaceState(0,'',location.pathname);const c=C.decode(shared);c?playerScreen(ui,backArrow(),go,c,()=>menu()):menu('That player card could not be read.')}
