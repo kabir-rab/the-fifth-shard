@@ -5,13 +5,38 @@ const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 const pg=await b.newPage({viewport:{width:844,height:390}});pg.on('pageerror',e=>errs.push(e.message));
 const wait=ms=>pg.waitForTimeout(ms),t=f=>pg.evaluate(f);
 await pg.goto('file://'+__dirname+'/index.html');await wait(700);
-const seed=async(missing)=>{await pg.evaluate(([ids,missing])=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');const s={},z={};for(const id of ids)for(const k of[id,'h:'+id]){s[k]=3;z[k]=1}if(missing)delete z['h:'+ids[7]];localStorage.setItem('ew_stars',JSON.stringify(s));localStorage.setItem('ew_puzzles',JSON.stringify(z));localStorage.setItem('ew_beaten','1')},[ids,missing]);await pg.reload();await wait(800)};
+// ach is the saved achievement state; {gf:0} is a player already checked by this version, null a save from before it
+const seed=async(missing,ach={gf:0,surv:50},extra={})=>{await pg.evaluate(([ids,missing,ach,extra])=>{localStorage.clear();if(ach)localStorage.setItem('ew_ach',JSON.stringify(ach));for(const k in extra)localStorage.setItem('ew_'+k,JSON.stringify(extra[k]));localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');const s={},z={};for(const id of ids)for(const k of[id,'h:'+id]){s[k]=3;z[k]=1}if(missing)delete z['h:'+ids[7]];localStorage.setItem('ew_stars',JSON.stringify(s));localStorage.setItem('ew_puzzles',JSON.stringify(z));localStorage.setItem('ew_beaten','1')},[ids,missing,ach,extra]);await pg.reload();await wait(800)};
 const pick=async()=>{await t(()=>{__t.me.c=null;__t.heroStep('wave')});await wait(400)};
+const open=async()=>{await pick();return await pg.locator('.card[data-k=showoff]').count()==1};
+const how=async()=>{await pg.click('.card.secret',{force:true});await wait(200);return pg.textContent('.lockpop')};
+const ach=()=>t(()=>JSON.parse(localStorage.getItem('ew_ach')));
+// a fresh player is marked as checked on first load, so stars earned afterwards are not enough on their own
+await t(()=>localStorage.clear());await pg.reload();await wait(800);
+ok((await ach())?.gf===0,'fresh player: marked as checked');
+const kept=await ach();await seed(false,kept);ok(!await open(),'all stars without wave 50: locked');
+let text=await how();ok(text.includes('160 of 160')&&text.includes('best 0 of 50'),'lock shows both: '+text);
+for(const[w,h]of[[568,320],[667,375]]){await pg.setViewportSize({width:w,height:h});await wait(300);await pg.click('.card.secret',{force:true});await wait(200);
+  const r=await pg.evaluate(()=>{const e=document.querySelector('.lockpop');if(!e)return null;const b=e.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight});ok(r===true,'lock pop-up fits '+w+'x'+h+' '+r);await pg.screenshot({path:'mlock'+w+'.png'})}
+await pg.setViewportSize({width:844,height:390});
+await seed(false,{gf:0},{best:50,best_heroic:12});ok(!await open(),'old best of 50 (wave 50 only reached): locked');
+text=await how();ok(text.includes('best 40 of 50'),'shows 40: '+text);
+for(const k of['best','best_heroic','best_nightmare','daily']){await seed(false,{gf:0},{[k]:k=='daily'?{date:'2020-01-01',wave:51}:51});ok(await open(),'old '+k+' of 51 opens him')}
+await seed(false,null);ok(await open()&&(await ach()).gf===1,'all stars before this version: kept');
+await seed(true,null);ok(!await open()&&(await ach()).gf===0,'stars not complete before this version: checked, not kept');
+const late=await ach();await seed(false,late);ok(!await open(),'stars earned after the marker do not grandfather');
+// wave 50 is recorded while the run is still going
+const run=async(wave,shop,daily)=>{await seed(false,{gf:0});await t(()=>{__t.me.c='knight';__t.start('wave',{me:__t.me})});await wait(900);
+  await pg.evaluate(([wave,shop])=>{const g=__t.G;g.en.length=0;g.pend.length=0;g.wave=wave;g.timer=999;if(shop)g.shopT=45;else{g.en.length=0;g.pend.push(0,0,0);for(const p of Object.values(g.p))p.hp=p.mhp=1e9}},[wave,shop]);await wait(700);return(await ach()).surv};
+ok(await run(50,false)==40,'wave 50 reached but not beaten: 40');
+ok(await run(50,true)==50,'wave 50 beaten: recorded');
+await pg.reload();await wait(800);ok(await open(),'left the run afterwards: he is open');
+await seed(true,{gf:0,surv:50});ok(!await open(),'wave 50 but one puzzle short: locked');
 await seed(true);await pick();
-ok(await pg.locator('.card.secret').count()==1,'one puzzle short: Quintessence still locked, Reaver open');
-await pg.click('.card.secret',{force:true});await wait(200);const pop=await pg.textContent('.lockpop');ok(pop.includes('159 of 160'),'lock says how far: '+pop);
+ok(await pg.locator('.card.secret').count()==1,'one puzzle short: Paragon still locked, Reaver open');
+await pg.click('.card.secret',{force:true});await wait(200);const pop=await pg.textContent('.lockpop');ok(pop.includes('159 of 160')&&pop.includes('best 50 of 50'),'lock says how far: '+pop);
 await seed(false);await pick();
-ok(await pg.locator('.card[data-k=showoff]').count()==1&&await pg.locator('.card.secret').count()==0,'all 160 stars: Quintessence open');
+ok(await pg.locator('.card[data-k=showoff]').count()==1&&await pg.locator('.card.secret').count()==0,'all 160 stars and wave 50: Paragon open');
 await pg.click('.card[data-k=showoff]');await wait(300);ok((await pg.textContent('#skills')).includes('Shift'),'its ability is Shift');
 for(const w of[844,667]){await pg.setViewportSize({width:w,height:w==844?390:375});await wait(300);await pg.screenshot({path:'mpick'+w+'.png'})}
 await pg.setViewportSize({width:844,height:390});
