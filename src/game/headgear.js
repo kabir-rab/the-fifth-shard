@@ -23,7 +23,7 @@ export const HEADGEAR={
   showoff:[ // a fifth stone floating over the crown it already wears
     ["sphere",[0.17,4,2,0,6.29,0,3.15],[0,1.6,0.4],[0,0,0],[1,1.35,1]]]
 };
-// A crown on its own, for the Quintessence's helmet in the bag
+// A crown on its own, for the Paragon's helmet in the bag
 export const CROWN=[["cylinder",[0.55,0.55,0.2,18,1,true],[0,0.8,0],[0,0,0],[1,1,1]],
   ["cone",[0.13,0.42,6],[0,1.1,0.52],[0,0,0],[1,1,1]],["cone",[0.11,0.34,6],[0.42,1.06,0.34],[0,0,-0.15],[1,1,1]],["cone",[0.11,0.34,6],[-0.42,1.06,0.34],[0,0,0.15],[1,1,1]],
   ["cone",[0.1,0.3,6],[0.52,1.04,-0.14],[0,0,-0.2],[1,1,1]],["cone",[0.1,0.3,6],[-0.52,1.04,-0.14],[0,0,0.2],[1,1,1]]];
