@@ -31,7 +31,7 @@ Four pieces each, one per gear slot: weapon, armour, charm and the new helmet.
 | Reaver | Ashbringer | Whirlwind heals for each foe hit | Blood rage lasts while you keep killing |
 | Quintessence | Fifth Light | +10% damage in every form | Changing form sets off a burst |
 
-Drop chances: 5% from a boss and 0.5% from other foes. The world is solo for now; co-op is to be decided.
+Drop chances: 5% from a boss and 1 in 500 (0.2%) from any other foe. The world is solo for now; co-op is to be decided.
 
 ### Fourth gear slot: helmet or cap (built in v4.27.0)
 - Each class has its own look. It drops, sells, dusts and enchants like other gear.
