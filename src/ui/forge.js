@@ -3,12 +3,13 @@ import {RAR,esc} from '../game/data.js';
 import {icon} from '../game/icons.js';
 import {MATS,mat,worn} from '../game/inventory.js';
 import {enchanted,stat} from './inventory.js';
-import {PLUS_MAX,PLUS_STEP,REFINE,FORGE_RARITY,forgeCost,forgeValue,enhanceCost,can} from '../game/craft.js';
+import {PLUS_MAX,PLUS_STEP,REFINE,FORGE_RARITY,refinable,forgeCost,forgeValue,enhanceCost,can} from '../game/craft.js';
 
 const hex=r=>'#'+RAR[r|0][1].toString(16).padStart(6,'0');
 const SLOT={w:'Weapon',h:'Helmet',a:'Armour',t:'Charm'};
 const have=(p,id)=>id=='gold'?p.gold:mat(p,id);
-const chip=(p,id,n)=>`<span class="mchip${have(p,id)<n?' short':''}" style="--c:${id=='gold'?'#ffd040':MATS[id][1]}" title="${id=='gold'?'Gold':MATS[id][0]}"><i></i>${id=='gold'?'Gold':MATS[id][0]} <b>${have(p,id)}/${n}</b></span>`;
+// What is held, against what is needed. With no need it is only the amount held
+const chip=(p,id,n)=>`<span class="mchip${have(p,id)<n?' short':''}" style="--c:${id=='gold'?'#ffd040':MATS[id][1]}" title="${id=='gold'?'Gold':MATS[id][0]}"><i></i>${id=='gold'?'Gold':MATS[id][0]} <b>${have(p,id)}${n?'/'+n:''}</b></span>`;
 const costs=(p,c)=>Object.entries(c).map(([id,n])=>chip(p,id,n)).join('');
 const HINT={enhance:'Destroy gear in your bag for dust of its rarity: weapons give 3, others 2.',
   forge:'Each rarity needs its own dust. Iron drops from foes, soul gems from elites, cores from bosses.',
@@ -35,7 +36,8 @@ export function forgeHtml({p,tab,r,v,names,thumb}){
     <div class="designs">${names.map((n,i)=>`<button data-design="${i}" class="${i==v?'on':''}" style="--c:${hex(r)}"><img src="${thumb({slot:'w',c:p.c,v:i,r})}" alt=""><small>${n}</small></button>`).join('')}</div>
     <div class="frow"><div><b style="color:${hex(r)}">Forged ${names[v]}</b><small>${stat('w',val)} · <em class="${diff>0?'up':'down'}">${diff>0?'▲ better than':diff<0?'▼ weaker than':'the same as'} worn</em></small><div class="costs">${costs(p,c)}</div></div><button data-forge class="primary" ${can(p,c)?'':'disabled'}>Forge</button></div>`;
   }
-  if(tab=='refine')body=[0,1,2].map(t=>`<div class="frow" data-id="r${t}"><div><b>${REFINE} ${MATS['d'+t][0]} → 1 ${MATS['d'+(t+1)][0]}</b><div class="costs">${chip(p,'d'+t,REFINE)}${chip(p,'d'+(t+1),0)}</div></div><button data-refine="${t}" class="primary" ${mat(p,'d'+t)>=REFINE?'':'disabled'}>Refine</button></div>`).join('');
+  if(tab=='refine')body=[0,1,2].map(t=>{const n=refinable(p,t),off=n?'':'disabled';
+    return `<div class="frow" data-id="r${t}"><div><b>${REFINE} ${MATS['d'+t][0]} → 1 ${MATS['d'+(t+1)][0]}</b><div class="costs">${chip(p,'d'+t,REFINE)}${chip(p,'d'+(t+1))}</div></div><button data-refine="${t}" class="primary" ${off}>Refine</button><button data-refineall="${t}" class="primary" ${off}>Refine all${n?` (+${n})`:''}</button></div>`}).join('');
   return `${shopHead('nova','Rune Forge','Spend dust and materials to enchant or forge gear',p.gold+' gold')}
   <div class="mats">${Object.entries(MATS).map(([id,[n,c]])=>`<span class="mchip" style="--c:${c}" title="${n}"><i></i><b>${mat(p,id)}</b></span>`).join('')}</div>
   <nav>${FORGE_TABS.map(([k,n])=>`<button data-ftab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav>
