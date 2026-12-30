@@ -11,6 +11,7 @@ import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
 import * as F from './craft.js';
+import {itemModel} from './items.js';
 import {forgeHtml,shopHead,stallTip} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
 import {welcomeHtml} from '../ui/welcome.js';
@@ -338,7 +339,7 @@ function drawInv(){
 }
 function setBagOpt(o){save('bag',o);act(['opt',o]);if(role=='client'&&netBag){netBag.opt=o;invKey=charKey=''}}
 const thumbs={};
-function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
+function thumb(d){if(d.slot=='i'&&!itemModel(d.id))return '';const k=[d.slot,d.c,d.v,d.r,d.id].join();if(!thumbs[k]){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(34,1,.1,20),l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,4);sc.add(l,new THREE.HemisphereLight(0xffffff,0x403060,.9));
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
 function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
  if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}

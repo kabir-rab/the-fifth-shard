@@ -22,7 +22,8 @@ export function invHtml({p,tab,sel,sure,thumb,picks}){
       ...Object.entries(MATS).filter(([id])=>mat(p,id)).map(([id,[name,c,from]])=>({id,ic:MATIC[id]||'nova',c,name,n:mat(p,id),text:from+'. Used at the Rune Forge to forge and enchant.'})),
       ...p.inv.pages.map(q=>({id:'page:'+q.id,ic:'quest',c:'#8fe9ff',name:'Lost page',n:1,title:q.title,text:q.text}))];
     const chosen=things.find(t=>t.id==sel)||things[0];
-    grid=things.map(t=>cell(t.id,t==chosen,t.c,icon(t.ic),t.id.startsWith('page')?'':t.n)).join('')+empty(24-things.length);
+    const picture=t=>{const src=thumb({slot:'i',id:t.id.startsWith('page:')?'page':t.id});return src?`<img src="${src}" alt="${esc(t.name)}">`:icon(t.ic)};
+    grid=things.map(t=>cell(t.id,t==chosen,t.c,picture(t),t.id.startsWith('page')?'':t.n)).join('')+empty(24-things.length);
     detail=`<b style="color:${chosen.c}">${chosen.name}</b>${chosen.title?`<small>${esc(chosen.title)}</small>`:''}<p>${chosen.text}</p><div class="do">${chosen.act||''}</div>`;
   }else{
     const eq=p.eq[tab],items=p.inv.items.filter(it=>it.k==tab).sort((a,b)=>b.val-a.val||b.r-a.r);

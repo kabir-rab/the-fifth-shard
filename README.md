@@ -246,7 +246,7 @@ Importing **replaces** everything saved on that device; the two are not merged. 
 
 ## Credits and licence
 
-Characters, weapons, animations and scenery are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). QR codes are read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) where the browser has no reader. The game is released under the [MIT licence](LICENSE).
+Characters, weapons, animations, scenery and most item models are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). QR codes are read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) where the browser has no reader. The game is released under the [MIT licence](LICENSE).
 
 ---
 Building or changing the game? See the [developer guide](README_DEVELOPER.md) and the [specification](SPEC.md).
