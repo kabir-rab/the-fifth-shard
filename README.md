@@ -2,7 +2,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.33.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.34.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -11,7 +11,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 1. Open the game and turn your phone sideways.
 2. The first time, tell the game your name, then **create your hero**. You can change both later in your profile.
 3. Pick **Story**, **Survival** or **Co-op**, then choose a class.
-4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. To practise again later, tap **Tutorial** on the story map; your saved hero is not changed.
+4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. Until you finish it, **Tutorial** stays at the bottom left of the story map. After that the button goes, and you can replay it from the first page of **How to play**. Your saved hero is not changed.
 
 ### Install it (optional)
 
@@ -54,7 +54,7 @@ Each time you play you pick a **class**. It changes the outfit and abilities, no
 
 ## Classes
 
-Every cape carries a **crest**. As worn: Oath Shield (Knight), Greenwood Stag (Ranger), Seer Star (Mage), Crossed Fangs (Rogue) and The Fifth Shard (Quintessence). Earned colours: Dire Wolf (Crimson), World Tree (Emerald), Moon and Tide (Sapphire), Sun Crown (Gold) and Phoenix (Ember). The Reaver wears no cape.
+Every cape carries a **crest**. As worn: Oath Shield (Knight), Greenwood Stag (Ranger), Seer Star (Mage), Crossed Fangs (Rogue) and The Fifth Shard (Paragon). Earned colours: Dire Wolf (Crimson), World Tree (Emerald), Moon and Tide (Sapphire), Sun Crown (Gold) and Phoenix (Ember). The Reaver wears no cape.
 
 A **padlock** marks anything still locked: classes, capes, titles, backdrops, the pet, story stages and the fourth ability. Tap it, or point at it with a mouse, to see how to unlock it.
 
@@ -85,7 +85,7 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Stars:** four per stage. One for clearing it, one for finding both the chest and the lost page, one for never falling, and one for solving its puzzle.
 - **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
 - **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn three stars on every Heroic stage and a **secret hero** wakes.
-- **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl** and **The Quintessence**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, start a new one.
+- **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl**. Clear **wave 50** in one Survival run as well (solo or co-op, any difficulty) and you also win **The Paragon**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, start a new one.
 - **Chapters:** swipe left or right, or use the arrows and dots.
 - **Boss scenes:** tap to continue, or **Skip**.
 
