@@ -1,5 +1,10 @@
 <p align="center"><img src="public/logo.svg" alt="The Fifth Shard" width="520" style="background:#120d24"></p>
 
+<p align="center">
+  <a href="https://github.com/kabir-rab/the-fifth-shard/actions/workflows/deploy.yml"><img alt="Build checks" src="https://img.shields.io/github/actions/workflow/status/kabir-rab/the-fifth-shard/deploy.yml?branch=main&label=build%20checks"></a>
+  <a href="https://kabir-rab.github.io/the-fifth-shard/"><img alt="Version" src="https://img.shields.io/github/package-json/v/kabir-rab/the-fifth-shard?label=version"></a>
+</p>
+
 # The Fifth Shard
 
 A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.36.0**
