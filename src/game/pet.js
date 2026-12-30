@@ -20,7 +20,20 @@ const BUILD={
     const t=part(b,CONE,0x1d1836,0,.04,-.42,.24,.46,.1);t.rotation.x=-1.9;return t},
   4:b=>{part(b,SPH,0x8a5330,0,0,0,.56,.5,.64);part(b,SPH,0x9a6038,0,.36,.24,.46,.42,.42);part(b,SPH,0xe0b888,0,.29,.44,.22,.18,.16);part(b,SPH,0x1a0f10,0,.33,.52,.08,.07,.06);
     for(const s of[-1,1]){part(b,SPH,0x8a5330,.18*s,.6,.2,.16,.16,.1);part(b,SPH,0x6a3e22,.18*s,-.24,.16,.18,.2,.22)}
-    eyes(b,.45,.43,.11);return part(b,SPH,0x6a3e22,0,.06,-.34,.18,.18,.16)}};
+    eyes(b,.45,.43,.11);return part(b,SPH,0x6a3e22,0,.06,-.34,.18,.18,.16)},
+  5:b=>{const tawny=0xe8b45a,brown=0x8a5a2c,cream=0xfff0cf,orange=0xff8416;
+    part(b,SPH,tawny,0,-.02,-.02,.54,.62,.5);part(b,SPH,cream,0,-.07,.11,.38,.44,.3);part(b,SPH,tawny,0,.37,.04,.62,.46,.5);
+    for(const s of[-1,1]){ // the face: two big rimmed discs tipped up to the camera, and eyes to fill them
+      const up=(c,x,y,z,sx,sy,sz)=>{part(b,SPH,c,x*s,y,z,sx,sy,sz).rotation.x=-.4};
+      up(brown,.145,.42,.235,.33,.35,.14);up(cream,.14,.42,.27,.27,.29,.13);
+      up(0xffc21a,.13,.438,.322,.18,.19,.07);up(0x1a0f10,.125,.443,.352,.11,.12,.05);up(0xffffff,.105,.482,.368,.04,.04,.02);
+      const tuft=part(b,CONE,brown,.23*s,.66,.04,.15,.3,.12);tuft.rotation.z=-.55*s;
+      const wing=part(b,SPH,brown,.265*s,-.02,-.07,.19,.5,.42);wing.rotation.set(.35,0,.12*s);
+      const tip=part(b,CONE,brown,.2*s,-.2,-.24,.1,.28,.08);tip.rotation.set(-2.45,0,.2*s);
+      part(b,SPH,orange,.12*s,-.33,.1,.15,.1,.22)}
+    const beak=part(b,CONE,orange,0,.33,.37,.1,.17,.09);beak.rotation.x=2.6;
+    for(const[x,y,z]of[[0,.13,-.24],[-.1,.02,-.26],[.1,.02,-.26]])part(b,SPH,brown,x,y,z,.08,.1,.05); // speckled back
+    const t=part(b,CONE,brown,0,-.18,-.31,.34,.3,.11);t.rotation.x=1.15;return t}};
 // Grabby the Mimic: a little walking chest. Its lid hangs from a hinge at the back, so it can chomp
 const WOOD=0x8a4f2a,MAW=0x2a120c,BRASS=0xffc83a,TOOTH=0xfff6e0,PINK=0xff4f7a,TIP=.38,HINGE=[0,.05,-.42];
 function mimic(body,g){
