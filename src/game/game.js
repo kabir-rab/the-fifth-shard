@@ -764,13 +764,13 @@ function wildRise(){
   if(G.cpn>2){G.cpn=2;G.boss=0;G.limit=G.w.gates[1].z-1;const z=G.w.gates[2].z;G.things=G.things.filter(o=>o.type!='gate'||o.z!=z)} // the boss waits behind its gate again
   const at=spawnPoint();Object.assign(p,{x:at.x,z:at.z,down:false,hp:p.mhp,slow:0,burn:0,sh:2});G.fallen=false;saveHero();
 }
-const endPanel=e=>`<h2>Map ${e.map} · Foe level ${e.lv}</h2>${e.land}, ${W.clock(e.secs)}<br><small>${e.boss?'Boss fight':e.cp<2?`Ahead: checkpoint ${e.cp+1} of 2`:'Ahead: the boss gate'}</small>`;
 // the corner map
 let mini=null,miniT=0;
 function drawCorner(now){
   if(!G?.w||G.mode!='end'||now-miniT<200)return;miniT=now;
-  if(!mini){mini=document.createElement('canvas');mini.id='mini';mini.width=96;mini.height=132;$('#game').append(mini)}
-  const p=G.p.me;drawMini(mini,G.w,{x:p.x,z:p.z,cpn:G.cpn,open:G.open,opened:G.opened,solved:G.solved});
+  if(!mini){mini=document.createElement('canvas');mini.id='mini';mini.width=192;mini.height=264;$('#game').append(mini)}
+  const p=G.p.me;drawMini(mini,G.w,{x:p.x,z:p.z,cpn:G.cpn,open:G.open,opened:G.opened,solved:G.solved,dead:G.dead,live:G.live,
+    foes:G.en.filter(e=>e.hp>0),sets:G.drops.filter(d=>d.set)});
 }
 // ---------- Story campaign ----------
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
@@ -1181,7 +1181,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const mine=meHtml(p,V.p.filter(q=>q!=p),V.mode=='story'&&G?.hard);if($('#me')._h!==mine||!$('#me').firstChild){$('#me')._h=mine;$('#me').innerHTML=mine}
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  const b=V.en.find(e=>e.boss);
- $('#obj').innerHTML=(V.end?endPanel(V.end):V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'')+(V.mode=='story'&&G&&G.tut==null?`<div class="modetag${G.hard?' heroic':''}">${G.hard?'Heroic':'Normal'}</div>`:'');
+ $('#obj').innerHTML=(V.mode=='end'?'':V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'')+(V.mode=='story'&&G&&G.tut==null?`<div class="modetag${G.hard?' heroic':''}">${G.hard?'Heroic':'Normal'}</div>`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);cooldown(e,p.cd[i])});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');

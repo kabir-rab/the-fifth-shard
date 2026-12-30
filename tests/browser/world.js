@@ -27,8 +27,9 @@ await pg.screenshot({path:'world-map'+w+'.png'});
 await pg.click('#endB');await wait(2000);
 let s=await ev(()=>{const G=__t.G,p=G.p.me;return{mode:G.mode,lv:p.lv,gold:p.gold,at:Math.hypot(p.x,p.z),foes:G.en.length,hp:p.hp,map:G.w.n,groups:G.w.groups.length,total:G.w.total,gates:G.w.gates.length,pz:G.w.puzzles.length}});
 ok(s.mode=='end'&&s.lv>=12&&s.gold>=500,'the story hero walks in '+JSON.stringify(s));ok(s.hp>0&&s.at<1&&s.gates==3&&s.pz>=2&&s.total>=150&&s.total<=180,'a new map, from the village');
-ok((await pg.textContent('#obj')).includes('Map 1')&&(await pg.textContent('#obj')).includes('checkpoint 1 of 2'),'the panel says where the road goes');
+ok(!await pg.locator('#obj').isVisible(),'no panel at the top');
 ok(await pg.locator('#mini:visible').count()==1,'corner map');
+ok(await ev(()=>{const c=document.querySelector('#mini'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let gold=0;for(let i=0;i<d.length;i+=4)if(d[i]>240&&d[i+1]>160&&d[i+1]<190&&d[i+2]<50)gold++;return c.width==192&&gold>0}),'the corner map shows chests');
 await ev(()=>{const G=__t.G;window.__calm=setInterval(()=>{if(G.p.me&&!window.__frail)G.p.me.sh=99},100)});
 await pg.screenshot({path:'world-start'+w+'.png'});
 // a patrol walks its stretch, gives chase, gives up, and once beaten stays beaten
@@ -117,8 +118,8 @@ ok(s.seed==before.seed&&s.dead==before.dead&&s.opened==before.opened&&s.cpn==1&&
 // second checkpoint, the boss gate, the boss, and on to the next map
 const boss=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms));
   for(const i of[1,2]){const g=G.w.gates[i];p.x=g.x;p.z=g.z-5;await sl(600)}
-  const e=G.en.find(e=>e.boss);return{cpn:G.cpn,n:e&&e.name,hp:e&&e.mhp,panel:document.querySelector('#obj').textContent}});
-ok(boss.cpn==3&&boss.n&&boss.hp>5000&&boss.panel.includes('Boss fight'),'the boss gate and its boss '+JSON.stringify(boss));
+  const e=G.en.find(e=>e.boss);return{cpn:G.cpn,n:e&&e.name,hp:e&&e.mhp}});
+ok(boss.cpn==3&&boss.n&&boss.hp>5000,'the boss gate and its boss '+JSON.stringify(boss));
 await pg.screenshot({path:'world-boss'+w+'.png'});
 await ev(()=>{window.__frail=1;const G=__t.G,p=G.p.me;p.sh=0;p.u=0;p.hp=.1;G.haz.push({x:p.x,z:p.z,r:3,t:0,dmg:1e9})});await wait(900);
 await pg.click('#dlg button:has-text("Back to the checkpoint")');await wait(700);
@@ -135,7 +136,7 @@ const walk=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTi
   const x0=p.x,z0=p.z;for(let i=1;i<=30;i++){const t=i/30,x=x0+(M.start.x-x0)*t,z=z0+(M.start.z-z0)*t;p.x=x;p.z=z;await sl(70);most=Math.max(most,Math.hypot(p.x-x,p.z-z));same=same&&G.w===M}
   return{most,same,entering:G.entering,limit:G.limit-M.start.z}});
 ok(walk.most<1.5&&walk.same&&!walk.entering&&walk.limit==11,'the road leads straight into the next village, then closes behind '+JSON.stringify(walk));
-ok((await pg.textContent('#obj')).includes('Map 2'),'the panel says map 2');
+ok(await ev(()=>__t.G.w.n==1),'the run is on map 2');
 await pg.screenshot({path:'world-map2'+w+'.png'});
 await ev(()=>clearInterval(window.__calm));
 await ev(()=>__t.menu());await wait(400);
