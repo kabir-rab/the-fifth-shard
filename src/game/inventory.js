@@ -137,6 +137,6 @@ export function validAction(a){
   if(type=='destroymany')return Array.isArray(x)&&x.length<=SLOTS&&x.every(k=>typeof k=='string'&&k.length<120);
   if(type=='forge')return [1,2,3].includes(x)&&[0,1,2].includes(y);
   if(type=='enhance')return KINDS.includes(x);
-  if(type=='refine')return [0,1,2].includes(x);
+  if(type=='refine')return [0,1,2].includes(x)&&(y===undefined||typeof y=='boolean'); // y: all of it
   return type=='best'||type=='vendor';
 }

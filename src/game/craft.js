@@ -30,9 +30,12 @@ export function enhance(p,k){
   it.plus=(it.plus|0)+1;it.val+=PLUS_STEP[k];it.name=it.name.replace(/ \+\d+$/,'')+' +'+it.plus;
   apply(p);return it;
 }
-// Five of one dust make one of the next
-export function refine(p,t){
-  if(![0,1,2].includes(t)||mat(p,'d'+t)<REFINE)return false;
-  p.inv.mats['d'+t]-=REFINE;p.inv.mats['d'+(t+1)]=mat(p,'d'+(t+1))+1;p.ir++;return true;
+// Five of one dust make one of the next. How many of the next kind that dust can make as it stands
+export const refinable=(p,t)=>Math.floor(mat(p,'d'+t)/REFINE);
+// Makes one, or with all as many as that one kind of dust allows (never on up the chain). Returns how many were made
+export function refine(p,t,all){
+  const n=[0,1,2].includes(t)?Math.min(refinable(p,t),all?Infinity:1):0;
+  if(!n)return 0;
+  p.inv.mats['d'+t]-=n*REFINE;p.inv.mats['d'+(t+1)]=mat(p,'d'+(t+1))+n;p.ir++;return n;
 }
 export {MATS,dustTotal};

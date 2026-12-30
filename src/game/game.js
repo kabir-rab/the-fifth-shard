@@ -159,7 +159,7 @@ function craft(p,type,x,y){
   const was=power(p),done=(name,c)=>{fit(p);ev({t:'u',to:p.id,x:p.x,z:p.z,c,name,a:was,b:power(p)})};
   if(type=='enhance'){const it=F.enhance(p,x);if(it)done(it.name,RAR[it.r][1])}
   if(type=='forge'){const made=F.forge(p,x,y,'Forged '+WN[p.c][y]);if(made){if(made.equipped)done(made.item.name,RAR[x][1]);else say('Forged into your bag: '+made.item.name,p.id,x)}}
-  if(type=='refine'&&F.refine(p,x))say('+1 '+I.MATS['d'+(x+1)][0],p.id,2);
+  if(type=='refine'){const n=F.refine(p,x,y);if(n)say('+'+n+' '+I.MATS['d'+(x+1)][0],p.id,2)}
 }
 // Waves come from a seeded source in the daily challenge, so everyone gets the same ones
 const trait=(e,n)=>{if(!n)return;e.tr=n;if(n==2)e.sp*=1.45},leech=e=>{if(e?.tr==4&&e.hp>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12)};
@@ -277,7 +277,7 @@ function drawForge(){
   const e=$('#shop');morph(e,forgeHtml({p,tab:forgeTab,r:forgeRar,v:forgeDesign,names:WN[p.c],thumb}));
   const on=(sel,fn)=>e.querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);drawForge()});
   on('[data-ftab]',b=>forgeTab=b.dataset.ftab);on('[data-rar]',b=>forgeRar=+b.dataset.rar);on('[data-design]',b=>forgeDesign=+b.dataset.design);
-  on('[data-enhance]',b=>act(['enhance',b.dataset.enhance]));on('[data-forge]',()=>act(['forge',forgeRar,forgeDesign]));on('[data-refine]',b=>act(['refine',+b.dataset.refine]));
+  on('[data-enhance]',b=>act(['enhance',b.dataset.enhance]));on('[data-forge]',()=>act(['forge',forgeRar,forgeDesign]));on('[data-refine]',b=>act(['refine',+b.dataset.refine]));on('[data-refineall]',b=>act(['refine',+b.dataset.refineall,true]));
   $('#shut').onclick=closeShop;bindTip();
 }
 // The stall's explanation: shown on the first visit, and by its ? button after that
