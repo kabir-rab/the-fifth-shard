@@ -14,6 +14,15 @@ assert.deepEqual([1,2,3,4,5].map(l=>A.goal(by('waves'),l)),[25,50,75,100,125],'T
 assert.deepEqual([1,2,6,7,8].map(l=>A.goal(by('foes'),l)),[100,200,5000,10000,15000]);
 assert.equal(A.levelFor(by('stars'),999),8,'capped goals stop');
 
+// The Endless World's own goals
+const world=list.filter(a=>a.cat=='world');
+assert.deepEqual(world.map(a=>a.name),['Wayfarer','It Followed Me Home','Gatekeeper','Road Warden','Riddle Breaker','Four Lands','Unscathed','First Glow','Full Radiance','Against All Odds','Wrong Answer']);
+assert.deepEqual(['wayfarer','gatekeeper','warden','riddles'].map(id=>by(id).list),[[1,5,10,25,50],[5,25,100],[25,100,500],[5,25,50]]);
+assert.deepEqual(world.filter(a=>a.hidden).map(a=>a.id),['odds','wrong']);
+assert.deepEqual([by('mimic').need,by('lands').need,by('radiance').need,by('wrong').need],[10,4,4,5]);
+assert.equal(A.award(list,{maps:9},{}).some(f=>f.a.id=='mimic'),false);
+assert.equal(A.award(list,{maps:10},{}).some(f=>f.a.id=='mimic'),true,'ten maps win the Mimic');
+
 const got={};
 assert.equal(A.award(list,{foes:250},got).length,1);
 assert.equal(A.award(list,{foes:250},got).length,0,'awarded once');

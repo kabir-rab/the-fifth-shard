@@ -28,7 +28,7 @@ export function profileScreen(ui,back,go,opts={}){
       .map(([k,n,c,how])=>{const open=!k||have.includes(k);return opt('title',k,w.tt==k,open,`<span style="color:${open?c:'#8d84bd'}">${n.join(' / ')}</span>`,how)}).join('')
       +(A.TITLES[w.tt]?.names[1]?`<div class="seg">${A.TITLES[w.tt].names.map((n,i)=>`<button data-form="${i}" class="${w.f==i?'on':''}">${n}</button>`).join('')}</div>`:''),
     pet:()=>[[0,'No pet','','#3b2a70',''],...PETS].map(([k,n,,c,how,skill])=>{const open=!k||P.petOpen(k);
-      return opt('pet',k,w.pt==k,open,n,!k?'Walk alone':open?skill:k==1?'Finish Heroic mode':k==5?'Every star, both modes':'Hidden achievement','<i style="background:'+c+'"></i>',how)}).join('')
+      return opt('pet',k,w.pt==k,open,n,!k?'Walk alone':open?skill:k==1?'Finish Heroic mode':k==5?'Every star, both modes':k==6?'Clear 10 Endless maps':'Hidden achievement','<i style="background:'+c+'"></i>',how)}).join('')
       +(w.pt?`<label class="petname">Name your pet<input id="petn" maxlength="12" value="${esc(w.pn)}" placeholder="${PETS.find(p=>p[0]==w.pt)[1]}" autocomplete="off"></label><small class="pnote petname">Tap your pet in a game for a fuss.</small>`:''),
     pose:()=>POSES.map(([k,n])=>opt('pose',k,look.pose==k,true,n,look.pose==k?'On':'Try')).join(''),
     bg:()=>BACKS.map(([k,n,cost,c])=>opt('bg',k,look.bg==k,pts>=cost,n,pts>=cost?(look.bg==k?'On':'Use'):cost+' ★',`<i style="background:${c}"></i>`,stars(cost))).join('')};
