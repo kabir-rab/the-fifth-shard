@@ -11,7 +11,7 @@ import {chaptersHtml,wireChapters} from '../ui/chapters.js';
 import {blocking,frameAt,script} from '../ui/director.js';
 import * as I from './inventory.js';
 import * as F from './craft.js';
-import {forgeHtml,shopHead} from '../ui/forge.js';
+import {forgeHtml,shopHead,stallTip} from '../ui/forge.js';
 import {tutorialHtml} from '../ui/tutorialscreen.js';
 import {welcomeHtml} from '../ui/welcome.js';
 import {creatorScreen,forgetDraft} from '../ui/creator.js';
@@ -26,7 +26,7 @@ import {objective,puzzleSpots,tutorialSpots} from '../story/places.js';
 import {PETS,petName} from './avatar.js';
 import {makePet,heel,movePet,lead,FETCH,REACH} from './pet.js';
 import {newMind,think} from './petmind.js';
-import {invHtml} from '../ui/inventory.js';
+import {invHtml,enchanted,nextFate} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
 import * as C from './card.js';
@@ -124,9 +124,10 @@ function invAct(p,[type,x,y]){
   if(type=='equip'&&I.equip(p,x))fit(p);
   if(type=='best'&&I.equipBest(p))fit(p);
   if(type=='destroy'){const n=I.destroy(p,x,y);if(n)say('+'+n+' enchanting dust',p.id,2)}
+  if(type=='destroymany'){const{n,dust}=I.destroyMany(p,x);if(n)say(n+' item'+(n>1?'s':'')+' turned to dust, +'+dust+' dust',p.id,2)}
   if(type=='opt')I.setOptions(p,x);
   if((type=='forge'||type=='enhance'||type=='refine')&&atForge(p))craft(p,type,x,y);
-  if(type=='vendor'&&(G.mode=='story'||G.shopT>0)&&SHOPS.some(s=>dist(p,s)<4)){const{n,gold}=I.vendorSell(p);if(n){say('Sold '+n+' item'+(n>1?'s':'')+' for '+gold+' gold',p.id,3);ev({t:'s',n:'coin',to:p.id})}}
+  if(type=='vendor'&&(G.mode=='story'||G.shopT>0)&&SHOPS.some(s=>dist(p,s)<4)){const{n,gold}=I.vendorSell(p),d=I.vendorDust(p),s=k=>k+' item'+(k>1?'s':''),told=[n&&'Sold '+s(n)+' for '+gold+' gold',d.n&&s(d.n)+' turned to dust, +'+d.dust+' dust'].filter(Boolean);if(told.length){say(told.join('. '),p.id,3);ev({t:'s',n:'coin',to:p.id})}}
 }
 // Work at the Rune Forge: only beside it, and only while it is open
 const atForge=p=>!p.down&&(G.mode=='story'||G.shopT>0)&&SHOPS.some(s=>s.forge&&dist(p,s)<4);
@@ -246,12 +247,15 @@ function drawForge(){
   const on=(sel,fn)=>e.querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);drawForge()});
   on('[data-ftab]',b=>forgeTab=b.dataset.ftab);on('[data-rar]',b=>forgeRar=+b.dataset.rar);on('[data-design]',b=>forgeDesign=+b.dataset.design);
   on('[data-enhance]',b=>act(['enhance',b.dataset.enhance]));on('[data-forge]',()=>act(['forge',forgeRar,forgeDesign]));on('[data-refine]',b=>act(['refine',+b.dataset.refine]));
-  $('#shut').onclick=closeShop;
+  $('#shut').onclick=closeShop;bindTip();
 }
-function openShop(s){shopOpen=s;if(G?.tut!=null){G.t.shop=true;if(s.forge)G.t.forge=true}const e=$('#shop');e.classList.remove('hide');e.className='box '+LOOK[s.n][0];
+// The stall's explanation: shown on the first visit, and by its ? button after that
+const bindTip=()=>{const e=$('#shop');on('#shelp',()=>e.classList.toggle('tipping'));on('#tipok',()=>e.classList.remove('tipping'))};
+function firstVisit(name){const seen=load('stalls',{});$('#shop').classList.toggle('tipping',!seen[name]);if(!seen[name])save('stalls',{...seen,[name]:1})}
+function openShop(s){shopOpen=s;if(G?.tut!=null){G.t.shop=true;if(s.forge)G.t.forge=true}const e=$('#shop');e.classList.remove('hide');e.className='box '+LOOK[s.n][0];firstVisit(s.n);
  if(s.forge){preview3d();forgeKey='';e.innerHTML='';drawForge();return}
  const[,ic,about]=LOOK[s.n];
- e.innerHTML=shopHead(ic,s.n,about,'')+`<div class="goods">${s.items.map(i=>`<button data-buy="${i}">${icon(ITEMS[i][1])}<span>${ITEMS[i][0]}${s.n=='Apothecary'?`<small>${ABOUT[i]}</small>`:''}</span><b></b></button>`).join('')}</div>`;
+ e.innerHTML=shopHead(ic,s.n,about,'')+`<div class="goods">${s.items.map(i=>`<button data-buy="${i}">${icon(ITEMS[i][1])}<span>${ITEMS[i][0]}${s.n=='Apothecary'?`<small>${ABOUT[i]}</small>`:''}</span><b></b></button>`).join('')}</div>`+stallTip(s.n);bindTip();
  e.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>input.q.push(10+ +b.dataset.buy));$('#shut').onclick=closeShop;hud()}
 function closeShop(){shopOpen=null;$('#shop').classList.add('hide')}
 
@@ -305,26 +309,30 @@ function preview3d(){if(!prev){const r=new THREE.WebGLRenderer({canvas:$('#pv'),
 function openChar(){const p=V?.p.find(p=>p.id==myId);if(!p)return;if(G?.tut!=null)G.t.char=true;closeShop();paused=role=='solo';charOpen=true;charKey='';charTab='hero';$('#char').classList.remove('hide');preview3d();charInfo(p)}
 function closeChar(){charOpen=false;paused=false;$('#char').classList.add('hide')}
 // The bag screen. A friend's phone shows what the host last sent; everyone else reads their own hero.
-let invOpen=false,invTab='w',invSel='worn',invSure=false,invKey='';
+let invOpen=false,invTab='w',invSel='worn',invSure=false,invKey='',invPick=null;
 const bagOwner=()=>{const seen=V?.p.find(p=>p.id==myId);return role=='client'?seen&&netBag&&{...seen,...netBag}:G?.p[myId]};
 const act=a=>{if(role=='client')input.q.push(a);else invAct(G?.p[myId],a)};
-function openInv(tab){if(!V)return;closeShop();toggleQuest(false);closeChar();preview3d();invOpen=true;invTab=tab||invTab;invSel='worn';invSure=false;invKey='';paused=role=='solo';$('#inv').classList.remove('hide');drawInv()}
+function openInv(tab){if(!V)return;closeShop();toggleQuest(false);closeChar();preview3d();invOpen=true;invTab=tab||invTab;invSel='worn';invSure=false;invKey='';invPick=null;paused=role=='solo';$('#inv').classList.remove('hide');drawInv()}
 function closeInv(){if(!invOpen)return;invOpen=false;paused=false;$('#inv').classList.add('hide');if(G?.mode=='story'&&G.tut==null&&role=='solo'&&!G.over&&!G.p.me?.down)autosave(true)}
 function drawInv(){
   const p=bagOwner();if(!invOpen||!p?.inv)return;
-  const at=[p.ir,p.pot,p.hp<p.mhp,invTab,invSel,invSure].join();if(at==invKey)return;invKey=at;
+  const at=[p.ir,p.pot,p.hp<p.mhp,invTab,invSel,invSure,invPick&&[...invPick].join()].join();if(at==invKey)return;invKey=at;
   const e=$('#inv');
-  morph(e,invHtml({p,tab:invTab,sel:invSel,sure:invSure,thumb}));
+  if(invPick)for(const k of invPick)if(!p.inv.items.some(q=>I.key(q)==k))invPick.delete(k);
+  morph(e,invHtml({p,tab:invTab,sel:invSel,sure:invSure,thumb,picks:invPick}));
   $('#ix').onclick=closeInv;
-  e.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.tab;invSel='worn';invSure=false;drawInv()});
-  e.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{invSel=b.dataset.id;invSure=false;drawInv()});
-  e.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const o={equip:p.opt.equip,sell:[...p.opt.sell]},w=b.dataset.opt;if(w=='equip')o.equip=!o.equip;else o.sell[+w]=!o.sell[+w];setBagOpt(o);if(w=='equip'&&o.equip)act(['best']);drawInv()});
+  e.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.tab;invSel='worn';invSure=false;invPick=null;drawInv()});
+  e.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;invSure=false;
+    if(invPick){if(id!='worn'&&!invPick.delete(id))invPick.add(id)}else invSel=id;drawInv()});
+  e.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const w=b.dataset.opt,o=w=='equip'?{...p.opt,equip:!p.opt.equip}:nextFate(p.opt,+w);setBagOpt(o);if(w=='equip'&&o.equip)act(['best']);drawInv()});
   e.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const what=b.dataset.do,it=p.inv.items.find(q=>I.key(q)==invSel);
     if(what=='best')act(['best']);
+    if(what=='select'){invPick=invPick?null:new Set();invSure=false;invSel='worn'}
+    if(what=='dustpicks'&&invPick?.size){if(!invSure){invSure=true;return drawInv()}act(['destroymany',[...invPick]]);invPick=null;invSure=false}
     if(what=='potion')role=='client'?input.q.push(3):potion(G.p[myId]);
     if(what=='equip'&&it){act(['equip',invSel]);invSel='worn'}
     if((what=='one'||what=='all')&&it){
-      if(it.r>1&&!invSure){invSure=true;return drawInv()} // epic and legendary ask twice
+      if((it.r>1||it.plus)&&!invSure){invSure=true;return drawInv()} // epic, legendary and enchanted ask twice
       if(what=='all'||it.n<2)invSel='worn';invSure=false;act(['destroy',I.key(it),what=='all'])}
     drawInv()});
 }
@@ -334,11 +342,11 @@ function thumb(d){const k=[d.slot,d.c,d.v,d.r].join();if(!thumbs[k]){const sc=ne
   const m=dropMesh(d);m.userData.s.position.y=0;sc.add(m);c.position.set(0,.15,3.1);c.lookAt(0,.15,0);prev.r.setSize(128,128,false);prev.r.render(sc,c);thumbs[k]=prev.r.domElement.toDataURL();prev.r.setSize(160,190,false)}return thumbs[k]}
 function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,tier.a,tier.t,p.ar|0,p.tr|0,p.lv,p.fc].join();
  if(key!=charKey){charKey=key;if(prev.h)prev.sc.remove(prev.h);const h=prev.h=hero(roleOf(p),p.fc);h.userData.setForm?.(p.c);arm(h,[p.c,p.wv|0,tier.w]);dress(h,p);h.scale.setScalar(1);prev.sc.add(h)}
- const st=stats(p),slot=(id,d,type,name,bonus,r)=>{morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
- slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
+ const st=stats(p),eq=bagOwner()?.eq||{},slot=(id,d,type,name,bonus,r,it)=>{$(id).classList.toggle('ench',!!it?.plus);bonus+=enchanted(it);morph($(id),`<img src="${thumb(d)}" alt=""><div><small>${type}</small><b style="color:#${RAR[r|0][1].toString(16).padStart(6,'0')}">${name}</b>${bonus}</div>`);$(id).style.borderColor='#'+RAR[r|0][1].toString(16).padStart(6,'0')};
+ slot('#sw',{slot:'w',c:p.c,v:p.wv|0,r:p.wr|0},'Weapon',p.gn.w,`+${p.g.w}% damage`,p.wr,eq.w);slot('#sa',{slot:'a',r:p.ar|0},'Armour',p.gn.a,`+${p.g.a} health`,p.ar,eq.a);slot('#st',{slot:'t',r:p.tr|0},'Charm',p.gn.t,`+${p.g.t/2}% crit`,p.tr,eq.t);slot('#sp',{slot:'p',r:0},'Potions',p.pot+' carried','Heals 50%',0);
  {const own=bagOwner(),auto=own?.opt?.equip!==false,n=own?.inv?own.inv.items.reduce((t,q)=>t+q.n,0):0,at=auto+','+n,e=$('#cbag');
   if(e.dataset.at!==at){e.dataset.at=at;e.innerHTML=`<button id="cinv">Inventory (${n})</button><button id="cbest">Equip best</button><button id="cauto" class="${auto?'on':''}">Auto-equip best: ${auto?'on':'off'}</button>`;
-   on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={equip:!auto,sell:own?.opt?.sell||I.defaults().sell};setBagOpt(o);if(o.equip)act(['best'])})}}
+   on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={...(own?.opt||I.defaults()),equip:!auto};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t']])$(id).onclick=()=>openInv(k);
  morph($('#cname'),esc(`${p.name}, level ${p.lv} ${CL[roleOf(p)].n}`+(p.ms?`, as ${CL[p.c].n}`:p.u==null?'':`, ${p.u}/9 unlocks`)));
  const saved=V.mode=='story'&&saveData();morph($('#rec'),saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml());
@@ -721,7 +729,10 @@ function enterTutorial(){
 }
 // a spare sword in the bag, for the dust lesson
 const spare=p=>{p.inv.items.push({k:'w',r:0,v:0,c:p.c,val:1,name:'Blunt '+WN[p.c][0],n:1});p.ir++};
-const tutApi=()=>({G,p:G.p.me,thing,say,hazard,puzzle,spare,dust:()=>I.dustTotal(G.p.me),spawn:(n,at)=>{for(let i=0;i<n;i++){const e=spawn(0,.6,null,at,true);e.dmg=3}},open:()=>{G.gateZ=null;G.things=G.things.filter(o=>o.type!='gate')}});
+// for the stall lesson: a worn weapon, and exactly what one enchantment of it costs
+const supply=p=>{if(!p.eq.w){p.eq.w={k:'w',r:0,v:0,c:p.c,val:5,name:'Plain '+WN[p.c][0],n:1};I.apply(p)}
+  for(const[id,n]of Object.entries(F.enhanceCost(p,'w')||{})){const have=id=='gold'?p.gold:I.mat(p,id);if(have<n){if(id=='gold')p.gold=n;else I.addMat(p,id,n-have)}}};
+const tutApi=()=>({G,p:G.p.me,thing,say,hazard,puzzle,spare,supply,dust:()=>I.dustTotal(G.p.me),spawn:(n,at)=>{for(let i=0;i<n;i++){const e=spawn(0,.6,null,at,true);e.dmg=3}},open:()=>{G.gateZ=null;G.things=G.things.filter(o=>o.type!='gate')}});
 function tutorialTick(dt,p){if(!p||G.tut>=STEPS.length-1)return;if(stepDone(tutApi(),dt,!!shopOpen)){G.tut++;G.things=G.things.filter(o=>o.type!='goal');sfx('level');enterStep(tutApi())}}
 function endTutorial(){save('tutorial',1);pendingTut=false;if(practice){practice=false;return menu()}start('story',{me})}
 // The page before the tutorial. Practice runs leave the saved story alone.

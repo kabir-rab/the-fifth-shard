@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.23.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.24.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -110,7 +110,7 @@ The player earns numbered rewards from the chapter data (`unlock`): 1 to 3 the c
 
 Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weapons come in three designs per class.
 
-**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Auto-sell (default Common only) sells chosen rarities when the player speaks to a vendor, never anything stronger than what is worn. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Enhanced gear is never auto-sold. Misc holds potions, dust, materials and lost pages that can be reread.
+**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Each rarity is set to Keep, Sell or Dust (default: sell Common, keep the rest), applied when the player speaks to a vendor; neither selling nor dusting touches an enchanted item or one stronger than what is worn. Select ticks several bag items to dust at once (second tap confirms, with a warning for enchanted or stronger gear). Worn items are not in the bag and cannot be destroyed. A full tab sells its weakest unenchanted item first. Enchanted items show an "Enchanted +n" badge and glow; destroying one asks twice and refunds nothing. Each stall shows a short explanation on first visit (stored as `ew_stalls`), reopened by its ? button. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Enhanced gear is never auto-sold. Misc holds potions, dust, materials and lost pages that can be reread.
 
 **Worn gear shows** on the model: weapon glow and colour by rarity; cape, helmet or hat tinted by armour tier (Ranger and Rogue gain a cap); a charm effect.
 
@@ -125,7 +125,7 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 | Forge Rare | 6 Azure dust, 3 iron, 80 gold | New weapon, chosen design |
 | Forge Epic | 8 Violet dust, 5 iron, 1 gem, 180 gold | |
 | Forge Legendary | 10 Ember dust, 8 iron, 2 gems, 1 core, 400 gold | |
-| Enhance level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour or +4 charm; maximum +5 |
+| Enchant level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour or +4 charm; maximum +5 |
 | Refine | 5 of one dust | 1 of the next |
 
 A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.

@@ -41,3 +41,11 @@
 #shop.rune .designs button{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:2px}
 #shop.rune .designs button.on{border-color:var(--c);box-shadow:0 0 8px var(--c)}
 .rune .designs img{width:34px;height:34px}
+
+/* a stall explaining itself takes the place of its goods until "Got it" */
+#shop .shead #shelp{flex:none;margin:0;width:32px;height:30px;padding:6px}
+#shop .stip{display:none}
+#shop.tipping>:not(.shead):not(.stip){display:none!important}
+#shop.tipping .stip{display:flex;flex-direction:column;gap:6px;padding:4px 2px;animation:popin .18s ease-out}
+#shop .stip p{margin:0;padding:6px 10px;border-radius:8px;background:#0005;border-left:3px solid var(--a);font-size:12px;text-align:left}
+#shop .stip button{margin:2px 0 0}

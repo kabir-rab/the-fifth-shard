@@ -191,7 +191,7 @@ The third stall. It is open in the story and during survival's vendor round. Dus
 
 | Tab | What it does |
 |---|---|
-| Enhance | Strengthen the weapon, armour or charm you wear, up to +5 |
+| Enchant | Strengthen the weapon, armour or charm you wear, up to +5 |
 | Forge weapon | Make a new Rare, Epic or Legendary weapon in the design you pick |
 | Refine dust | Turn 5 of one dust into 1 of the next |
 
@@ -202,11 +202,14 @@ The third stall. It is open in the story and during survival's vendor round. Dus
 | Soul gem | Elites, chests and bosses |
 | Boss core | Bosses |
 
+An enchanted item shows an **Enchanted** badge and glows. The enchantment stays on that item if you swap it for another, and destroying it does not refund the cost. Each stall explains itself on your first visit, and its **?** button shows that again.
+
 ## Your bag
 
 - Tap an item to **equip** it, or **destroy** it for dust to use at the Rune Forge.
+- **Select** ticks several items to turn to dust together. What you are wearing can never be ticked or destroyed.
 - **Auto-equip best** is on to start with.
-- **Auto-sell** sells the rarities you pick when you speak to a vendor. It never sells anything stronger than what you wear.
+- **At stalls** sets each rarity to Keep, Sell or Dust. It happens when you speak to a vendor, and never touches enchanted gear or anything stronger than what you wear.
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
 - Potions, dust, materials and lost pages are under **Misc**.
 

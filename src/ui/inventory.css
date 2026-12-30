@@ -34,9 +34,21 @@
 .bag footer button{padding:5px 9px;font-size:11px;min-height:0}
 .bag footer button.on{border-color:#3ee6c4;background:#1f4a55}
 .bag footer span{color:#b9a8ff;margin-left:6px}
-.bag footer .chip{border-color:var(--c);opacity:.55}
-.bag footer .chip.on{opacity:1;background:#2a2050;box-shadow:inset 0 0 0 1px var(--c)}
-.bag footer .chip.on::before{content:'✓ '}
+.bag footer .chip{border-color:var(--c)}
 #cbag{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #cbag button{margin:0;padding:5px 12px;font-size:12px}
 #cbag button.on{border-color:#3ee6c4;background:#1f4a55}
+
+/* enchanted gear, and ticking several to turn to dust */
+.bag .cell.ench{box-shadow:inset 0 0 10px #c9a0ff,0 0 8px #b06cffaa}
+.bag .cell.ench.sel{box-shadow:0 0 0 2px #fff,0 0 12px #c9a0ff}
+.bag .cell s{position:absolute;right:2px;top:0;text-decoration:none;font:800 10px/1.4 sans-serif;color:#e6d4ff;text-shadow:0 0 4px #7a2fd0,0 0 3px #000}
+.bag .cell.tick{border-color:#ff5a6a;background:#4a1830}
+.bag .cell.tick::after{content:'✓';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 24px sans-serif;color:#fff;text-shadow:0 0 6px #000}
+.bag .do button:disabled{opacity:.4}
+.enchtag{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;width:max-content;padding:1px 7px;border-radius:9px;background:#3a2470;border:1px solid #c9a0ff;color:#e6d4ff;font:700 10px/1.5 sans-serif;box-shadow:0 0 8px #b06cff88}
+.enchtag svg{width:11px!important;height:11px!important}
+.bag footer .chip{opacity:1}
+.bag footer .chip.keep{opacity:.55}
+.bag footer .chip.sell,.bag footer .chip.dust{background:#2a2050;box-shadow:inset 0 0 0 1px var(--c)}
+.bag footer .fates{display:flex;align-items:center;gap:5px}

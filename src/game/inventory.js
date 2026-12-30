@@ -15,7 +15,7 @@ export const SLOTS=40,STACK=99; // slots in each gear tab, and most of one item 
 export const UPGRADE={w:10,a:30,t:8}; // what each shop upgrade adds, on top of whatever is worn
 export const START={w:'Starter weapon',a:'Plain clothes',t:'No charm'};
 export const KINDS=['w','a','t'];
-export const defaults=()=>({equip:true,sell:[true,false,false,false]});
+export const defaults=()=>({equip:true,sell:[true,false,false,false],dust:[false,false,false,false]});
 export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name,it.plus|0].join('|');
 const same=(a,b)=>key(a)==key(b),one=it=>({...it,n:1});
 
@@ -46,7 +46,8 @@ function stow(p,item){
   if(have){have.n+=item.n||1;p.ir++;return null}
   items.push({...item,n:item.n||1});p.ir++;
   if(count(p,item.k)<=SLOTS)return null;
-  const low=items.filter(it=>it.k==item.k).reduce((a,b)=>b.r<a.r||b.r==a.r&&b.val<a.val?b:a);
+  const all=items.filter(it=>it.k==item.k),plain=all.filter(it=>!it.plus); // an enchanted item is the last to go
+  const low=(plain.length?plain:all).reduce((a,b)=>b.r<a.r||b.r==a.r&&b.val<a.val?b:a);
   items.splice(items.indexOf(low),1);
   const gold=SELL(low.r)*low.n;p.gold+=gold;
   return{item:low,gold};
@@ -80,15 +81,29 @@ export function destroy(p,k,all){
   if((it.n-=n)<=0)p.inv.items.splice(i,1);
   addMat(p,'d'+it.r,dust);return dust;
 }
+// Destroy every ticked stack. Only the bag is looked at, so nothing worn can ever be lost this way.
+export function destroyMany(p,keys){
+  let n=0,dust=0;
+  for(const k of new Set(keys)){const it=p.inv.items.find(q=>key(q)==k);if(!it)continue;n+=it.n;dust+=destroy(p,k,true)}
+  return{n,dust};
+}
+// Automatic selling and dusting never touch an enchanted item, or one stronger than what is worn
+const spared=(p,it)=>!!it.plus||it.val>worn(p,it.k);
+export function vendorDust(p){
+  const mine=p.inv.items.filter(it=>p.opt.dust?.[it.r]&&!spared(p,it));
+  return destroyMany(p,mine.map(key));
+}
 // At a vendor: sell the chosen rarities, but never something stronger than what is worn
 export function vendorSell(p){
   let n=0,gold=0;
-  p.inv.items=p.inv.items.filter(it=>{if(!p.opt.sell[it.r]||it.plus||it.val>worn(p,it.k))return true;n+=it.n;gold+=SELL(it.r)*it.n;return false});
+  p.inv.items=p.inv.items.filter(it=>{if(!p.opt.sell[it.r]||spared(p,it))return true;n+=it.n;gold+=SELL(it.r)*it.n;return false});
   if(n){p.gold+=gold;p.ir++}
   return{n,gold};
 }
 export function setOptions(p,o){
-  p.opt={equip:!!o?.equip,sell:[0,1,2,3].map(i=>!!o?.sell?.[i])};p.ir++;
+  const dust=[0,1,2,3].map(i=>!!o?.dust?.[i]);
+  // a rarity is kept, sold or dusted, never two of these
+  p.opt={equip:!!o?.equip,sell:[0,1,2,3].map(i=>!dust[i]&&!!o?.sell?.[i]),dust};p.ir++;
 }
 // What a friend's phone may ask the host to do with their own bag
 export function validAction(a){
@@ -97,6 +112,7 @@ export function validAction(a){
   if(type=='equip')return typeof x=='string'&&x.length<120;
   if(type=='destroy')return typeof x=='string'&&x.length<120&&typeof y=='boolean';
   if(type=='opt')return !!x&&typeof x=='object';
+  if(type=='destroymany')return Array.isArray(x)&&x.length<=SLOTS&&x.every(k=>typeof k=='string'&&k.length<120);
   if(type=='forge')return [1,2,3].includes(x)&&[0,1,2].includes(y);
   if(type=='enhance')return KINDS.includes(x);
   if(type=='refine')return [0,1,2].includes(x);
