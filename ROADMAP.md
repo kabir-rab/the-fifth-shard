@@ -11,7 +11,12 @@ What the game does today is in [SPEC.md](SPEC.md).
    - To decide: whether it replaces a skill or gets its own button, and whether Quintessence gets it in melee forms.
 3. **Gear with special effects and set bonuses:** more reason to choose between items than the higher number.
 4. **Build choices in story mode:** let players shape their hero there too.
-5. **Boss rush and New Game+:** something to do after stage 20.
+5. **Endgame in story mode:** carry on after stage 20 to keep levelling and farm gear.
+   - Opens once the story is finished. Keeps the same hero, level, gear and bag.
+   - Replay any of the 20 stages in numbered tiers. Each tier has tougher foes and gives more XP and better loot.
+   - Better loot: higher chance of Epic and Legendary gear, more dust and materials.
+   - No level limit (there is none today).
+   - Boss rush (all bosses back to back) as one of the endgame runs. Replaces the New Game+ idea.
 
 ## Smaller ideas
 - Minimap or compass
