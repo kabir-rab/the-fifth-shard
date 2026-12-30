@@ -1,5 +1,5 @@
 // The bag screen: tabs, a grid of slots and what you can do with the chosen thing
-import {RAR,esc,roleOf} from '../game/data.js';
+import {RAR,esc,gearOf,baseOf} from '../game/data.js';
 import {icon,WIC} from '../game/icons.js';
 import {SETS,setCount} from '../game/sets.js';
 import {headCrit,key,worn,count,dustFrom,dustTotal,mat,MATS,SELL,SLOTS} from '../game/inventory.js';
@@ -9,7 +9,7 @@ export const hex=n=>'#'+n.toString(16).padStart(6,'0');
 // a set piece wears its set's colour instead of its rarity's
 const tint=it=>hex(it.set?SETS[it.set].col:RAR[it.r|0][1]);
 // The set and its two bonuses, lit once enough pieces are worn
-export const setHtml=(cls,worn)=>{const s=SETS[cls];return `<div class="setinfo" style="--c:${hex(s.col)}"><b>${s.n} set · ${worn}/4 worn</b>${s.bonus.map((t,i)=>{const need=i*2+2;return `<p class="${worn>=need?'on':''}"><em>${need}</em> ${t}</p>`}).join('')}</div>`};
+export const setHtml=(cls,worn)=>{const s=SETS[baseOf(cls)];return `<div class="setinfo" style="--c:${hex(s.col)}"><b>${s.n} set · ${worn}/4 worn</b>${s.bonus.map((t,i)=>{const need=i*2+2;return `<p class="${worn>=need?'on':''}"><em>${need}</em> ${t}</p>`}).join('')}</div>`};
 export const stat=(k,v)=>k=='w'?`+${v}% damage`:k=='a'?`+${v} health`:k=='h'?`+${v} health, +${headCrit(v)}% crit`:`+${v/2}% crit`;
 const cell=(id,sel,color,inner,badge,plus,tick,set)=>`<button class="cell${set?' setp':''}${sel?' sel':''}${plus?' ench':''}${tick?' tick':''}" data-id="${esc(id)}" style="--c:${color}">${inner}${badge?`<em>${badge}</em>`:''}${plus?`<s>+${plus}</s>`:''}</button>`;
 export const enchanted=it=>it?.plus?`<span class="enchtag">${icon('nova')}Enchanted +${it.plus}</span>`:'';
@@ -20,7 +20,7 @@ const empty=n=>'<i class="cell none"></i>'.repeat(Math.max(0,n));
 // p is the hero with their bag; thumb draws an item; sel is the chosen cell; sure means destroy was tapped once;
 // picks is the set of ticked items while selecting, or null
 export function invHtml({p,tab,sel,sure,thumb,picks}){
-  const img=it=>`<img src="${thumb({slot:it.k,c:it.c||(it.k=='h'?roleOf(p):p.c),v:it.v,r:it.r,set:it.set})}" alt="${esc(it.name)}">`;
+  const img=it=>`<img src="${thumb({slot:it.k,c:it.c||(it.k=='h'?gearOf(p):p.c),v:it.v,r:it.r,set:it.set})}" alt="${esc(it.name)}">`;
   let grid='',detail='';
   if(tab=='m'){
     const things=[{id:'potion',ic:'potion',c:'#3ee6c4',name:'Potion',n:p.pot,text:'Restores half your health.',act:p.pot&&p.hp<p.mhp?'<button data-do="potion" class="primary">Use</button>':''},

@@ -2,7 +2,7 @@
 // Until the files load, or if anything fails, the game keeps its code-built monsters.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {MOB,CL,RAR,WEAR,ROLES} from './data.js';
+import {MOB,CL,RAR,WEAR,ROLES,BK,baseOf} from './data.js';
 import {STYLES,HAIR,SKIN,BEARDS,EYES,OUTFIT,clean} from './looks.js';
 import {REGALIA,HALO,PLATE} from './regalia.js';
 import {HEADGEAR,CROWN,HEAD_Y} from './headgear.js';
@@ -33,6 +33,7 @@ function makeHead(list){
 }
 // A helmet as it looks in the bag: the class's own hat where the model has one, and its added pieces
 function headItem(kind,rarity){
+  kind=baseOf(kind);
   const model=heroes[kind=='showoff'?'knight':kind];if(!model)return null;
   const tier=(rarity|0)+1,all=new THREE.Group(),held=new THREE.Group();
   if(kind!='showoff'){model.scene.updateMatrixWorld(true);model.scene.traverse(o=>{if(o.isMesh&&HAT_PART.test(o.name)){
@@ -207,13 +208,24 @@ function crown(body,scale){
     bones[bone]?.attach(m);
   }
 }
+// A boss's own weapon or shield, which a boss hero carries until it changes weapon design
+function bossItem(name,tier,tint){
+  if(!weapons[name])return null;
+  const g=new THREE.Group(),w=weapons[name].clone(true);paint(w,tint);g.add(w);g.userData.side='r';
+  if(tier)w.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});
+  if(tier>2)glow(g,RAR[tier-1][1],0,.8,0,.6+(tier-1)*.3);
+  return g;
+}
 function hero(kind,face){
-  const master=kind=='showoff',model=heroes[master?'knight':kind];
+  // A boss hero is its boss's skeleton, tint, weapons and glow at hero size, fighting as its base class
+  const boss=CL[kind]?.bossHero?BK[CL[kind].n]:null,[look,right,left]=boss?BOSS[boss.c[0]]:[],tint=boss&&(boss.col|0x808080);
+  const master=kind=='showoff',model=boss?models[look]:heroes[master?'knight':kind];
   if(!model||!clips.Idle_A)return null;
   const group=new THREE.Group(),skeletons=[],body=clone(model.scene,skeletons),hands={},u=group.userData;
   const mine=clean(face)&&OUTFIT[kind]; // players have a face of their own; townsfolk keep the model's
   if(mine)wearFace(body,kind,face,skeletons);
-  body.scale.setScalar(model.scale);group.add(body);paint(body,kind=='reaver'&&!mine?0xff8468:0xffffff);shadow(group,1.2);
+  body.scale.setScalar(model.scale);group.add(body);paint(body,boss?tint:kind=='reaver'&&!mine?0xff8468:0xffffff);shadow(group,1.2);
+  if(boss)glow(group,boss.col,0,1,-.3,2.6);
   if(master){body.traverse(o=>{if(/Helmet/.test(o.name))o.visible=false});crown(body)}
   // Set pieces can go on at any moment, so remember where each bone stands before it first moves
   body.updateMatrixWorld(true);
@@ -304,13 +316,15 @@ function hero(kind,face){
   }
   let driver=null;body.traverse(o=>{if(o.isSkinnedMesh&&!driver)driver=o});
   if(driver)driver.onBeforeRender=tick;
-  if(ARMS[kind]){
+  const style=boss?baseOf(kind):kind;
+  if(ARMS[style]){
     u.setWeapon=(v=0,tier=0,set)=>{
       held.forEach(w=>w.parent.remove(w));held=[];
-      const kind=form,main=weaponModel(kind,ARMS[kind][v]?v:0,tier,set);
+      const kind=boss?style:form,main=boss&&!v&&!set&&bossItem(right,tier,tint)||weaponModel(kind,ARMS[kind][v]?v:0,tier,set);
       if(main&&hands[main.userData.side]){hands[main.userData.side].add(main);held.push(main)}
-      const off=kind=='knight'&&v<2?heroItems.shield_badge_color?.clone(true):kind=='rogue'?weaponModel(kind,v,tier,set):null;
-      if(off&&hands.l){paint(off,0xffffff);if(tier&&kind=='knight')off.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});hands.l.add(off);held.push(off)}
+      const shield=boss&&left&&weapons[left];
+      const off=kind=='knight'&&v<2?(shield||heroItems.shield_badge_color)?.clone(true):kind=='rogue'?boss&&!v&&!set&&bossItem(left,tier,tint)||weaponModel(kind,v,tier,set):null;
+      if(off&&hands.l){paint(off,boss&&(kind=='knight'?shield:!v&&!set)?tint:0xffffff);if(tier&&kind=='knight')off.traverse(o=>{if(o.isMesh)o.material=dye(tier,false,o.material.map)});hands.l.add(off);held.push(off)}
     };
     u.setWeapon(0,0);
     // called each frame for players: attacks, spells, hits and falling
@@ -341,7 +355,7 @@ function hero(kind,face){
 }
 hooks.hero=hero;
 hooks.head=headItem;
-hooks.weapon=(c,v,r,set)=>ARMS[c]?weaponModel(c,v,r+1,set):null; // dropped loot shows the colour it will have when worn
+hooks.weapon=(c,v,r,set)=>ARMS[baseOf(c)]?weaponModel(baseOf(c),v,r+1,set&&baseOf(set)):null; // dropped loot shows the colour it will have when worn
 
 // Mob type: model, weapon, off-hand and tint
 const LOOK=[['Minion','Blade'],['Rogue','Blade'],['Warrior','Axe','Shield_Large_A'],['Mage','Staff'],['Rogue','Crossbow'],

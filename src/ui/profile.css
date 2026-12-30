@@ -34,3 +34,5 @@
 #ui .popt[data-cape] i{width:34px;height:40px;display:grid;place-items:center;border-bottom:3px solid #ffd24a}
 .popt i .crest{width:30px;height:30px}
 .plist>.pnote{grid-column:1/-1}
+#ui .pheroes button.bosslock{opacity:.55}.pheroes .bosslock .face{display:grid;place-items:center;font-size:22px;color:#8d84bd}
+.pheroes,.pheroes *{touch-action:pan-y}
