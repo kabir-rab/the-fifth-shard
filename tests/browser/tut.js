@@ -5,6 +5,8 @@ const b=await chromium.launch(),pg=await b.newPage({viewport:{width:844,height:3
 pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()=='error'&&errs.push(m.text()));
 await pg.goto('file://'+__dirname+'/index.html');await pg.waitForTimeout(800);
 const t=(f,a)=>pg.evaluate(f,a),ok=(c,m)=>{if(!c)console.log('FAIL',m)},wait=ms=>pg.waitForTimeout(ms);
+// a tap puts the game full screen, and the window cannot be resized until it leaves
+const size=async(width,height)=>{await t(()=>document.fullscreenElement&&document.exitFullscreen());await wait(200);await pg.setViewportSize({width,height});await wait(200)};
 const clear=()=>t(()=>{localStorage.clear()});
 await clear();
 await t(()=>{__t.me.name='Tess';__t.me.c='knight';__t.heroStep('story')});await wait(200);
@@ -78,9 +80,21 @@ ok(paid.solved&&paid.flag==1&&paid.gold>=150&&paid.mats.d1>=12&&paid.saved==1,'p
 // practice from the story map leaves the save alone
 const before=await t(()=>localStorage.getItem(Object.keys(localStorage).find(k=>/story/.test(k))));
 await t(()=>__t.menu());await wait(300);await pg.click('#story');await wait(300);
+// until the tutorial is done its button sits in the bottom left corner, clear of everything else
+const corner=()=>t(()=>{const box=s=>document.querySelector(s)?.getBoundingClientRect(),a=box('#tutB'),n=box('#newS'),c=box('#cont'),d=box('.cmap .cpages'),r=x=>x&&[x.left,x.top,x.right,x.bottom].map(Math.round);
+  return{ok:!!a&&a.left<=24&&innerHeight-a.bottom<=24&&a.right<n.left&&a.top>=d.bottom&&n.right<c.left&&innerWidth-c.right<=24&&c.bottom<=innerHeight,tut:r(a),newS:r(n),cont:r(c),dots:r(d)}});
+for(const[width,height]of[[667,375],[844,390]]){await size(width,height);
+  const at=await corner();ok(at.ok,'tutorial button bottom left at '+width+' '+JSON.stringify(at));await pg.screenshot({path:'map-'+width+'.png'})}
 await pg.click('#tutB');await wait(300);await pg.screenshot({path:'t4.png'});await pg.click('#tgo');await wait(400);
 ok(await t(()=>__t.G.tut===0),'practice running');await pg.click('#skip');await wait(400);
 ok(await t(()=>!!document.querySelector('#story')),'back at the menu');
 ok(before===await t(()=>localStorage.getItem(Object.keys(localStorage).find(k=>/story/.test(k)))),'save untouched');
+// with the First Steps achievement the button is gone, and the other two stay on the right
+await t(()=>{const a=JSON.parse(localStorage.getItem('ew_ach'))||{};a.flags={...a.flags,tut:1};localStorage.setItem('ew_ach',JSON.stringify(a));localStorage.setItem('ew_name','"Tess"')});
+await pg.reload();await wait(800);await pg.click('#story');await wait(300);
+ok(await t(()=>!!document.querySelector('#cont')&&!document.querySelector('#tutB')),'no tutorial button once done');
+await size(667,375);
+ok(await t(()=>{const n=document.querySelector('#newS').getBoundingClientRect(),c=document.querySelector('#cont').getBoundingClientRect();return n.left>innerWidth/3&&innerWidth-c.right<=24}),'the others stay bottom right');
+await pg.screenshot({path:'map-done.png'});
 console.log('errors',errs.filter(e=>!/audio|ERR_FILE/.test(e)));await b.close();
 })();
