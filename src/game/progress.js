@@ -29,6 +29,8 @@ export function values(){
   const s=get(),t=stats();
   return{...A.storyValues(chapterIds,stageStars(),s.safe),foes:t.kills|0,waves:t.waves|0,bosses:t.bosses|0,
     elites:s.c.elites|0,chests:s.c.chests|0,revives:s.c.revives|0,people:s.c.people|0,untouched:s.c.untouched|0,dust:s.c.dust|0,gold:s.c.gold|0,
+    maps:s.c.maps|0,gates:s.c.gates|0,patrols:s.c.patrols|0,solved:s.c.solved|0,ambushes:s.c.ambushes|0,worn:s.c.worn|0,
+    lands:s.lands?.length|0,unscathed:s.flags.unscathed|0,glow:s.flags.glow|0,odds:s.flags.odds|0,
     pages:s.pages.length,heroes:s.heroes.length,tut:s.flags.tut|0,legend:s.flags.legend|0,nopot:s.flags.nopot|0,full:s.flags.full|0,snap:s.flags.snap|0};
 }
 export const points=()=>A.total(list,get().got);
@@ -110,4 +112,15 @@ export const avatarHero=()=>HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?g
 // 'map' {fell:boolean}  a map cleared; 'gate' a gate boss beaten; 'patrol' a patrol beaten; 'puzzle' a map puzzle solved;
 // 'ambush' an elite ambush set off; 'terrain' id  first foe beaten on a terrain ('woods'|'ember'|'barrows'|'frost');
 // 'setfound' {boss:boolean}  a set piece dropped; 'setworn' n  pieces now worn, 0 to 4
-export function endless(name,arg){} // TODO pet and achievements
+const LANDS=['woods','ember','barrows','frost'],TALLY={gate:'gates',patrol:'patrols',puzzle:'solved',ambush:'ambushes'};
+export function endless(name,arg){
+  if(Object.hasOwn(TALLY,name))return add(TALLY[name]);
+  if(name=='map'){if(arg&&!arg.fell)flag('unscathed');return add('maps')}
+  if(name=='setfound'){flag('glow');if(arg&&!arg.boss)flag('odds');return}
+  const s=get();
+  // these two may be reported over and over, so only something new is saved
+  if(name=='terrain'){if(!LANDS.includes(arg)||s.lands?.includes(arg))return;s.lands=[...s.lands||[],arg]}
+  else if(name=='setworn'){const n=Math.min(4,arg|0);if(n<=(s.c.worn|0))return;s.c.worn=n}
+  else return;
+  keep();check();
+}

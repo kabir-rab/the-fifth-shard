@@ -26,7 +26,7 @@ import {stall} from './stalls.js';
 import {objective,puzzleSpots,tutorialSpots} from '../story/places.js';
 import {PETS,petName} from './avatar.js';
 import {makePet,heel,movePet,lead,FETCH,REACH} from './pet.js';
-import {newMind,think} from './petmind.js';
+import {newMind,think,bagCount,newFind} from './petmind.js';
 import {invHtml,enchanted,nextFate} from '../ui/inventory.js';
 import * as P from './progress.js';
 import {CAPES,TITLES,titleName} from './achievements.js';
@@ -1043,8 +1043,10 @@ function runPet(p,t,dt){
   const m=sync('pet'+p.id+'-'+p.pt+p.pn,()=>{const pet=makePet(p.pt);if(p.pn){label(pet,p.pn,1.45);pet.userData.tag=pet.children.at(-1)}pet.userData.mind=newMind(p.pt);return pet},heel(p));
   const u=m.userData,mine=p.id==myId;if(u.tag)u.tag.visible=cfg.petTag;
   const things=(V.mode=='wave'?V.th:G?.things)||[],boss=V.en.some(e=>e.boss);
+  const bag=mine&&bagOwner(); // a new find is something to remark on
+  if(bag?.inv&&u.ir!==bag.ir){u.ir=bag.ir;const now=bagCount(bag),found=newFind(u.bag,now);u.bag=now;if(found)u.loot={...found,n:(u.loot?.n|0)+1}}
   const mood=think(u.mind,{chatty:cfg.petTalk,x:p.x,z:p.z,hp:p.hp/p.mhp,down:!!p.down,pot:p.pot|0,lv:p.lv|0,gold:p.gold|0,kills:V.kills|0,boss,danger:V.en.some(e=>dist(e,p)<11),shop:!!shopOpen&&mine,
-    chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,
+    chests:things.filter(o=>o.type=='chest'&&o.on).length,wins:petWins,earned:mine?P.earnedCount():0,pets:mine?petFuss:0,loot:u.loot,
     chest:things.find(o=>o.type=='chest'&&!o.on),page:things.find(o=>o.type=='lore'&&!o.on),next:wayOn(things),puzzle:V.mode=='story'&&G?.tut==null&&G?.pz&&!G.pz.solved?G.pzAt:null},t,dt);
   const at=mood.guide?lead(p,mood.guide):heel(p),far=movePet(m,at,t,String(p.id).length,mood);
   // a trail in its own colour while it is on the move, and sparkles towards what it has found
