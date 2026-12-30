@@ -1,0 +1,40 @@
+// A new player is asked for a name once. Co-op has an optional alias, nowhere else asks.
+const{chromium}=require('playwright');
+const fs=require('fs'),FAKE=fs.readFileSync(__dirname+'/join.js','utf8').match(/const FAKE=`([\s\S]*?)`;/)[1];
+(async()=>{const b=await chromium.launch(),errs=[],pages=[];
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>{if(!c)console.log('FAIL',m)};
+const phone=async()=>{const ctx=await b.newContext({viewport:{width:780,height:360}});
+  await ctx.exposeBinding('relay',async(_,m)=>{for(const p of pages)await p.evaluate(m=>window.__in(m),m).catch(()=>{})});await ctx.addInitScript(FAKE);
+  const p=await ctx.newPage();pages.push(p);p.on('pageerror',e=>errs.push(e.message));return p};
+const open=async(p,q)=>{await p.goto('file://'+__dirname+'/join.html'+q);await wait(700)};
+const keys=p=>p.evaluate(()=>Object.fromEntries(Object.entries({...localStorage}).sort()));
+const a=await phone();await open(a,'?t');
+await a.evaluate(()=>{const s=(k,v)=>localStorage.setItem('ew_'+k,JSON.stringify(v));s('stars',{'1':3,'2':2});s('beaten',1);s('ach',{n:{kills:250},title:'slayer'});s('story',{level:'x',p:{lv:7,bag:[]}});s('alias','Shade');s('name','Drakwar')});
+await a.reload();await wait(700);
+await a.click('#menuSet');await wait(300);await a.evaluate(()=>{const e=document.querySelector('#setbox');e.scrollTop=e.scrollHeight});await a.screenshot({path:'saveset.png'});
+const[dl]=await Promise.all([a.waitForEvent('download'),a.click('#sexp')]);
+const file=__dirname+'/'+dl.suggestedFilename();await dl.saveAs(file);
+ok(/^fifth-shard-save-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()),'file name');
+const want=await keys(a),f=JSON.parse(fs.readFileSync(file));
+ok(Object.keys(f.data).length==Object.keys(want).filter(k=>k.startsWith('ew_')).length,'every key exported');
+ok(await a.textContent('#snote').then(t=>t.includes('Saved to your downloads')),'says where it went');
+const pickFile=async(p,sel,path)=>{const[fc]=await Promise.all([p.waitForEvent('filechooser'),p.click(sel)]);await fc.setFiles(path);await wait(400)};
+// a brand new device restores from the welcome screen
+const n=await phone();await open(n,'?fresh');await n.screenshot({path:'welcome.png'});
+await n.evaluate(()=>localStorage.setItem('other_game','1'));
+fs.writeFileSync(__dirname+'/bad.json','{"hello":1}');
+let before=await keys(n);await pickFile(n,'#wimp',__dirname+'/bad.json');
+ok((await n.textContent('#imp')).includes('not a Fifth Shard save'),'bad file refused');await n.click('#impNo');
+fs.writeFileSync(__dirname+'/bad2.json',JSON.stringify({...f,data:{name:'"Z"',stars:'{broken'}}));
+await pickFile(n,'#wimp',__dirname+'/bad2.json');ok((await n.textContent('#imp')).includes('not a Fifth Shard save'),'damaged file refused');await n.click('#impNo');
+await pickFile(n,'#wimp',file);await n.screenshot({path:'confirm.png'});await n.click('#impNo');
+ok(JSON.stringify(await keys(n))==JSON.stringify(before),'nothing changed after bad files and cancel');
+await pickFile(n,'#wimp',file);await Promise.all([n.waitForEvent('load'),n.click('#impYes')]);await wait(800);
+let got=await keys(n);
+for(const k in want)ok(got[k]==want[k],'restored '+k);
+ok(got.other_game=='1','other games untouched');ok(!await n.$('.welcome')&&await n.$('#story'),'lands on the menu');
+// importing over an existing save replaces it, including keys the file does not have
+await n.evaluate(()=>{localStorage.setItem('ew_name','"Old"');localStorage.setItem('ew_puzzles','{"9":1}')});
+await n.click('#menuSet');await wait(300);await pickFile(n,'#simp',file);await Promise.all([n.waitForEvent('load'),n.click('#impYes')]);await wait(800);
+got=await keys(n);ok(got.ew_name=='"Drakwar"'&&!('ew_puzzles'in got),'override replaces everything');
+console.log('errors',errs);await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});

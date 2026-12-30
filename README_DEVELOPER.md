@@ -55,7 +55,7 @@ src/
     progress.js         this device's counts and unlocks
     card.js             stats card encoding for share and scan
     avatar.js           the player's chosen look (pure)
-    craft.js            forge, enhance and refine rules (pure)
+    craft.js            forge, enchant and refine rules (pure)
     puzzles.js          stone puzzle rules (pure)
     stalls.js, pet.js   the three stalls and the companion
     records.js          survival records and the install button
@@ -113,3 +113,18 @@ Phones first try to connect directly, using public STUN servers. Some Wi-Fi and 
 ## Licences
 
 Code: [MIT](LICENSE). QR reading: [jsQR](https://github.com/cozmo/jsQR), Apache 2.0. Models: KayKit packs, CC0 (licence files are beside them in `public/models/`).
+
+## Browser tests
+`sh tests/run.sh` builds the game into `tests/.out` and runs every test in `tests/browser`. Name some to run only those: `sh tests/run.sh inv coop`. A full run takes about 10 minutes.
+
+First time:
+
+    npm ci
+    npm install --no-save playwright
+    npx playwright install chromium
+
+The tests use a stand-in for the 3D engine and for the network, so they check screens and rules. They do not check how anything looks in 3D, sound, speed, real phones or real co-op. `tests/page/*.html` is a copy of the markup in `src/App.jsx`: update it when that markup changes. The tests are not part of the deploy.
+
+Some tests (ach, all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read `tests/.out/out_NAME.txt`.
+
+Ideas not yet built are in [ROADMAP.md](ROADMAP.md).
