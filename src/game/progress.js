@@ -106,3 +106,8 @@ export function avatar(lastHero,story){
   return{pt:worn().pt,c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,fc:worn().fc,...gearFrom(story)};
 }
 export const avatarHero=()=>HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?get().av.c:'';
+// Things that happen in the Endless World and with class sets, for achievements. Events:
+// 'map' {fell:boolean}  a map cleared; 'gate' a gate boss beaten; 'patrol' a patrol beaten; 'puzzle' a map puzzle solved;
+// 'ambush' an elite ambush set off; 'terrain' id  first foe beaten on a terrain ('woods'|'ember'|'barrows'|'frost');
+// 'setfound' {boss:boolean}  a set piece dropped; 'setworn' n  pieces now worn, 0 to 4
+export function endless(name,arg){} // TODO pet and achievements
