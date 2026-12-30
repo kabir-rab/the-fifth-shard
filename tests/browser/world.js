@@ -127,10 +127,14 @@ await ev(async()=>{const G=__t.G,p=G.p.me,g=G.w.gates[2];p.x=g.x;p.z=g.z-5});awa
 await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms));
   for(let i=0;i<60&&G.boss==1;i++){const e=G.en.find(e=>e.boss);if(e){e.hp=1;e.shield=0;p.x=e.x;p.z=e.z+2;p.r=Math.PI;dispatchEvent(new KeyboardEvent('keydown',{key:'j'}))}await sl(150)}
   dispatchEvent(new KeyboardEvent('keyup',{key:'j'}))});await wait(600);
-ok(await ev(()=>__t.G.boss==2&&__t.G.things.some(o=>o.type=='goal')),'the boss falls and the road opens');
-await ev(()=>{const G=__t.G,p=G.p.me;p.x=G.w.exit.x;p.z=G.w.exit.z});await wait(1200);
-s=await ev(s=>{const G=__t.G,p=G.p.me;return{n:G.w.n,seed:G.w.seed!=s,cpn:G.cpn,at:Math.hypot(p.x,p.z),dead:Object.keys(G.dead).length,lv:G.tier,run:__t.load('endless').run.n}},before.seed);
-ok(s.n==1&&s.seed&&s.cpn==0&&s.at<1&&s.dead==0&&s.run==1&&s.lv>=4,'a new map, harder '+JSON.stringify(s));
+// no portal and no loading: the hero stays where the boss fell, and the next map is already the one underfoot
+s=await ev(s=>{const G=__t.G,p=G.p.me,M=G.w;return{n:M.n,seed:M.seed!=s,cpn:G.cpn,dead:Object.keys(G.dead).length,lv:G.tier,run:__t.load('endless').run.n,inArena:Math.hypot(p.x-M.from.x,p.z-M.from.z)<20,next:G.nx.n,entering:G.entering}},before.seed);
+ok(s.n==1&&s.seed&&s.cpn==0&&s.dead==0&&s.run==1&&s.lv>=4&&s.inArena&&s.next==2&&s.entering,'the boss falls and the road on opens, harder '+JSON.stringify(s));
+// walk north along the road, a little at a time
+const walk=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms)),M=G.w;let most=0,same=true;
+  const x0=p.x,z0=p.z;for(let i=1;i<=30;i++){const t=i/30,x=x0+(M.start.x-x0)*t,z=z0+(M.start.z-z0)*t;p.x=x;p.z=z;await sl(70);most=Math.max(most,Math.hypot(p.x-x,p.z-z));same=same&&G.w===M}
+  return{most,same,entering:G.entering,limit:G.limit-M.start.z}});
+ok(walk.most<1.5&&walk.same&&!walk.entering&&walk.limit==11,'the road leads straight into the next village, then closes behind '+JSON.stringify(walk));
 ok((await pg.textContent('#obj')).includes('Map 2'),'the panel says map 2');
 await pg.screenshot({path:'world-map2'+w+'.png'});
 await ev(()=>clearInterval(window.__calm));

@@ -69,4 +69,19 @@ assert.equal(W.levelFor(0,0,0),1);assert.equal(W.levelFor(2,1,140),10);
 for(let n=1;n<300;n++){const a=W.foeScale(n),b=W.foeScale(n+1);assert.ok(b.hp>a.hp&&b.dmg>a.dmg&&b.bossHp>a.bossHp&&W.gearBonus(n+1)>W.gearBonus(n),'every level is harder and pays better')}
 assert.deepEqual([W.gearRarity(0,1),W.gearRarity(.999,1),W.gearRarity(.1,1),W.gearRarity(.1,50)],[3,0,2,3]);
 assert.equal(W.clock(125),'2:05');
+// one map leads into the next: the road can be walked and the land changes gradually along it
+for(let seed=1;seed<=100;seed++){
+  let M=W.generate(seed,0);
+  for(let n=1;n<=4;n++){
+    const next=W.after(M),N=W.generate(next.seed,next.n,next.from);
+    assert.deepEqual(W.generate(next.seed,next.n,next.from),N,'the same map every time');
+    for(let z=N.from.z;z>=N.start.z;z-=1)assert(W.nearest(N,N.from.x,z).ex<=0,'the road on is unbroken');
+    assert.equal(W.terrainAt(N,N.from.z),M.terrains[2],'it starts in the land just left');
+    assert.equal(W.terrainAt(N,N.start.z),N.terrains[0],'and ends in the new one');
+    assert(Math.abs(N.start.z-(M.arena.z-W.LINK))<1e-6&&N.gates.every(g=>g.z<N.start.z)&&N.groups.every(g=>g.z<N.start.z),'everything of it lies ahead');
+    let t=0;for(let z=N.from.z;z>=N.start.z;z-=1){const m=W.mixAt(N,z),v=m.a<0&&m.b<0?0:m.a<0?m.t:1;assert(v>=t&&v-t<.1,'no sudden change');t=v}
+    for(const h of N.houses)for(let z=N.from.z-18;z>=N.start.z;z--)assert(Math.hypot(h.x-N.from.x,h.z-z)>4,'no house on the road in');
+    M=N;
+  }
+}
 console.log('World OK');

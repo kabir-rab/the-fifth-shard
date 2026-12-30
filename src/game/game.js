@@ -612,14 +612,20 @@ function enterWorld(){$('#game').classList.add('endless');
 }
 // Lays out a map and stands the hero on it. The one before is forgotten
 function buildMap(n,seed=Math.random()*4294967296>>>0,run={}){
-  const M=G.w=W.generate(seed,n),p=G.p.me;wipe();
+  wipe();setUp(W.generate(seed,n,run.from),run);
+  const at=spawnPoint(),p=G.p.me;p.x=at.x;p.z=at.z;p.r=Math.PI;
+  if(G.w.from&&!G.cpn)shutBehind();
+}
+// Makes a map the one in play. The map beyond it is made too, so that it can be seen
+function setUp(M,run={}){
+  const n=M.n,next=W.after(M);G.w=M;G.nx=W.generate(next.seed,next.n,next.from);
   Object.assign(G,{things:[],cpn:run.cp|0,boss:0,dead:{...run.dead},opened:[...run.opened||[]],solved:[...run.solved||[]],amb:{...run.amb},lands:[...run.lands||[]],fell:run.fell|0,fallen:false,
-    pz:null,pzAt:null,pzc:null,carry:null,pzs:M.puzzles.map(q=>({...q}))});
+    entering:false,pz:null,pzAt:null,pzc:null,carry:null,pzs:M.puzzles.map(q=>({...q}))});
   G.open=M.puzzles.filter(q=>q.reward=='shortcut'&&G.solved.includes(q.id)).map(q=>q.id);
   G.limit=G.cpn?M.gates[G.cpn-1].z-1:Infinity;
   M.gates.forEach((g,i)=>{if(i<G.cpn)thing('gate',g.x,g.z);if(i<2)thing('fire',g.x+3.5,g.z-5,{n:i,on:i<G.cpn})});
   for(const c of M.chests)if(c.puzzle===undefined||G.solved.includes(c.puzzle))wildBox(c);
-  const at=spawnPoint();p.x=at.x;p.z=at.z;p.r=Math.PI;
+  thing('gate',M.arena.x,M.arena.z-M.arena.r+1); // the way on, shut until the boss falls
   closeStall();if(M.shop){const s=SHOPS[M.shop.i];s.x=M.shop.x;s.z=M.shop.z;s.g.position.set(s.x,0,s.z);G.stall={s}}
   G.tier=Math.max(G.tier,W.levelFor(n,G.cpn,G.kills));
 }
@@ -631,7 +637,7 @@ function saveHero(){
   const s=G?.mode=='end'&&G.w&&saveData(),p=s&&G.p.me;if(!p)return;
   pocketSets();
   const{in:_,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};save('story',s);
-  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,cp:Math.min(2,G.cpn),done:G.boss==2,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier};
+  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier};
   save('endless',{lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
 }
 addEventListener('pagehide',saveHero);addEventListener('visibilitychange',()=>{if(document.hidden)saveHero()});
@@ -724,15 +730,16 @@ function passGate(i){
   else{G.boss=1;say('The boss gate shuts behind you',null,3);spawn(2,1,pick(BOSSES),{x:G.w.arena.x,z:G.w.arena.z-7})}
   saveHero();
 }
+// The boss falls and the road on opens. There is nothing to load: the next map is already there
 function bossDown(){
-  G.boss=2;G.en=[];G.pend=[];G.haz=[];thing('goal',G.w.exit.x,G.w.exit.z);
-  P.endless('map',{fell:G.fell>0});say('The boss is beaten. Walk into the green light to travel on',null,3);saveHero();
-}
-function nextMap(){
-  pocketSets();
+  pocketSets();P.endless('map',{fell:G.fell>0});
+  Object.assign(G,{en:[],pend:[],shots:[],haz:[],zones:[],live:{},streamT:0});
   if(G.carry!=null)dropCrate(G.p.me,true);
-  buildMap(G.w.n+1);say('Map '+(G.w.n+1)+'. The road goes on',null,3);saveHero();
+  setUp(G.nx);G.entering=true;
+  say('The boss is beaten. The road north is open',null,3);saveHero();
 }
+// Once in the next village, the way back closes
+function shutBehind(){const s=G.w.start;G.entering=false;G.limit=s.z+11;thing('gate',s.x,s.z+12)}
 function endTick(dt,p){
   if(G.fallen)return;
   G.secs+=dt;
@@ -740,7 +747,7 @@ function endTick(dt,p){
   const gate=G.w.gates[G.cpn];if(gate&&p.z<gate.z-3)passGate(G.cpn);
   if((G.streamT-=dt)<=0){G.streamT=.25;wildGroups(p);G.en=G.en.filter(e=>e.boss||e.g!==undefined||dist(p,e)<55)}
   if(G.boss==1&&!G.en.some(e=>e.boss)&&!G.pend.length)bossDown();
-  if(G.boss==2&&dist(p,G.w.exit)<3)return nextMap();
+  if(G.entering&&p.z<G.w.start.z+2){shutBehind();say('Map '+(G.w.n+1)+'. The road goes on',null,3);saveHero()}
   if(G.carry==null){const q=G.pzs.find(q=>dist(p,q)<22);if(q)nearPuzzle(q)}
   else if(dist(p,G.pzAt)>24)dropCrate(p,true);
   puzzleTick(dt,p);
@@ -757,7 +764,7 @@ function wildRise(){
   if(G.cpn>2){G.cpn=2;G.boss=0;G.limit=G.w.gates[1].z-1;const z=G.w.gates[2].z;G.things=G.things.filter(o=>o.type!='gate'||o.z!=z)} // the boss waits behind its gate again
   const at=spawnPoint();Object.assign(p,{x:at.x,z:at.z,down:false,hp:p.mhp,slow:0,burn:0,sh:2});G.fallen=false;saveHero();
 }
-const endPanel=e=>`<h2>Map ${e.map} · Foe level ${e.lv}</h2>${e.land}, ${W.clock(e.secs)}<br><small>${e.boss==2?'Walk into the green light':e.boss?'Boss fight':e.cp<2?`Ahead: checkpoint ${e.cp+1} of 2`:'Ahead: the boss gate'}</small>`;
+const endPanel=e=>`<h2>Map ${e.map} · Foe level ${e.lv}</h2>${e.land}, ${W.clock(e.secs)}<br><small>${e.boss?'Boss fight':e.cp<2?`Ahead: checkpoint ${e.cp+1} of 2`:'Ahead: the boss gate'}</small>`;
 // the corner map
 let mini=null,miniT=0;
 function drawCorner(now){
@@ -1260,7 +1267,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(G||V){slow=dt>.034?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;lowerRes()}}
  for(let i=AN.length;i--;){const f=AN[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.up(f.o,q,dt);if(q>=1){S.remove(f.o);AN.splice(i,1)}}
  const fogged=V?.twist=='vines';S.fog.near+=((V?.end?36:fogged?17:24)-S.fog.near)*.05;S.fog.far+=((V?.end?84:fogged?31:55)-S.fog.far)*.05;
- stepFx(dt);showWilds(V?.end?V.p.find(p=>p.id==myId):null,G?.w,G?.open);drawCorner(now);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
+ stepFx(dt);showWilds(V?.end?V.p.find(p=>p.id==myId):null,G?.w,G?.open,G?.nx);drawCorner(now);showArena(V&&V.mode=='wave'?V.map||'crypt':preview?previewMap:inLobby?(role=='client'?lobbyMap:mapId):null);music(V?(V.en.some(e=>e.boss)?'boss':'battle'):'menu');
  const me2=V?.p.find(p=>p.id==myId),shops=!!V&&(V.mode!='wave'||V.shop>0),sh=me2&&nearShop(me2),quest=!!me2&&V.mode=='story'&&dist(me2,G.giver)<3.5;
  if(npc&&G){marker(npc,G.tut!=null?'talk':G.phase);npc.userData.mark.visible=!G.cine}
  drawTut();

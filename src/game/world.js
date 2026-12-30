@@ -18,7 +18,7 @@ const shuffle=(list,r)=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j
 
 // ---------- The layout ----------
 // North is towards smaller z. Three stretches of road, each one forking into two or three paths that meet again
-export function generate(seed,n=0){
+export function generate(seed,n=0,from=null){
   const r=seeded(seed+n*7919),int=(a,b)=>a+(r()*(b-a+1)|0),jit=a=>(r()*2-1)*a;
   const M={seed,n,terrains:shuffle(IDS,r).slice(0,3),segs:[],circles:[],houses:[],caves:[],gates:[],rivers:[],ribbons:[],chests:[],puzzles:[],groups:[],branches:[],shop:null};
   const seg=(a,b,w,lock)=>M.segs.push({ax:a.x,az:a.z,bx:b.x,bz:b.z,r:w,lock}),road=(pts,w,lock)=>{for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],w,lock)};
@@ -86,9 +86,30 @@ export function generate(seed,n=0){
   });
   M.total=total;
   M.houses=M.houses.filter(h=>nearest(M,h.x,h.z,true).ex>1.6);
+  if(from)join(M,from);
   const xs=M.segs.flatMap(s=>[s.ax,s.bx]);
-  M.bounds={x0:Math.min(...xs)-24,x1:Math.max(...xs)+24,z0:M.arena.z-M.arena.r-20,z1:24};
+  M.bounds={x0:Math.min(...xs)-24,x1:Math.max(...xs)+24,z0:M.arena.z-M.arena.r-20,z1:M.start.z+(from?LINK+20:24)};
   return M;
+}
+// ---------- One map into the next ----------
+export const LINK=62; // from the middle of a boss arena to the middle of the next village
+// where the map after this one starts from, and the seed it will have
+export const after=M=>({seed:(Math.imul(M.seed,1103515245)+12345)>>>0,n:M.n+1,from:{x:M.arena.x,z:M.arena.z,land:M.terrains[2]}});
+// north of this line a map is drawn by its own rules; south of it by the map before
+export const edge=M=>M.from?M.from.z-22:Infinity;
+// moves a map beyond the arena it follows, with the road that leads there
+function join(M,from){
+  const dx=from.x,dz=from.z-LINK,seen=new Set();
+  const move=o=>{if(!o||typeof o!='object'||seen.has(o))return;seen.add(o);
+    for(const k of['x','ax','bx','lane'])if(typeof o[k]=='number')o[k]+=dx;
+    for(const k of['z','az','bz','z0','z1'])if(typeof o[k]=='number')o[k]+=dz;
+    for(const v of Object.values(o))move(v)};
+  move(M);
+  M.from={...from};
+  M.segs.push({ax:from.x,az:from.z,bx:dx,bz:dz,r:ROAD});
+  M.circles.push({x:from.x,z:from.z,r:18,ghost:true}); // the arena behind: walked on, but already drawn
+  M.houses=M.houses.filter(h=>Math.abs(h.x-dx)>6||h.z<dz+9); // none stands on the road in
+  grids.delete(M); // where one can walk has changed
 }
 
 // ---------- Where one can walk ----------
@@ -128,14 +149,18 @@ export function block(M,o,open,limit=Infinity){
   return o;
 }
 // Which land lies here: 0, 1 or 2 along the road, and how far into the change to the next
-export const BLEND=17;
+export const BLEND=22;
+export const landId=(M,i)=>i<0?M.from.land:M.terrains[i];
 export function mixAt(M,z){
+  if(M.from){const b=M.from.z-41; // along the road in, the land behind gives way to this one
+    if(z>b+BLEND)return{a:-1,b:-1,t:0};
+    if(z>b-BLEND)return{a:-1,b:0,t:(b+BLEND-z)/(2*BLEND)}}
   for(let i=0;i<2;i++){const b=M.gates[i].z+4;
     if(z>b+BLEND)return{a:i,b:i,t:0};
     if(z>b-BLEND)return{a:i,b:i+1,t:(b+BLEND-z)/(2*BLEND)}}
   return{a:2,b:2,t:0};
 }
-export const terrainAt=(M,z)=>{const m=mixAt(M,z);return M.terrains[m.t<.5?m.a:m.b]};
+export const terrainAt=(M,z)=>{const m=mixAt(M,z);return landId(M,m.t<.5?m.a:m.b)};
 
 // ---------- Puzzles ----------
 // The fewest presses that solve a stone puzzle. A few more than that are allowed before the noise brings trouble

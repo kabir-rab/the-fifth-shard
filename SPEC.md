@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.30.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.31.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -277,8 +277,9 @@ Solo only. It uses the story hero with level, gear, bag, gold and abilities.
 - **Story mode shown:** the story map header says Normal mode or Heroic mode. Each stage says which as it loads and keeps a small tag at the top of the screen.
 
 - **A run:** an unlimited chain of seeded maps. Each starts at a village, forks into two or three paths three times, passes through three of the four lands (woods, ember, barrows, frost) and ends at a boss gate. The land changes gradually, and its edges bound walking.
+- **No breaks:** there is no loading screen or jump. The road runs from the boss arena into the next map's village, which is in view beforehand, and the way back shuts once the hero is in it. Ground and road fade from one land into the next, and road edges fade into the fields.
 - **Paths:** they offer different things: a village, an elite fight with a rich chest, or a dead-end chest. A corner map shows them.
-- **Checkpoints:** two, then the boss gate. Each shuts behind the hero. Falling returns to the last one; beaten foes, opened chests and solved puzzles stay done. Beating the boss opens a green light to the next map.
+- **Checkpoints:** two, then the boss gate. Each shuts behind the hero. Falling returns to the last one; beaten foes, opened chests and solved puzzles stay done. 
 - **Foes:** 150 to 180 a map, 12 types of their own, as patrols, camps and guards. Nothing respawns around the hero.
 - **Puzzles:** two or three a map, of the four story kinds. A wrong answer, or running out of moves, sets off an ambush: 35% one elite, otherwise four to six foes, at most three times a puzzle.
 - **Shops:** at most one a map.
