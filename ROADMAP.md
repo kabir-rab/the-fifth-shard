@@ -11,7 +11,7 @@ What the game does today is in [SPEC.md](SPEC.md).
    - To decide: whether it replaces a skill or gets its own button, and whether Quintessence gets it in melee forms.
 3. **Gear with special effects:** more reason to choose between items than the higher number. Class sets are covered by the endgame below.
 4. **Build choices in story mode:** let players shape their hero there too.
-5. **Endgame: a never-ending world** (built solo in v4.28.0; class sets still to come; opens after the story; same hero, level, gear and bag).
+5. **Endgame: a never-ending world** (built solo in v4.28.0, rebuilt as road maps with class sets in v4.30.0; opens after the story; same hero, level, gear and bag).
    - The map keeps generating as you move, and the land changes on the way, for example forest into lava.
    - Foes keep levelling up the longer and further you go. No level limit.
    - A boss appears every 3 minutes or after a set number of kills, whichever comes first (proposed: 150 kills).
@@ -19,7 +19,7 @@ What the game does today is in [SPEC.md](SPEC.md).
    - This is where class sets are farmed. Set pieces glow and drop rarely. Players only get drops for their own class.
 6. **Boss rush:** the story bosses one after another, with a short breather between, and a guaranteed Legendary at the end.
 
-### Class sets (proposed names and bonuses)
+### Class sets (built in v4.30.0)
 Four pieces each, one per gear slot: weapon, armour, charm and the new helmet.
 
 | Class | Set | 2 pieces | Full set (4) |

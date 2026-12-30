@@ -55,7 +55,7 @@ export const THEMES={
   water:{shape:3,road:0x5f8f98,ground:'crypt',near:['pillar','shelves','table_long_broken','Rock_1_A_Color1','waterplant_A','waterlily_A'],far:['wall_broken','pillar_decorated']},
   ash:{shape:4,road:0x7a5a50,ground:'crypt',near:['Tree_Bare_1_A_Color1','Tree_Bare_2_A_Color1','Rock_3_A_Color1','banner_red','rubble_half'],far:['mountain_C','building_destroyed','wall_broken']}};
 const hash=id=>[...id].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7);
-const HEIGHT=n=>/mountain/.test(n)?6:/Tree_Bare/.test(n)?3.6:/Tree/.test(n)?4:/building_well|tent/.test(n)?2.2:/building/.test(n)?3.8:/pillar|wall/.test(n)?3:/hill|banner|shelves/.test(n)?2.5:/lily/.test(n)?.25:/torch|crates|barrel/.test(n)?1.5:1.1;
+export const HEIGHT=n=>/mountain/.test(n)?6:/Tree_Bare/.test(n)?3.6:/Tree/.test(n)?4:/building_well|tent/.test(n)?2.2:/building/.test(n)?3.8:/pillar|wall/.test(n)?3:/hill|banner|shelves/.test(n)?2.5:/lily/.test(n)?.25:/torch|crates|barrel/.test(n)?1.5:1.1;
 const built={};
 export function showStage(level){
   const L=layout(level),ground=THEMES[level.theme].ground,grassy=ground=='forest',key=level.id;setMap(ground,level.floor??0x2f4a38);crypt.visible=false;

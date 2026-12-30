@@ -1,49 +1,167 @@
-// The Endless World's rules. No drawing and no game state, so they can be checked on their own.
-export const CHUNK=24; // the land is laid in squares this wide
-export const ZONE=70;  // the kind of land changes every this many steps from the start
-export const VARIANTS=3;
-export const BOSS_EVERY=180,BOSS_KILLS=150; // whichever comes first
-export const SHOP_EVERY=75,SHOP_LASTS=70,SHOP_LEAVES=60;
-// foes: indexes into MOB. ground and sky are colours
-export const BIOMES=[
-  {id:'forest',n:'Whisperwood',ground:0x4f8a46,sky:0x0c1f1a,foes:[0,1,5,0,3],grass:true},
-  {id:'ember',n:'Ember Wastes',ground:0x7a4438,sky:0x240d10,foes:[0,2,8,1,8]},
-  {id:'grave',n:'Grey Barrows',ground:0x6a5c90,sky:0x120d24,foes:[0,4,3,2,4]},
-  {id:'frost',n:'Frostfields',ground:0x9fbfe0,sky:0x14233c,foes:[6,0,7,6,1]}];
-export const zoneAt=(x,z)=>Math.floor(Math.hypot(x,z)/ZONE);
-export const biomeAt=(x,z)=>BIOMES[zoneAt(x,z)%BIOMES.length];
-export const chunkOf=v=>Math.floor((v+CHUNK/2)/CHUNK); // chunk 0 is centred on the start
-const hash=(x,z)=>{let h=(x*374761393+z*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0};
-export const variantAt=(cx,cz)=>hash(cx,cz)%VARIANTS;
-export const chunkBiome=(cx,cz)=>biomeAt(cx*CHUNK,cz*CHUNK);
-// What stands in the way on one square: [x, z, radius] from its middle. The middle is always clear
-export const SPOTS=[
-  [[-7,-6,1.7],[7,-4,1.4],[-5,8,1.5],[8,7,1.8]],
-  [[0,-8,2],[-8,2,1.5],[7,4,1.6]],
-  [[-8,-8,1.4],[5,-7,1.6],[8,3,1.3],[-2,8,2],[-9,3,1.3]]];
-export function blockWorld(o,slide=0){
-  const cx=chunkOf(o.x),cz=chunkOf(o.z),mx=cx*CHUNK,mz=cz*CHUNK;
-  for(const[x,z,r]of SPOTS[variantAt(cx,cz)]){
-    const dx=o.x-mx-x,dz=o.z-mz-z,d=Math.hypot(dx,dz),min=r+.5;
-    if(d>=min)continue;
-    const nx=d?dx/d:1,nz=d?dz/d:0;
-    o.x=mx+x+nx*min-nz*slide;o.z=mz+z+nz*min+nx*slide;
+// The Endless World's rules: how a map is laid out from a seed, where a hero may walk and how foes grow.
+// No drawing and no game state, so every map can be checked on its own.
+import * as Z from './puzzles.js';
+
+export const ROAD=5.5,SPUR=4,CUT=3.5; // how far from the middle of a road, side path and shortcut a hero can walk
+export const FOES=[150,180],MAX_AMBUSH=3,ELITE_AMBUSH=.35;
+// Foes are indexes into MOB: [fighter, archer or caster, brute]. ground, road, edge (river or flow) and sky are colours
+export const TERRAINS={
+  woods:{n:'Whisperwood',foes:[9,10,11],ground:0x4f8a46,road:0x9a7a52,edge:0x2a78b0,sky:0x0c1f1a},
+  ember:{n:'Ember Wastes',foes:[12,13,14],ground:0x6a3a32,road:0x9a7464,edge:0xff5a14,sky:0x240d10},
+  barrows:{n:'Grey Barrows',foes:[15,16,17],ground:0x625486,road:0x968cb4,edge:0x241c3c,sky:0x120d24},
+  frost:{n:'Frostfields',foes:[18,19,20],ground:0x9fbfe0,road:0xd6e4f2,edge:0x5fb4e8,sky:0x14233c}};
+export const IDS=Object.keys(TERRAINS);
+export const FLAVOURS=['village','fight','chest']; // what a forked path offers
+
+export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffle=(list,r)=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- The layout ----------
+// North is towards smaller z. Three stretches of road, each one forking into two or three paths that meet again
+export function generate(seed,n=0){
+  const r=seeded(seed+n*7919),int=(a,b)=>a+(r()*(b-a+1)|0),jit=a=>(r()*2-1)*a;
+  const M={seed,n,terrains:shuffle(IDS,r).slice(0,3),segs:[],circles:[],houses:[],caves:[],gates:[],rivers:[],ribbons:[],chests:[],puzzles:[],groups:[],branches:[],shop:null};
+  const seg=(a,b,w,lock)=>M.segs.push({ax:a.x,az:a.z,bx:b.x,bz:b.z,r:w,lock}),road=(pts,w,lock)=>{for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],w,lock)};
+  const clearing=(p,rad)=>M.circles.push({x:p.x,z:p.z,r:rad});
+  const house=(x,z)=>M.houses.push({x,z,n:['building_home_A_blue','building_home_B_blue','tent','building_well_blue'][int(0,3)],a:jit(1.2)});
+  const chest=(x,z,rich,puzzle)=>{const c={id:M.chests.length,x,z,rich,puzzle};M.chests.push(c);return c};
+
+  M.start={x:0,z:0};clearing({x:0,z:-2},11);
+  for(const[x,z]of[[-15,3],[14,6],[-14,-10],[15,-8],[0,15]])house(x,z);
+  const shops=[{x:8,z:-3}],guards=[],spots=[];
+  const count=int(2,3),withPuzzle=shuffle([0,1,2],r).slice(0,count),kinds=shuffle(Z.KINDS,r);
+  let A={x:0,z:0};
+  for(let s=0;s<3;s++){
+    const terrain=M.terrains[s],ways=int(2,3),lanes=ways==2?[-24,24]:[-34,0,34],flavours=shuffle(FLAVOURS,r).slice(0,ways);
+    const za=A.z,fork={x:A.x,z:za-12},meet={x:jit(6),z:za-122},end={x:meet.x,z:za-136};
+    road([A,fork],ROAD);clearing(fork,8);road([meet,end],ROAD);clearing(meet,8);
+    const branches=lanes.map((lane,i)=>{
+      const pts=[fork,...[38,68,96].map(d=>({x:lane+jit(3),z:za-d+jit(2)})),meet];road(pts,ROAD);
+      for(const p of pts.slice(1,4))clearing(p,6);
+      return{section:s,flavour:flavours[i],lane,pts,out:lane?Math.sign(lane):r()<.5?-1:1};
+    });
+    M.branches.push(...branches);
+    for(const b of branches){
+      const mid=b.pts[2];
+      if(b.flavour=='village'){clearing(mid,11.5);for(const[dx,dz]of[[-14,6],[14,5],[-14,-8],[14,-9]])house(mid.x+dx,mid.z+dz);shops.push({x:mid.x+7,z:mid.z})}
+      if(b.flavour=='fight'){clearing(mid,10.5);chest(mid.x+b.out*6,mid.z-4,true);guards.push({x:mid.x,z:mid.z-2,terrain,elite:true,size:int(6,8),kind:'guard'})}
+      if(b.flavour=='chest'){const at={x:mid.x+b.out*16,z:mid.z-7};road([mid,at],SPUR);clearing(at,7);chest(at.x+b.out*3,at.z,false);
+        M.caves.push({x:at.x+b.out*9.5,z:at.z,side:b.out});guards.push({x:at.x-b.out*2,z:at.z,terrain,size:int(3,4),kind:'guard'})}
+    }
+    if(withPuzzle.includes(s)){ // a side clearing off one of the outer paths, never the one with the dead end
+      const outer=shuffle([branches[0],branches[ways-1]],r),b=outer.find(q=>q.flavour!='chest')||outer[0];
+      const early=b.flavour=='chest'||r()<.5,from=b.pts[early?1:3],at={x:from.x+b.out*21,z:from.z},id=M.puzzles.length;
+      road([from,at],SPUR);clearing(at,10.5);
+      const shortcut=early&&b.flavour!='chest'&&r()<.5;
+      if(shortcut){const to=b.pts[3],corner={x:at.x,z:to.z};road([at,corner,to],CUT,id)}
+      M.puzzles.push({id,kind:kinds[id],x:at.x,z:at.z,terrain,section:s,reward:shortcut?'shortcut':'chest',door:shortcut?{x:at.x,z:at.z-13}:null,chest:shortcut?null:chest(at.x,at.z-7,true,id).id});
+      guards.push({x:from.x+b.out*6,z:from.z,terrain,size:int(3,4),kind:'guard'});
+    }
+    // places on the paths where a group may stand, a little apart and away from where the paths meet
+    for(const b of branches){let carry=0;
+      for(let i=1;i<b.pts.length;i++){const a=b.pts[i-1],c=b.pts[i],len=Math.hypot(c.x-a.x,c.z-a.z),ux=(c.x-a.x)/len,uz=(c.z-a.z)/len;
+        for(let d=carry;d<len;d+=11.5){const x=a.x+ux*d,z=a.z+uz*d;
+          if(z<za-(s?20:30)&&z>za-114)spots.push({x,z,terrain,ux,uz,room:Math.max(2.5,Math.min(5,d,len-d))})}
+        carry=(carry-len)%11.5;if(carry<0)carry+=11.5}}
+    // between the paths: a stream, a lava flow or a wall of rock
+    for(let i=1;i<ways;i++)M.ribbons.push({x:(lanes[i-1]+lanes[i])/2,z0:za-48,z1:za-94,terrain});
+    if(s<2){const gate={x:end.x,z:end.z-14},next={x:end.x,z:end.z-28};road([end,next],ROAD);M.gates.push(gate);M.rivers.push({x:end.x,z:end.z-4,terrain});A=next}
+    else{const gate={x:end.x,z:end.z-14},arena={x:end.x,z:end.z-34,r:18};road([end,arena],ROAD);clearing(arena,arena.r);M.gates.push(gate);M.arena=arena;M.exit={x:arena.x,z:arena.z-14}}
   }
+  if(r()<.65){const s=shops[r()*shops.length|0];M.shop={x:s.x,z:s.z,i:int(0,2)}}
+
+  // share the foes out: guards first, the rest in groups along the paths
+  const total=int(FOES[0],FOES[1]),rest=total-guards.reduce((t,g)=>t+g.size,0);
+  const free=spots.filter(q=>guards.every(o=>Math.hypot(o.x-q.x,o.z-q.z)>11)); // not on top of a guard
+  const g=Math.min(free.length,Math.ceil(rest/5)),chosen=Array.from({length:g},(_,i)=>free[Math.floor((i+.5)*free.length/g)]);
+  chosen.forEach((q,i)=>guards.push({x:q.x,z:q.z,terrain:q.terrain,size:Math.floor(rest/g)+(i<rest%g?1:0),kind:r()<.55?'patrol':'camp',
+    a:{x:q.x-q.ux*q.room,z:q.z-q.uz*q.room},b:{x:q.x+q.ux*q.room,z:q.z+q.uz*q.room}}));
+  M.groups=guards.map((q,id)=>{
+    const[fighter,archer,brute]=TERRAINS[q.terrain].foes,foes=[];
+    if(q.elite||r()<.3)foes.push(brute);
+    const archers=int(0,Math.max(1,q.size/3|0));
+    for(let i=0;i<archers&&foes.length<q.size;i++)foes.push(archer);
+    while(foes.length<q.size)foes.push(fighter);
+    const{size,...kept}=q;return{...kept,id,foes};
+  });
+  M.total=total;
+  M.houses=M.houses.filter(h=>nearest(M,h.x,h.z,true).ex>1.6);
+  const xs=M.segs.flatMap(s=>[s.ax,s.bx]);
+  M.bounds={x0:Math.min(...xs)-24,x1:Math.max(...xs)+24,z0:M.arena.z-M.arena.r-20,z1:24};
+  return M;
+}
+
+// ---------- Where one can walk ----------
+const CELL=16,grids=new WeakMap();
+function grid(M){
+  let g=grids.get(M);if(g)return g;
+  g={all:[...M.segs,...M.circles],cells:new Map()};
+  for(const s of g.all){
+    const seg=s.ax!==undefined,x0=(seg?Math.min(s.ax,s.bx):s.x)-s.r-8,x1=(seg?Math.max(s.ax,s.bx):s.x)+s.r+8,z0=(seg?Math.min(s.az,s.bz):s.z)-s.r-8,z1=(seg?Math.max(s.az,s.bz):s.z)+s.r+8;
+    for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){
+      const k=i+','+j;if(!g.cells.has(k))g.cells.set(k,[]);g.cells.get(k).push(s)}
+  }
+  grids.set(M,g);return g;
+}
+// How far outside the walkable land a point is (negative inside), and the nearest safe spot.
+// open: the solved puzzles whose shortcuts may be walked; true counts every one
+export function nearest(M,x,z,open){
+  const g=grid(M),shut=s=>s.lock!==undefined&&open!==true&&!open?.includes(s.lock);let ex=1e9,bx=x,bz=z,list=g.cells.get(Math.floor(x/CELL)+','+Math.floor(z/CELL));
+  if(!list?.some(s=>!shut(s)))list=g.all; // far from any road: look at all of them
+  for(const s of list){
+    if(shut(s))continue;
+    let cx=s.x,cz=s.z;
+    if(s.ax!==undefined){const dx=s.bx-s.ax,dz=s.bz-s.az,t=Math.max(0,Math.min(1,((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz||1)));cx=s.ax+dx*t;cz=s.az+dz*t}
+    const d=Math.hypot(x-cx,z-cz),e=d-s.r;
+    if(e<ex){ex=e;bx=cx+(x-cx)/(d||1)*(s.r-.05);bz=cz+(z-cz)/(d||1)*(s.r-.05)}
+  }
+  return{ex,x:bx,z:bz};
+}
+// limit: the last gate passed has shut, so nothing goes back south of it
+export function block(M,o,open,limit=Infinity){
+  if(o.z>limit)o.z=limit;
+  const q=nearest(M,o.x,o.z,open);
+  if(q.ex<=0)return o;
+  if(q.z<=limit){o.x=q.x;o.z=q.z;return o}
+  const back=nearest(M,o.x,limit-3,open); // the nearest ground is behind a shut gate, so look ahead of it
+  if(back.ex>0){o.x=back.x;o.z=Math.min(back.z,limit)}else o.z=limit-3;
   return o;
 }
-// Foes grow with time, kills and how far the hero has wandered. There is no top
-export const levelFor=(secs,kills,far)=>1+Math.floor(secs/45)+Math.floor(kills/60)+Math.floor(far/ZONE);
+// Which land lies here: 0, 1 or 2 along the road, and how far into the change to the next
+export const BLEND=17;
+export function mixAt(M,z){
+  for(let i=0;i<2;i++){const b=M.gates[i].z+4;
+    if(z>b+BLEND)return{a:i,b:i,t:0};
+    if(z>b-BLEND)return{a:i,b:i+1,t:(b+BLEND-z)/(2*BLEND)}}
+  return{a:2,b:2,t:0};
+}
+export const terrainAt=(M,z)=>{const m=mixAt(M,z);return M.terrains[m.t<.5?m.a:m.b]};
+
+// ---------- Puzzles ----------
+// The fewest presses that solve a stone puzzle. A few more than that are allowed before the noise brings trouble
+export function minMoves(pz){
+  const seen=new Set([pz.v.join()]);let now=[pz.v];
+  for(let n=0;now.length;n++){
+    const next=[];
+    for(const v of now){if(v.join()==pz.goal.join())return n;
+      for(let i=0;i<v.length;i++){const q={...pz,v,solved:false};Z.press(q,i);if(!seen.has(q.v.join())){seen.add(q.v.join());next.push(q.v)}}}
+    now=next;
+  }
+  return 0;
+}
+export const moveBudget=pz=>minMoves(pz)+3;
+// a and b are random numbers from 0 to 1
+export const ambush=(a,b)=>a<ELITE_AMBUSH?{elite:true,n:1}:{elite:false,n:4+(b*3|0)};
+
+// ---------- How hard, and what it pays ----------
+// Foes grow with every map, checkpoint and kill. There is no top
+export const levelFor=(map,cp,kills)=>1+map*3+cp+Math.floor(kills/70);
 const BASE=3; // about as strong as the middle of the story's last chapter
 export function foeScale(level){
   const n=level-1,scale=1+BASE*.35;
   return{scale,hp:1.25*(1+.14*n+.012*n*n),dmg:1.45*(1+.07*n+.002*n*n),bossHp:(1.6+.55*BASE)*(1+.16*n+.01*n*n),bossDmg:1.35*(1+.07*n+.002*n*n),xp:1+.08*n};
 }
-export const foesWanted=level=>Math.min(28,9+level);
 export const gearBonus=level=>20+3*level; // added to a found item's value
 // Better rarities turn up as the level rises. v is a random number from 0 to 1
 export const gearRarity=(v,level)=>v<Math.min(.2,.03+.004*level)?3:v<Math.min(.45,.12+.008*level)?2:v<Math.min(.75,.38+.01*level)?1:0;
-export const bossDue=(since,kills)=>since>=BOSS_EVERY||kills>=BOSS_KILLS;
-const POINTS=['north','north-east','east','south-east','south','south-west','west','north-west'];
-export const heading=(from,to)=>POINTS[Math.round(Math.atan2(to.x-from.x,from.z-to.z)/(Math.PI/4)+8)%8];
-export const ARROWS={north:'↑','north-east':'↗',east:'→','south-east':'↘',south:'↓','south-west':'↙',west:'←','north-west':'↖'};
 export const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

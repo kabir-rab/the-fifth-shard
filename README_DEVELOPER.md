@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.29.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.30.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -50,7 +50,8 @@ src/
     game.js             simulation, networking, screen flow, main loop
     data.js             version, heroes, mobs, bosses, maps, storage helpers
     survival.js         perks, difficulties, special waves, daily challenge
-    world.js, wilds.js  Endless World: rules (pure) and its land (3D)
+    world.js, wilds.js  Endless World: map generator and rules (pure), its land (3D)
+    sets.js, setgear.js class sets: rules (pure) and their look (3D)
     inventory.js        bag rules (no drawing, no game state)
     achievements.js     achievement, title and cape rules (pure)
     progress.js         this device's counts and unlocks
@@ -87,7 +88,8 @@ scripts/                build checks
 | `scripts/check-inventory.mjs` | Bag rules |
 | `scripts/check-achievements.mjs` | Goals, titles, saved looks, and share cards including hostile input |
 | `scripts/check-puzzles.mjs` | Every puzzle that can be dealt has an answer, and clue puzzles only one |
-| `scripts/check-world.mjs` | Endless World: land, foe levels, rewards and clear paths |
+| `scripts/check-world.mjs` | Endless World: 250 generated maps can be walked from village to boss |
+| `scripts/check-sets.mjs` | Class set rules |
 
 Browser tests are described at the end. They use a stand-in for 3D, so play the changed parts by hand before merging.
 

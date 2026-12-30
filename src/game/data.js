@@ -1,4 +1,4 @@
-const VER='v4.29.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v4.30.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -14,7 +14,12 @@ export const ROLES=['knight','ranger','mage','rogue','reaver'],MASTER=1.25; // t
 // The class a player chose: a master is still the Quintessence whichever form it is wearing
 export const roleOf=p=>p.ms?'showoff':p.c;
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
-{hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
+{hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1},
+// The Endless World's foes, three to a land: woods, ember, barrows, frost. skel: [model, weapon, off hand, tint]; shape: built in code
+{hp:30,sp:5,dmg:7,s:.85,col:0x7a6650,shape:'wolf',xp:12},{hp:34,sp:2.8,dmg:8,s:.95,col:0x7a5230,shape:'bandit',shoot:1,xp:14},{hp:135,sp:2,dmg:16,s:1.35,col:0x5a7a3a,shape:'tree',xp:26},
+{hp:28,sp:4.6,dmg:7,s:.75,col:0xff6a2a,shape:'imp',fx:'burn',xp:12},{hp:45,sp:3,dmg:9,s:1,col:0x8a7a74,look:0,skel:['Minion','Blade',null,0x8a7468],xp:14},{hp:140,sp:2,dmg:17,s:1.4,col:0xc4421a,look:2,fx:'burn',boom:1,skel:['Warrior','Axe','Shield_Large_A',0xff7030],xp:28},
+{hp:45,sp:3,dmg:9,s:1,col:0xd8d0bc,look:0,skel:['Minion','Blade'],xp:14},{hp:36,sp:2.4,dmg:10,s:.95,col:0x6a3a9a,look:3,shoot:1,skel:['Mage','Staff',null,0xa884ff],xp:18},{hp:115,sp:2.4,dmg:14,s:1.25,col:0xaab0c8,look:2,skel:['Warrior','Blade','Shield_Large_A',0xb8c4ff],xp:26},
+{hp:34,sp:5,dmg:7,s:.9,col:0xd0e4ff,shape:'wolf',fx:'slow',xp:13},{hp:36,sp:2.6,dmg:9,s:.95,col:0x5aa0d8,look:1,shoot:1,fx:'slow',skel:['Rogue','Crossbow',null,0x80d0ff],xp:16},{hp:170,sp:1.9,dmg:18,s:1.65,col:0xe8f2ff,shape:'giant',fx:'slow',xp:30}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
 const RAR=[['Common',0xbfc3cc],['Rare',0x4a9dff],['Epic',0xb45cff],['Legendary',0xff9a2e]];
 const GEAR={w:['Blade','Fang','Stave','Cleaver'],a:['Plate','Cloak','Ward','Mantle'],t:['Charm','Sigil','Ring','Eye']};
