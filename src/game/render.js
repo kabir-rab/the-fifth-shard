@@ -86,12 +86,14 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e
 function dropMesh(d){
  const model=hooks.item?.(d.slot=='m'?d.m:d.slot=='p'?'potion':d.slot=='i'?d.id:'');
  if(d.slot=='i'){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;if(model){model.scale.setScalar(1.45);model.position.y=.15;s.add(model)}return g} // a picture for the bag
+ if(d.slot=='h'&&d.c){const worn=hooks.head?.(d.c,d.r);if(worn){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;worn.position.y=.15;s.add(worn);return g}}
  const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:d.slot=='m'?parseInt(MATS[d.m][1].slice(1),16):RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
  if(d.slot=='w'){const w=weapon(d.c,d.v,d.r);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
  else if(d.slot=='c')s.add(bake('coins',()=>{const l=[[CYL,0xffc83a,0,.2,0,.6,.09,.6,1.57],[CYL,0xfff0a0,0,.2,0,.4,.11,.4,1.57]];for(let i=0;i<7;i++)l.push([CYL,i%2?0xffd451:0xe0a520,Math.cos(i*2)*.3,-.42+(i%3)*.08,Math.sin(i*2)*.3,.34,.07,.34,0,0,(i%3)*.1]);return l}));
  else if(model){model.scale.setScalar(.95);s.add(model)}
  else if(d.slot=='m')s.add(bake('mat'+d.m,()=>d.m=='bone'?[[CYL,c,0,0,0,.16,.7,.16,0,0,.9],[SPH,c,-.3,.2,0,.24,.24,.2],[SPH,c,.3,-.2,0,.24,.24,.2]]:d.m=='iron'?[[BOX,c,0,0,0,.6,.22,.34,0,.4,.2],[BOX,0xdfe6f5,.1,.2,.05,.3,.14,.22,0,-.3]]:[[OCT,c,0,0,0,.42,.62,.42],[OCT,c,.3,-.15,.1,.2,.3,.2]],LIT));
  else if(d.slot=='p')s.add(bake('flask',()=>[[SPH,0xff3b6b,0,0,0,.55,.55,.55],[CYL,0xcfeeff,0,.33,0,.2,.25,.2],[CYL,0x9a6a3a,0,.5,0,.24,.13,.24]]));
+ else if(d.slot=='h')s.add(bake('helm'+d.r,()=>[[SPH,c,0,.08,0,.85,.7,.85],[CYL,0xdfe6f5,0,-.08,0,.98,.1,.98],[BOX,0x1d1430,0,-.02,.38,.42,.14,.14],[OCT,0xffd451,0,.5,0,.18,.34,.18]]));
  else if(d.slot=='a')s.add(bake('plate'+d.r,()=>[[BODY,c,0,-.4,0,1,.85,.6],[SPH,0xdfe6f5,-.38,.32,0,.36,.3,.36],[SPH,0xdfe6f5,.38,.32,0,.36,.3,.36],[OCT,0xffd451,0,.08,.25,.2,.26,.1]]));
  else if(d.slot=='t')s.add(bake('amu'+d.r,()=>[[TOR,0xffd451,0,.25,0,.65,.65,.65],[TOR,0xffd451,0,-.15,0,.35,.35,1],[OCT,c,0,-.15,0,.3,.38,.2]]));
  else s.add(bake('relic',()=>[[OCT,0xffffff,0,0,0,.5,.8,.5],[TOR,0xffd451,0,0,0,.9,.9,.9,1.2]],LIT));
@@ -131,9 +133,10 @@ function effect(e){const{x,z,k}=e;
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
  if(k=='num')numText(x,z,e.cr?e.v+'!':e.v,e.cr?'#ffd040':'#fff',(e.cr?.9:.45)+Math.min(.5,e.v/300),2.2,!!e.cr)}
 // Gear and level show on the hero
-function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
- if(m.userData.wear){m.userData.wear(g.a);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2)}
- else if(g.a)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
+function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,g.h,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
+ if(m.userData.wear){m.userData.wear(g.a,g.h);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2)glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
+ // with no cape to colour, armour shows on the shoulders
+ if(g.a&&!m.userData.hasCape)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
  if(g.t){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
  if(p.lv>2){const c=p.lv>9?0xff9a2e:p.lv>5?0xb45cff:0x4a9dff,o=new THREE.Mesh(RING,addm(c));o.rotation.x=-Math.PI/2;o.position.y=.08;o.scale.setScalar(.9);d.add(o)}
  m.scale.setScalar(1+Math.min(.2,(p.lv-1)*.015))}

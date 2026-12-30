@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MOB,CL,RAR,WEAR,ROLES} from './data.js';
 import {STYLES,HAIR,SKIN,BEARDS,EYES,OUTFIT,clean} from './looks.js';
 import {REGALIA,HALO,PLATE} from './regalia.js';
+import {HEADGEAR,CROWN,HEAD_Y} from './headgear.js';
 import {CAPES} from './achievements.js';
 import {crestFor,paintCape,CLOTH} from './crests.js';
 import {AN,anim,glow,label,part,shadow,tex,BOX,RING,hooks} from './render.js';
@@ -12,21 +13,33 @@ import {AN,anim,glow,label,part,shadow,tex,BOX,RING,hooks} from './render.js';
 const clips={},models={},weapons={},materials={},heroes={},heroItems={};
 const CHARS=['Minion','Warrior','Rogue','Mage'],ITEMS=['Blade','Axe','Staff','Crossbow','Shield_Large_A'];
 
-const GEAR_PART=/Cape|Helmet|Hat/,HEAD_PART=/_Head$/,dyes={};
+const GEAR_PART=/Cape|Helmet|Hat/,HAT_PART=/Helmet|Hat/,HEAD_PART=/_Head$/,dyes={};
 const capes={},capeDye=(color,skinning)=>capes[color+','+!!skinning]||(capes[color+','+!!skinning]=new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.18,skinning:!!skinning}));
 // Flat, lit colour for upgraded gear. Legendary shines brightest
 function dye(tier,skinning,map){
   const key=tier+','+!!skinning+','+(map?map.uuid:'');
   return dyes[key]||(dyes[key]=new THREE.MeshLambertMaterial({color:map?0xffffff:WEAR[tier],map:map||null,emissive:new THREE.Color(WEAR[tier]).multiplyScalar(map?(tier>3?.6:.45):(tier>3?.4:.2)),skinning:!!skinning}));
 }
-// Ranger and Rogue start bare-headed, so their armour upgrades add a cap
-function makeCap(kind){
-  const cap=new THREE.Group(),add=(geo,x,y,z,sy=1,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,dye(1));o.position.set(x,y,z);o.scale.y=sy;o.rotation.set(rx,0,rz);cap.add(o);return o};
-  add(new THREE.SphereGeometry(.69,14,8,0,6.29,0,1.58),0,.66,0,.8);
-  add(new THREE.CylinderGeometry(.72,.72,.11,14,1,true),0,.68,0);
-  if(kind=='ranger'){add(new THREE.ConeGeometry(.1,.7,6),.5,1.14,-.12,1,-.5,-.45);add(new THREE.BoxGeometry(.5,.07,.3),0,.66,.66,1,.25)}
-  else{add(new THREE.ConeGeometry(.16,.55,6),.14,.5,-.72,1,-2.2,.3);add(new THREE.ConeGeometry(.13,.45,6),-.14,.48,-.7,1,-2.3,-.3)}
-  cap.visible=false;return cap;
+// Headgear the packs don't have: seen once a helmet is worn, in its rarity's colour
+const GEOMETRY={sphere:THREE.SphereGeometry,cone:THREE.ConeGeometry,cylinder:THREE.CylinderGeometry,box:THREE.BoxGeometry};
+const worked={};
+const cloth2=tier=>worked[tier]||(worked[tier]=new THREE.MeshLambertMaterial({color:WEAR[tier],emissive:new THREE.Color(WEAR[tier]).multiplyScalar(tier>3?.4:.2),side:THREE.DoubleSide}));
+function makeHead(list){
+  const g=new THREE.Group();
+  for(const[shape,args,at,turn,stretch]of list){const o=new THREE.Mesh(new GEOMETRY[shape](...args),cloth2(1));o.position.set(...at);o.rotation.set(...turn);o.scale.set(...stretch);o.userData.metal=true;g.add(o)}
+  g.visible=false;return g;
+}
+// A helmet as it looks in the bag: the class's own hat where the model has one, and its added pieces
+function headItem(kind,rarity){
+  const model=heroes[kind=='showoff'?'knight':kind];if(!model)return null;
+  const tier=(rarity|0)+1,all=new THREE.Group(),held=new THREE.Group();
+  if(kind!='showoff'){model.scene.updateMatrixWorld(true);model.scene.traverse(o=>{if(o.isMesh&&HAT_PART.test(o.name)){
+    const geo=o.geometry.clone();if(!o.isSkinnedMesh)geo.applyMatrix4(o.matrixWorld);all.add(new THREE.Mesh(geo,dye(tier,false)))}})}
+  const list=kind=='showoff'?CROWN:HEADGEAR[kind];
+  if(list){const extra=makeHead(list);extra.visible=true;extra.position.y=HEAD_Y;extra.children.forEach(o=>o.material=cloth2(tier));all.add(extra)}
+  const box=new THREE.Box3().setFromObject(all);if(box.isEmpty())return null;
+  const size=box.getSize(new THREE.Vector3()),mid=box.getCenter(new THREE.Vector3()),k=1.15/Math.max(size.x,size.y);
+  all.position.copy(mid).multiplyScalar(-k);all.scale.setScalar(k);held.add(all);held.rotation.set(.12,.5,0);return held;
 }
 
 // Join the body parts that share a texture, so each skeleton costs only a few draw calls
@@ -200,17 +213,19 @@ function hero(kind,face){
   if(kind=='reaver'){glow(group,0xff4a1c,0,1.1,0,2.4);const ember=part(group,RING,0xff4a1c,0,.06,0,.85,.85,1,1);ember.rotation.x=-Math.PI/2} // the Reaver smoulders
   body.traverse(o=>{if(/handslot.?r$/i.test(o.name))hands.r=o;if(/handslot.?l$/i.test(o.name))hands.l=o});
   group.addEventListener('removed',()=>skeletons.forEach(s=>s.dispose()));
-  // cape, helmet and hat change colour with better armour
-  const gear=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;gear.push(o)}if(o.name=='head')head.push(o)});
-  const cap=(kind=='ranger'||kind=='rogue')&&head[0]?makeCap(kind):null;if(cap)head[0].add(cap);
-  let capeColor=master?PLATE.cape:null,worn=0,form=master?'knight':kind,halo=null;
+  // the cape changes colour with better armour, the helmet or hat with a better helmet
+  const gear=[],hats=[],head=[];body.traverse(o=>{if(o.isMesh&&GEAR_PART.test(o.name)){o.userData.start=o.material;(HAT_PART.test(o.name)?hats:gear).push(o)}if(o.name=='head')head.push(o)});
+  const cap=HEADGEAR[kind]&&head[0]?makeHead(HEADGEAR[kind]):null;if(cap)head[0].add(cap);
+  let capeColor=master?PLATE.cape:null,worn=0,helmed=0,form=master?'knight':kind,halo=null;
   if(master){
     halo=new THREE.Group();halo.position.set(...HALO.at.map(n=>n*model.scale));group.add(halo);
     HALO.angles.forEach((a,i)=>{const id=ROLES[i],m=piece('gem',CL[id].col,HALO.size,1);m.position.set(Math.sin(a)*HALO.radius*model.scale,Math.cos(a)*HALO.radius*model.scale,0);m.rotation.z=-a;m.userData.role=id;halo.add(m)});
     glow(group,0xffc21f,0,1.1,-.25,2.6);
     const ground=part(group,RING,CL.knight.col,0,.06,0,1,1,1,1);ground.rotation.x=-Math.PI/2;group.userData.ground=ground;
   }
-  u.wear=tier=>{worn=tier;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=tier>0;if(tier)cap.children.forEach(o=>o.material=dye(tier))}
+  u.hasCape=gear.length>0;
+  u.wear=(tier,helm=helmed)=>{worn=tier;helmed=helm;for(const o of gear)o.material=tier?dye(tier,o.isSkinnedMesh):o.userData.start;
+    for(const o of hats)o.material=helm?dye(helm,o.isSkinnedMesh):o.userData.start;if(cap){cap.visible=helm>0;if(helm)cap.children.forEach(o=>o.material=cloth2(helm))}
     for(const o of gear)if(/Cape/.test(o.name)){
       if(!mine){if(capeColor!=null)o.material=capeDye(capeColor,o.isSkinnedMesh);continue}
       // a player's cape always carries a crest: the one for its colour, or their class's on the cape as worn
@@ -310,6 +325,7 @@ function hero(kind,face){
   return group;
 }
 hooks.hero=hero;
+hooks.head=headItem;
 hooks.weapon=(c,v,r)=>ARMS[c]?weaponModel(c,v,r+1):null; // dropped loot shows the colour it will have when worn
 
 // Mob type: model, weapon, off-hand and tint

@@ -40,6 +40,12 @@ assert.equal(I.validAction(['destroy','x',true]),true);
 assert.equal(I.validAction(['gold',999]),false);
 assert.equal(I.validAction(['forge',2,1]),true);assert.equal(I.validAction(['forge',9,0]),false);
 assert.equal(I.validAction(['enhance','w']),true);assert.equal(I.validAction(['enhance','z']),false);
+// the helmet slot, and saves from before it
+p=I.adopt({c:'knight',gold:0,g:{w:0,a:0,t:0},gn:{},b:{}});I.apply(p);
+assert.deepEqual([p.eq.h.name,p.g.h,p.gn.h,p.up.h],['Plain cap',5,'Plain cap',0],'an older save gets a plain cap');
+I.gain(p,item('h',30,1));assert.equal(p.g.h,30);assert.equal(p.hr,1);assert.equal(I.count(p,'h'),1,'the plain cap goes to the bag');
+p=I.adopt({c:'knight',gold:0,g:{w:0,a:0,t:0,h:0},gn:{},b:{}});assert.equal(p.eq.h,null,'a new hero starts bare-headed');
+assert.equal(I.validAction(['enhance','h']),true);assert.equal(I.headCrit(40),2);
 console.log('Inventory OK');
 
 const F=await import('../src/game/craft.js');

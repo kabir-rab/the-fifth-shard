@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.26.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.27.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -53,7 +53,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop, Pet on the right. Changes save at once; locked choices say how to earn them |
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
-| Bag | Tabs Weapons, Armour, Charms, Misc; grid and detail panel; auto options |
+| Bag | Tabs Weapons, Helmets, Armour, Charms, Misc; grid and detail panel; auto options |
 | Shop | One shared panel for all three stalls: header with icon, name, one-line purpose, gold and close. Apothecary has two tiles, Smithy a list, Rune Forge tabs. Each has one accent colour. The tutorial card hides while a shop is open |
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
@@ -84,8 +84,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 ## 5. Combat and growth
 
 - Damage = base × (1 + 0.12 × (level − 1)) × (1 + weapon%/100) × perk bonus.
-- Max health = (base × the same level factor + armour) × perk bonus.
-- Critical chance = 8% + charm/200 + perks. A critical deals double.
+- Max health = (base × the same level factor + armour + helmet) × perk bonus.
+- Critical chance = 8% + charm/200 + helmet/2000 + perks. A critical deals double.
 - Power = round(damage × (1 + crit) ÷ attack interval + health ÷ 5).
 - Level up at level × 60 XP. XP goes to every player and a level restores full health.
 - Attacks aim at the nearest target in range. Range above 5 fires arrows or bolts; otherwise it is a swing that hits everything in reach.
@@ -104,7 +104,9 @@ The player earns numbered rewards from the chapter data (`unlock`): 1 to 3 the c
 
 **Boss drops:** 3 + player count pieces of gear (65% Epic, 35% Legendary) and 5 piles of coins.
 
-**Item value:** (rarity index + 1) × (20 for armour, otherwise 9) + random 0 to 8 + a bonus up to 40 from the wave or stage, rounded to 5. Weapons add that % damage, armour that much health, charms half that % crit.
+**Item value:** (rarity index + 1) × (20 for armour, otherwise 9) + random 0 to 8 + a bonus up to 40 from the wave or stage, rounded to 5. Weapons add that % damage, armour that much health, charms half that % crit; helmets that much health and a twentieth of it as % crit.
+
+**Gear slots:** weapon, helmet, armour, charm. A helmet takes the shape of whoever wears it (`HEAD`: helm, hood, hat, cap, horns, crown). The Smithy sells no helmet upgrade. A save from before helmets gets a Common "Plain cap" (value 5); a new hero starts bare-headed.
 
 **Other gear:** a story chest gives Epic (Legendary on Heroic); a survival chest gives Rare, Epic after wave 8, Legendary after wave 20; elite-pack foes in survival always drop gear.
 
@@ -116,7 +118,7 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 
 **Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Each rarity is set to Keep, Sell or Dust (default: sell Common, keep the rest), applied when the player speaks to a vendor; neither selling nor dusting touches an enchanted item or one stronger than what is worn. A Multi-select tick box lets several bag items be ticked and dusted at once (second tap confirms, with a warning for enchanted or stronger gear). Worn items are not in the bag and cannot be destroyed. A full tab sells its weakest unenchanted item first. Enchanted items show an "Enchanted +n" badge and glow; destroying one asks twice and refunds nothing. Each stall shows a short explanation on first visit (stored as `ew_stalls`), reopened by its ? button. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. Destroying an Epic or Legendary item also asks twice. Misc holds potions, dust, materials and lost pages that can be reread.
 
-**Worn gear shows** on the model: weapon glow and colour by rarity; cape, helmet or hat tinted by armour tier (Ranger and Rogue gain a cap); a charm effect.
+**Worn gear shows** on the model: weapon glow and colour by rarity; cape tinted by armour tier (heroes without one show shoulder gems); helmet or hat tinted by helmet tier, with a hood (Ranger), cap (Rogue), horns (Reaver) or floating stone (Quintessence) added (`headgear.js`); a charm effect.
 
 **Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round. Each stall and its keeper look different in the world (striped awning and cauldron; furnace and anvil; stone dais, pillars and crystals). Shop windows share the game's theme.
 
@@ -129,7 +131,7 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 | Forge Rare | 6 Azure dust, 3 iron, 80 gold | New weapon, chosen design |
 | Forge Epic | 8 Violet dust, 5 iron, 1 gem, 180 gold | |
 | Forge Legendary | 10 Ember dust, 8 iron, 2 gems, 1 core, 400 gold | |
-| Enchant level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour or +4 charm; maximum +5 |
+| Enchant level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, helmet n + 1 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour, +8 helmet or +4 charm; maximum +5 |
 | Refine | 5 of one dust | 1 of the next |
 
 A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.
@@ -833,7 +835,7 @@ export default {name:'What the Water Kept',levels:[
 // Chapter 5. One entry per stage, in play order. See README.md in this folder.
 export default {name:'Crown of Ash',levels:[
   {id:'cinder',name:'Cinder Fields',power:3.25,
-   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4.26.1,
+   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4.27.0,
    guide:{name:'Captain Hollis',model:'knight'},
    hi:['The King\'s army is camped across the fields. His banners keep them on their feet long after they should fall.','Tear the banners down first. Then we can talk about winning.'],
    goals:[['smash',3,'Tear down the war banners','banner'],['beacon',3,'Set fire to the siege stores'],['kill',16,'Break the King\'s line']],

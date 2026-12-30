@@ -1,4 +1,4 @@
-const VER='v4.26.1',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const VER='v4.27.0',$=s=>document.querySelector(s),rnd=a=>Math.random()*a,pick=a=>a[rnd(a.length)|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ew_'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('ew_'+k,JSON.stringify(v))}catch(e){}};
 // Heroes: skill = [name, type, cooldown, power]
@@ -18,6 +18,8 @@ const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
 const RAR=[['Common',0xbfc3cc],['Rare',0x4a9dff],['Epic',0xb45cff],['Legendary',0xff9a2e]];
 const GEAR={w:['Blade','Fang','Stave','Cleaver'],a:['Plate','Cloak','Ward','Mantle'],t:['Charm','Sigil','Ring','Eye']};
+// What each class wears on its head. A found helmet takes the shape of whoever wears it
+const HEAD={knight:'Helm',ranger:'Hood',mage:'Hat',rogue:'Cap',reaver:'Horns',showoff:'Crown'};
 
 const BK={'Gravemaw':{c:['knight'],more:['Shockwave','Raise Guard'],ab:['Cleave','Bulwark','Quake'],col:0x6f8f5a},
 'Mother Cinder':{c:['mage'],more:['Cross Slam','Shockwave'],ab:['Meteor','Cinder Brood','Frost Ring','Mend'],col:0xc4532a},
@@ -38,6 +40,6 @@ const REWARD_TEXT=['New ability','New ability','New ability','Heal for 4% of the
 // Worn gear colour by tier: 0 is the starting look, then common, rare, epic, legendary
 const WEAR=[0,0x2fd1a5,0x3f8cff,0xb45cff,0xff9a2e];
 // A dropped item or a shop upgrade both change the look
-const gearTiers=p=>{const t=(slot,r,bought)=>p.g?.[slot]>0?Math.min(4,Math.max((r|0)+1,1+(bought|0))):0;return{w:t('w',p.wr,p.b?.[1]),a:t('a',p.ar,p.b?.[2]),t:t('t',p.tr,p.b?.[3])}};
+const gearTiers=p=>{const t=(slot,r,bought)=>p.g?.[slot]>0?Math.min(4,Math.max((r|0)+1,1+(bought|0))):0;return{w:t('w',p.wr,p.b?.[1]),a:t('a',p.ar,p.b?.[2]),t:t('t',p.tr,p.b?.[3]),h:t('h',p.hr)}};
 
-export {WEAR,gearTiers,EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS};
+export {HEAD,WEAR,gearTiers,EXTRA,unlocked,reward,REWARD_TEXT,VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS};

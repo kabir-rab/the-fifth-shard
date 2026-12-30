@@ -33,16 +33,6 @@ Four pieces each, one per gear slot: weapon, armour, charm and the new helmet.
 
 To decide: solo only or co-op too, and drop chances.
 
-### New fourth gear slot: helmet or cap
-- Comes before the class sets, since they need it. Works in every mode.
-- Looks to suit each class: helm (Knight), hood (Ranger), pointed hat (Mage), cap (Rogue), horned helm (Reaver), crown (Quintessence).
-- Behaves like other gear: rarity, drops, bag tab, auto-equip, Keep/Sell/Dust, enchanting and the character screen.
-- Proposed: adds health and a little dodge for melee heroes, health and a little crit for the others.
-- Existing saves start with a plain cap, so nothing is lost.
-
-## Smaller ideas
-- Minimap or compass
-- Weekly challenge
-
-## On hold
-- Saving to Google Drive or Dropbox (export and import to a file already works)
+### Fourth gear slot: helmet or cap (built in v4.27.0)
+- Each class has its own look. It drops, sells, dusts and enchants like other gear.
+- Adds health and a little crit. Dodge for melee heroes is to be added with the dodge stat.

@@ -2,11 +2,11 @@
 import {RAR,esc} from '../game/data.js';
 import {icon} from '../game/icons.js';
 import {MATS,mat,worn} from '../game/inventory.js';
-import {enchanted} from './inventory.js';
+import {enchanted,stat} from './inventory.js';
 import {PLUS_MAX,PLUS_STEP,REFINE,FORGE_RARITY,forgeCost,forgeValue,enhanceCost,can} from '../game/craft.js';
 
 const hex=r=>'#'+RAR[r|0][1].toString(16).padStart(6,'0');
-const SLOT={w:'Weapon',a:'Armour',t:'Charm'},stat=(k,v)=>k=='w'?`+${v}% damage`:k=='a'?`+${v} health`:`+${v/2}% crit`;
+const SLOT={w:'Weapon',h:'Helmet',a:'Armour',t:'Charm'};
 const have=(p,id)=>id=='gold'?p.gold:mat(p,id);
 const chip=(p,id,n)=>`<span class="mchip${have(p,id)<n?' short':''}" style="--c:${id=='gold'?'#ffd040':MATS[id][1]}" title="${id=='gold'?'Gold':MATS[id][0]}"><i></i>${id=='gold'?'Gold':MATS[id][0]} <b>${have(p,id)}/${n}</b></span>`;
 const costs=(p,c)=>Object.entries(c).map(([id,n])=>chip(p,id,n)).join('');
