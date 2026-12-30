@@ -1,5 +1,6 @@
 // Keeps this phone's counts, hands out achievements and remembers what is worn.
 import {load,save,CL} from './data.js';
+import {heroWon,daily,DAYS} from './tasks.js';
 import {stats} from './records.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
@@ -80,7 +81,7 @@ export function observe(V,me){
     s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
     run.fell=run.fell||!!me.down;
     if(!run.fell)s.c.untouched=Math.max(s.c.untouched|0,V.wave|0);
-    if(V.wave>=10){if(!me.ms&&!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
+    if(V.wave>=10){if(!me.ms&&!me.bh&&!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}
   }
   keep();check();
 }
@@ -106,10 +107,11 @@ export const secretOpen=()=>!!values().secret;
 export const MASTER_WAVE=50;
 export const masterOpen=()=>!!get().gf||!!values().perfect&&get().surv>=MASTER_WAVE;
 export function secretHow(k){
+  if(CL[k]?.bossHero){const d=daily();return `Keep up all daily tasks ${DAYS} days in a row. The bosses are won as heroes one at a time, in ladder order.`+(d.next==k?` Day ${d.day} of ${DAYS}.`:` ${CL[k].n} is not next yet.`)}
   const all=stageStars();
   if(CL[k]?.master){const got=LEVELS.reduce((n,l)=>n+(all[l.id]|0)+(all['h:'+l.id]|0),0);return `All four stars on every stage, Normal and Heroic: ${got} of ${LEVELS.length*MAX_STARS*2}. Clear wave ${MASTER_WAVE} in one Survival run: best ${Math.min(MASTER_WAVE,get().surv)} of ${MASTER_WAVE}.`}
   const done=LEVELS.filter(l=>(all['h:'+l.id]|0)>=3).length;return `Earn three stars on every stage in Heroic mode. ${done} of ${LEVELS.length} stages have them.`}
-export const heroOpen=k=>!!CL[k]&&(CL[k].master?masterOpen():!CL[k].secret||secretOpen());
+export const heroOpen=k=>!!CL[k]&&(CL[k].bossHero?heroWon(k):CL[k].master?masterOpen():!CL[k].secret||secretOpen());
 
 // The player's chosen look. Until they pick a hero it follows whichever they last played.
 export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};

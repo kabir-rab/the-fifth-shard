@@ -1,8 +1,8 @@
 // The look a player chooses for themselves: hero, pose and backdrop, wearing their story hero's gear.
 // Rules only, so they can be tested on their own. Title and cape are kept with the achievements.
-import {gearTiers,roleOf} from './data.js';
+import {gearTiers,gearOf,baseOf,BOSS_HEROES} from './data.js';
 
-export const HEROES=['knight','ranger','mage','rogue','reaver','showoff'];
+export const HEROES=['knight','ranger','mage','rogue','reaver','showoff',...BOSS_HEROES];
 export const POSES=[['stand','Stand'],['wave','Wave'],['hi','Hi'],['joke','Joke'],['fight','Fight']];
 // Companions. Each has one small skill of its own, none of which touches a fight.
 // [number, name, achievement that wins it, colour, how to get it (a hint only for hidden ones), skill, trail colour]
@@ -22,8 +22,8 @@ export const BACKS=[['crypt','Sunken Crypt',0,'#46307e'],['forest','Whisperwood'
 // What a saved story hero wears: weapon design and the tier of each kind of gear
 export function gearFrom(p){
   if(!p?.g)return{wv:0,w:0,a:0,t:0,h:0};
-  return{wv:p.wv|0,...gearTiers(p),...(p.st?{st:p.st,sc:roleOf(p)}:{})};
+  return{wv:p.wv|0,...gearTiers(p),...(p.st?{st:p.st,sc:gearOf(p)}:{})};
 }
 // The same, shaped like a player, which is what the drawing code dresses a model from
-// Set pieces only show on the class that owns them
-export const asPlayer=l=>({lv:1,b:{},c:l.c,sc:l.c,st:l.st&&l.sc==l.c?l.st:'',g:{w:l.w?1:0,a:l.a?1:0,t:l.t?1:0,h:l.h?1:0},wr:l.w-1,ar:l.a-1,tr:l.t-1,hr:l.h-1});
+// Set pieces only show on the class that owns them; a boss hero wears its base class's
+export const asPlayer=l=>({lv:1,b:{},c:baseOf(l.c),sc:baseOf(l.c),st:l.st&&l.sc==baseOf(l.c)?l.st:'',g:{w:l.w?1:0,a:l.a?1:0,t:l.t?1:0,h:l.h?1:0},wr:l.w-1,ar:l.a-1,tr:l.t-1,hr:l.h-1});

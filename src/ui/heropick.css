@@ -22,7 +22,7 @@
 .faces .card b{font-size:11px;margin-top:2px}.faces .card[data-k="showoff"] b{font-size:9.5px;line-height:13px}.faces .card:disabled{opacity:.4}
 #ui.pick .hpick #next{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;width:min(150px,20vw);padding:16px 8px;font-size:16px;margin:0}
 @media(max-width:660px){.faces .card{width:58px!important}.hpick .faces{justify-content:flex-start}}
-.hpick .card.secret i{font-style:normal;font-size:30px;font-weight:800;color:#8d84bd}
+.hpick .card.secret i,.hpick .card.bosslock i{font-style:normal;font-size:30px;font-weight:800;color:#8d84bd}
 /* co-op: what friends will call you */
 .hpick .alias{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:3px;font-size:11px}.hpick .alias input{width:130px;padding:3px 8px;font-size:12px}
 /* each class has its own colour and symbol */
@@ -34,3 +34,11 @@
 #ui.pick .hpick>#look{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;width:auto;margin:0;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:11px;color:#3ee6c4}
 #look svg{width:16px;height:16px}
 @media(max-width:780px){.hpick .faces{right:calc(min(150px,20vw) + 14px);gap:6px}}
+/* eight bosses can join the row: it scrolls sideways, clear of the start button */
+.faces.many .card b{font-size:10px;line-height:13px;white-space:nowrap}
+#who>b.long{font-size:15px}
+.hpick .faces.many{left:max(8px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + min(150px,20vw) + 8px);justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;padding:8px 6px;bottom:0}
+.hpick .faces.many,.hpick .faces.many *{touch-action:pan-x}
+.faces.many .card:first-child{margin-left:auto!important}.faces.many .card:last-child{margin-right:auto!important}
+@media(max-width:780px){.hpick .faces.many{gap:4px}#ui.pick .faces.many .card{width:66px}}
+@media(max-width:660px){#ui.pick .faces.many .card{width:58px}}

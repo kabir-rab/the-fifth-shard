@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers,roleOf} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers,gearOf,baseOf} from './data.js';
 import {SETS} from './sets.js';
 import {MATS} from './inventory.js';
 import {drawEmblem} from '../ui/emblem.js';
@@ -40,7 +40,7 @@ const WN={reaver:['Great axe','Splitter','Greatsword'],knight:['Longsword','War 
 // Weapons: grip at origin, pointing up. h = handle parts, e = edge parts (glow when rare or better)
 const hooks={};
 // set is the class of a set weapon, which glows in the set's colour
-function weapon(c,v=0,r=0,set){const m=hooks.weapon?.(c,v,r,set);if(m)return m;if(c=='showoff')c='knight';const g=new THREE.Group(),E=set?SETS[set].col:r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
+function weapon(c,v=0,r=0,set){c=baseOf(c);set=set&&baseOf(set);const m=hooks.weapon?.(c,v,r,set);if(m)return m;if(c=='showoff')c='knight';const g=new THREE.Group(),E=set?SETS[set].col:r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
  if(c=='knight'||c=='reaver'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
   e=[[[FLAT,E,0,.8,0,.24,1,.07],[CONE,E,0,1.42,0,.24,.26,.07]],[[CYL,E,.25,.95,0,.6,.07,.6,1.57],[CYL,E,-.25,.95,0,.6,.07,.6,1.57],[CONE,E,0,1.3,0,.14,.35,.14]],[[CYL,E,0,1.05,0,.45,.75,.45,0,0,1.57],[CONE,E,.5,1.05,0,.3,.3,.3,0,0,-1.57],[CONE,E,-.5,1.05,0,.3,.3,.3,0,0,1.57]]][v];if(!v)h.push([BOX,M,0,.24,0,.55,.1,.14])}
  if(c=='ranger'){h=[[BOX,0xeeeeee,0,.25,v==2?0:.02,v==2?.9:.015,.015,.015]];
@@ -52,9 +52,11 @@ function weapon(c,v=0,r=0,set){const m=hooks.weapon?.(c,v,r,set);if(m)return m;i
  return g}
 function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.add(bake(key,list));p.add(g);return g}
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
-function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2],k[3]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1),k[3]);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
- if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
-function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
+function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2],k[3]);const u=g.userData,c=baseOf(k[0]),w=weapon(c,k[1],Math.max(0,k[2]-1),k[3]);w.position.set(0,-.4,.2);w.rotation.x=c=='ranger'||c=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
+ if(c=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
+function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;
+ // a boss hero's stand-in is its boss at hero size, holding its base class's weapon
+ if(CL[k]?.bossHero){const g=mobMesh({boss:CL[k].n,hero:true});arm(g,[k,0,0]);return g}if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
   for(const s of[-1,1])l.push([SPH,k=='knight'?M:c,.36*s,1.14,0,.34,.28,.34]);
   if(k=='knight')l.push([SPH,M,0,1.67,-.03,.66,.5,.64],[BOX,M,0,1.56,.27,.07,.3,.06],[CONE,0xff4d4d,0,2.02,-.08,.18,.45,.4,-.5],[CYL,c,-.55,.9,.2,.7,.1,.85,1.57],[SPH,0xc9a14a,-.55,.9,.27,.2,.2,.12],[FLAT,0x2455a8,0,.8,-.33,.9,1,.1]);
@@ -83,7 +85,8 @@ function mobMesh(e){if(!e.boss&&MOB[e.k].shape)return beastMesh(e);const g=new T
   if(k==2)l.push([CYL,0x6b4226,0,-.45,.45,.16,.9,.16,1.57],[SPH,0x4a3020,0,-.45,.95,.45,.45,.55]);
   return l},k==2||k==4?.72:.45,1.12);
  u.off=limb(g,'mo'+key,()=>[[CYL,c,0,-.25,0,.2,.55,.2],[SPH,c,0,-.52,0,.26,.26,.26]],k==2||k==4?-.72:-.45,1.12);
- if(bk)bk.c.slice(0,2).forEach((q,i)=>{const w=weapon(q,i,3);w.position.set(0,-.55,.3);w.rotation.x=q=='ranger'||q=='mage'?.2:1;w.scale.setScalar(.8);(i?u.off:u.arm).add(w)});if(k==3)glow(g,0x6ffcff,.45,.7,.35,.8);if(k==4)glow(g,c,0,1,-.2,3.2);
+ if(bk&&!e.hero)bk.c.slice(0,2).forEach((q,i)=>{const w=weapon(q,i,3);w.position.set(0,-.55,.3);w.rotation.x=q=='ranger'||q=='mage'?.2:1;w.scale.setScalar(.8);(i?u.off:u.arm).add(w)});if(k==3)glow(g,0x6ffcff,.45,.7,.35,.8);if(k==4)glow(g,c,0,1,-.2,3.2);
+ if(e.hero)return g;
  g.scale.setScalar(e.boss?2.2:MOB[e.k].s*(e.elite?1.5:1));if(e.elite){label(g,e.elite,2.9);glow(g,0xffd21a,0,.4,0,2.2)}u.bar=part(g,BOX,0xff5470,0,2.4,0,1,.08,.08,1);return g}
 // The Endless World's beasts, built from simple shapes: a body, two legs and two things that swing
 function beastMesh(e){const g=new THREE.Group(),u=g.userData,m=MOB[e.k],c=m.col,key='b'+e.k,bone=0xe8e0cc,at=(list,x,y,z,tag)=>{const q=new THREE.Group();q.position.set(x,y,z);q.add(bake(key+tag,list));g.add(q);return q};shadow(g,1.3);
@@ -159,7 +162,7 @@ function effect(e){const{x,z,k}=e;
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
  if(k=='num')numText(x,z,e.cr?e.v+'!':e.v,e.cr?'#ffd040':'#fff',(e.cr?.9:.45)+Math.min(.5,e.v/300),2.2,!!e.cr)}
 // Gear and level show on the hero
-function dress(m,p){const g=gearTiers(p),st=p.st||'',cls=p.sc||roleOf(p),key=[g.a,g.t,g.h,p.lv,st,cls].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
+function dress(m,p){const g=gearTiers(p),st=p.st||'',cls=p.sc||gearOf(p),key=[g.a,g.t,g.h,p.lv,st,cls].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
  // set pieces bring their own look and light in place of the rarity colours
  const has=k=>st.includes(k);
  if(m.userData.wear){m.userData.wear(has('a')?0:g.a,g.h);if(g.a>2&&!has('a'))glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2&&!has('h'))glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
