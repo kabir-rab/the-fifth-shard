@@ -5,13 +5,19 @@
 .ahead button{padding:6px 12px;font-size:12px}
 .pts{color:#ffd257;font-weight:800;font-size:13px;white-space:nowrap}
 .medal{flex:none}
-.atabs{display:flex;gap:5px}.atabs button{flex:1;padding:5px;font-size:11px;opacity:.65}.atabs button.on{opacity:1;border-color:#3ee6c4;background:#1f4a55}
+/* the tabs that are off are dimmed by colour, not opacity, so their count badge stays bright */
+.atabs{display:flex;gap:5px}.atabs button{position:relative;flex:1;min-width:0;padding:5px 2px;font-size:11px;color:#fff9;background:#2a205099;border-color:#6d58b899}.atabs button.on{color:#fff;border-color:#3ee6c4;background:#1f4a55}
 .agrid,.nums{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
-.agrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
-.acard{display:flex;gap:8px;align-items:center;background:#1c1538dd;border:1px solid #3a2f66;border-radius:5px 14px;padding:6px 8px;text-align:left}
+.agrid{flex:1;min-height:0;padding:2px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.acard{position:relative;display:flex;gap:8px;align-items:center;background:#1c1538dd;border:1px solid #3a2f66;border-radius:5px 14px;padding:6px 8px;text-align:left}
 .acard div{flex:1;min-width:0}.acard b{display:block;font-size:12px}.acard small{display:block;font-size:10px;color:#b9a8ff;margin:1px 0 4px}
 .acard em{display:block;font:400 9px/1.4 inherit;color:#d9d2ff;font-style:normal;font-size:9px}
 .acard.done{border-color:#ffd257;background:linear-gradient(100deg,#3a2a18dd,#1c1538dd)}
+.acard.new{border-color:#ff5470;box-shadow:0 0 6px #ff5470cc,inset 0 0 12px #ff547055;animation:newglow 1.1s ease-in-out infinite alternate}
+.acard.new b{padding-right:30px}
+.newm{position:absolute;top:3px;right:6px;padding:0 5px;border-radius:7px;background:#ff5470;font:800 8px/13px sans-serif;font-style:normal;letter-spacing:.5px}
+@keyframes newglow{to{box-shadow:0 0 2px #ff547066,inset 0 0 6px #ff547022}}
+@media(prefers-reduced-motion:reduce){.acard.new{animation:none}}
 .ach .bar{display:block;height:5px;border-radius:3px;background:#0b0818;overflow:hidden}.ach .bar i{display:block;height:100%}
 .scols,.share{flex:1;min-height:0;display:flex;gap:8px}
 .scols .who{width:min(170px,26%);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:2px solid #4a3f7c;border-radius:8px 22px;padding:8px;background:radial-gradient(circle at 50% 30%,#3b2a70,#130f28);overflow:hidden}
@@ -50,7 +56,7 @@
 .mbtns{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:24px;width:min(204px,26vw);display:flex;gap:3px}
 #ui .mbtns button{position:relative;flex:1 1 auto;min-width:0;margin:0;padding:3px 0;display:flex;flex-direction:column;align-items:center;font-size:8px;letter-spacing:0;border-width:2px}
 .mbtns svg{width:18px;height:18px}
-.mbtns em{position:absolute;right:-4px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:#ff5470;font:800 9px/15px sans-serif;font-style:normal}
+.mbtns em,.atabs em{position:absolute;right:-4px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:#ff5470;font:800 9px/15px sans-serif;font-style:normal}
 /* The page itself stays solid, so the 3D scene never shows through while moving between screens */
 .screen.ach{animation:none}
 .screen.ach>*:not(.backb){animation:slidein .22s ease-out}

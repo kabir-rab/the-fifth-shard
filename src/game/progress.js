@@ -89,8 +89,10 @@ export const nextBanner=()=>queue.shift();
 export const waiting=()=>queue.length;
 export const thisRun=()=>earnedNow;
 export const near=()=>A.nearest(list,values(),get().got);
-export const unseen=()=>get().unseen.length;
-export function markSeen(){get().unseen=[];keep()}
+// Earned achievements the player has not yet had on screen
+export const unseenIds=()=>get().unseen.filter(id=>get().got[id]&&list.some(a=>a.id==id));
+export const unseen=()=>unseenIds().length;
+export function view(id){const s=get(),i=s.unseen.indexOf(id);if(i>=0){s.unseen.splice(i,1);keep()}}
 export const titles=()=>{get();return state.titles};
 // the face the player created (null until they have)
 export const face=()=>clean(load('face',null));
