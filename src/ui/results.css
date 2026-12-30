@@ -17,3 +17,17 @@
 /* below the portrait and health, so the cards never cover them */
 #perks{top:64px;width:min(356px,50vw)}
 #dlg .box:has(.result) .row button:first-child{background:linear-gradient(180deg,#ffd36a,#ff8a2a);color:#261004;border-color:#ffe3a8;font-weight:800}
+
+/* the ten seconds to pick a perk: a draining bar, the card that will be taken marked, then flashed */
+#perks .drain{display:block;height:4px;margin-top:3px;border-radius:2px;background:#120d24cc;overflow:hidden}
+#perks .drain i{display:block;height:100%;background:#ffd21a}
+#perks button{position:relative}
+#perks button em{position:absolute;left:50%;top:-7px;transform:translateX(-50%);white-space:nowrap;padding:0 6px;border-radius:6px;background:#ffd21a;color:#1d0d05;font:800 9px/13px Sora,system-ui,sans-serif;font-style:normal;text-shadow:none}
+#perks.hurry .drain i{background:#ff5470}
+#perks.hurry button:first-child{animation:pickwarn .5s ease-in-out infinite alternate}
+#perks.taken button{animation:none;opacity:.3;pointer-events:none}
+#perks.taken button:first-child{opacity:1;background:#ffd21a;color:#1d0d05;text-shadow:none;animation:picked .25s steps(2,jump-none) infinite}
+#perks.taken button:first-child svg{color:#1d0d05}
+#perks.taken button:first-child em{background:#1d0d05;color:#ffd21a}
+@keyframes pickwarn{to{transform:scale(1.07);box-shadow:0 0 26px #fff}}
+@keyframes picked{from{transform:scale(1.14);box-shadow:0 0 34px 6px #fff}to{transform:scale(1.02);box-shadow:0 0 10px var(--glow)}}

@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.37.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.38.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -259,7 +259,7 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 | When | What happens |
 |---|---|
 | Every 10th wave | A random boss. When all foes are dead: reward choice (20 s) and a 45 s vendor round |
-| Every 5th wave | Choose 1 of 3 perks; each stacks to 3. Solo pauses; co-op picks the first after 10 s |
+| Every 5th wave | Choose 1 of 3 perks; each stacks to 3. 10 s to pick, solo and co-op, with foes, their shots, hazards, spawns and the wave clock frozen until everyone has picked. The first card is marked Auto pick, pulses in the last 3 s, flashes for 1 s at zero, then is taken. Solo also stops the hero and the clock stops while a menu is open |
 | Waves ending 3, 6, 8 (from 6) | Elite pack; hold the shrine; treasure rush (40 s timer, three chests) |
 | Every 3rd wave without a boss or special | A chest: 25 + 4 × wave gold for all, gear for the breaker |
 | Waves ending 4 or 9 (from 9) | Map danger: graves (crypt), vines and fog (forest), spreading lava (wastes) |

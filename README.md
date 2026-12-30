@@ -7,7 +7,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.37.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.38.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -162,7 +162,7 @@ A new wave arrives every 60 seconds, **even if foes are still standing**. See ho
 - **Maps:** Sunken Crypt, Whisperwood and Ember Wastes.
 - **Difficulty:** Normal, Heroic or Nightmare, each with its own records.
 - **Bosses:** every 10th wave. Beat it to choose a reward, then shop for 45 seconds.
-- **Perks:** pick one of three every 5 waves. Each can be taken three times.
+- **Perks:** pick one of three every 5 waves. Each can be taken three times. You have 10 seconds while every foe stays frozen, then the card marked **Auto pick** flashes and is taken.
 - **Special waves:** elite packs, hold the shrine and treasure rush.
 - **Map dangers:** open graves, vines and fog, or spreading lava.
 - **Elites:** from wave 12, coloured rings mark foes that are shielded, swift, volatile or draining.
