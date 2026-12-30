@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.26.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.26.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -833,7 +833,7 @@ export default {name:'What the Water Kept',levels:[
 // Chapter 5. One entry per stage, in play order. See README.md in this folder.
 export default {name:'Crown of Ash',levels:[
   {id:'cinder',name:'Cinder Fields',power:3.25,
-   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4a2620,
+   road:[[0,4],[-8,-14],[6,-26],[20,-36],[16,-54],[-2,-60],[-18,-72],[-10,-90],[2,-114]],theme:'ash',floor:0x4.26.1,
    guide:{name:'Captain Hollis',model:'knight'},
    hi:['The King\'s army is camped across the fields. His banners keep them on their feet long after they should fall.','Tear the banners down first. Then we can talk about winning.'],
    goals:[['smash',3,'Tear down the war banners','banner'],['beacon',3,'Set fire to the siege stores'],['kill',16,'Break the King\'s line']],
