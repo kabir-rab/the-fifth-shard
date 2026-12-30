@@ -42,6 +42,6 @@ export function invHtml({p,tab,sel,sure,thumb,picks}){
   return `<div class="bag">
   <header><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}${k=='m'?'':`<small>${count(p,k)}/${SLOTS}</small>`}</button>`).join('')}</nav><span class="dust" title="Dust">${icon('nova')}${dustTotal(p)}</span><button id="ix" class="ib" aria-label="Close">${icon('close')}</button></header>
   <div class="mid"><div class="grid" data-anim="${tab}">${grid}</div><aside>${detail}</aside></div>
-  <footer><button data-opt="equip" class="${p.opt.equip?'on':''}">Auto-equip best: ${p.opt.equip?'on':'off'}</button><button data-do="best">Equip best now</button>${tab=='m'?'':`<button data-do="select" class="${picks?'on':''}">${picks?'Selecting':'Select'}</button>`}
+  <footer><div class="frow1"><span>Equipment:</span><button data-opt="equip" class="${p.opt.equip?'on':''}">Auto-equip best: ${p.opt.equip?'on':'off'}</button><button data-do="best">Equip best now</button>${tab=='m'?'':`<button data-do="select" class="tickbox" role="checkbox" aria-checked="${!!picks}"><i></i>Multi-select</button>`}</div>
   <div class="fates"><span>At stalls:</span>${RAR.map(([n],r)=>{const f=fate(p.opt,r);return `<button data-opt="${r}" class="chip ${f}" style="--c:${hex(r)}" title="Tap to change: keep, sell (${SELL(r)} gold each) or turn to dust">${n}: ${f[0].toUpperCase()+f.slice(1)}</button>`}).join('')}</div></footer></div>`;
 }

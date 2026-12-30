@@ -207,7 +207,7 @@ An enchanted item shows an **Enchanted** badge and glows. The enchantment stays 
 ## Your bag
 
 - Tap an item to **equip** it, or **destroy** it for dust to use at the Rune Forge.
-- **Select** ticks several items to turn to dust together. What you are wearing can never be ticked or destroyed.
+- Tick **Multi-select** to turn several items to dust together. What you are wearing can never be ticked or destroyed.
 - **Auto-equip best** is on to start with.
 - **At stalls** sets each rarity to Keep, Sell or Dust. It happens when you speak to a vendor, and never touches enchanted gear or anything stronger than what you wear.
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.

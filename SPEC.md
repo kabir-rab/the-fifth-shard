@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.24.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.24.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -110,7 +110,7 @@ The player earns numbered rewards from the chapter data (`unlock`): 1 to 3 the c
 
 Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weapons come in three designs per class.
 
-**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Each rarity is set to Keep, Sell or Dust (default: sell Common, keep the rest), applied when the player speaks to a vendor; neither selling nor dusting touches an enchanted item or one stronger than what is worn. Select ticks several bag items to dust at once (second tap confirms, with a warning for enchanted or stronger gear). Worn items are not in the bag and cannot be destroyed. A full tab sells its weakest unenchanted item first. Enchanted items show an "Enchanted +n" badge and glow; destroying one asks twice and refunds nothing. Each stall shows a short explanation on first visit (stored as `ew_stalls`), reopened by its ? button. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Enhanced gear is never auto-sold. Misc holds potions, dust, materials and lost pages that can be reread.
+**Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Each rarity is set to Keep, Sell or Dust (default: sell Common, keep the rest), applied when the player speaks to a vendor; neither selling nor dusting touches an enchanted item or one stronger than what is worn. A Multi-select tick box lets several bag items be ticked and dusted at once (second tap confirms, with a warning for enchanted or stronger gear). Worn items are not in the bag and cannot be destroyed. A full tab sells its weakest unenchanted item first. Enchanted items show an "Enchanted +n" badge and glow; destroying one asks twice and refunds nothing. Each stall shows a short explanation on first visit (stored as `ew_stalls`), reopened by its ? button. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. A full tab sells its weakest item. Destroying Epic or Legendary asks twice. Enhanced gear is never auto-sold. Misc holds potions, dust, materials and lost pages that can be reread.
 
 **Worn gear shows** on the model: weapon glow and colour by rarity; cape, helmet or hat tinted by armour tier (Ranger and Rogue gain a cap); a charm effect.
 

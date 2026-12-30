@@ -316,7 +316,7 @@ function openInv(tab){if(!V)return;closeShop();toggleQuest(false);closeChar();pr
 function closeInv(){if(!invOpen)return;invOpen=false;paused=false;$('#inv').classList.add('hide');if(G?.mode=='story'&&G.tut==null&&role=='solo'&&!G.over&&!G.p.me?.down)autosave(true)}
 function drawInv(){
   const p=bagOwner();if(!invOpen||!p?.inv)return;
-  const at=[p.ir,p.pot,p.hp<p.mhp,invTab,invSel,invSure,invPick&&[...invPick].join()].join();if(at==invKey)return;invKey=at;
+  const at=[p.ir,p.pot,p.hp<p.mhp,invTab,invSel,invSure,invPick?'on:'+[...invPick].join():'off'].join();if(at==invKey)return;invKey=at;
   const e=$('#inv');
   if(invPick)for(const k of invPick)if(!p.inv.items.some(q=>I.key(q)==k))invPick.delete(k);
   morph(e,invHtml({p,tab:invTab,sel:invSel,sure:invSure,thumb,picks:invPick}));

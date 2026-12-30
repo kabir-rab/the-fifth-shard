@@ -30,10 +30,10 @@
 .bag .do .primary{flex:1 0 100%}
 .bag .do small{display:block;font-size:9px}
 .bag .do .danger{border-color:#ff5a6a}
-.bag footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;font-size:11px}
+.bag footer{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px}
 .bag footer button{padding:5px 9px;font-size:11px;min-height:0}
 .bag footer button.on{border-color:#3ee6c4;background:#1f4a55}
-.bag footer span{color:#b9a8ff;margin-left:6px}
+.bag footer span{color:#b9a8ff}
 .bag footer .chip{border-color:var(--c)}
 #cbag{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #cbag button{margin:0;padding:5px 12px;font-size:12px}
@@ -51,4 +51,9 @@
 .bag footer .chip{opacity:1}
 .bag footer .chip.keep{opacity:.55}
 .bag footer .chip.sell,.bag footer .chip.dust{background:#2a2050;box-shadow:inset 0 0 0 1px var(--c)}
-.bag footer .fates{display:flex;align-items:center;gap:5px}
+.bag footer .frow1,.bag footer .fates{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px}
+/* a tick box of its own, set apart from the equipment buttons; only the box shows its state */
+.bag footer .tickbox{display:flex;align-items:center;gap:6px;margin-left:8px;padding:5px 4px 5px 12px;background:none;border:0;border-left:1px solid #6a55b0;border-radius:0;box-shadow:none}
+.bag footer .tickbox i{width:16px;height:16px;border-radius:4px;border:2px solid #b9a8ff;display:grid;place-items:center;font:900 12px/1 sans-serif;font-style:normal}
+.bag footer .tickbox[aria-checked=true] i{background:#3ee6c4;border-color:#3ee6c4;color:#06222a}
+.bag footer .tickbox[aria-checked=true] i::after{content:'✓'}
