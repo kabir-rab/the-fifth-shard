@@ -16,5 +16,5 @@ export const menuHtml=({msg,save,stages,name,title='',news=0,kind,heroName,level
 <div class="hstage" data-stage><button id="editMe" aria-label="Edit your profile" title="Edit your profile">${PENCIL}</button></div>
 <nav class="tiles">${tile('story','story','Story',stages+' stages, one shard at a time',save?'▶ Continue: stage '+(save.stage+1):'Begin your journey',true)}${tile('solo','solo','Survival','Solo waves and the daily',best?'Best: wave '+best:'Set your first record')}${tile('multi','multi','Co-op','Up to four friends','Scan to join')}</nav>
 <button class="plate" id="plate"><b>${title}${name}</b><small>${emblem(kind)} ${heroName}${level?' · Level '+level:''}</small></button>
-<nav class="mbtns"><button id="mAch" aria-label="Achievements">${medal}<span>Achievements</span>${news?`<em>${news>9?'9+':news}</em>`:''}</button><button id="mStats" aria-label="Stats">${bars}<span>Stats</span></button></nav>
+<nav class="mbtns"><button id="mAch" aria-label="Achievements">${medal}<span>Achievements</span>${news?`<em>${news>9?'9+':news}</em>`:''}</button><button id="mDaily" aria-label="Daily tasks">${line('M12 3l6 9-6 9-6-9z','#ff9a3a')}<span>Daily</span></button><button id="mStats" aria-label="Stats">${bars}<span>Stats</span></button></nav>
 <footer><small id="off">${offline}</small><small>${version} · ${kills} survival kills</small></footer></div>`;
