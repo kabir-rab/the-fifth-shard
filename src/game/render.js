@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers} from './data.js';
+import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,WEAR,gearTiers,roleOf} from './data.js';
+import {SETS} from './sets.js';
 import {MATS} from './inventory.js';
 import {drawEmblem} from '../ui/emblem.js';
 // ---------- 3D ----------
@@ -38,19 +39,20 @@ for(let i=-22;i<=22;i+=5.5)for(const [x,z] of [[i,-23],[i,23],[-23,i],[23,i]]){c
 const WN={reaver:['Great axe','Splitter','Greatsword'],knight:['Longsword','War axe','Maul'],ranger:['Longbow','Recurve bow','Crossbow'],mage:['Orb staff','Moon staff','Crystal staff'],rogue:['Daggers','Sickles','Claws']};
 // Weapons: grip at origin, pointing up. h = handle parts, e = edge parts (glow when rare or better)
 const hooks={};
-function weapon(c,v=0,r=0){const m=hooks.weapon?.(c,v,r);if(m)return m;const g=new THREE.Group(),E=r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
+// set is the class of a set weapon, which glows in the set's colour
+function weapon(c,v=0,r=0,set){const m=hooks.weapon?.(c,v,r,set);if(m)return m;if(c=='showoff')c='knight';const g=new THREE.Group(),E=set?SETS[set].col:r?RAR[r][1]:0xdfe6f5,W=0x7a4a26,M=0xc9a14a;let h,e;
  if(c=='knight'||c=='reaver'){h=[[CYL,W,0,0,0,.1,.35,.1],[SPH,M,0,-.2,0,.16,.16,.16],[CYL,W,0,v?.55:.2,0,.09,v?.9:.05,.09]];
   e=[[[FLAT,E,0,.8,0,.24,1,.07],[CONE,E,0,1.42,0,.24,.26,.07]],[[CYL,E,.25,.95,0,.6,.07,.6,1.57],[CYL,E,-.25,.95,0,.6,.07,.6,1.57],[CONE,E,0,1.3,0,.14,.35,.14]],[[CYL,E,0,1.05,0,.45,.75,.45,0,0,1.57],[CONE,E,.5,1.05,0,.3,.3,.3,0,0,-1.57],[CONE,E,-.5,1.05,0,.3,.3,.3,0,0,1.57]]][v];if(!v)h.push([BOX,M,0,.24,0,.55,.1,.14])}
  if(c=='ranger'){h=[[BOX,0xeeeeee,0,.25,v==2?0:.02,v==2?.9:.015,.015,.015]];
   if(v<2){h[0]=[BOX,0xeeeeee,-.02,.25,0,.015,1.3,.015];e=[[ARC,E,0,.25,0,v?.8:.6,1.3,1,0,0,-1.57]];if(v)e.push([CONE,E,-.1,.95,0,.12,.3,.12,0,0,.9],[CONE,E,-.1,-.45,0,.12,.3,.12,0,0,2.2])}else{h.push([BOX,W,0,.3,0,.14,.8,.14]);e=[[ARC,E,0,.55,0,1,.6,1],[CONE,E,0,.85,0,.1,.3,.1]]}}
  if(c=='mage'){h=[[CYL,W,0,.45,0,.09,1.7,.09],[CYL,M,0,1.25,0,.18,.1,.18]];e=[[[SPH,E,0,1.52,0,.38,.38,.38],[TOR,E,0,1.52,0,.55,.55,.55]],[[ARC,E,0,1.6,0,.6,.6,1.6,0,0,3.14],[SPH,E,0,1.62,0,.2,.2,.2]],[[OCT,E,0,1.65,0,.3,.7,.3],[OCT,E,.22,1.45,0,.15,.35,.15,0,0,-.5],[OCT,E,-.22,1.45,0,.15,.35,.15,0,0,.5]]][v]}
  if(c=='rogue'){h=[[CYL,W,0,0,0,.09,.28,.09],[BOX,M,0,.17,0,.28,.06,.1]];e=[[[FLAT,E,0,.45,0,.16,.5,.05],[CONE,E,0,.8,0,.16,.22,.05]],[[ARC,E,.22,.45,0,.45,.6,1.4,0,0,.5],[FLAT,E,0,.3,0,.08,.25,.06]],[[CONE,E,0,.5,0,.09,.65,.05],[CONE,E,.13,.45,0,.08,.55,.05,0,0,-.25],[CONE,E,-.13,.45,0,.08,.55,.05,0,0,.25]]][v]}
- g.add(bake('wh'+c+v,()=>h),bake('we'+c+v+r,()=>e,r?LIT:PH));
+ g.add(bake('wh'+c+v,()=>h),bake('we'+c+v+r+(set||''),()=>e,r?LIT:PH));
  if(r){const y=c=='mage'?1.5:c=='ranger'?.3:.8;glow(g,E,0,y,0,.6+r*.35);if(r>1)glow(g,E,0,y-.45,0,.8);if(r>2)for(let i=0;i<4;i++)glow(g,0xffe9a0,Math.cos(i*1.57)*.35,y-.4+i*.28,Math.sin(i*1.57)*.35,.25)}
  return g}
 function limb(p,key,list,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.add(bake(key,list));p.add(g);return g}
 const leg=(p,c,x,key)=>limb(p,'leg'+key,()=>[[CYL,c,0,-.25,0,.22,.5,.22],[SPH,0x2a2038,0,-.5,.07,.28,.18,.4]],x,.58);
-function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1));w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
+function arm(g,k){if(g.userData.setWeapon)return g.userData.setWeapon(k[1],k[2],k[3]);const u=g.userData,w=weapon(k[0],k[1],Math.max(0,k[2]-1),k[3]);w.position.set(0,-.4,.2);w.rotation.x=k[0]=='ranger'||k[0]=='mage'?0:.5;if(u.w)u.arm.remove(u.w);u.arm.add(w);u.w=w;
  if(k[0]=='rogue'){if(u.w2)u.off.remove(u.w2);u.w2=w.clone();u.off.add(u.w2)}}
 function hero(k,face){const h=hooks.hero?.(k,face);if(h)return h;if(!CL[k])k=k=='barbarian'?'knight':'mage';const g=new THREE.Group(),c=CL[k].col,S2=0xf1c7a0,M=0xc9d0e0,u=g.userData;shadow(g,1.2);
  g.add(bake('h'+k,()=>{const l=[[BODY,c,0,.5,0,.95,.75,.75],[TOR,0xc9a14a,0,.72,0,.66,.55,1,1.57],[SPH,S2,0,1.52,0,.56,.58,.54],[SPH,0x221a30,-.11,1.54,.25,.07,.09,.05],[SPH,0x221a30,.11,1.54,.25,.07,.09,.05]];
@@ -86,6 +88,7 @@ function mobMesh(e){const g=new THREE.Group(),u=g.userData,mob=e.boss?null:MOB[e
 function dropMesh(d){
  const model=hooks.item?.(d.slot=='m'?d.m:d.slot=='p'?'potion':d.slot=='i'?d.id:'');
  if(d.slot=='i'){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;if(model){model.scale.setScalar(1.45);model.position.y=.15;s.add(model)}return g} // a picture for the bag
+ if(d.set)return setDrop(d);
  if(d.slot=='h'&&d.c){const worn=hooks.head?.(d.c,d.r);if(worn){const g=new THREE.Group(),s=new THREE.Group();g.add(s);g.userData.s=s;worn.position.y=.15;s.add(worn);return g}}
  const g=new THREE.Group(),s=new THREE.Group(),c=d.slot=='q'?0xffffff:d.slot=='p'?0x3ee6c4:d.slot=='c'?0xffc83a:d.slot=='m'?parseInt(MATS[d.m][1].slice(1),16):RAR[d.r][1];g.add(s);g.userData.s=s;shadow(g,.9);
  if(d.slot=='w'){const w=weapon(d.c,d.v,d.r);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
@@ -98,6 +101,11 @@ function dropMesh(d){
  else if(d.slot=='t')s.add(bake('amu'+d.r,()=>[[TOR,0xffd451,0,.25,0,.65,.65,.65],[TOR,0xffd451,0,-.15,0,.35,.35,1],[OCT,c,0,-.15,0,.3,.38,.2]]));
  else s.add(bake('relic',()=>[[OCT,0xffffff,0,0,0,.5,.8,.5],[TOR,0xffd451,0,0,0,.9,.9,.9,1.2]],LIT));
  glow(g,c,0,.7,0,d.slot=='c'?1.1:1.2+(d.r||0)*.35);if(d.r>1&&d.slot!='c'){const b=part(g,CYL,c,0,2.2,0,.07,3.5,.07,1);glow(g,c,0,.1,0,2.6)}return g}
+// A set piece: its own shape, in a tall beam of the set's colour
+function setDrop(d){const g=new THREE.Group(),s=new THREE.Group(),c=SETS[d.set].col;g.add(s);g.userData.s=s;shadow(g,.9);
+ if(d.slot=='w'){const w=weapon(d.set,0,3,d.set);w.rotation.z=-.7;w.position.set(-.3,-.4,0);s.add(w)}
+ else{const o=hooks.setItem?.(d.set,d.slot);if(o)s.add(o)}
+ glow(g,c,0,.7,0,2.4);part(g,CYL,c,0,2.6,0,.09,4.4,.09,1);glow(g,c,0,.1,0,3.2);return g}
 const views=new Map();
 function sync(key,make,o,y=0){let m=views.get(key);if(!m){m=make();m.position.set(o.x,y,o.z);views.set(key,m);S.add(m)}
  m.seen=frame;m.position.x+=(o.x-m.position.x)*.35;m.position.z+=(o.z-m.position.z)*.35;m.position.y=y;return m}
@@ -133,11 +141,15 @@ function effect(e){const{x,z,k}=e;
  if(k=='xp')numText(x,z,'+'+e.v+' XP','#3ee6c4',.55,1.4);
  if(k=='num')numText(x,z,e.cr?e.v+'!':e.v,e.cr?'#ffd040':'#fff',(e.cr?.9:.45)+Math.min(.5,e.v/300),2.2,!!e.cr)}
 // Gear and level show on the hero
-function dress(m,p){const g=gearTiers(p),key=[g.a,g.t,g.h,p.lv].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
- if(m.userData.wear){m.userData.wear(g.a,g.h);if(g.a>2)glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2)glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
+function dress(m,p){const g=gearTiers(p),st=p.st||'',cls=p.sc||roleOf(p),key=[g.a,g.t,g.h,p.lv,st,cls].join();if(m.userData.dk==key)return;m.userData.dk=key;if(m.userData.d)m.remove(m.userData.d);const d=m.userData.d=new THREE.Group();m.add(d);
+ // set pieces bring their own look and light in place of the rarity colours
+ const has=k=>st.includes(k);
+ if(m.userData.wear){m.userData.wear(has('a')?0:g.a,g.h);if(g.a>2&&!has('a'))glow(d,WEAR[g.a],0,.9,-.35,1+g.a*.2);if(g.h>2&&!has('h'))glow(d,WEAR[g.h],0,2.35,0,.5+g.h*.15)}
+ hooks.setwear?.(m,cls,st,d);
  // with no cape to colour, armour shows on the shoulders
- if(g.a&&!m.userData.hasCape)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
- if(g.t){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
+ if(g.a&&!has('a')&&!m.userData.hasCape)for(const s of[-1,1]){part(d,OCT,WEAR[g.a],.42*s,1.34,0,.35,.45,.35,1);glow(d,WEAR[g.a],.42*s,1.34,0,.3+g.a*.2)}
+ m.userData.orb=null;
+ if(g.t&&!has('t')){const o=m.userData.orb=new THREE.Group(),c=WEAR[g.t];part(o,OCT,c,1,1.7,0,.25,.35,.25,1);glow(o,c,1,1.7,0,.7);d.add(o)}
  if(p.lv>2){const c=p.lv>9?0xff9a2e:p.lv>5?0xb45cff:0x4a9dff,o=new THREE.Mesh(RING,addm(c));o.rotation.x=-Math.PI/2;o.position.y=.08;o.scale.setScalar(.9);d.add(o)}
  m.scale.setScalar(1+Math.min(.2,(p.lv-1)*.015))}
 function attackPose(m,p){const u=m.userData,c=CL[p.c],s=clamp(p.acd/c.rate,0,1),q=1-s;u.arm.rotation.y=u.arm.rotation.z=0;u.arm.position.z=u.off.position.z=0;

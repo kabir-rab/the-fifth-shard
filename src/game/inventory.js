@@ -1,4 +1,5 @@
 // The bag: what a hero carries and wears. No drawing and no game state, so it can be tested on its own.
+import {wearer} from './sets.js';
 // Destroying gear gives dust of its rarity: more from a weapon than from armour or a charm
 export const dustFrom=it=>it.k=='w'?3:2;
 // Everything used at the forge. [name, colour, where it comes from]
@@ -18,7 +19,7 @@ export const KINDS=['w','a','t','h'];
 // A helmet gives health, and a little crit with it
 export const headCrit=v=>+(v/20).toFixed(1);
 export const defaults=()=>({equip:true,sell:[true,false,false,false],dust:[false,false,false,false]});
-export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name,it.plus|0].join('|');
+export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name,it.plus|0,it.set||''].join('|');
 const same=(a,b)=>key(a)==key(b),one=it=>({...it,n:1});
 
 // Give a hero a bag. A hero from an older save keeps wearing what they had.
@@ -41,7 +42,19 @@ export function adopt(p){
 // Work out the hero's bonuses and look from what is worn
 export function apply(p){
   for(const k of KINDS){const it=p.eq[k];p.g[k]=(it?it.val:0)+p.up[k];p[k+'r']=it?it.r:0;p.gn[k]=it?it.name:START[k]}
-  p.wv=p.eq.w?p.eq.w.v:0;p.ir++;
+  p.wv=p.eq.w?p.eq.w.v:0;
+  p.st=KINDS.filter(k=>p.eq[k]?.set&&p.eq[k].set==wearer(p)).join(''); // worn set slots, which friends' phones draw
+  p.ir++;
+}
+export const wearable=(p,it)=>!it.set||it.set==wearer(p);
+// Should this be put on without being asked? A worn set piece is never taken off for an ordinary item.
+// A set piece goes on unless it is much weaker than what is there, and never over a stronger enchanted item
+export function better(p,it){
+  const cur=p.eq[it.k];
+  if(!wearable(p,it))return false;
+  if(!cur)return it.val>0;
+  if(!!cur.set==!!it.set)return it.val>cur.val;
+  return !!it.set&&it.val>=cur.val*.8&&(!cur.plus||it.val>cur.val);
 }
 export const worn=(p,k)=>p.eq[k]?.val||0;
 export const count=(p,k)=>p.inv.items.filter(it=>it.k==k).length;
@@ -52,7 +65,9 @@ function stow(p,item){
   if(have){have.n+=item.n||1;p.ir++;return null}
   items.push({...item,n:item.n||1});p.ir++;
   if(count(p,item.k)<=SLOTS)return null;
-  const all=items.filter(it=>it.k==item.k),plain=all.filter(it=>!it.plus); // an enchanted item is the last to go
+  // a set piece is never sold to make room (the bag runs over instead), and an enchanted item is the last to go
+  const all=items.filter(it=>it.k==item.k&&!it.set),plain=all.filter(it=>!it.plus);
+  if(!all.length)return null;
   const low=(plain.length?plain:all).reduce((a,b)=>b.r<a.r||b.r==a.r&&b.val<a.val?b:a);
   items.splice(items.indexOf(low),1);
   const gold=SELL(low.r)*low.n;p.gold+=gold;
@@ -65,19 +80,20 @@ function lift(p,k){
   p.ir++;return one(it);
 }
 export function equip(p,k){
-  const it=lift(p,k);if(!it)return false;
+  const held=p.inv.items.find(it=>key(it)==k);if(!held||!wearable(p,held))return false;
+  const it=lift(p,k);
   const old=p.eq[it.k];p.eq[it.k]=it;if(old)stow(p,old);
   apply(p);return true;
 }
 // Something new: wear it if it is better and the hero wants that, otherwise bag it
 export function gain(p,item){
-  if(p.opt.equip&&item.val>worn(p,item.k)){const old=p.eq[item.k];p.eq[item.k]=one(item);const sold=old?stow(p,old):null;apply(p);return{equipped:true,sold}}
+  if(p.opt.equip&&better(p,item)){const old=p.eq[item.k];p.eq[item.k]=one(item);const sold=old?stow(p,old):null;apply(p);return{equipped:true,sold}}
   return{equipped:false,sold:stow(p,one(item))};
 }
 // Wear the strongest of each kind. Returns true if anything changed.
 export function equipBest(p){
   let changed=false;
-  for(const k of KINDS){const best=p.inv.items.filter(it=>it.k==k).reduce((a,b)=>!a||b.val>a.val?b:a,null);if(best&&best.val>worn(p,k))changed=equip(p,key(best))||changed}
+  for(const k of KINDS){const best=p.inv.items.filter(it=>it.k==k&&better(p,it)).reduce((a,b)=>!a||!!b.set>!!a.set||!!b.set==!!a.set&&b.val>a.val?b:a,null);if(best)changed=equip(p,key(best))||changed}
   return changed;
 }
 // Destroy one, or a whole stack, for dust
@@ -93,8 +109,8 @@ export function destroyMany(p,keys){
   for(const k of new Set(keys)){const it=p.inv.items.find(q=>key(q)==k);if(!it)continue;n+=it.n;dust+=destroy(p,k,true)}
   return{n,dust};
 }
-// Automatic selling and dusting never touch an enchanted item, or one stronger than what is worn
-const spared=(p,it)=>!!it.plus||it.val>worn(p,it.k);
+// Automatic selling and dusting never touch a set piece, an enchanted item, or one stronger than what is worn
+const spared=(p,it)=>!!it.set||!!it.plus||it.val>worn(p,it.k);
 export function vendorDust(p){
   const mine=p.inv.items.filter(it=>p.opt.dust?.[it.r]&&!spared(p,it));
   return destroyMany(p,mine.map(key));
