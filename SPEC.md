@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.35.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.37.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -134,6 +134,8 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 | Enchant level n (0 to 4) | 2 + 2n dust of the item's rarity, 30 (n + 1) gold; weapon n + 1 iron, armour n + 2 bone, helmet n + 1 bone, charm ceil((n + 1) / 2) gems; 1 core from n = 3 | +6 weapon, +14 armour, +8 helmet or +4 charm; maximum +5 |
 | Refine | 5 of one dust | 1 of the next |
 
+Refine all on a row refines every set of five of that dust, keeps the remainder and does not carry on to the next row. No confirmation.
+
 A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), rounded to 5. The host checks every forge request: the player is at the open stall and can pay.
 
 **Story stalls:** each stall stands beside the road (6.3 to 9 units from its middle) with a walkable circle of radius 4.2, placed by rule so it never overlaps quest items from any objective, puzzles, campfires, chest, page, sign, guide, gates, village buildings or another stall. All such positions live in `src/story/places.js`, and `scripts/check-layout.mjs` fails the build on any overlap in any stage or the tutorial.
@@ -141,6 +143,8 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 **Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
 
 **More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (three stars on every Heroic stage).
+
+**Changing pet:** from the Pet tab. Two changes per story stage, Endless World map and 10-wave Survival stage; retrying or resuming does not refill them. Refused in combat (a living foe within 10 units, an awake boss within 24, damage in the last 5 s) or while down. Choosing the current pet costs nothing. The host decides in co-op. The choice is saved to the profile. The character screen header shows the name, level, class and story rewards, with the Hero/Pet switch in the middle.
 
 **Pet settings** (`cfg.petTalk`, default off; `cfg.petTag`, default on): in Settings and on the in-game character screen's Pet tab (pet preview, name, skill, how it was won). With auto talk off only the tap and skill lines are said (`pet`, `sniff`, `caw`, `point`, `solve`).
 
@@ -339,6 +343,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 ## 11. Achievements, titles, capes, stats
 
 - Achievements are in five groups: Story, Survival, Endless World, Collector, Co-op. Full list in A.5. Some are hidden until earned.
+- A new achievement is counted on the menu button, on its category tab and on All, and its tile is marked NEW and listed first. It counts as viewed once the tile has been on screen; the mark stays until the tab is changed or the screen left.
 - Growing ones have levels with no end. Badge colour by level: 1 to 2 Bronze, 3 to 4 Silver, 5 to 6 Gold, 7+ Ember. Points per level: 10, 20, 40, 60 ★.
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).

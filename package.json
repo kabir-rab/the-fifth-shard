@@ -1,11 +1,11 @@
 {
   "name": "the-fifth-shard",
-  "version": "4.35.0",
+  "version": "4.37.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-levels.mjs && node scripts/check-inventory.mjs && node scripts/check-achievements.mjs && node scripts/check-puzzles.mjs && node scripts/check-layout.mjs && node scripts/check-pets.mjs && node scripts/check-crests.mjs && node scripts/check-items.mjs && node scripts/check-world.mjs && node scripts/check-sets.mjs && node scripts/check-tasks.mjs && vite build",
+    "build": "node scripts/check-levels.mjs && node scripts/check-inventory.mjs && node scripts/check-forge.mjs && node scripts/check-petswap.mjs && node scripts/check-achievements.mjs && node scripts/check-puzzles.mjs && node scripts/check-layout.mjs && node scripts/check-pets.mjs && node scripts/check-crests.mjs && node scripts/check-items.mjs && node scripts/check-world.mjs && node scripts/check-sets.mjs && node scripts/check-tasks.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
