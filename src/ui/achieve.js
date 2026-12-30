@@ -53,19 +53,52 @@ export function earnedHtml(){
 // ---------- Screens ----------
 let tab='all';
 const head=(back,title,right='')=>`${back}<header class="ahead"><h2>${title}</h2>${right}</header>`;
-function card(a,values,got){
+function card(a,values,got,isNew){
   const level=got[a.id]|0,max=A.maxLevel(a);
   if(a.hidden&&!level)return `<div class="acard" data-id="${a.id}" tabindex="0" ${lockAttrs('Hidden achievement','A surprise: keep playing to find it.')}>${badge('lock',null,46)}<div><b>Hidden</b><small>Keep playing to find it</small></div></div>`;
   const done=level>=max,need=a.list?A.goal(a,done?level:level+1):a.need,have=Math.min(need,values[a.key]||0);
-  return `<div class="acard${done?' done':''}" data-id="${a.id}">${medal(a,level,46)}<div><b>${a.name}${a.list&&level?' '+A.roman(level):''}</b><small>${a.text(need)}</small><i class="bar"><i style="width:${need>1?have/need*100:done?100:0}%;background:${A.HUE[a.icon]}"></i></i><em>${need>1?fmt(have)+' / '+fmt(need):done?'':'Not yet'}${done?' ✓ Earned':''}</em></div></div>`;
+  return `<div class="acard${done?' done':''}${isNew?' new':''}" data-id="${a.id}">${medal(a,level,46)}<div><b>${a.name}${a.list&&level?' '+A.roman(level):''}</b><small>${a.text(need)}</small><i class="bar"><i style="width:${need>1?have/need*100:done?100:0}%;background:${A.HUE[a.icon]}"></i></i><em>${need>1?fmt(have)+' / '+fmt(need):done?'':'Not yet'}${done?' ✓ Earned':''}</em></div>${isNew?'<i class="newm">NEW</i>':''}</div>`;
 }
+
+// ---------- New achievements ----------
+// One stay on a tab: the order it was opened in, and what wears the NEW mark until the player moves on
+let visit=null,watcher=null;
+const inTab=(id,k)=>k=='all'||P.list.find(a=>a.id==id).cat==k;
+const count=(ids,k)=>{const n=ids.filter(id=>inTab(id,k)).length;return n?`<em>${n>9?'9+':n}</em>`:''};
+function recount(){
+  const ids=P.unseenIds();
+  document.querySelectorAll('.atabs [data-cat]').forEach(b=>{b.querySelector('em')?.remove();b.insertAdjacentHTML('beforeend',count(ids,b.dataset.cat))});
+}
+// A new one counts as viewed once most of its tile has really been on screen
+function watch(){
+  watcher?.disconnect();watcher=null;
+  const grid=$('.agrid');if(!grid)return;
+  const ids=P.unseenIds(),tiles=[...grid.querySelectorAll('.acard.new')].filter(e=>ids.includes(e.dataset.id));
+  // not while the "turn your phone" notice covers the screen
+  const view=e=>{const rot=$('#rot');if(!e.isConnected||rot&&getComputedStyle(rot).display!='none')return;P.view(e.dataset.id);recount()};
+  grid.onscroll=null;
+  if(window.IntersectionObserver){
+    watcher=new IntersectionObserver(seen=>{for(const s of seen)if(s.isIntersecting&&s.intersectionRatio>=.59)view(s.target)},{threshold:.6});
+    tiles.forEach(e=>watcher.observe(e));
+  }else{
+    const look=()=>{const g=grid.getBoundingClientRect();for(const e of tiles){const r=e.getBoundingClientRect();if(r.height&&Math.min(r.bottom,g.bottom,innerHeight)-Math.max(r.top,g.top,0)>=r.height*.6)view(e)}};
+    grid.onscroll=look;requestAnimationFrame(look);
+  }
+}
+addEventListener('resize',()=>{if($('.agrid'))watch()});
 export function achievementsScreen(ui,back,go){
   P.check();
-  const values=P.values(),got=P.got(),shown=P.list.filter(a=>tab=='all'||a.cat==tab)
-    .sort((a,b)=>((got[b.id]|0)>0)-((got[a.id]|0)>0));
+  const values=P.values(),got=P.got(),fresh=P.unseenIds();
+  watcher?.disconnect();
+  // a redraw of the tab being looked at keeps its marks and order; coming from anywhere else starts afresh
+  if(visit?.tab!=tab||!$('.agrid')){
+    const rank=a=>fresh.includes(a.id)?2:got[a.id]?1:0;
+    visit={tab,marked:new Set(),order:P.list.filter(a=>tab=='all'||a.cat==tab).sort((a,b)=>rank(b)-rank(a))};
+  }
+  fresh.forEach(id=>visit.marked.add(id));
   ui(`<div class="screen ach">${head(back,'Achievements',`<span class="pts">★ ${fmt(P.points())}</span><button id="aTitles">Titles and capes</button><button id="aShare" class="primary">Share</button>`)}
-<nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</nav><div class="agrid" data-anim="${tab}">${shown.map(a=>card(a,values,got)).join('')}</div></div>`);
-  P.markSeen();
+<nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}${count(fresh,k)}</button>`).join('')}</nav><div class="agrid" data-anim="${tab}">${visit.order.map(a=>card(a,values,got,visit.marked.has(a.id))).join('')}</div></div>`);
+  watch();
   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{tab=b.dataset.cat;achievementsScreen(ui,back,go)});
   $('#back').onclick=go.menu;$('#aTitles').onclick=()=>profileScreen(ui,away(back,()=>achievementsScreen(ui,back,go)),go,{tab:'title'});$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
 }
