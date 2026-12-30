@@ -1,0 +1,43 @@
+// The Endless World: opens after the story, keeps the story hero, changes land, brings bosses and stalls
+const{chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),errs=[];const ok=(c,m)=>console.log((c?'ok ':'FAIL ')+m);
+for(const[w,h]of[[844,390],[667,340]]){
+const cx=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}),pg=await cx.newPage(),wait=ms=>pg.waitForTimeout(ms),ev=(f,a)=>pg.evaluate(f,a);pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+__dirname+'/index.html');await wait(600);
+await ev(()=>{localStorage.removeItem('ew_beaten');__t.me.c='knight';__t.start('story',{me:__t.me})});await wait(900);
+await ev(()=>{const p=__t.G.p.me;p.lv=12;p.gold=500;p.u=9;__t.G.stage=19;__t.G.camp=-1;__t.enterStage()});await wait(500);
+await ev(()=>__t.menu());await wait(500);await pg.click('#story');await wait(600);
+ok(await pg.locator('#endB[aria-disabled]').count()==1,'locked until the story is finished');
+await ev(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await wait(600);
+const foot=await ev(()=>[...document.querySelectorAll('.cmap footer button')].map(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));ok(foot.length==4&&foot.every(Boolean),'four buttons fit on the story map '+foot);
+await pg.screenshot({path:'world-map'+w+'.png'});
+await pg.click('#endB');await wait(2500);
+let s=await ev(()=>{const G=__t.G,p=G.p.me;return{mode:G.mode,lv:p.lv,gold:p.gold,at:Math.hypot(p.x,p.z),foes:G.en.length,hp:p.hp,mhp:p.mhp}});
+ok(s.mode=='end'&&s.lv>=12&&s.gold>=500,'the story hero walks in '+JSON.stringify(s));ok(s.foes>0&&s.hp>0,'foes arrive');
+await ev(()=>{const G=__t.G;G.p.me.sh=1e9;window.__calm=setInterval(()=>{if(G.p.me)G.p.me.sh=99},100)});
+ok((await pg.textContent('#obj')).includes('Whisperwood'),'starts in the woods');
+await ev(()=>{const p=__t.G.p.me;p.x=100;p.z=0});await wait(900);
+s=await ev(()=>({o:document.querySelector('#obj').textContent,lv:__t.G.tier,far:__t.G.en.filter(e=>!e.boss&&Math.hypot(e.x-__t.G.p.me.x,e.z)>45).length}));
+ok(s.o.includes('Ember Wastes'),'the land changes: '+s.o);ok(s.lv>=2&&s.far==0,'foes level up and the far ones are dropped '+s.lv);
+await ev(()=>{__t.G.since=999});await wait(700);
+s=await ev(()=>{const e=__t.G.en.find(e=>e.boss);return e&&{n:e.name,hp:e.mhp,d:Math.hypot(e.x-__t.G.p.me.x,e.z-__t.G.p.me.z)}});ok(s&&s.hp>5000&&s.d<30,'a boss arrives on time '+JSON.stringify(s));
+await pg.screenshot({path:'world-boss'+w+'.png'});
+await ev(()=>{const G=__t.G;G.en=[];G.mark=G.kills-200;G.since=0});await wait(700);ok(await ev(()=>!!__t.G.en.find(e=>e.boss)),'or after enough kills');
+await ev(()=>{const G=__t.G;G.en=G.en.filter(e=>!e.boss);G.since=0;G.mark=G.kills;G.shopIn=0});await wait(700);
+s=await ev(()=>__t.G.stall&&{n:__t.G.stall.s.n,x:__t.G.stall.s.x,z:__t.G.stall.s.z});ok(!!s,'a stall sets up '+JSON.stringify(s));
+ok((await pg.textContent('#obj')).includes(s.n),'the panel says where it is');
+await ev(s=>{const p=__t.G.p.me;p.x=s.x;p.z=s.z+2},s);await wait(900);
+ok(await pg.locator('#talk:visible').count()==1,'Shop button beside it');await pg.click('#talk');await wait(600);ok(await pg.locator('#shop:visible').count()==1,'the stall opens');
+await pg.screenshot({path:'world-shop'+w+'.png'});await pg.click('#shut').catch(()=>{});await ev(()=>{const t=document.querySelector('#tipok');if(t&&t.offsetParent)t.click();document.querySelector('#shut')?.click()});await wait(200);
+await ev(()=>{const p=__t.G.p.me;p.x+=200});await wait(700);ok(await ev(()=>!__t.G.stall),'it packs up when left far behind');
+await ev(()=>{__t.G.p.me.gold=4321});await ev(()=>__t.menu());await wait(600);
+ok(await ev(()=>__t.load('story').p.gold==4321&&__t.load('endless').lv>=2),'leaving keeps what was gained');
+await pg.click('#story');await wait(500);await pg.click('#endB');await wait(900);ok(await ev(()=>__t.G.p.me.gold==4321),'and it is there next time');
+await ev(()=>{clearInterval(window.__calm);const p=__t.G.p.me;p.u=0;p.sh=0;p.hp=0.1;__t.G.en=[];__t.G.haz.push({x:p.x,z:p.z,r:3,t:0,dmg:1e9})});await wait(900);
+ok((await pg.textContent('#dlg')).includes('You have fallen'),'falling ends the run');await pg.screenshot({path:'world-over'+w+'.png'});
+await pg.click('#dlg button:has-text("Go again")');await wait(900);ok(await ev(()=>__t.G.mode=='end'&&__t.G.p.me.hp>0&&__t.G.p.me.gold==4321),'go again with the same hero');
+await ev(()=>__t.menu());await wait(400);
+await ev(()=>{__t.me.c='mage';__t.start('wave',{me:__t.me})});await wait(900);
+ok(await ev(()=>__t.G.mode=='wave'&&__t.G.p.me.lv==1),'survival still starts fresh');
+await cx.close()}
+console.log('errors',JSON.stringify(errs.slice(0,5)));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,600));console.log(errs.slice(0,5));process.exit(1)});

@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui/achieve.css"><link rel="stylesheet" href="ui/chapters.css"><link rel="stylesheet" href="ui/coop.css"><link rel="stylesheet" href="ui/creator.css"><link rel="stylesheet" href="ui/cutscene.css"><link rel="stylesheet" href="ui/emblem.css"><link rel="stylesheet" href="ui/heropick.css"><link rel="stylesheet" href="ui/hud.css"><link rel="stylesheet" href="ui/inventory.css"><link rel="stylesheet" href="ui/lobby.css"><link rel="stylesheet" href="ui/lock.css"><link rel="stylesheet" href="ui/menu.css"><link rel="stylesheet" href="ui/profile.css"><link rel="stylesheet" href="ui/puzzle.css"><link rel="stylesheet" href="ui/results.css"><link rel="stylesheet" href="ui/runselect.css"><link rel="stylesheet" href="ui/savefile.css"><link rel="stylesheet" href="ui/shops.css"><link rel="stylesheet" href="ui/theme.css"><link rel="stylesheet" href="ui/tutorialscreen.css"><link rel="stylesheet" href="ui/welcome.css"><body><div id="root"><canvas id="c"></canvas>
+<div id="ui" class="screen"></div>
+<div id="earned" class="hide"></div><div id="bubbles"></div>
+<div id="game" class="hide">
+ <div id="me" class="hud"></div><div id="obj" class="hud"></div><div id="toast" class="hud"></div>
+ <div id="top" class="hud"><button id="setB" aria-label="Settings"></button><button id="bagB" aria-label="Character"></button><button id="invB" aria-label="Inventory"></button><button id="leave" aria-label="Leave"></button></div>
+ <div id="up" class="hud hide"></div><div id="clear" class="hud hide"></div>
+ <div id="shop" class="box hide"></div>
+ <div id="tut" class="hud hide"></div>
+ <div id="perks" class="hud hide"></div>
+ 
+ <div id="stick"><i></i></div>
+ <div id="pad" class="hud"><button data-s="0"></button><button data-s="1"></button><button data-s="4" style="display:none"></button><button data-s="2"></button><button id="potB"></button><button id="shiftB" class="hide"></button><div id="forms" class="hide"></div><button id="atk" class="primary"></button></div>
+ <button id="qbtn" class="hud hide" aria-label="Quest log"></button><aside id="quest"></aside>
+ <button id="talk" class="hud hide" style="pointer-events:auto">Talk</button><button id="use" class="hud hide">Press</button><div id="pz" class="hud hide"></div>
+</div>
+<div id="char" class="screen hide"><div class="box"><div class="row" ><b id="cname"></b><div id="ctabs" class="seg"></div><button id="cx" class="ib" aria-label="Close"></button></div><div class="doll"><div id="sw" class="slot"></div><div id="st" class="slot"></div><canvas id="pv"></canvas><div id="sa" class="slot"></div><div id="shm" class="slot"></div><div id="sp" class="slot"></div><div id="cpet"></div></div><div id="cbag"></div><div id="stats"></div><div id="rec"></div></div></div>
+<div id="inv" class="screen hide"></div><div id="set" class="screen hide"><div class="box" id="setbox"></div></div>
+<div id="dlg" class="screen hide"></div>
+<div id="rot">Turn your phone sideways<br></b>to play</div>
+      </div><script src="stub.js"></script><script src="runj.js"></script>

@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.26.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.28.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -50,12 +50,13 @@ src/
     game.js             simulation, networking, screen flow, main loop
     data.js             version, heroes, mobs, bosses, maps, storage helpers
     survival.js         perks, difficulties, special waves, daily challenge
+    world.js, wilds.js  Endless World: rules (pure) and its land (3D)
     inventory.js        bag rules (no drawing, no game state)
     achievements.js     achievement, title and cape rules (pure)
     progress.js         this device's counts and unlocks
     card.js             stats card encoding for share and scan
     avatar.js           the player's chosen look (pure)
-    craft.js            forge, enhance and refine rules (pure)
+    craft.js            forge, enchant and refine rules (pure)
     puzzles.js          stone puzzle rules (pure)
     stalls.js, pet.js   the three stalls and the companion
     records.js          survival records and the install button
@@ -86,8 +87,9 @@ scripts/                build checks
 | `scripts/check-inventory.mjs` | Bag rules |
 | `scripts/check-achievements.mjs` | Goals, titles, saved looks, and share cards including hostile input |
 | `scripts/check-puzzles.mjs` | Every puzzle that can be dealt has an answer, and clue puzzles only one |
+| `scripts/check-world.mjs` | Endless World: land, foe levels, rewards and clear paths |
 
-The repository has no browser or gameplay tests. Play the changed parts by hand before merging.
+Browser tests are described at the end. They use a stand-in for 3D, so play the changed parts by hand before merging.
 
 ## Common changes
 
@@ -113,3 +115,18 @@ Phones first try to connect directly, using public STUN servers. Some Wi-Fi and 
 ## Licences
 
 Code: [MIT](LICENSE). QR reading: [jsQR](https://github.com/cozmo/jsQR), Apache 2.0. Models: KayKit packs, CC0 (licence files are beside them in `public/models/`).
+
+## Browser tests
+`sh tests/run.sh` builds the game into `tests/.out` and runs every test in `tests/browser`. Name some to run only those: `sh tests/run.sh inv coop`. A full run takes about 10 minutes.
+
+First time:
+
+    npm ci
+    npm install --no-save playwright
+    npx playwright install chromium
+
+The tests use a stand-in for the 3D engine and for the network, so they check screens and rules. They do not check how anything looks in 3D, sound, speed, real phones or real co-op. `tests/page/*.html` is a copy of the markup in `src/App.jsx`: update it when that markup changes. The tests are not part of the deploy.
+
+Some tests (ach, all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read `tests/.out/out_NAME.txt`.
+
+Ideas not yet built are in [ROADMAP.md](ROADMAP.md).

@@ -1,0 +1,38 @@
+# The Fifth Shard: ideas and plan
+
+Nothing here is built or promised yet. It records ideas discussed, so they are not lost.
+What the game does today is in [SPEC.md](SPEC.md).
+
+## Ideas, in suggested order
+1. **Dodge for melee heroes** (Knight, Rogue, Reaver): a chance to avoid a hit completely.
+   - A new stat, shown with the others on the character screen.
+   - Grows with Damage (the game's attack power). Proposed: 5% + 20% x Damage / (Damage + 100), so it rises more slowly as Damage gets high and stays under 25%.
+2. **Dodge skill** (melee): adds 90 points of dodge for a short time, up to a limit of 95%. Proposed: lasts 4 seconds, ready again after 15.
+   - To decide: whether it replaces a skill or gets its own button, and whether Quintessence gets it in melee forms.
+3. **Gear with special effects:** more reason to choose between items than the higher number. Class sets are covered by the endgame below.
+4. **Build choices in story mode:** let players shape their hero there too.
+5. **Endgame: a never-ending world** (built solo in v4.28.0; class sets still to come; opens after the story; same hero, level, gear and bag).
+   - The map keeps generating as you move, and the land changes on the way, for example forest into lava.
+   - Foes keep levelling up the longer and further you go. No level limit.
+   - A boss appears every 3 minutes or after a set number of kills, whichever comes first (proposed: 150 kills).
+   - Shops appear at random.
+   - This is where class sets are farmed. Set pieces glow and drop rarely. Players only get drops for their own class.
+6. **Boss rush:** the story bosses one after another, with a short breather between, and a guaranteed Legendary at the end.
+
+### Class sets (proposed names and bonuses)
+Four pieces each, one per gear slot: weapon, armour, charm and the new helmet.
+
+| Class | Set | 2 pieces | Full set (4) |
+|---|---|---|---|
+| Knight | Dawnwarden | Bulwark lasts 50% longer | While shielded, hits are thrown back at attackers |
+| Ranger | Thornstalker | Volley fires 3 more arrows | Roll leaves a frost trap behind |
+| Mage | Starcaller | Meteor covers 30% more ground | Every third Meteor falls three times |
+| Rogue | Nightbloom | +15% crit chance | Critical kills reset Shadow step |
+| Reaver | Ashbringer | Whirlwind heals for each foe hit | Blood rage lasts while you keep killing |
+| Quintessence | Fifth Light | +10% damage in every form | Changing form sets off a burst |
+
+The world is solo for now. To decide: co-op later, and drop chances.
+
+### Fourth gear slot: helmet or cap (built in v4.27.0)
+- Each class has its own look. It drops, sells, dusts and enchants like other gear.
+- Adds health and a little crit. Dodge for melee heroes is to be added with the dodge stat.

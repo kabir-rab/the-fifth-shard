@@ -12,18 +12,24 @@ export const addMat=(p,id,n=1)=>{if(!MATS[id])return;p.inv.mats[id]=mat(p,id)+n;
 export const dustTotal=p=>[0,1,2,3].reduce((n,r)=>n+(p?.inv?.mats?.['d'+r]|0),0);
 export const SELL=r=>5*(r+1);
 export const SLOTS=40,STACK=99; // slots in each gear tab, and most of one item in a slot
-export const UPGRADE={w:10,a:30,t:8}; // what each shop upgrade adds, on top of whatever is worn
-export const START={w:'Starter weapon',a:'Plain clothes',t:'No charm'};
-export const KINDS=['w','a','t'];
+export const UPGRADE={w:10,a:30,t:8,h:0}; // what each shop upgrade adds, on top of whatever is worn
+export const START={w:'Starter weapon',a:'Plain clothes',t:'No charm',h:'Bare head'};
+export const KINDS=['w','a','t','h'];
+// A helmet gives health, and a little crit with it
+export const headCrit=v=>+(v/20).toFixed(1);
 export const defaults=()=>({equip:true,sell:[true,false,false,false],dust:[false,false,false,false]});
 export const key=it=>[it.k,it.r,it.v,it.c||'',it.val,it.name,it.plus|0].join('|');
 const same=(a,b)=>key(a)==key(b),one=it=>({...it,n:1});
 
 // Give a hero a bag. A hero from an older save keeps wearing what they had.
 export function adopt(p){
-  if(!p.up)p.up={w:(p.b?.[1]|0)*UPGRADE.w,a:(p.b?.[2]|0)*UPGRADE.a,t:(p.b?.[3]|0)*UPGRADE.t};
-  if(!p.eq){p.eq={w:null,a:null,t:null};
+  const old=p.g&&p.g.h===undefined; // saved before there were helmets: it gets a plain cap
+  if(p.g&&old)p.g.h=0;
+  if(p.up&&p.up.h===undefined)p.up.h=0;
+  if(!p.up)p.up={w:(p.b?.[1]|0)*UPGRADE.w,a:(p.b?.[2]|0)*UPGRADE.a,t:(p.b?.[3]|0)*UPGRADE.t,h:0};
+  if(!p.eq){p.eq={w:null,a:null,t:null,h:null};
     for(const k of KINDS){const val=(p.g?.[k]||0)-p.up[k];if(val>0)p.eq[k]={k,r:p[k+'r']|0,v:k=='w'?p.wv|0:0,c:k=='w'?p.c:'',val,name:p.gn?.[k]||START[k],n:1}}}
+  if(old&&!p.eq.h){p.eq.h={k:'h',r:0,v:0,c:'',val:5,name:'Plain cap',n:1};p.g.h=5;p.hr=0;if(p.gn)p.gn.h='Plain cap'}
   if(!p.inv)p.inv={items:[],mats:{},pages:[]};
   if(!p.inv.mats)p.inv.mats={};
   if(p.inv.dust){p.inv.mats.d0=(p.inv.mats.d0|0)+(p.inv.dust|0)} // dust from before there were kinds

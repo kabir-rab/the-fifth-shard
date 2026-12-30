@@ -1,11 +1,11 @@
 // The bag screen: tabs, a grid of slots and what you can do with the chosen thing
-import {RAR,esc} from '../game/data.js';
+import {RAR,esc,roleOf} from '../game/data.js';
 import {icon,WIC} from '../game/icons.js';
-import {key,worn,count,dustFrom,dustTotal,mat,MATS,SELL,SLOTS} from '../game/inventory.js';
+import {headCrit,key,worn,count,dustFrom,dustTotal,mat,MATS,SELL,SLOTS} from '../game/inventory.js';
 const MATIC={iron:'shield',bone:'atk',gem:'charm',core:'fury'};
-export const TABS=[['w','Weapons'],['a','Armour'],['t','Charms'],['m','Misc']];
+export const TABS=[['w','Weapons'],['h','Helmets'],['a','Armour'],['t','Charms'],['m','Misc']];
 const hex=r=>'#'+RAR[r|0][1].toString(16).padStart(6,'0');
-const stat=(k,v)=>k=='w'?`+${v}% damage`:k=='a'?`+${v} health`:`+${v/2}% crit`;
+export const stat=(k,v)=>k=='w'?`+${v}% damage`:k=='a'?`+${v} health`:k=='h'?`+${v} health, +${headCrit(v)}% crit`:`+${v/2}% crit`;
 const cell=(id,sel,color,inner,badge,plus,tick)=>`<button class="cell${sel?' sel':''}${plus?' ench':''}${tick?' tick':''}" data-id="${esc(id)}" style="--c:${color}">${inner}${badge?`<em>${badge}</em>`:''}${plus?`<s>+${plus}</s>`:''}</button>`;
 export const enchanted=it=>it?.plus?`<span class="enchtag">${icon('nova')}Enchanted +${it.plus}</span>`:'';
 // what each rarity does when a stall is visited
@@ -15,7 +15,7 @@ const empty=n=>'<i class="cell none"></i>'.repeat(Math.max(0,n));
 // p is the hero with their bag; thumb draws an item; sel is the chosen cell; sure means destroy was tapped once;
 // picks is the set of ticked items while selecting, or null
 export function invHtml({p,tab,sel,sure,thumb,picks}){
-  const img=it=>`<img src="${thumb({slot:it.k,c:it.c||p.c,v:it.v,r:it.r})}" alt="${esc(it.name)}">`;
+  const img=it=>`<img src="${thumb({slot:it.k,c:it.c||(it.k=='h'?roleOf(p):p.c),v:it.v,r:it.r})}" alt="${esc(it.name)}">`;
   let grid='',detail='';
   if(tab=='m'){
     const things=[{id:'potion',ic:'potion',c:'#3ee6c4',name:'Potion',n:p.pot,text:'Restores half your health.',act:p.pot&&p.hp<p.mhp?'<button data-do="potion" class="primary">Use</button>':''},
@@ -28,7 +28,7 @@ export function invHtml({p,tab,sel,sure,thumb,picks}){
   }else{
     const eq=p.eq[tab],items=p.inv.items.filter(it=>it.k==tab).sort((a,b)=>b.val-a.val||b.r-a.r);
     const it=sel=='worn'?eq:items.find(q=>key(q)==sel)||null,isWorn=sel=='worn'||!it,show=it||eq,ticked=picks?items.filter(q=>picks.has(key(q))):[];
-    grid=(eq?cell('worn',!picks&&isWorn,hex(eq.r),img(eq),'E',eq.plus):cell('worn',!picks&&isWorn,'#6a55b0',icon(tab=='w'?WIC[p.c]:tab=='a'?'shield':'charm'),'E'))
+    grid=(eq?cell('worn',!picks&&isWorn,hex(eq.r),img(eq),'E',eq.plus):cell('worn',!picks&&isWorn,'#6a55b0',icon(tab=='w'?WIC[p.c]:tab=='a'?'shield':tab=='h'?'hero':'charm'),'E'))
       +items.map(q=>cell(key(q),!picks&&!isWorn&&key(q)==sel,hex(q.r),img(q)+(q.val>worn(p,tab)?'<u>▲</u>':''),q.n>1?'×'+q.n:'',q.plus,picks?.has(key(q)))).join('')+empty(SLOTS-items.length);
     if(picks){
       const n=ticked.reduce((t,q)=>t+q.n,0),dust=ticked.reduce((t,q)=>t+dustFrom(q)*q.n,0),magic=ticked.filter(q=>q.plus).reduce((t,q)=>t+q.n,0),better=ticked.some(q=>q.val>worn(p,tab));

@@ -2,7 +2,7 @@
 import {KINDS,MATS,mat,gain,apply,dustTotal} from './inventory.js';
 
 export const PLUS_MAX=5,REFINE=5; // most an item can be enhanced, and dust needed for one of the next kind
-export const PLUS_STEP={w:6,a:14,t:4}; // what one level of enhancing adds
+export const PLUS_STEP={w:6,a:14,t:4,h:8}; // what one level of enhancing adds
 export const FORGE_RARITY=[1,2,3];
 const FORGE=[null,{dust:6,iron:3,gold:80},{dust:8,iron:5,gem:1,gold:180},{dust:10,iron:8,gem:2,core:1,gold:400}];
 
@@ -11,7 +11,7 @@ export const forgeCost=r=>{const{dust,gold,...rest}=FORGE[r];return{['d'+r]:dust
 export const forgeValue=(p,r)=>Math.round(((r+1)*14+Math.min(40,(p.lv|0)*4))/5)*5;
 export function enhanceCost(p,k){
   const it=p.eq[k],n=it?.plus|0;if(!it||n>=PLUS_MAX)return null;
-  const extra=k=='w'?{iron:n+1}:k=='a'?{bone:n+2}:{gem:Math.ceil((n+1)/2)};
+  const extra=k=='w'?{iron:n+1}:k=='a'?{bone:n+2}:k=='h'?{bone:n+1}:{gem:Math.ceil((n+1)/2)};
   return{['d'+it.r]:2+n*2,...extra,...(n>=3?{core:1}:{}),gold:30*(n+1)};
 }
 export const can=(p,cost)=>!!cost&&Object.entries(cost).every(([id,n])=>(id=='gold'?p.gold:mat(p,id))>=n);
