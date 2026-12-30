@@ -92,6 +92,7 @@ export function wear(change){Object.assign(get(),change);keep()}
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
 // the Sprite opens with Heroic mode itself, the others with their hidden achievement
 export const petOpen=k=>k==1?!!values().kingh:!!get().got[PETS.find(p=>p[0]==k)?.[2]];
+export const tutorialDone=()=>!!values().tut; // the First Steps achievement
 export const secretOpen=()=>!!values().secret;
 export const masterOpen=()=>!!values().perfect;
 export function secretHow(k){
