@@ -12,7 +12,7 @@ function flood(M,open){
   return p=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(seen.has(key(Math.round(p.x/STEP)+a,Math.round(p.z/STEP)+b)))return true;return false};
 }
 let shops=0,noShop=0;const counts=new Set(),flavours=new Set(),rewards=new Set();
-const SEEDS=250;
+const SEEDS=250,bends=new Set(),lengths=new Set(),turns=new Set(),homes=new Set();
 for(let seed=1;seed<=SEEDS;seed++){
   const M=W.generate(seed*2654435761>>>0,seed%5),at=`map ${seed}: `;
   assert.equal(new Set(M.terrains).size,3,at+'three different lands');
@@ -49,9 +49,13 @@ for(let seed=1;seed<=SEEDS;seed++){
     const b=M.branches.filter(q=>q.section==s);assert.ok(b.length>=2&&b.length<=3,at+'the road forks');
     assert.equal(new Set(b.map(q=>q.flavour)).size,b.length,at+'each path offers something different');
     b.forEach(q=>flavours.add(q.flavour));
+    assert.ok(b.some(q=>q.flavour=='village'),at+'every land has a village');
+    b.forEach(q=>bends.add(q.pts.length));
     for(const q of b)for(const p of q.pts)assert.ok(reach(p),at+'every path walkable');
   }
   for(const h of M.houses)assert.ok(W.nearest(M,h.x,h.z,true).ex>0,at+'houses stand beside the road');
+  for(const b of M.branches.filter(q=>q.flavour=='village')){const mid=b.pts.slice(1,-1);assert.ok(mid.some(p=>M.houses.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<24).length>=3),at+'a village is more than a house or two')}
+  lengths.add(Math.round(M.arena.z/10));turns.add(Math.round(M.arena.x/8));homes.add(M.houses.length);
   // the same seed gives the same map
   assert.deepEqual(W.generate(M.seed,M.n),M,at+'repeatable');
   for(let i=0;i<60;i++){
@@ -60,6 +64,7 @@ for(let seed=1;seed<=SEEDS;seed++){
   }
   assert.equal(W.terrainAt(M,0),M.terrains[0]);assert.equal(W.terrainAt(M,M.arena.z),M.terrains[2]);
 }
+assert.ok(bends.size>=3&&lengths.size>=8&&turns.size>=6&&homes.size>=8,'maps differ in bends, length, direction and villages');
 assert.ok(shops>0&&noShop>0,'some maps have a shop, some none');assert.ok(counts.size>10&&flavours.size==3&&rewards.size==2);
 for(const kind of['lights','colours'])for(let i=0;i<60;i++){
   const pz=Z.make(kind,i%5);const n=W.minMoves(pz);assert.ok(n>0&&n<20&&W.moveBudget(pz)==n+3,kind+' can be solved in the moves allowed');

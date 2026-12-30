@@ -17,54 +17,86 @@ export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math
 const shuffle=(list,r)=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- The layout ----------
-// North is towards smaller z. Three stretches of road, each one forking into two or three paths that meet again
+// where a path (a list of points running north) is at a given z
+const xAt=(pts,z)=>{let i=1;while(i<pts.length-1&&pts[i].z>z)i++;const a=pts[i-1],b=pts[i],t=Math.max(0,Math.min(1,(a.z-z)/(a.z-b.z||1)));return a.x+(b.x-a.x)*t};
+// North is towards smaller z. Three stretches, each a winding main road with one or two paths
+// that leave it and come back wherever the dice say.
+// Lengths, bends, villages and side trails are all rolled, so no two maps run the same way
 export function generate(seed,n=0,from=null){
   const r=seeded(seed+n*7919),int=(a,b)=>a+(r()*(b-a+1)|0),jit=a=>(r()*2-1)*a;
   const M={seed,n,terrains:shuffle(IDS,r).slice(0,3),segs:[],circles:[],houses:[],caves:[],gates:[],rivers:[],ribbons:[],chests:[],puzzles:[],groups:[],branches:[],shop:null};
   const seg=(a,b,w,lock)=>M.segs.push({ax:a.x,az:a.z,bx:b.x,bz:b.z,r:w,lock}),road=(pts,w,lock)=>{for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],w,lock)};
   const clearing=(p,rad)=>M.circles.push({x:p.x,z:p.z,r:rad});
   const house=(x,z)=>M.houses.push({x,z,n:['building_home_A_blue','building_home_B_blue','tent','building_well_blue'][int(0,3)],a:jit(1.2)});
+  // houses scattered around a spot, clear of the roads and of each other. Built once every road is down
+  const hamlets=[],hamlet=(p,count)=>hamlets.push({p,count});
+  const build=({p,count})=>{let made=0;for(let t=0;t<120&&made<count;t++){const a=r()*Math.PI*2,d=12+r()*11,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
+    if(nearest(M,x,z,true).ex>2&&M.houses.every(q=>Math.hypot(q.x-x,q.z-z)>6.5)){house(x,z);made++}}};
   const chest=(x,z,rich,puzzle)=>{const c={id:M.chests.length,x,z,rich,puzzle};M.chests.push(c);return c};
 
-  M.start={x:0,z:0};clearing({x:0,z:-2},11);
-  for(const[x,z]of[[-15,3],[14,6],[-14,-10],[15,-8],[0,15]])house(x,z);
-  const shops=[{x:8,z:-3}],guards=[],spots=[];
+  M.start={x:0,z:0};const square=10+r()*2.5;clearing({x:0,z:-2},square);
+  hamlet({x:0,z:-2},int(5,8));
+  const shops=[{x:r()<.5?-8:8,z:-1-r()*5}],guards=[],spots=[];
   const count=int(2,3),withPuzzle=shuffle([0,1,2],r).slice(0,count),kinds=shuffle(Z.KINDS,r);
   let A={x:0,z:0};
   for(let s=0;s<3;s++){
-    const terrain=M.terrains[s],ways=int(2,3),lanes=ways==2?[-24,24]:[-34,0,34],flavours=shuffle(FLAVOURS,r).slice(0,ways);
-    const za=A.z,fork={x:A.x,z:za-12},meet={x:jit(6),z:za-122},end={x:meet.x,z:za-136};
+    const terrain=M.terrains[s],ways=int(2,3),flavours=shuffle(['village',...shuffle(['fight','chest'],r).slice(0,ways-1)],r); // every land has a village
+    const za=A.z,len=132+r()*40,fork={x:A.x+jit(7),z:za-12-r()*8};
+    let mx=A.x+(r()<.5?-1:1)*(8+r()*22);if(Math.abs(mx)>30)mx=A.x-(mx-A.x); // the road wanders, but not off the edge of the world
+    const meet={x:mx,z:za-len},end={x:meet.x,z:meet.z-14};
     road([A,fork],ROAD);clearing(fork,8);road([meet,end],ROAD);clearing(meet,8);
-    const branches=lanes.map((lane,i)=>{
-      const pts=[fork,...[38,68,96].map(d=>({x:lane+jit(3),z:za-d+jit(2)})),meet];road(pts,ROAD);
-      for(const p of pts.slice(1,4))clearing(p,6);
-      return{section:s,flavour:flavours[i],lane,pts,out:lane?Math.sign(lane):r()<.5?-1:1};
+    // the main road, swinging from side to side
+    const trunk=[fork],bends=int(3,5),first=r()<.5?-1:1;
+    for(let j=0;j<bends;j++){const t=.17+.66*(j+.5+jit(.25))/bends;trunk.push({x:fork.x+(meet.x-fork.x)*t+(j%2?-first:first)*(3+r()*11),z:fork.z+(meet.z-fork.z)*t})}
+    trunk.push(meet);road(trunk,ROAD);
+    // the other paths leave it and rejoin it, each at its own places
+    const sides=ways==3?[-1,0,1]:r()<.5?[-1,0]:[0,1];
+    const branches=sides.map((side,i)=>{
+      let pts=trunk;
+      if(side){
+        const za0=fork.z+(meet.z-fork.z)*(r()*.24),za1=fork.z+(meet.z-fork.z)*(.76+r()*.24),k=int(2,4),wide=25+r()*13;
+        pts=[{x:xAt(trunk,za0),z:za0}];
+        for(let j=0;j<k;j++){const z=za0+(za1-za0)*(j+.5+jit(.25))/k;pts.push({x:xAt(trunk,z)+side*(wide+jit(7)),z})}
+        pts.push({x:xAt(trunk,za1),z:za1});road(pts,ROAD);
+      }
+      for(const p of pts.slice(1,-1))clearing(p,4.5+r()*3);
+      return{section:s,flavour:flavours[i],lane:side*30,pts,out:side||(ways==2?-sides[i?0:1]:r()<.5?-1:1)};
     });
     M.branches.push(...branches);
     for(const b of branches){
-      const mid=b.pts[2];
-      if(b.flavour=='village'){clearing(mid,11.5);for(const[dx,dz]of[[-14,6],[14,5],[-14,-8],[14,-9]])house(mid.x+dx,mid.z+dz);shops.push({x:mid.x+7,z:mid.z})}
+      const mid=b.pts[int(1,b.pts.length-2)];
+      if(b.flavour=='village'){clearing(mid,9+r()*3);hamlet(mid,int(3,6));shops.push({x:mid.x+(r()<.5?-7:7),z:mid.z+jit(3)})}
       if(b.flavour=='fight'){clearing(mid,10.5);chest(mid.x+b.out*6,mid.z-4,true);guards.push({x:mid.x,z:mid.z-2,terrain,elite:true,size:int(6,8),kind:'guard'})}
-      if(b.flavour=='chest'){const at={x:mid.x+b.out*16,z:mid.z-7};road([mid,at],SPUR);clearing(at,7);chest(at.x+b.out*3,at.z,false);
+      if(b.flavour=='chest'){const at={x:mid.x+b.out*(14+r()*5),z:mid.z+jit(11)};road([mid,at],SPUR);clearing(at,7);chest(at.x+b.out*3,at.z,false);
         M.caves.push({x:at.x+b.out*9.5,z:at.z,side:b.out});guards.push({x:at.x-b.out*2,z:at.z,terrain,size:int(3,4),kind:'guard'})}
     }
+    // tracks across from one path to the next
+    for(let i=1;i<ways;i++)if(r()<.55){const a=branches[i-1].pts,from=a[int(1,a.length-2)],to=branches[i].pts.slice(1,-1).reduce((p,q)=>Math.abs(q.z-from.z)<Math.abs(p.z-from.z)?q:p);
+      road([from,{x:(from.x+to.x)/2+jit(3),z:(from.z+to.z)/2+jit(9)},to],CUT)}
+    let used=null; // the path a puzzle hangs off, kept clear of other side trails
     if(withPuzzle.includes(s)){ // a side clearing off one of the outer paths, never the one with the dead end
       const outer=shuffle([branches[0],branches[ways-1]],r),b=outer.find(q=>q.flavour!='chest')||outer[0];
-      const early=b.flavour=='chest'||r()<.5,from=b.pts[early?1:3],at={x:from.x+b.out*21,z:from.z},id=M.puzzles.length;
+      const early=b.flavour=='chest'||r()<.5,from=b.pts[early?1:b.pts.length-2],id=M.puzzles.length;
+      const at={x:(b.out>0?Math.max:Math.min)(...b.pts.map(p=>p.x))+b.out*19,z:from.z};used=b;
       road([from,at],SPUR);clearing(at,10.5);
-      const shortcut=early&&b.flavour!='chest'&&r()<.5;
-      if(shortcut){const to=b.pts[3],corner={x:at.x,z:to.z};road([at,corner,to],CUT,id)}
+      const shortcut=early&&b.flavour!='chest'&&from.z-b.pts[b.pts.length-2].z>27&&r()<.6;
+      if(shortcut){const to=b.pts[b.pts.length-2],corner={x:at.x,z:to.z};road([at,corner,to],CUT,id)}
       M.puzzles.push({id,kind:kinds[id],x:at.x,z:at.z,terrain,section:s,reward:shortcut?'shortcut':'chest',door:shortcut?{x:at.x,z:at.z-13}:null,chest:shortcut?null:chest(at.x,at.z-7,true,id).id});
       guards.push({x:from.x+b.out*6,z:from.z,terrain,size:int(3,4),kind:'guard'});
     }
+    // trails that wander off and stop
+    for(const b of[branches[0],branches[ways-1]])if(b!==used&&r()<.6){
+      const from=b.pts[int(1,b.pts.length-2)],bend={x:from.x+b.out*(9+r()*5),z:from.z+jit(9)},tip={x:bend.x+b.out*(3+r()*7),z:bend.z+jit(12)};
+      road([from,bend,tip],CUT);clearing(tip,4+r()*3)}
     // places on the paths where a group may stand, a little apart and away from where the paths meet
     for(const b of branches){let carry=0;
       for(let i=1;i<b.pts.length;i++){const a=b.pts[i-1],c=b.pts[i],len=Math.hypot(c.x-a.x,c.z-a.z),ux=(c.x-a.x)/len,uz=(c.z-a.z)/len;
         for(let d=carry;d<len;d+=11.5){const x=a.x+ux*d,z=a.z+uz*d;
-          if(z<za-(s?20:30)&&z>za-114)spots.push({x,z,terrain,ux,uz,room:Math.max(2.5,Math.min(5,d,len-d))})}
+          if(z<za-(s?20:30)&&z>meet.z+8)spots.push({x,z,terrain,ux,uz,room:Math.max(2.5,Math.min(5,d,len-d))})}
         carry=(carry-len)%11.5;if(carry<0)carry+=11.5}}
-    // between the paths: a stream, a lava flow or a wall of rock
-    for(let i=1;i<ways;i++)M.ribbons.push({x:(lanes[i-1]+lanes[i])/2,z0:za-48,z1:za-94,terrain});
+    // between the paths: a stream, a lava flow or a wall of rock, in lengths that follow the bends
+    for(let i=1;i<ways;i++){const a=branches[i-1].pts,b=branches[i].pts,top=Math.max(a.at(-1).z,b.at(-1).z)+22;
+      for(let z=Math.min(a[0].z,b[0].z)-22;z>top+4;z-=18){const z1=Math.max(top,z-18),zm=(z+z1)/2;M.ribbons.push({x:(xAt(a,zm)+xAt(b,zm))/2,z0:z,z1,terrain})}}
     if(s<2){const gate={x:end.x,z:end.z-14},next={x:end.x,z:end.z-28};road([end,next],ROAD);M.gates.push(gate);M.rivers.push({x:end.x,z:end.z-4,terrain});A=next}
     else{const gate={x:end.x,z:end.z-14},arena={x:end.x,z:end.z-34,r:18};road([end,arena],ROAD);clearing(arena,arena.r);M.gates.push(gate);M.arena=arena;M.exit={x:arena.x,z:arena.z-14}}
   }
@@ -85,7 +117,7 @@ export function generate(seed,n=0,from=null){
     const{size,...kept}=q;return{...kept,id,foes};
   });
   M.total=total;
-  M.houses=M.houses.filter(h=>nearest(M,h.x,h.z,true).ex>1.6);
+  hamlets.forEach(build);
   if(from)join(M,from);
   const xs=M.segs.flatMap(s=>[s.ax,s.bx]);
   M.bounds={x0:Math.min(...xs)-24,x1:Math.max(...xs)+24,z0:M.arena.z-M.arena.r-20,z1:M.start.z+(from?LINK+20:24)};
