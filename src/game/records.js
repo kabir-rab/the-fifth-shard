@@ -21,11 +21,15 @@ export function recordsHtml(){
 }
 const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
   macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua),
-  installed=()=>navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen) and (not (hover: hover))').matches;
+  // a browser tab that has merely gone full screen is not the installed app
+  installed=()=>navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone)').matches||!globalThis.document?.fullscreenElement&&globalThis.matchMedia?.('(display-mode: fullscreen) and (not (hover: hover))').matches;
 export const canInstall=()=>!installed()&&!!(globalThis.__install||ios||macSafari);
 export async function install(dialog){
   const e=globalThis.__install;
-  if(e){e.prompt();await e.userChoice;globalThis.__install=null;$('#get')?.classList.add('hide');return}
+  if(e){e.prompt();await e.userChoice;globalThis.__install=null;showGet();return}
   dialog('Get the app',ios?'1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Choose <b>Add to Home Screen</b>, then <b>Add</b>.':'In Safari, open the <b>File</b> menu and choose <b>Add to Dock</b>.',[['Got it']]);
 }
-globalThis.addEventListener?.('pwa-ready',()=>$('#get')?.classList.toggle('hide',!canInstall()));
+// the download button, and the arrow to it, come and go with whether installing is possible
+function showGet(){const can=canInstall();$('#get')?.classList.toggle('hide',!can);$('#getTip')?.classList.toggle('hide',!can||!!load('getNo',0))}
+globalThis.addEventListener?.('pwa-ready',showGet);
+globalThis.addEventListener?.('appinstalled',()=>{globalThis.__install=null;showGet()});

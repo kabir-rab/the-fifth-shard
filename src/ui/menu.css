@@ -20,3 +20,16 @@
 .home footer{position:absolute;left:max(12px,env(safe-area-inset-left));right:12px;bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-direction:row-reverse}
 .home footer small{font-size:10px;opacity:.85}
 .plate small .emblem{width:14px;height:14px;vertical-align:-3px}
+
+/* a nudge towards the download button, until Skip is tapped. Only the card takes taps */
+#getTip{position:absolute;right:max(10px,env(safe-area-inset-right));top:50px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+#getTip.hide{display:none}
+/* the middle of the download button is 66px in from the corner's edge */
+#getTip>i{width:30px;height:30px;margin-right:51px;animation:nudge .8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 4px #000)}
+#getTip>i svg{width:100%;height:100%}
+#getTip>div{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;background:#1c1538f5;border:2px solid #ffd36a;border-radius:4px 14px 4px 14px;box-shadow:0 0 18px #ff9a2e66;pointer-events:auto;animation:popin .25s ease-out}
+#getTip span{font-size:11px;color:#b9b0e0;line-height:1.35}
+#getTip b{display:block;font-size:13px;color:#ffd36a}
+#ui .home #getNo{margin:0;padding:6px 12px;font-size:12px;min-height:0}
+@keyframes nudge{to{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){#getTip>i{animation:none}}

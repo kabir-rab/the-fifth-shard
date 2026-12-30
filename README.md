@@ -244,6 +244,10 @@ Change graphics quality, damage numbers, music and effects volume, vibration and
 
 Importing **replaces** everything saved on that device; the two are not merged. Keep the file private if you don't want others to copy your progress.
 
+## Get the app
+
+On a device that can install the game, an arrow on the main menu points to the **download** button. Tap **Skip** to stop the reminder; the button stays.
+
 ## Credits and licence
 
 Characters, weapons, animations, scenery and most item models are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). QR codes are read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) where the browser has no reader. The game is released under the [MIT licence](LICENSE).
