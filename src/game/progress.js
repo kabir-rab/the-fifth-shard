@@ -20,9 +20,16 @@ function get(){
     state.pages=(s?.p?.inv?.pages||[]).map(q=>q.id);
     check(true);
   }
+  // Paragon needs the stars and wave 50. A finished run from before counts by its saved best.
+  state.surv=Math.max(state.surv|0,...['best','best_heroic','best_nightmare'].map(k=>clearedBy(load(k,0))),clearedBy(load('daily',null)?.wave));
+  // Once per save (so an imported older one is looked at again): whoever had him for the stars alone keeps him
+  if(state.gf===undefined)state.gf=A.storyValues(chapterIds,stageStars(),state.safe).perfect;
+  keep();
   return state;
 }
 const keep=()=>save('ach',state);
+// Only every tenth wave has to be beaten to go on, so reaching a wave proves the last tenth before it was cleared
+const clearedBy=wave=>Math.max(0,Math.floor(((wave|0)-1)/10)*10);
 // Every stage's stars, puzzle star included
 export const stageStars=()=>withPuzzleStars(migrateStars(load('stars',{})),load('puzzles',{}));
 export function values(){
@@ -58,7 +65,7 @@ let seen='';
 export function observe(V,me){
   if(!V||!me)return;
   const items=[...Object.values(me.eq||{}),...(me.inv?.items||[])].filter(Boolean),pages=me.inv?.pages||[];
-  const at=[V.mode,V.wave,V.kills,V.elk,V.chk,V.bk,me.sr,me.down,me.gold,dustTotal(me),items.length,pages.length,me.ir].join();
+  const at=[V.mode,V.wave,V.kills,V.elk,V.chk,V.bk,me.sr,me.down,me.gold,dustTotal(me),items.length,pages.length,me.ir,V.shop>0].join();
   if(at==seen)return;seen=at;
   const s=get();
   run=run||{elk:0,chk:0,sr:0,fell:false};
@@ -67,6 +74,8 @@ export function observe(V,me){
   if(items.some(it=>it.r==3))s.flags.legend=1;
   for(const q of pages)if(!s.pages.includes(q.id))s.pages.push(q.id);
   if(V.mode=='wave'){
+    // the vendors only come once a tenth wave is beaten; kept at once, so leaving the run afterwards still counts
+    s.surv=Math.max(s.surv|0,V.shop>0&&V.wave%10==0?V.wave|0:clearedBy(V.wave));
     s.c.elites=(s.c.elites|0)+Math.max(0,(V.elk|0)-run.elk);run.elk=V.elk|0;
     s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
     run.fell=run.fell||!!me.down;
@@ -92,11 +101,13 @@ export function wear(change){Object.assign(get(),change);keep()}
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
 // the Sprite opens with Heroic mode itself, the others with their hidden achievement
 export const petOpen=k=>k==1?!!values().kingh:!!get().got[PETS.find(p=>p[0]==k)?.[2]];
+export const tutorialDone=()=>!!values().tut; // the First Steps achievement
 export const secretOpen=()=>!!values().secret;
-export const masterOpen=()=>!!values().perfect;
+export const MASTER_WAVE=50;
+export const masterOpen=()=>!!get().gf||!!values().perfect&&get().surv>=MASTER_WAVE;
 export function secretHow(k){
   const all=stageStars();
-  if(CL[k]?.master){const got=LEVELS.reduce((n,l)=>n+(all[l.id]|0)+(all['h:'+l.id]|0),0);return `Earn all four stars on every stage, in Normal and Heroic. You have ${got} of ${LEVELS.length*MAX_STARS*2}.`}
+  if(CL[k]?.master){const got=LEVELS.reduce((n,l)=>n+(all[l.id]|0)+(all['h:'+l.id]|0),0);return `All four stars on every stage, Normal and Heroic: ${got} of ${LEVELS.length*MAX_STARS*2}. Clear wave ${MASTER_WAVE} in one Survival run: best ${Math.min(MASTER_WAVE,get().surv)} of ${MASTER_WAVE}.`}
   const done=LEVELS.filter(l=>(all['h:'+l.id]|0)>=3).length;return `Earn three stars on every stage in Heroic mode. ${done} of ${LEVELS.length} stages have them.`}
 export const heroOpen=k=>!!CL[k]&&(CL[k].master?masterOpen():!CL[k].secret||secretOpen());
 

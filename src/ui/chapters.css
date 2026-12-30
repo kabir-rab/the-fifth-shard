@@ -25,7 +25,8 @@
 .cmap .node u{text-decoration:none;color:#54497a}
 .cmap .node.now{border-color:#3ee6c4;box-shadow:0 0 12px #3ee6c488}
 .cmap .node.now i{background:#3ee6c4;color:#0d0a1c}
-.cmap footer{flex:none;display:flex;justify-content:flex-end;gap:10px}
+.cmap footer{flex:none;display:flex;justify-content:flex-end;gap:10px;margin-bottom:max(0px,calc(env(safe-area-inset-bottom) - 12px));padding:0 max(0px,calc(env(safe-area-inset-right) - 12px)) 0 max(0px,calc(env(safe-area-inset-left) - 12px))}
+.cmap footer #tutB{margin-right:auto} /* bottom left, away from the two that carry on the story */
 /* the Endless World's card, after the last chapter */
 .cmap .chap.endchap{flex-basis:330px;margin-right:-40px;padding:0;overflow:hidden;border:0;background:none}
 #ui .cmap .endcard{position:relative;flex:1;width:100%;margin:0;padding:0;overflow:hidden;border:2px solid #b9a8ff}

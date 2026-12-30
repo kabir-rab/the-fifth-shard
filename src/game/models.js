@@ -192,7 +192,7 @@ function cloth(crest,colour,skinning){
 }
 const css=n=>'#'+n.toString(16).padStart(6,'0');
 
-// ---------- The Quintessence's armour ----------
+// ---------- The Paragon's armour ----------
 let shapes=null;const metals={};
 const shape=name=>(shapes||(shapes={ball:new THREE.SphereGeometry(.5,12,9),cone:new THREE.ConeGeometry(.5,1,7),box:new THREE.BoxGeometry(1,1,1),
   gem:new THREE.OctahedronGeometry(.5),band:new THREE.CylinderGeometry(.5,.5,1,18,1,true)}))[name];

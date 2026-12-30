@@ -404,7 +404,7 @@ function menu(msg){reset();setMap();
  const profile=()=>profileScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
  on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
- on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{}));on('#how',()=>openSettings(()=>{},{help:true}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
+ on('#get',()=>install(dialog));on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
  if(!me.name||!P.face())ready(()=>menu()); // a new player gives a name and creates their hero first
 }
 // What the achievement and stats screens need to know about this player
@@ -448,7 +448,7 @@ function storyMap(){
   const now=levelIndex(s.level),last=LEVELS.length-1;
   // all twenty stages done: stage 20 is cleared, or the hero has gone back to an earlier one since
   const finished=!!endHero()&&s.reach>=last&&(now==last?s.phase=='done':!!starData()[starKey(LEVELS[last].id,s.hard)]);
-  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),endless:!!endHero(),finished}));
+  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),tutorial:!P.tutorialDone(),endless:!!endHero(),finished}));
   wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
   on('#back',()=>menu());on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
@@ -955,6 +955,13 @@ function tutorialTick(dt,p){if(!p||G.tut>=STEPS.length-1)return;if(stepDone(tutA
 function endTutorial(){save('tutorial',1);pendingTut=false;if(practice){practice=false;return menu()}start('story',{me})}
 // The page before the tutorial. Practice runs leave the saved story alone.
 let practice=false;
+// asked for from How to play, on the menu or in the middle of a run
+function playTutorial(){
+  const go=()=>{menu();ready(()=>tutorialPage(saveData()))};
+  closeSettings();
+  if(!G)return go();
+  dialog('Play the tutorial?','This leaves your current run.',[['Stay',()=>paused=false],['Play tutorial',go]]);
+}
 function tutorialPage(saved){
   ui(tutorialHtml({back:backArrow(),skip:saved?'':'Skip to stage 1'}));
   on('#back',saved?storyMap:()=>menu());
@@ -1172,7 +1179,7 @@ function goodbye(){
 }
 // desktop: warn before a tab with a run in progress is closed
 addEventListener('beforeunload',e=>{if((G&&!G.over)||(!G&&V)){e.preventDefault();e.returnValue=''}});
-applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);$('#invB').innerHTML=icon('bag');on('#invB',()=>openInv());$('#cx').innerHTML=icon('close');on('#cx',closeChar);
+applyGfx();$('#setB').innerHTML=icon('gear');on('#setB',()=>{closeShop();paused=role=='solo';openSettings(()=>paused=false,{inGame:true,tutorial:playTutorial})});$('#qbtn').innerHTML=icon('quest');on('#qbtn',()=>toggleQuest(!qOpen));on('#bagB',openChar);$('#invB').innerHTML=icon('bag');on('#invB',()=>openInv());$('#cx').innerHTML=icon('close');on('#cx',closeChar);
 let qOpen=false,qKey='';
 function drawQuest(){const p=G?.p.me;if(!p||G.mode!='story')return;const n=have(),key=[G.stage,G.phase,G.step,n,G.flags.chest,G.flags.lore,G.lv?.id].join();if(key==qKey)return;qKey=key;$('#quest').innerHTML=questHtml({stage:G.stage,phase:G.phase,step:G.step,have:n,cls:p.c,flags:G.flags,hard:G.hard});$('#qx').onclick=()=>toggleQuest(false)}
 function toggleQuest(open){qOpen=open;$('#quest').classList.toggle('open',open);paused=open;if(open){qKey='';closeShop();drawQuest()}}

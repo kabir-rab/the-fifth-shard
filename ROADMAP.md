@@ -8,7 +8,7 @@ What the game does today is in [SPEC.md](SPEC.md).
    - A new stat, shown with the others on the character screen.
    - Grows with Damage (the game's attack power). Proposed: 5% + 20% x Damage / (Damage + 100), so it rises more slowly as Damage gets high and stays under 25%.
 2. **Dodge skill** (melee): adds 90 points of dodge for a short time, up to a limit of 95%. Proposed: lasts 4 seconds, ready again after 15.
-   - To decide: whether it replaces a skill or gets its own button, and whether Quintessence gets it in melee forms.
+   - To decide: whether it replaces a skill or gets its own button, and whether Paragon gets it in melee forms.
 3. **Gear with special effects:** more reason to choose between items than the higher number. Class sets are covered by the endgame below.
 4. **Build choices in story mode:** let players shape their hero there too.
 5. **Endgame: a never-ending world** (built solo in v4.28.0, rebuilt as road maps with class sets in v4.30.0; opens after the story; same hero, level, gear and bag).
@@ -29,7 +29,7 @@ Four pieces each, one per gear slot: weapon, armour, charm and the new helmet.
 | Mage | Starcaller | Meteor covers 30% more ground | Every third Meteor falls three times |
 | Rogue | Nightbloom | +15% crit chance | Critical kills reset Shadow step |
 | Reaver | Ashbringer | Whirlwind heals for each foe hit | Blood rage lasts while you keep killing |
-| Quintessence | Fifth Light | +10% damage in every form | Changing form sets off a burst |
+| Paragon | Fifth Light | +10% damage in every form | Changing form sets off a burst |
 
 Drop chances: 2.5% from a boss and 1 in 1,000 (0.1%) from any other foe. The piece is random, so duplicates are possible. The world is solo for now; co-op is to be decided.
 

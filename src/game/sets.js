@@ -5,7 +5,7 @@ export const SET_CHANCE={boss:.025,mob:.001}; // chance of a set piece from one 
 export const rollSet=(boss,random01=Math.random)=>(typeof random01=='function'?random01():random01)<(boss?SET_CHANCE.boss:SET_CHANCE.mob);
 
 const SLOT=['w','a','t','h'];
-// The class that wears a set: a master is the Quintessence whatever form it takes
+// The class that wears a set: a master is the Paragon whatever form it takes
 export const wearer=p=>p.ms?'showoff':p.c;
 // A piece as it drops. v is the weapon's design; the bag works out its strength when it is picked up
 export function setPiece(cls,slot=SLOT[Math.random()*4|0]){return SETS[cls]&&SLOT.includes(slot)?{slot,r:3,v:0,set:cls}:null}

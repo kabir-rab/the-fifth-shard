@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.33.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.34.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -118,7 +118,7 @@ Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weap
 
 **Bag:** 40 slots per gear kind, stacks of 99. Auto-equip (default on) wears anything with a higher value. Each rarity is set to Keep, Sell or Dust (default: sell Common, keep the rest), applied when the player speaks to a vendor; neither selling nor dusting touches an enchanted item or one stronger than what is worn. A Multi-select tick box lets several bag items be ticked and dusted at once (second tap confirms, with a warning for enchanted or stronger gear). Worn items are not in the bag and cannot be destroyed. A full tab sells its weakest unenchanted item first. Enchanted items show an "Enchanted +n" badge and glow; destroying one asks twice and refunds nothing. Each stall shows a short explanation on first visit (stored as `ew_stalls`), reopened by its ? button. Sale price 5 × (rarity index + 1). Destroying gives 3 dust for a weapon and 2 for armour or a charm, of that item's rarity (Pale, Azure, Violet, Ember). Dust from older saves becomes Pale. Destroying an Epic or Legendary item also asks twice. Misc holds potions, dust, materials and lost pages that can be reread.
 
-**Worn gear shows** on the model: weapon glow and colour by rarity; cape tinted by armour tier (heroes without one show shoulder gems); helmet or hat tinted by helmet tier, with a hood (Ranger), cap (Rogue), horns (Reaver) or floating stone (Quintessence) added (`headgear.js`); a charm effect.
+**Worn gear shows** on the model: weapon glow and colour by rarity; cape tinted by armour tier (heroes without one show shoulder gems); helmet or hat tinted by helmet tier, with a hood (Ranger), cap (Rogue), horns (Reaver) or floating stone (Paragon) added (`headgear.js`); a charm effect.
 
 **Shops:** Apothecary sells a potion (25) and full heal (20). Smithy sells weapon +10% (60), armour +30 (50) and crit +4% (70); each upgrade costs 40% of its base price more every time it is bought. Open in the story, and in survival during the vendor round. Each stall and its keeper look different in the world (striped awning and cauldron; furnace and anvil; stone dais, pillars and crystals). Shop windows share the game's theme.
 
@@ -144,9 +144,9 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Pet settings** (`cfg.petTalk`, default off; `cfg.petTag`, default on): in Settings and on the in-game character screen's Pet tab (pet preview, name, skill, how it was won). With auto talk off only the tap and skill lines are said (`pet`, `sniff`, `caw`, `point`, `solve`).
 
-**Overachiever (all four stars on every stage, Normal and Heroic):** wins two things.
+**Overachiever (all four stars on every stage, Normal and Heroic):** wins the Know-It-Owl. The Paragon also needs wave 50 cleared (beaten, not just reached) in one Survival run, solo or co-op, any difficulty. Older runs count if a saved best shows 51 or higher, and a player who had all the stars before 4.34.0 keeps the Paragon.
 - **Know-It-Owl** (pet 5): within 9 of an unsolved stage puzzle, after 1.4 s, it fills in the answer and the puzzle pays as if solved by hand. Not in the tutorial. It has the same speech, trail, dance, nap, fuss and naming as the other pets.
-- **The Quintessence** (class `showoff`): always plays as one of the five classes (`p.c`), with `p.ms=1`. A Shift button opens the five; R cycles; 1.5 s between shifts. Weapon, attack and abilities follow the form; all abilities are unlocked; each form keeps its own cooldowns, which run while it waits; health keeps its proportion; ×1.25 health and damage. Look: the Knight model darkened, helmet hidden, gold crown, horns, war pauldrons, red cloak and five class-coloured shards at its back, the current form's larger (`regalia.js`). It does not count towards Master of Arms. Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
+- **The Paragon** (class `showoff`): always plays as one of the five classes (`p.c`), with `p.ms=1`. A Shift button opens the five; R cycles; 1.5 s between shifts. Weapon, attack and abilities follow the form; all abilities are unlocked; each form keeps its own cooldowns, which run while it waits; health keeps its proportion; ×1.25 health and damage. Look: the Knight model darkened, helmet hidden, gold crown, horns, war pauldrons, red cloak and five class-coloured shards at its back, the current form's larger (`regalia.js`). It does not count towards Master of Arms. Locked ones show a hint only. The chosen pet walks; with none chosen, the first won; "No pet" is remembered.
 
 **Pet skills (never affect fighting):** only the Ember Sprite fetches. The Drake leads to an unbroken chest within 18 units; the Crow flies to an unread lost page within 25 and caws within 12; the Cub, after 2.5 s of standing with no foe near, leads to the next objective, campfire or guide.
 
@@ -165,7 +165,7 @@ Four Legendary pieces (weapon, armour, charm, helmet) for each class, from the E
 | Mage | Starcaller | Meteor covers 30% more ground | Every third Meteor falls three times |
 | Rogue | Nightbloom | +15% crit chance | Critical kills reset Shadow step |
 | Reaver | Ashbringer | Whirlwind heals for each foe hit | Blood rage lasts while killing |
-| Quintessence | Fifth Light | +10% damage in every form | Changing form sets off a burst |
+| Paragon | Fifth Light | +10% damage in every form | Changing form sets off a burst |
 
 ## 7. Story
 
@@ -223,7 +223,7 @@ The Ashen King starts with the first shard's moves and wakes another at 75%, 50%
 
 ### Tutorial
 
-A new story opens the tutorial page, which leads to the lessons or straight to stage 1. The story map replays it without touching the saved story, returning to the menu. Skippable at any time, 15 lessons each with its own goal (A.6), including a stone puzzle, carrying a crate, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
+A new story opens the tutorial page, which leads to the lessons or straight to stage 1. Until the First Steps achievement is earned, the story map has a Tutorial button at its bottom left. The first page of How to play always has Play the tutorial, which asks before leaving a run. A replay does not touch the saved story and returns to the menu. Skippable at any time, 15 lessons each with its own goal (A.6), including a stone puzzle, carrying a crate, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
 
 ### Puzzles
 
@@ -398,7 +398,7 @@ const CL={
  rogue:{n:'Rogue',d:'Quick strikes, big crits',col:0xff5d8f,hp:120,dmg:17,rng:2.5,rate:.3,sp:7.8,sk:[['Shadow step','dash',3,6],['Blade storm','nova',7,3],['Frenzy','fury',12,5]]},
  reaver:{n:'Reaver',secret:true,d:'Secret hero: a berserker who hits like a landslide',col:0xff4a2a,hp:185,dmg:28,rng:3.1,rate:.55,sp:6.8,sk:[['Whirlwind','nova',5,2.6],['Leap','dash',4,6],['Blood rage','fury',12,6]]},
  // The master class. It only ever fights as one of the other five; these numbers are what the class picker shows
- showoff:{n:'Quintessence',secret:true,master:true,d:'Master of all five, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
+ showoff:{n:'Paragon',secret:true,master:true,d:'Master of all five classes, and will not let you forget it',col:0xffd257,hp:232,dmg:36,rng:11,rate:.5,sp:7.8,sk:[['Shift','shift',1.5,0]]}};
 const MOB=[{hp:45,sp:3,dmg:8,s:1,col:0x8fae6a},{hp:28,sp:5,dmg:6,s:.75,col:0xd9a441},{hp:140,sp:2,dmg:18,s:1.5,col:0x9a5a5a},{hp:35,sp:2.5,dmg:9,s:.9,col:0x53c7c7,shoot:1},
 {hp:40,sp:2.6,dmg:11,s:1,col:0xd8d0bc,look:0,shoot:1,acc:0x8a6a3a},{hp:50,sp:5.2,dmg:9,s:.95,col:0x3f9a4a,look:1,acc:0xff5a6a},{hp:150,sp:2.3,dmg:16,s:1.4,col:0x9fd8ff,look:2,fx:'slow',acc:0xffffff},{hp:80,sp:2.6,dmg:12,s:1.15,col:0x1f6f78,look:3,shoot:1,fx:'slow',acc:0x3ee6c4},{hp:65,sp:4.2,dmg:12,s:1,col:0xd9421f,look:1,fx:'burn',acc:0xffc83a,boom:1}];
 const BOSSES=['Gravemaw','Mother Cinder','Sable Arrow','Nyx the Unseen','The Drowned Knight','Vexra the Hollow','Ironhide','The Ashen King'];
