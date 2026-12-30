@@ -1,15 +1,28 @@
 // The Endless World: opens after the story, keeps the story hero, changes land, brings bosses and stalls
 const{chromium}=require('playwright');
-(async()=>{const b=await chromium.launch(),errs=[];const ok=(c,m)=>console.log((c?'ok ':'FAIL ')+m);
+const errs=[];(async()=>{const b=await chromium.launch();const ok=(c,m)=>console.log((c?'ok ':'FAIL ')+m);
 for(const[w,h]of[[844,390],[667,340]]){
 const cx=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}),pg=await cx.newPage(),wait=ms=>pg.waitForTimeout(ms),ev=(f,a)=>pg.evaluate(f,a);pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+__dirname+'/index.html');await wait(600);
 await ev(()=>{localStorage.removeItem('ew_beaten');__t.me.c='knight';__t.start('story',{me:__t.me})});await wait(900);
 await ev(()=>{const p=__t.G.p.me;p.lv=12;p.gold=500;p.u=9;__t.G.stage=19;__t.G.camp=-1;__t.enterStage()});await wait(500);
-await ev(()=>__t.menu());await wait(500);await pg.click('#story');await wait(600);
-ok(await pg.locator('#endB[aria-disabled]').count()==1,'locked until the story is finished');
+await ev(()=>__t.menu());await wait(500);ok((await pg.textContent('.modetag'))=='Normal','a stage says it is Normal');
+ok((await pg.textContent('#toast')).includes('Stage 20 · Normal mode'),'and says so as it loads');
+await ev(()=>__t.menu());await wait(300);await pg.click('#story');await wait(600);
+ok(await pg.locator('.endchap #endB[aria-disabled]').count()==1,'locked card until the story is finished');
+ok((await pg.textContent('.cmap h2')).includes('Normal mode'),'the map says Normal mode');
 await ev(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await wait(600);
-const foot=await ev(()=>[...document.querySelectorAll('.cmap footer button')].map(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));ok(foot.length==4&&foot.every(Boolean),'four buttons fit on the story map '+foot);
+const foot=await ev(()=>[...document.querySelectorAll('.cmap footer button')].map(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));ok(foot.length==3&&foot.every(Boolean),'three buttons fit on the story map '+foot);
+ok((await pg.textContent('#cont'))=='Continue: stage 20','stage 20 not yet cleared, so Continue stays on it');
+await ev(()=>{const s=__t.load('story');s.phase='done';s.hard=true;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await wait(900);
+ok((await pg.textContent('#cont'))=='Continue: Endless World','all stages done: Continue goes to the Endless World');
+ok((await pg.textContent('.cmap h2')).includes('Heroic mode'),'the map says Heroic mode');
+const card=await ev(()=>{const r=document.querySelector('#endB').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>100});ok(card,'the map opens on the Endless card');
+await pg.screenshot({path:'world-card'+w+'.png'});
+await pg.click('#cont');await wait(900);ok(await ev(()=>__t.G.mode=='end'),'Continue enters it');ok(await pg.locator('.modetag').count()==0,'no stage mode tag there');
+await ev(()=>__t.menu());await wait(300);await pg.click('#story');await wait(600);
+await pg.click('[data-level="0"]');await wait(300);await pg.click('#dlg button:has-text("Play")');await wait(900);ok((await pg.textContent('.modetag'))=='Heroic','a heroic stage says Heroic');
+await ev(()=>{const s=__t.load('story');s.hard=false;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await wait(600);
 await pg.screenshot({path:'world-map'+w+'.png'});
 await pg.click('#endB');await wait(2500);
 let s=await ev(()=>{const G=__t.G,p=G.p.me;return{mode:G.mode,lv:p.lv,gold:p.gold,at:Math.hypot(p.x,p.z),foes:G.en.length,hp:p.hp,mhp:p.mhp}});

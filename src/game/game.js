@@ -421,15 +421,17 @@ function playStage(s,i){
 }
 function storyMap(){
   const s=saveData();if(!s)return newStory();
-  const now=levelIndex(s.level);
-  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),endless:!!endHero()}));
-  wireChapters($('#ui .cmap'),LEVELS[now].chapter);
+  const now=levelIndex(s.level),last=LEVELS.length-1;
+  // all twenty stages done: stage 20 is cleared, or the hero has gone back to an earlier one since
+  const finished=!!endHero()&&s.reach>=last&&(now==last?s.phase=='done':!!starData()[starKey(LEVELS[last].id,s.hard)]);
+  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),endless:!!endHero(),finished}));
+  wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
-  on('#back',()=>menu());on('#cont',()=>playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
+  on('#back',()=>menu());on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const i=+b.dataset.level;
     if(i==now)return playStage(s,i);
     dialog('Stage '+(i+1)+': '+LEVELS[i].name,(i<now?'Play this stage again':'Go to this stage')+' with your level '+s.p.lv+' hero? Progress inside stage '+(now+1)+' starts over.',[['Play',()=>playStage(s,i)],['Cancel']])});
-  document.querySelector('.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
+  document.querySelector(finished?'#endB':'.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
 }
 // Once Heroic is unlocked, a new story asks which way to play it
 function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
@@ -824,7 +826,7 @@ function enterStage(load){
   if(!late){const a=L.pts[[2,4,6][G.stage%3]];thing('ambush',a.x,a.z-3);camp(L.pts[1],4);camp(L.pts[3],3);camp(L.pts[5],3);if(!G.flags.lore)elite(L.pockets[1],'Lore Guardian')}
   G.giver=late?L.meet:L.giver;if(npc)S.remove(npc);npc=hero(s.guide.model);npc.position.set(G.giver.x,0,G.giver.z);label(npc,s.guide.name,2.6);S.add(npc);
   gates();if(G.phase=='quest')startStep();if(G.phase=='boss')finale();
-  autosave();
+  autosave();say(`Stage ${G.stage+1} · ${G.hard?'Heroic':'Normal'} mode`,null,G.hard?3:0);
 }
 // Each chapter's boss has words with the guide first: a short film, shown once
 function startTalk(e){
@@ -1016,7 +1018,7 @@ function hud(){const p=V?.p.find(p=>p.id==myId);if(!p)return;
  const mine=meHtml(p,V.p.filter(q=>q!=p),V.mode=='story'&&G?.hard);if($('#me')._h!==mine||!$('#me').firstChild){$('#me')._h=mine;$('#me').innerHTML=mine}
  const bar=(v,c)=>`<div class="bar"><i style="width:${v*100}%;background:${c}"></i></div>`;
  const b=V.en.find(e=>e.boss);
- $('#obj').innerHTML=(V.end?endPanel(V.end):V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'');
+ $('#obj').innerHTML=(V.end?endPanel(V.end):V.mode=='wave'?(V.shop>0?`<h2>Vendor round</h2>${Math.floor(V.shop/60)}:${String(Math.floor(V.shop%60)).padStart(2,'0')} to shop`:`<h2>Wave ${V.wave}${V.diff!='normal'?' <small style="color:'+DIFF[V.diff].col+'">'+DIFF[V.diff].n+'</small>':''}</h2>${V.wave&&V.wave%10==0?'Clear it to open the vendors':V.wave&&V.timer<=10&&V.left?'<b class="overrun">Next wave in '+Math.ceil(V.timer)+'s</b>':'Next in '+Math.ceil(V.timer)+'s'}, ${V.left} foes${V.special?'<br><b style="color:#ffd040">'+V.special+'</b>':''}${V.daily?'<br><small>Daily: '+TWISTS[V.daily.twist][0]+'</small>':''}`):'')+(b?`<br><b>${b.name}</b> <small>${b.kit.map(k=>CL[k].n).join(' + ')}</small>${bar(b.hp/b.mhp,'#b06cff')}`:'')+(V.mode=='story'&&G&&G.tut==null?`<div class="modetag${G.hard?' heroic':''}">${G.hard?'Heroic':'Normal'}</div>`:'');
  const face=(e,ic,text,key=ic+text)=>{if(e.dataset.k!=key){e.dataset.k=key;e.innerHTML=icon(ic)+`<small>${text}</small>`}};
  $('#pad').classList.toggle('four',unlocked(p,3));
  [...CL[p.c].sk,EXTRA[p.c]].forEach((s,i)=>{const e=$(`[data-s="${i==3?4:i}"]`),w=Math.ceil(p.cd[i]);e.style.display=unlocked(p,i)?'':'none';face(e,s[1],w>0?w+'s':s[0]);cooldown(e,p.cd[i])});face($('#potB'),'potion','Potion '+p.pot);face($('#atk'),WIC[p.c],'Attack');

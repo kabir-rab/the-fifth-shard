@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.28.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.29.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -258,7 +258,10 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 
 ## 8a. Endless World
 
-Solo only. It opens from the story map (**Endless world**) once stage 20 is finished, and uses the story hero with level, gear, bag, gold and abilities.
+Solo only. It uses the story hero with level, gear, bag, gold and abilities.
+
+- **Getting in:** the story map has an Endless World card after chapter 5, with the four lands blended into one picture. It is locked until stage 20 has been finished. Once the current story's twenty stages are done, the map opens on the card and Continue goes there.
+- **Story mode shown:** the story map header says Normal mode or Heroic mode. Each stage says which as it loads and keeps a small tag at the top of the screen.
 
 - **Land:** generated as the hero moves, in squares of 24. The kind of land changes every 70 units from the start and repeats: Whisperwood, Ember Wastes, Grey Barrows, Frostfields. Each has its own colours, scenery, obstacles and foes.
 - **Foe level:** 1 + one for every 45 s, every 60 kills and every 70 units from the start. No top. Health, damage, speed and XP rise with it.
