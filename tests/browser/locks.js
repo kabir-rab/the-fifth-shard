@@ -16,13 +16,13 @@ for(const[w,h,touch]of[[844,390,true],[667,375,true],[1280,720,false]]){
   await pg.screenshot({path:'lk_pick'+w+'.png'});
   await check('#skills .later','wave 15','fourth ability');
   await press('.hpick header h2');await wait(150);ok(!await pop(),w+' tapping elsewhere closes it');
-  // profile: every locked choice explains itself and changes nothing
+  // Player and Character screens: every locked choice explains itself and changes nothing
   await t(()=>__t.menu());await wait(400);await press('#plate');await wait(500);
+  await check('.popt[data-title=champion]','50 survival bosses','title');
+  await press('#back');await wait(400);await t(()=>__t.character());await wait(500);
   const before=await t(()=>localStorage.getItem('ew_ach'));
-  await check('.pheroes .secret','Heroic','profile secret');
   await check('.popt[data-cape="1"]','100 ★','cape');
   await pg.screenshot({path:'lk_cape'+w+'.png'});
-  await press('[data-tab=title]');await wait(200);await check('.popt[data-title=champion]','50 survival bosses','title');
   await press('[data-tab=bg]');await wait(200);await check('.popt[data-bg=ember]','300 ★','backdrop');
   await press('[data-tab=pet]');await wait(200);await check('.popt[data-pet="1"]','Heroic','pet');
   ok(await t(()=>localStorage.getItem('ew_ach'))===before&&!await t(()=>document.querySelector('.popt[data-pet="1"].on')),w+' nothing was worn');

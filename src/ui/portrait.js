@@ -42,12 +42,13 @@ export function outfit(look){
 }
 // Full-body pictures for the stats screen and the share card, one at a time on their own canvas
 const figures={};
-export function figure(look){
-  const key=Object.values(look).join();
+// wide: a square picture from a little further back, so long weapons stay inside it
+export function figure(look,{wide=false}={}){
+  const key=Object.values(look).join()+(wide?',wide':'');
   return figures[key]||(figures[key]=new Promise(done=>{
     try{
-      const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,3/4,.1,30),light=new THREE.DirectionalLight(0xffd2a8,.8);
-      r.setSize(300,400,false);cam.position.set(0,1.5,5.4);cam.lookAt(0,1.2,0);light.position.set(3,5,4);sc.add(light,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));
+      const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,wide?1:3/4,.1,30),light=new THREE.DirectionalLight(0xffd2a8,.8);
+      r.setSize(wide?400:300,400,false);cam.position.set(0,1.5,wide?5.8:5.4);cam.lookAt(0,1.2,0);light.position.set(3,5,4);sc.add(light,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));
       const h=outfit(look),standing=look.pose=='stand';sc.add(h);
       let frames=0;
       // let the model settle, start the pose, and keep the picture part way through it

@@ -26,11 +26,11 @@ await t(()=>__t.menu());await wait(300);await pg.click('#mAch');await wait(400);
 ok(await pg.locator('.acard').count()==11&&(await pg.textContent('.atabs .on'))=='Endless World','eleven Endless World cards');
 await pg.screenshot({path:'mimic_ach.png'});
 // profile: locked, then chosen and named
-await pg.click('#back');await wait(400);await pg.click('#plate');await wait(400);await pg.click('[data-tab=pet]');await wait(200);
+await pg.click('#back');await wait(400);await pg.evaluate(()=>__t.character());await wait(400);await pg.click('[data-tab=pet]');await wait(200);
 ok(await pg.locator('.popt[data-pet="6"][data-lock]').count()==0,'the Mimic is open');
 await pg.click('.popt[data-pet="6"]');await wait(200);ok((await pg.textContent('.popt.on b'))=='Grabby the Mimic','chosen');
 await pg.fill('#petn','Lootless');await pg.press('#petn','Enter');await wait(300);
-a=await ach();ok(a.pet===6&&a.petNames[6]=='Lootless','named');await pg.screenshot({path:'mimic_profile.png'});
+a=await ach();ok((await t(()=>__t.load('heroes').list.some(h=>h.pet===6)))&&a.petNames[6]=='Lootless','named');await pg.screenshot({path:'mimic_profile.png'});
 // in a game: it comes along, stays quiet by default, answers a tap and fetches nothing
 await t(()=>{__t.me.c='rogue';__t.start('wave',{me:__t.me})});await wait(900);
 ok(await t(()=>__t.G.p.me.pt===6&&__t.G.p.me.pn=='Lootless'),'the Mimic comes along');

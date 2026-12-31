@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.40.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.41.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -42,16 +42,17 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Screen | Contents |
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
-| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Heroes; the Story card names the default hero and their stage), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
+| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, a people icon opens Heroes; the Story card shows the default hero's stage, with their name when it differs from the player's), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title and a pencil (opens Player), as wide as the buttons under it: Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
 | Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required, then Create your hero. A lobby link is followed afterwards. No other mode asks for a name |
 | Create your hero | Shown after the name on the first visit (no way past), and from **Edit look**. Tabs on the left: Hair (5), Hair colour (8), Skin (6), Face (none, goatee, full beard), Eyes (4), Earring. Live 3D person with no hat, cape or weapon in the middle; choices on the right; Surprise me; Save hero. Back discards |
 | Class | Stats bars on the left, abilities on the right (fourth marked unlocked later), a card per class below showing the player's own face in that outfit with its symbol and colour (the secret one as ??? until earned), 3D preview on a ring in the class colour, Edit look. In co-op, taken classes are disabled |
-| Heroes | Opened by Story and by the menu pencil (`ui/heroes.js`). Four slots: a picture of the hero in their gear, name, class, level and stage, a Default tag, and icons play, edit (opens that hero's profile), star (default) and bin (type the name to confirm). Empty slots create a hero: class screen with a name field, then Create your hero (skipped for boss heroes, whose look is fixed) |
+| Heroes | Opened by Story and by the menu pencil (`ui/heroes.js`). Four slots: a picture of the hero in their gear, name, class, level and stage, a Default tag, and icons play, edit (opens that hero's Character screen), star (default) and bin (type the name to confirm). Empty slots create a hero: class screen with a name field, then Create your hero (skipped for boss heroes, whose look is fixed) |
 | Story choice | Normal or Heroic for a new or restarted hero, once any hero has finished the story |
 | Story map | Five chapter columns with a node per stage and its stars; continue, replay, start this hero again (level, gear and Endless run are lost) |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
 | Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start |
-| Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop, Pet on the right. Changes save at once; locked choices say how to earn them |
+| Player | Opened by the name plate (`ui/player.js`). Player name and which hero stands for you on the left, that hero in 3D, titles on the right |
+| Character | Opened by the pencil on a hero's card (`ui/profile.js`). Name, class and Edit look on the left, the hero in 3D, tabs Cape, Pose, Backdrop, Pet, Stats, Gear on the right. Changes save at once; locked choices say how to earn them |
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
 | Bag | Tabs Weapons, Helmets, Armour, Charms, Misc; grid and detail panel; auto options |
@@ -78,7 +79,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 
 **Controls:** drag on the left half to move; hold Attack; tap abilities. Keys: WASD or arrows, J or Space, 1 to 4, Q, I, Escape.
 
-**Cape crests** (`crests.js`): each design is filled paths in a 100×100 square, drawn both as SVG in the profile and onto a canvas for the 3D cape. The cape mesh is given flat coordinates seen from behind (from its own bounding box), so it needs no authored UVs and still follows its bones. Cape as worn: class crest (Oath Shield, Greenwood Stag, Seer Star, Crossed Fangs, The Fifth Shard) in the class cloth colour, or the armour tier's colour. Earned colours: Dire Wolf, World Tree, Moon and Tide, Sun Crown, Phoenix. Only players get crests. The profile's Cape tab turns the hero to show the back.
+**Cape crests** (`crests.js`): each design is filled paths in a 100×100 square, drawn both as SVG on the Character screen and onto a canvas for the 3D cape. The cape mesh is given flat coordinates seen from behind (from its own bounding box), so it needs no authored UVs and still follows its bones. Cape as worn: class crest (Oath Shield, Greenwood Stag, Seer Star, Crossed Fangs, The Fifth Shard) in the class cloth colour, or the armour tier's colour. Earned colours: Dire Wolf, World Tree, Moon and Tide, Sun Crown, Phoenix. Only players get crests. The profile's Cape tab turns the hero to show the back.
 
 **One face, many classes:** the player's face is worn by every class. The class head mesh is swapped for the chosen style's head (under the Knight helmet only the eyebrows are added), skin, hair, eyes and clothes are dyed on a copy of the colour sheet, and facial hair and the earring are added from other heads. Townsfolk, monsters and the secret class outfit keep their look; the secret class still shows the player's face. All share one body shape. Symbols and colours: Knight blue shield, Ranger green bow, Mage purple star, Rogue pink crossed blades, Reaver red axe. They appear on class cards, HUD portraits, lobby plates, name tags, the menu plate, stats and the share picture. The face travels to co-op peers and inside player cards; a missing or invalid one shows the default.
 
@@ -141,7 +142,7 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Story stalls:** each stall stands beside the road (6.3 to 9 units from its middle) with a walkable circle of radius 4.2, placed by rule so it never overlaps quest items from any objective, puzzles, campfires, chest, page, sign, guide, gates, village buildings or another stall. All such positions live in `src/story/places.js`, and `scripts/check-layout.mjs` fails the build on any overlap in any stage or the tutorial.
 
-**Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off in Profile).
+**Heroic rewards:** finishing the last stage on Heroic gives the Ember Sprite (follows its hero, the only pet that picks up coins, potions and materials within 4.5 units; can be switched off on the Character screen).
 
 **More pets:** each hidden achievement wins one: Hoard Drake (hold 1,000 gold), Grumpy Crow (pester someone until they snap), Bear Cub (three stars on every Heroic stage).
 
@@ -349,8 +350,8 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
-- **Heroes and looks** (`roster.js`): up to four story heroes, two may share a class. Each keeps face, cape, title, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, story save and Endless run. Unlocks, pet names, stars, achievements and daily tasks are shared. Survival and co-op start fresh and wear the look of the hero of that class (default first), else the default hero's.
-- **Profile:** edits one hero (the default from the menu plate): player name, hero name, the above, and Edit look (not for boss heroes). It wears that hero's gear. Co-op preselects the default hero's class if free. The first Share offers the profile once, with Skip.
+- **Heroes and looks** (`roster.js`): up to four story heroes, two may share a class. Each keeps face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, story save and Endless run. The title (with its form), unlocks, pet names, stars, achievements and daily tasks are shared. Survival and co-op start fresh and wear the look of the hero of that class (default first), else the default hero's. Solo survival also uses that hero's name.
+- **Player and Character:** Player holds what is about the person (name, default hero, title); Character holds one hero (name, the looks above, Edit look except boss heroes, stats and view-only gear). Class is fixed at creation. Co-op preselects the default hero's class if free. The first Share offers the Player screen once, with Skip.
 - **Stats screen:** survival and story totals, with Share and Scan.
 - **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
 - **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
@@ -365,7 +366,7 @@ Wayfarer (1, 5, 10, 25, 50 maps), Gatekeeper (5, 25, 100 gates), Road Warden (25
 
 ## 12. Look, sound and feel
 
-- Dark indigo base (`#120d24`), orange primary, teal highlight, rounded controls. Unbounded for headings, Sora for text. Rarity colours in A.1.
+- Dark indigo base (`#120d24`), orange primary, teal highlight, slanted corners (small top-left and bottom-right, large top-right and bottom-left) on every menu button, field, card and box. Kept round or square: the movement stick, attack, skill, potion and emote buttons, switches and slider knobs, page markers, checkboxes, small badges and tags, speech bubbles, pictures, and the quest log drawer (`tests/browser/shapes.js` checks this). Unbounded for headings, Sora for text. Rarity colours in A.1.
 - Animated title and menus. Distinct attack and ability animations per class. Frost leaves ice under slowed foes; fire leaves flames; bosses have clear tells.
 - Stage clear plays over the game, not in a dialog: title, four stars one by one, fanfare.
 - Townsfolk, guides and vendors speak in bubbles: a greeting, then cheekier lines on repeat visits (A.7).

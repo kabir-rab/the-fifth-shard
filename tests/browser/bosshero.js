@@ -68,9 +68,7 @@ await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wa
 p=await t(()=>{const p=__t.G?.p.me;return p&&{c:p.c,bh:p.bh}});ok(p&&p.bh=='nyx'&&p.c=='rogue','continue keeps Nyx '+JSON.stringify(p));
 ok((await pg.textContent('[data-s="0"] small')).includes('Shadow step'),'its abilities are back');
 
-// profile: won heroes and the next one, and it can be worn
+// the class is fixed once a character exists, so neither screen offers it
 await seed(['gravemaw']);await pg.click('#plate');await wait(500);
-ok(await pg.locator('.pheroes button[data-h=gravemaw]').count()==1&&await pg.locator('.pheroes .bosslock').count()==1&&await pg.locator('.pheroes button[data-h=cinder]').count()==0,'profile: won and next only');
-await pg.click('.pheroes [data-h=gravemaw]');await wait(400);await pg.screenshot({path:'bhprofile.png'});
-ok(await pg.locator('.pheroes [data-h=gravemaw].on').count()==1,'profile wears the boss');
+ok(await pg.locator('.pheroes').count()==0,'no class picker on the Player screen');
 console.log('errors',JSON.stringify(errs));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});

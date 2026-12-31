@@ -7,7 +7,7 @@ await pg.goto('file://'+__dirname+'/index.html');await wait(500);
 // an old save: a mage part way through the story
 await ev(()=>{__t.save('name','Kab');__t.save('getNo',1);__t.save('face',[1,1,1,0,0,0]);__t.me.name='Kab';__t.me.c='mage';__t.start('story',{me:__t.me})});await wait(900);
 await ev(()=>{const s=__t.load('heroes');const st=__t.load('story_'+s.active);st.p.lv=9;localStorage.clear();__t.save('name','Kab');__t.save('getNo',1);__t.save('face',[1,1,1,0,0,0]);__t.save('story',st);__t.menu()});await wait(800);
-ok((await pg.textContent('.tiles')).includes('Kab: stage 1'),w+': the menu names the hero on the Story card');
+ok((await pg.textContent('.tiles')).includes('Continue: stage 1'),w+': the Story card offers to continue');
 await pg.click('#story');await wait(900);
 ok(await pg.locator('.hcard').count()==1&&await pg.locator('.hnew').count()==3,w+': the old save is the first of four slots');
 ok((await pg.textContent('.hcard')).includes('Level 9'),w+': with its level');

@@ -10,7 +10,7 @@ import {stats} from '../game/records.js';
 import {face,figure} from './portrait.js';
 import {emblem,drawEmblem} from './emblem.js';
 import {lockAttrs} from './lock.js';
-import {profileScreen} from './profile.js';
+import {playerScreen as youScreen} from './player.js';
 import {CAMERA,qrReader} from './scan.js';
 
 const fmt=n=>(n|0).toLocaleString('en-GB'),hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -100,7 +100,7 @@ export function achievementsScreen(ui,back,go){
 <nav class="atabs">${[['all','All'],...Object.entries(A.CATS)].map(([k,n])=>`<button data-cat="${k}" class="${k==tab?'on':''}">${n}${count(fresh,k)}</button>`).join('')}</nav><div class="agrid" data-anim="${tab}">${visit.order.map(a=>card(a,values,got,visit.marked.has(a.id))).join('')}</div></div>`);
   watch();
   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{tab=b.dataset.cat;achievementsScreen(ui,back,go)});
-  $('#back').onclick=go.menu;$('#aTitles').onclick=()=>profileScreen(ui,away(back,()=>achievementsScreen(ui,back,go)),go,{tab:'title'});$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
+  $('#back').onclick=go.menu;$('#aTitles').onclick=()=>youScreen(ui,away(back,()=>achievementsScreen(ui,back,go)),go);$('#aShare').onclick=()=>shareScreen(ui,back,go,()=>achievementsScreen(ui,back,go));
 }
 // This player's numbers, in the shape that is shared
 export function myCard(go){
@@ -113,12 +113,12 @@ export function statsScreen(ui,back,go){
   P.check();
   const v=P.values(),c=myCard(go),t=stats(),chapters=Object.keys(v).filter(k=>/^ch\d/.test(k)).filter(k=>v[k]>=4).length;
   const maps=Object.entries(t.best||{}).map(([m,b])=>`<li>${go.mapName(m)}: wave ${b.wave|0} <small>${esc(b.hero)} level ${b.level|0}, ${b.players|0}P</small></li>`).join('');
-  ui(`<div class="screen ach">${head(back,'Stats',`<button id="sEdit">Profile</button><button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
+  ui(`<div class="screen ach">${head(back,'Stats',`<button id="sEdit">Player</button><button id="sScan">Scan a player</button><button id="sShare" class="primary">Share</button>`)}
 <div class="scols"><div class="who"><img class="fig" id="fig" alt=""><p>${titleHtml(c.title,c.form)}${esc(c.name)}</p><small>${emblem(c.hero)} ${CL[c.hero].n} · Level ${c.level}</small><span class="pts">★ ${fmt(c.points)}</span><small>${c.earned} of ${P.list.length} achievements</small></div>
 <div class="nums"><h4 style="color:#ff8a7a">Survival</h4><div class="tiles2">${tile(c.best,'Best wave','#3ee6c4')+tile(fmt(c.waves),'Waves cleared')+tile(fmt(c.foes),'Foes defeated')+tile(fmt(c.bosses),'Bosses beaten')+tile(fmt(t.runs),'Runs')+tile(fmt(v.elites),'Elites')+tile(fmt(v.chests),'Chests broken')+tile(fmt(c.revives),'Friends revived','#5dff9a')}</div>
 <h4 style="color:#6fc8ff">Story</h4><div class="tiles2">${tile(v.king+' / 20','Stages','#6fc8ff')+tile(c.stars+' / 80','Stars','#ffd257')+tile(chapters+' / 5','Chapters')+tile(v.pages+' / 20','Lost pages','#8fe9ff')}</div>${maps?`<h4>Best by arena</h4><ul class="maps2">${maps}</ul>`:''}</div></div></div>`);
   $('#back').onclick=go.menu;$('#sScan').onclick=()=>scanScreen(ui,back,go);$('#sShare').onclick=()=>shareScreen(ui,back,go,()=>statsScreen(ui,back,go));
-  $('#sEdit').onclick=()=>profileScreen(ui,away(back,()=>statsScreen(ui,back,go)),go);
+  $('#sEdit').onclick=()=>youScreen(ui,away(back,()=>statsScreen(ui,back,go)),go);
   showFigure('#fig',c.look);
 }
 const showFigure=(id,look)=>figure(look).then(src=>{const e=$(id);if(e&&src)e.src=src});
@@ -163,7 +163,7 @@ export async function drawCard(c,url){
 }
 export async function shareScreen(ui,back,go,prev){
   // the first time, offer to choose a look before it goes out
-  if(!P.avatarAsked()){const on=()=>shareScreen(ui,back,go,prev);return profileScreen(ui,away(back,prev),go,{next:on})}
+  if(!P.avatarAsked()){const on=()=>shareScreen(ui,back,go,prev);return youScreen(ui,away(back,prev),go,{next:on})}
   const c=myCard(go),url=cardUrl(c);
   ui(`<div class="screen ach">${head(back,'Share your card')}<div class="share"><div id="pic"><p>Drawing your card…</p></div><div class="sbtns"><button id="shImg" class="primary" disabled>Share image</button><button id="svImg" disabled>Save image</button><button id="shQr" disabled>Show code full screen</button><small id="shNote">Share image opens your phone's share menu: WhatsApp, Messages and other apps.</small></div></div></div>`);
   $('#back').onclick=prev;

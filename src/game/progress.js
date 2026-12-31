@@ -2,7 +2,7 @@
 import {load,save,CL} from './data.js';
 import {heroWon,daily,DAYS} from './tasks.js';
 import {stats} from './records.js';
-import {heroes,activeHero,updateHero,loadStory} from './roster.js';
+import {heroes,activeHero,defaultHero,updateHero,loadStory} from './roster.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
@@ -16,6 +16,8 @@ function get(){
   if(state)return state;
   const old=load('ach',null);
   state={c:{},pages:[],safe:[],heroes:[],flags:{},got:{},titles:[],unseen:[],title:'',form:0,cape:0,av:{},...old};
+  // titles were briefly kept per hero (v4.40): the default hero's one becomes the player's
+  if(!state.titleShared){const h=heroes().length&&defaultHero();if(h?.title){state.title=h.title;state.form=h.form}state.titleShared=1}
   // Someone who played before this update is credited with what their saves already show
   if(!old){
     // every hero's story counts; with no heroes, whatever the single old save holds
@@ -102,11 +104,11 @@ const ownFace=()=>clean(load('face',null));
 // the face of the hero in play, or else the one the player created (null until they have)
 export const face=()=>clean(activeHero()?.face)||ownFace();
 export const setFace=f=>{const v=clean(f);if(!v)return v;const h=activeHero();if(h)updateHero(h.id,{face:v});if(!h||!ownFace())save('face',v);return v};
-export const worn=(h=activeHero())=>{const s=get(),o=h||s,pt=petFor(o.pet,petOpen);return{fc:clean(h?.face)||ownFace()||[...DEFAULT],tt:s.titles.includes(o.title)?o.title:'',f:o.form?1:0,cp:A.CAPES[o.cape]&&points()>=A.CAPES[o.cape][2]?o.cape:0,pt,pn:petName(s.petNames?.[pt])}};
+export const worn=(h=activeHero())=>{const s=get(),o=h||s,pt=petFor(o.pet,petOpen); /* the title is the player's, on every hero */return{fc:clean(h?.face)||ownFace()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[o.cape]&&points()>=A.CAPES[o.cape][2]?o.cape:0,pt,pn:petName(s.petNames?.[pt])}};
 export function namePet(kind,name){const s=get();s.petNames={...s.petNames,[kind]:petName(name)};keep()}
 // Splits a change into the part a hero keeps (the named fields) and the rest
 const toHero=(change,fields)=>{const h=activeHero();if(!h)return change;const own={},rest={};for(const k in change)(fields.includes(k)?own:rest)[k]=change[k];if(Object.keys(own).length)updateHero(h.id,own);return rest};
-export function wear(change){const rest=toHero(change,['cape','title','form','pet']);Object.assign(get(),rest);keep()}
+export function wear(change){const rest=toHero(change,['cape','pet']);Object.assign(get(),rest);keep()}
 
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
 // the Sprite opens with Heroic mode itself, the others with their hidden achievement

@@ -7,14 +7,14 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.40.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.41.1**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
 ## Start playing
 
 1. Open the game and turn your phone sideways.
-2. The first time, tell the game your name, then **create your hero**. You can change both later in your profile.
+2. The first time, tell the game your name, then **create your hero**. You can change your name on the Player screen, and a hero's look on their Character screen.
 3. Pick **Story** (then make a hero in an empty slot), or **Survival** or **Co-op** (then choose a class).
 4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. Until you finish it, **Tutorial** stays at the bottom left of the story map. After that the button goes, and you can replay it from the first page of **How to play**. Your saved heroes are not changed.
 
@@ -56,13 +56,13 @@ Your phone's Back button closes the open panel, or asks before you leave.
 The story has room for **four heroes**, each with their own class, name, look, level, gear, bag, story progress and Endless World run. **Story**, or the pencil on the main menu, opens them. Each card has four icons:
 
 - **Play** carries on with that hero.
-- **Pencil** changes their cape, title, pose, backdrop, pet, name and face.
+- **Pencil** opens their Character screen.
 - **Star** makes them your default: the hero on the main menu.
 - **Bin** deletes them, after you type their name. Their level, gear and Endless run are lost; your achievements stay.
 
 Two heroes can share a class. A boss won as a hero keeps its own face and colours. Stars, achievements, capes, titles, pets, unlocked heroes, Heroic mode and daily tasks are shared by all your heroes. A new hero starts at stage 1, and must finish the story before entering the Endless World. In Survival and Co-op everyone starts fresh, wearing the look of your hero of that class, or else your default hero's.
 
-When you make a hero you choose their face: **hair style, hair colour, skin, facial hair, eyes and earring**. **Surprise me** picks a random one. Change it any time with **Edit look**, on the hero's profile.
+When you make a hero you choose their face: **hair style, hair colour, skin, facial hair, eyes and earring**. **Surprise me** picks a random one. Change it any time with **Edit look**, on the hero's Character screen.
 
 A hero's **class** is fixed; Survival and Co-op let you pick one each time. It sets the outfit and abilities. Each has a symbol and colour, shown in the lobby, over heroes in battle and on your player card: **Knight** blue shield, **Ranger** green bow, **Mage** purple star, **Rogue** pink blades. Two secret classes wait to be found.
 
@@ -147,7 +147,7 @@ In the story the stalls stand beside the road, clear of quest items and puzzles.
 
 ## Pets
 
-A pet trots behind you. None of them fights. Choose one in your profile under **Pet**.
+A pet trots behind you. None of them fights. Choose one on the Character screen under **Pet**.
 
 | Pet | How to win it | Its skill |
 |---|---|---|
@@ -236,15 +236,21 @@ An enchanted item shows an **Enchanted** badge and glows. The enchantment stays 
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
 - Potions, dust, materials and lost pages are under **Misc**.
 
-## Your profile
+## Player screen and Character screen
 
-Tap your name on the main menu for your default hero, or the pencil icon on any hero's card.
+**Player screen:** tap your name plate on the main menu. It is about you:
 
-- Choose the hero's **cape, title, pose, backdrop and pet**, change your player name or the hero's name, and **Edit look** to change their face.
-- In co-op you can also set an **alias** while choosing your class. Friends see it instead of your name.
-- The look wears that hero's gear.
-- Your default hero appears on the main menu, your stats and your share picture, and co-op picks their class for you when it is free.
-- On the main menu, drag your hero to turn it and tap to see it move.
+- Your **player name**, which friends see in co-op.
+- **Which hero stands for you** on the menu, your stats and your share picture.
+- Your **title**, worn by all your heroes.
+
+**Character screen:** tap the pencil on a hero's card. It is about that hero:
+
+- Their **name** (used in the story and solo survival), **look**, **cape, pose, backdrop and pet**.
+- **Stats** and **Gear** tabs show their level, health, damage and what they wear. Change gear from the bag during play.
+- Their class is chosen when you create them and cannot be changed.
+
+In co-op you can also set an **alias** while choosing your class. Friends see it instead of your name.
 
 ## Achievements, titles and stats
 
