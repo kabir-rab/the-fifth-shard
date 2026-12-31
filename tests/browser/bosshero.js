@@ -14,7 +14,7 @@ const pg=await b.newPage({viewport:{width:667,height:375}});pg.on('pageerror',e=
 const wait=ms=>pg.waitForTimeout(ms),t=(f,a)=>pg.evaluate(f,a);
 await pg.goto('file://'+__dirname+'/bh.html');await wait(700);
 const seed=async(won,extra={})=>{await t(([won,extra])=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');localStorage.setItem('ew_ach',JSON.stringify({gf:0,av:{asked:1}}));localStorage.setItem('bh_won',JSON.stringify(won));for(const k in extra)localStorage.setItem('ew_'+k,JSON.stringify(extra[k]))},[won,extra]);await pg.reload();await wait(800)};
-const pick=async(mode='wave')=>{await t(m=>{__t.me.c=null;__t.heroStep(m)},mode);await wait(400)};
+const pick=async(mode='wave')=>{await t(m=>{if(m=='wave')__t.hero();__t.me.c=null;__t.heroStep(m)},mode);await wait(400)};
 const cards=()=>t(()=>[...document.querySelectorAll('.hpick .faces .card')].map(e=>e.dataset.k||(e.classList.contains('bosslock')?'next':'secret')));
 const layout=()=>t(()=>{const r=e=>e.getBoundingClientRect(),f=r(document.querySelector('.hpick .faces')),n=r(document.querySelector('#next'));
   const c=[...document.querySelectorAll('.hpick .card')];c.at(-1).scrollIntoView({inline:'nearest',block:'nearest'});const l=r(c.at(-1));c[0].scrollIntoView({inline:'nearest',block:'nearest'});const a=r(c[0]);
@@ -23,13 +23,13 @@ const layout=()=>t(()=>{const r=e=>e.getBoundingClientRect(),f=r(document.queryS
 // locked: one card, for the next boss only
 await seed([]);await pick();
 let list=await cards();ok(list.filter(k=>k=='next').length==1&&!list.some(k=>BOSSES.includes(k)),'nothing won: one locked boss card '+list);
-await pg.click('.card.bosslock',{force:true});await wait(200);
+await pg.locator('.card.bosslock').scrollIntoViewIfNeeded();await wait(300);await pg.click('.card.bosslock',{force:true});await wait(200);
 let text=await pg.textContent('.lockpop');ok(text.includes('15 days in a row')&&text.includes('ladder order'),'lock says how: '+text);
 await seed(['gravemaw','cinder']);await pick();
 list=await cards();ok(list.includes('gravemaw')&&list.includes('cinder')&&list.filter(k=>k=='next').length==1&&list.filter(k=>BOSSES.includes(k)).length==2,'two won: two cards and the next '+list);
 let L=await layout();ok(L.last&&L.first,'two won fits 667x375 '+JSON.stringify(L));
 await pg.click('.card[data-k=gravemaw]');await wait(300);
-text=await pg.textContent('#who')+await pg.textContent('#skills');ok(/Gravemaw/.test(text)&&/Cleave/.test(text)&&/Quake/.test(text)&&/Judgement/.test(text),'its stats and abilities: '+text);
+text=await pg.getAttribute('.card.sel','aria-label')+await pg.textContent('#skills');ok(/Gravemaw/.test(text)&&/Cleave/.test(text)&&/Quake/.test(text)&&/Judgement/.test(text),'its stats and abilities: '+text);
 await pg.screenshot({path:'bhpick.png'});
 
 // all won
@@ -64,7 +64,7 @@ await t(()=>{__t.G.cine=null});await pg.keyboard.press('1');await wait(300);
 await pg.reload();await wait(900);
 ok((await pg.textContent('#plate')).includes('Nyx'),'menu names the boss');
 await pg.screenshot({path:'bhmenu.png'});
-await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(500);await pg.click('#cont');await wait(1200);
+await pg.click('#story');await pg.click('.hcard.main .hsel');await wait(500);await pg.click('#cont');await wait(1200);
 p=await t(()=>{const p=__t.G?.p.me;return p&&{c:p.c,bh:p.bh}});ok(p&&p.bh=='nyx'&&p.c=='rogue','continue keeps Nyx '+JSON.stringify(p));
 ok((await pg.textContent('[data-s="0"] small')).includes('Shadow step'),'its abilities are back');
 

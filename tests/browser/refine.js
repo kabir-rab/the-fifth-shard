@@ -35,7 +35,7 @@ await ctx.exposeBinding('relay',async(_,m)=>{for(const p of pages)await p.evalua
 await ctx.addInitScript(FAKE);
 const open=async q=>{const p=await ctx.newPage();pages.push(p);p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+__dirname+'/join.html'+q);return p};
 const host=await open('');await host.waitForSelector('#story');await host.evaluate(s=>localStorage.setItem('ew_stalls',s),SEEN);
-await host.click('#multi');await host.click('#hostG');await host.click('[data-k=knight]');await host.click('#next');await wait(700);
+await host.evaluate(()=>__t.hero());await host.click('#multi');await host.click('#hostG');await host.click('[data-k=knight]');await host.click('#next');await wait(700);
 const two=await open('?join='+await host.evaluate(()=>window.__peer.id));await wait(1200);
 await two.fill('#alias','Sam');await two.click('[data-k=mage]');await two.click('#next');await wait(800);
 await two.click('#ready');await wait(600);await host.click('#go');await wait(1500);

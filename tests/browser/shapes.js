@@ -18,7 +18,7 @@ await step('quest',async()=>{await pg.click('#qbtn');await look('quest')});
 await fresh();
 for(const[n,go]of[['menu',async()=>{}],['player',()=>pg.click('#plate')],['heroes',()=>pg.click('#editMe')],['delete',async()=>{await pg.click('#editMe');await pg.click('.hcard [data-do=remove]')}],
  ['character',async()=>ev(()=>__t.character())],['charstats',async()=>{await ev(()=>__t.character());await pg.click('[data-tab=stats]')}],['chargear',async()=>{await ev(()=>__t.character());await pg.click('[data-tab=gear]')}],
- ['story',async()=>{await pg.click('#story');await wait(300);await pg.click('.hcard [data-do=play]')}],['ach',()=>pg.click('#mAch')],['stats',()=>pg.click('#mStats')],['class',()=>pg.click('#solo')],
+ ['story',async()=>{await pg.click('#story');await wait(300);await pg.click('.hcard .hsel')}],['ach',()=>pg.click('#mAch')],['stats',()=>pg.click('#mStats')],['class',()=>pg.click('#solo')],
  ['maps',async()=>{await pg.click('#solo');await pg.click('#next')}],['coop',()=>pg.click('#multi')],['settings',()=>pg.click('#menuSet')],['help',()=>pg.click('#how')],['daily',()=>pg.click('#mDaily')]])
  await step(n,async()=>{await menu();await go();await look(n)});
 const run=async()=>{await fresh();await ev(()=>{__t.me.c='knight';__t.start('wave',{me:__t.me})});await wait(1500)};

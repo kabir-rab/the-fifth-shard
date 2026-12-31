@@ -7,15 +7,15 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.41.1**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.42.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
 ## Start playing
 
 1. Open the game and turn your phone sideways.
-2. The first time, tell the game your name, then **create your hero**. You can change your name on the Player screen, and a hero's look on their Character screen.
-3. Pick **Story** (then make a hero in an empty slot), or **Survival** or **Co-op** (then choose a class).
+2. The first time, tell the game your name, then **create your hero**. You can change your name on the Player screen, and a hero's look through **Your characters** on the menu.
+3. Pick **Story** (tap a hero to play, or make one in an empty slot), or **Survival** or **Co-op** (pick a hero, then a class). All of them need a hero.
 4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. Until you finish it, **Tutorial** stays at the bottom left of the story map. After that the button goes, and you can replay it from the first page of **How to play**. Your saved heroes are not changed.
 
 ### Install it (optional)
@@ -53,18 +53,26 @@ Your phone's Back button closes the open panel, or asks before you leave.
 
 ## Your heroes
 
-The story has room for **four heroes**, each with their own class, name, look, level, gear, bag, story progress and Endless World run. **Story**, or the pencil on the main menu, opens them. Each card has four icons:
+You have room for **four heroes**. Each has their own class, name, look, cape, pose, backdrop, pet, level, gear, bag, story progress, Endless World run and Survival and co-op records (counted from version 4.42.0). The class is fixed for the story.
 
-- **Play** carries on with that hero.
+- **Story:** tap a hero's card to play them.
+- **Your characters** (the button on the menu): tap a card to open that hero's Character screen. This is where you change them.
+
+Each card also has these icons:
+
 - **Pencil** opens their Character screen.
 - **Star** makes them your default: the hero on the main menu.
 - **Bin** deletes them, after you type their name. Their level, gear and Endless run are lost; your achievements stay.
 
-Two heroes can share a class. A boss won as a hero keeps its own face and colours. Stars, achievements, capes, titles, pets, unlocked heroes, Heroic mode and daily tasks are shared by all your heroes. A new hero starts at stage 1, and must finish the story before entering the Endless World. In Survival and Co-op everyone starts fresh, wearing the look of your hero of that class, or else your default hero's.
+Two heroes can share a class. A boss won as a hero keeps its own face and colours. Stars, lost pages, achievements, capes, titles, unlocked pets and heroes, Heroic mode and daily tasks are shared by all your heroes. A new hero starts at stage 1, and must finish the story before entering the Endless World.
 
-When you make a hero you choose their face: **hair style, hair colour, skin, facial hair, eyes and earring**. **Surprise me** picks a random one. Change it any time with **Edit look**, on the hero's Character screen.
+**You need a hero** to play Survival, Co-op or the daily challenge, including when you join by code, QR code or link. If you have none, you create one and carry on.
 
-A hero's **class** is fixed; Survival and Co-op let you pick one each time. It sets the outfit and abilities. Each has a symbol and colour, shown in the lobby, over heroes in battle and on your player card: **Knight** blue shield, **Ranger** green bow, **Mage** purple star, **Rogue** pink blades. Two secret classes wait to be found.
+In **Survival and Co-op**, one screen lets you pick a hero (their look, cape and pet), then any unlocked class, whatever their story class. Everyone starts at level 1. A boss hero keeps its own class, and choosing a boss class gives you the boss's look. Survival shows the hero's name; co-op shows your player name, or alias.
+
+When you make a hero you choose their face: **hair style, hair colour, skin, facial hair, eyes and earring**. **Surprise me** picks a random one. Change it any time with **Edit look**, on the Character screen (open it through **Your characters**).
+
+A hero's **class** is fixed for the story. It sets the outfit and abilities. Each has a symbol and colour, shown in the lobby, over heroes in battle and on your player card: **Knight** blue shield, **Ranger** green bow, **Mage** purple star, **Rogue** pink blades. Two secret classes wait to be found.
 
 ## Classes
 
@@ -100,7 +108,7 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Heroic:** finish the story to unlock it. Foes are tougher and hit harder.
 - **Heroic rewards:** finish it for the **Ember Sprite**, a companion that fetches coins, potions and materials. Earn three stars on every Heroic stage and a **secret hero** wakes.
 - **Overachiever:** earn all four stars on every stage in both Normal and Heroic (160 stars). You win the **Know-It-Owl**. Clear **wave 50** in one Survival run as well (solo or co-op, any difficulty) and you also win **The Paragon**, a master class who switches between all five classes at any moment (the crown button, or **R** on a keyboard), with all their abilities and a quarter more health and damage. To play it in the story, create it as a new hero.
-- **Chapters:** swipe left or right, or use the arrows and dots.
+- **Chapters:** swipe left or right, or use the arrows and dots. The dots light every chapter in view.
 - **Boss scenes:** tap to continue, or **Skip**.
 
 ### On the road
@@ -185,14 +193,14 @@ The gold **Daily** button at the top of the main menu counts the tasks left toda
 
 ## Co-op
 
-Two to four players, each with a different hero.
+Two to four players, each with a different class.
 
 1. One player picks **Co-op**, then **Host**. **Join code** shows a QR code and a six-digit number, with buttons to share the link.
 2. Friends join in any of three ways:
    - **Type the number:** Co-op, then enter it under **Join a game**.
    - **Scan in the game:** Co-op, then **Scan QR code** and allow the camera.
    - **Camera app:** point it at the QR code, or open the shared link.
-3. Tap **Ready up**. **Emote** lets you wave, joke or show off while you wait.
+3. Tap **Ready up**. **Emote** lets you wave, joke or show off while you wait. Your hero and class cannot be changed in the lobby: leave and join again.
 4. The host picks the map and difficulty, then starts.
 
 To help a fallen friend, stand beside them for 3 seconds.
@@ -234,23 +242,23 @@ An enchanted item shows an **Enchanted** badge and glows. The enchantment stays 
 - **Auto-equip best** is on to start with.
 - **At stalls** sets each rarity to Keep, Sell or Dust. It happens when you speak to a vendor, and never touches enchanted gear or anything stronger than what you wear.
 - Each gear tab has 40 slots, and matching items stack. When a tab is full, the weakest item is sold.
-- Potions, dust, materials and lost pages are under **Misc**.
+- Potions, dust, materials and lost pages are under **Misc**, which is where to see how much dust you have.
 
 ## Player screen and Character screen
 
 **Player screen:** tap your name plate on the main menu. It is about you:
 
 - Your **player name**, which friends see in co-op.
-- **Which hero stands for you** on the menu, your stats and your share picture.
+- **Which hero stands for you** on the menu and your share picture.
 - Your **title**, worn by all your heroes.
 
-**Character screen:** tap the pencil on a hero's card. It is about that hero:
+**Character screen:** open **Your characters** and tap a hero's card. It is about that hero:
 
 - Their **name** (used in the story and solo survival), **look**, **cape, pose, backdrop and pet**.
 - **Stats** and **Gear** tabs show their level, health, damage and what they wear. Change gear from the bag during play.
 - Their class is chosen when you create them and cannot be changed.
 
-In co-op you can also set an **alias** while choosing your class. Friends see it instead of your name.
+In co-op you can also set an **alias** while choosing your hero and class. Friends see it instead of your name.
 
 ## Achievements, titles and stats
 
@@ -258,7 +266,9 @@ In co-op you can also set an **alias** while choosing your class. Friends see it
 - Growing goals have no end: **Tide Turner** gains a level every 25 waves.
 - Each level earns ★: Bronze 10, Silver 20, Gold 40, Ember 60. ★ unlocks cape colours.
 - The hardest goals unlock **titles** shown before your name, such as *Slayer*.
-- **Share** makes a picture with a code. **Scan a player** reads someone else's and compares. Allow the camera when asked, or use your Camera app instead.
+- **Stats** lists **All characters** (the totals), then each hero. Your points and achievement count are in the heading.
+- **Share** makes a picture with a code. The QR code always carries all your heroes; **Share image** and **Save image** ask **All characters or one?**
+- **Scan a player** reads someone else's code, lists their characters and compares. Allow the camera when asked, or use your Camera app instead.
 - Progress is kept on your device. Clearing your browser data removes it, so [export a save file](#moving-or-backing-up-your-save) now and then.
 
 ## Settings

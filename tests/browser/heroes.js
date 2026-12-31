@@ -29,21 +29,21 @@ await pg.locator('.hcard').nth(2).locator('[data-do="star"]').click();await wait
 await pg.click('#back');await wait(600);
 ok((await pg.textContent('.plate')).includes('Ann'),w+': the default hero is on the menu');
 // playing the new mage does not touch the first
-await pg.click('#story');await wait(500);await pg.locator('.hcard').nth(1).locator('[data-do="play"]').click();await wait(600);
+await pg.click('#story');await wait(500);await pg.locator('.hcard').nth(1).locator(' .hsel').click();await wait(600);
 await pg.click('#tskip');await wait(900);
 let r=await ev(()=>{const s=__t.load('heroes'),p=Object.values(__t.G.p)[0];return{name:p.name,c:p.c,lv:p.lv,active:s.active}});
 ok(r.name=='Vex'&&r.c=='mage'&&r.lv==1,w+': the new hero starts at level 1 under their own name');
 await ev(()=>__t.menu());await wait(600);
 ok(await ev(()=>__t.load('story_h1').p.lv)==9,w+': the first hero keeps their level');
 // Endless only after that hero's own story
-await pg.click('#story');await wait(500);await pg.locator('.hcard').nth(1).locator('[data-do="play"]').click();await wait(600);
+await pg.click('#story');await wait(500);await pg.locator('.hcard').nth(1).locator(' .hsel').click();await wait(600);
 ok(await pg.$('#endB.locked'),w+': the Endless World is locked until this hero finishes');
-await ev(()=>{const s=__t.load('heroes');s.list.find(h=>h.id==s.active).done=1;__t.save('heroes',s)});await pg.click('#back');await wait(300);await pg.locator('.hcard').nth(1).locator('[data-do="play"]').click();await wait(600);
+await ev(()=>{const s=__t.load('heroes');s.list.find(h=>h.id==s.active).done=1;__t.save('heroes',s)});await pg.click('#back');await wait(300);await pg.locator('.hcard').nth(1).locator(' .hsel').click();await wait(600);
 ok(await pg.$('#endB:not(.locked)'),w+': and open once they have');
 await pg.click('#back');await wait(500);
 // survival wears the look of the hero of that class
-await pg.click('#back');await wait(500);await pg.click('#solo');await wait(500);await pg.click('.hpick [data-k="rogue"]');await pg.click('#next');await wait(500);
-ok(await ev(()=>{const s=__t.load('heroes');return s.list.find(h=>h.id==s.active).name})=='Bo',w+': survival uses the rogue hero’s look');
+await pg.click('#back');await wait(500);await pg.click('#solo');await wait(500);await pg.locator('.pk .ph',{hasText:'Bo'}).click();await pg.click('.hpick [data-k="rogue"]');await pg.click('#next');await wait(500);
+ok(await ev(()=>{const s=__t.load('heroes');return s.list.find(h=>h.id==s.active).name})=='Bo',w+': survival plays with the hero picked');
 await ev(()=>__t.menu());await wait(500);
 // editing
 await pg.click('#editMe');await wait(500);await pg.locator('.hcard').nth(0).locator('[data-do="edit"]').click();await wait(700);

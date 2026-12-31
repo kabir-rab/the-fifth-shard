@@ -4,7 +4,7 @@ Nothing here is built or promised yet. It records ideas discussed, so they are n
 What the game does today is in [SPEC.md](SPEC.md).
 
 ## Hero slots for story mode (built in v4.40.0)
-Four heroes, each with their own level, gear, story progress and Endless World run. Details are in [SPEC.md](SPEC.md).
+Four heroes, each with their own level, gear, story progress and Endless World run. From v4.42.0 they also have their own Survival and co-op records, and you pick one for those modes. Details are in [SPEC.md](SPEC.md).
 Possible later: a shared stash to pass gear between heroes.
 
 ## Ideas, in suggested order

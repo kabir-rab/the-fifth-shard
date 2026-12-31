@@ -8,7 +8,7 @@ await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ew_stalls','{"R
 await p.evaluate(()=>__t.character());console.log('class pickers',await p.locator('.pheroes').count());await p.click('[data-tab=pet]');console.log('pet locked',await p.locator('.popt:disabled').count());await p.click('#back');await p.evaluate(()=>__t.menu());
 // story with a saved game part way through: swipe the chapters
 await p.evaluate(()=>{const st={};__t.save('story',{level:'ashfall',reach:0,phase:'talk',step:0,camp:-1,flags:{},deaths:0,p:{c:'knight',lv:3,xp:0,gold:900,pot:2,g:{w:0,a:0,t:0},gn:{},b:{},x:0,z:0,in:{}}})});
-await p.click('#story');await p.click('.hcard.main [data-do="play"]');await p.waitForSelector('.cmap');await shot('x_map');
+await p.click('#story');await p.click('.hcard.main .hsel');await p.waitForSelector('.cmap');await shot('x_map');
 const left=()=>p.evaluate(()=>Math.round(document.querySelector('.chaps').scrollLeft));
 const swipe=async(sel,dist)=>{const r=await p.locator(sel).first().boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dist*i/10,y}]});await wait(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(900)};
 const a=await left();await swipe('.chap .node',-240);const c=await left();console.log('swipe from a stage button: scroll',a,'->',c,'dot',await p.evaluate(()=>[...document.querySelectorAll('.cdot')].findIndex(d=>d.classList.contains('on'))));

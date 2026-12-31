@@ -1,0 +1,49 @@
+/* Survival and co-op: hero list left, live hero in the middle, abilities right, classes below */
+.hpick.pk{--side:clamp(150px,23vw,200px);--row:78px;--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right))}
+/* the header keeps to the middle column, and lets the 3D hero show through */
+.hpick.pk header{left:calc(var(--l) + var(--side) + 6px);right:calc(var(--r) + var(--side) + 6px);top:6px;pointer-events:none;text-shadow:0 1px 4px #000}
+.hpick.pk header h2{font-size:16px;line-height:20px}
+.pk-sub{display:flex;flex-wrap:wrap;justify-content:center;column-gap:8px;line-height:14px}.pk-sub small{font-size:10.5px}.pk-sub small+small{color:#3ee6c4}
+.hpick.pk .alias{pointer-events:auto}.hpick.pk .alias input{margin:0}
+.hpick.pk .err{line-height:14px}
+.pk-name{margin-top:4px;font-size:11px;line-height:13px}
+.pk-name>b{display:block;font:800 15px/19px Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pk-left{position:absolute;left:var(--l);top:54px;bottom:var(--row);width:var(--side);display:flex;flex-direction:column;gap:3px}
+.pk-heroes{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:3px;overflow-y:auto;overscroll-behavior:contain}
+#ui .hpick.pk .ph{flex:none;width:100%;min-width:0;margin:0;padding:2px 6px 2px 3px;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:7px;height:40px;text-align:left;border:2px solid #6a5ab055;border-radius:3px 10px 3px 10px;background:#171031e6;animation:none}
+#ui .hpick.pk .ph.on{border-color:var(--c);box-shadow:inset 0 0 12px color-mix(in srgb,var(--c) 55%,#0000);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#171031),#171031)}
+.pk .ph .face{grid-row:1/3;width:32px;height:32px;object-fit:cover}
+.pk .ph b,.pk .ph small>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pk .ph b{font-size:11.5px;line-height:15px}
+.pk .ph small{display:flex;gap:4px;align-items:center;min-width:0;font-size:9.5px;line-height:13px;font-weight:400;color:#b9b0e0}
+.pk .ph .emblem{width:12px;height:12px}
+.pk-note{flex:none;font-size:9.5px;line-height:1.3;color:#d8d0ff;text-shadow:0 1px 3px #000;padding:0 2px}
+#ui .hpick.pk .pk-heroes,#ui .hpick.pk .pk-heroes *{touch-action:pan-y}
+
+.hpick.pk #skills{right:var(--r);top:8px;width:var(--side);max-height:calc(100% - var(--row) - 8px);overflow-y:auto;overscroll-behavior:contain;padding:6px 9px 7px}
+#ui .hpick.pk #skills,#ui .hpick.pk #skills *{touch-action:pan-y}
+.hpick.pk #skills p{margin-top:4px}
+.hpick.pk #skills .pk-fixed{display:block;font-size:10px;color:#ffd36a;line-height:1.25}
+
+/* the class row: centred while it fits, scrolling sideways when the bosses join */
+.hpick.pk .faces{left:var(--l);right:calc(var(--r) + min(130px,19vw) + 8px);bottom:0;gap:5px;padding:5px 5px 7px;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain}
+#ui .hpick.pk .faces,#ui .hpick.pk .faces *{touch-action:pan-x}
+#ui.pick .hpick.pk .faces .card{width:66px;padding:2px}
+#ui.pick .hpick.pk .faces .card:first-child{margin-left:auto}#ui.pick .hpick.pk .faces .card:last-child{margin-right:auto}
+.pk .faces .card span{height:46px}
+.pk .faces .card b,.pk .faces .card[data-k="showoff"] b{font-size:9.5px;line-height:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .faces .card.secret span i,.pk .faces .card.bosslock span i{line-height:46px}
+.pk .faces .card.taken:disabled{opacity:1}
+.pk .faces .card.taken .face,.pk .faces .card.taken>b{opacity:.4}
+.pk .faces .card em{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;background:#120d24e6;color:#ffd36a;font-style:normal;font-weight:700;font-size:9.5px;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#ui.pick .hpick.pk #next{right:var(--r);bottom:9px;width:min(130px,19vw);height:62px;padding:4px;font-size:14px;line-height:1.2}
+@media(min-height:370px){
+  .hpick.pk{--row:88px}
+  #ui .hpick.pk .ph{height:46px;grid-template-columns:40px minmax(0,1fr)}.pk .ph .face{width:38px;height:38px}
+  .pk .faces .card span{height:56px}.pk .faces .card.secret span i,.pk .faces .card.bosslock span i{line-height:56px}
+  #ui.pick .hpick.pk .faces .card{width:72px}
+  #ui.pick .hpick.pk #next{height:72px;font-size:15px}
+  .pk-left{gap:5px}.pk-heroes{gap:4px}.hpick.pk #skills p{margin-top:7px}
+}

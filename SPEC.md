@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.41.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.42.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -42,20 +42,20 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Screen | Contents |
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
-| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, a people icon opens Heroes; the Story card shows the default hero's stage, with their name when it differs from the player's), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title and a pencil (opens Player), as wide as the buttons under it: Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
-| Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required, then Create your hero. A lobby link is followed afterwards. No other mode asks for a name |
-| Create your hero | Shown after the name on the first visit (no way past), and from **Edit look**. Tabs on the left: Hair (5), Hair colour (8), Skin (6), Face (none, goatee, full beard), Eyes (4), Earring. Live 3D person with no hat, cape or weapon in the middle; choices on the right; Surprise me; Save hero. Back discards |
-| Class | Stats bars on the left, abilities on the right (fourth marked unlocked later), a card per class below showing the player's own face in that outfit with its symbol and colour (the secret one as ??? until earned), 3D preview on a ring in the class colour, Edit look. In co-op, taken classes are disabled |
-| Heroes | Opened by Story and by the menu pencil (`ui/heroes.js`). Four slots: a picture of the hero in their gear, name, class, level and stage, a Default tag, and icons play, edit (opens that hero's Character screen), star (default) and bin (type the name to confirm). Empty slots create a hero: class screen with a name field, then Create your hero (skipped for boss heroes, whose look is fixed) |
+| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, a people icon labelled Your characters opens Heroes; the Story card shows the default hero's stage, with their name when it differs from the player's), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title and a pencil (opens Player), as wide as the buttons under it: Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
+| Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required, then Create your hero. A lobby link is followed afterwards. No other mode asks for a name. Survival, Co-op and the daily challenge need a hero, including joins by code, QR or link: a player with none creates one and carries on |
+| Create your hero | Shown after the name on the first visit (no way past), and from **Edit look** on the Character screen. Tabs on the left: Hair (5), Hair colour (8), Skin (6), Face (none, goatee, full beard), Eyes (4), Earring. Live 3D person with no hat, cape or weapon in the middle; choices on the right; Surprise me; Save hero. Back discards |
+| Class | Stats bars on the left, abilities on the right (fourth marked unlocked later), a card per class below showing the face in that outfit with its symbol and colour (the secret one as ??? until earned), 3D preview on a ring in the class colour. In Survival and co-op the same screen also picks the hero (look, cape, pet), then any unlocked class, whatever their story class; a boss hero keeps its own class, and a boss class gives the boss's look. No Edit look here. In co-op, taken classes are disabled |
+| Heroes | Opened by Story and by Your characters on the menu (`ui/heroes.js`). Four slots: a picture of the hero in their gear, name, class, level and stage, a Default tag, and icons edit (opens that hero's Character screen), star (default) and bin (type the name to confirm). Tapping a card plays it when opened from Story (no Play button), and opens the Character screen when opened from Your characters. Empty slots create a hero: class screen with a name field, then Create your hero (skipped for boss heroes, whose look is fixed) |
 | Story choice | Normal or Heroic for a new or restarted hero, once any hero has finished the story |
-| Story map | Five chapter columns with a node per stage and its stars; continue, replay, start this hero again (level, gear and Endless run are lost) |
+| Story map | Five chapter columns with a node per stage and its stars; chapter 1 starts at the left edge; continue, replay, start this hero again (level, gear and Endless run are lost) |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
-| Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start |
+| Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start. Hero and class cannot be changed here: leave and join again |
 | Player | Opened by the name plate (`ui/player.js`). Player name and which hero stands for you on the left, that hero in 3D, titles on the right |
-| Character | Opened by the pencil on a hero's card (`ui/profile.js`). Name, class and Edit look on the left, the hero in 3D, tabs Cape, Pose, Backdrop, Pet, Stats, Gear on the right. Changes save at once; locked choices say how to earn them |
+| Character | Opened from Your characters (`ui/profile.js`). Name, class and Edit look on the left, the hero in 3D, tabs Cape, Pose, Backdrop, Pet, Stats, Gear on the right. Changes save at once; locked choices say how to earn them |
 | HUD | See below |
 | Character | Turning 3D hero with gear slots around it, stats, and survival records |
-| Bag | Tabs Weapons, Helmets, Armour, Charms, Misc; grid and detail panel; auto options |
+| Bag | Tabs Weapons, Helmets, Armour, Charms, Misc; grid and detail panel; auto options. No dust total in the header: dust amounts are on the Misc tab |
 | Shop | One shared panel for all three stalls: header with icon, name, one-line purpose, gold and close. Apothecary has two tiles, Smithy a list, Rune Forge tabs. Each has one accent colour. The tutorial card hides while a shop is open |
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
@@ -158,7 +158,7 @@ A forged weapon's value is (rarity index + 1) × 14 + min(40, level × 4), round
 
 **Pet life:** speech bubbles (own pet only, at most one every 9 s; a fuss, a caw, falling, a boss and napping answer sooner) on greeting, long walks, doubling back, standing, hurt, potion, level, gold, kills, chest, shop, boss, win and achievement. The Crow complains about walking after 7 s, others after 18. Each pet has its own lines in `src/game/petmind.js`. Trail in the pet's colour (thinned on low graphics), a 2.6 s dance on a clear or achievement, a nap after 14 s still (Cub 20) with no foe near, hearts when tapped, and an optional name up to 12 characters shown over the pet and shared in co-op. No dress-up.
 
-**Story map:** chapter cards snap to the centre; swipe from anywhere on them, or use arrows, dots or mouse drag. It opens on the current chapter.
+**Story map:** chapter cards snap to the centre, with chapter 1 starting at the left edge; swipe from anywhere on them, or use arrows, dots or mouse drag. The dots light every chapter in view. It opens on the current chapter.
 
 ### Class sets
 
@@ -326,7 +326,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - The host is authoritative. Room id is `ew` plus six digits (retry if taken); the digits are the game number players type, shown as `123 456`. The join link is `?join=<room>`, shown as a QR code with the number, Share and Copy.
 - The Co-op tile opens Host or Join. Join takes the typed number, or scans the QR code with `BarcodeDetector` where the browser has it and jsQR elsewhere, such as on iPhone (only the room id is read from it). If the camera or scanner fails, it explains the camera app.
 - Leaving: a guest sends `bye`, a host `end`, on Back, Leave or `pagehide`. Both sides send `hb` every 2 s. A guest silent for 15 s is sent `gone` and removed; a host silent for 45 s ends the game for the guest. Silence during the listener's own sleep is not counted.
-- At most 4 players, unique names (ignoring case) and unique heroes. Joining is a stepper: hero, lobby. The hero step has an optional alias (up to 12 characters, remembered), used instead of the name in co-op only.
+- At most 4 players, unique names (ignoring case) and unique classes. Joining is a stepper: hero and class (one screen), lobby; neither can be changed from the lobby. That step has an optional alias (up to 12 characters, remembered), used instead of the name in co-op only.
 - Reliable data channel. Host sends state about every 80 ms; clients send input about every 60 ms.
 
 | Client to host | Host to client |
@@ -350,12 +350,13 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
-- **Heroes and looks** (`roster.js`): up to four story heroes, two may share a class. Each keeps face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, story save and Endless run. The title (with its form), unlocks, pet names, stars, achievements and daily tasks are shared. Survival and co-op start fresh and wear the look of the hero of that class (default first), else the default hero's. Solo survival also uses that hero's name.
-- **Player and Character:** Player holds what is about the person (name, default hero, title); Character holds one hero (name, the looks above, Edit look except boss heroes, stats and view-only gear). Class is fixed at creation. Co-op preselects the default hero's class if free. The first Share offers the Player screen once, with Skip.
-- **Stats screen:** survival and story totals, with Share and Scan.
-- **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
-- **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
-- **Scan:** camera with BarcodeDetector where supported, else jsQR (`src/ui/scan.js` serves both scanners). If the camera or scanner fails, tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures.
+- **Heroes and looks** (`roster.js`): up to four heroes, two may share a class, which is fixed for the story. Each keeps their own name, face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, gear, story save, Endless run and Survival and co-op records (counted from v4.42.0). The title (with its form), unlocks, pet names, stars, lost pages, achievements and daily tasks are shared.
+- **Survival and co-op heroes:** pick a hero (look, cape, pet), then any unlocked class. Start at level 1. A boss hero keeps its own class; a boss class gives the boss's look. Survival shows the hero's name; co-op shows the player name or alias.
+- **Player and Character:** Player (the name plate) holds what is about the person (player name, which hero stands for you, the title for all heroes); Character holds one hero (name, the looks above, Edit look except boss heroes, stats and view-only gear). Editing a hero is reached through Your characters. Class is fixed at creation. The first Share offers the Player screen once, with Skip.
+- **Stats screen:** a list on the left, All characters (totals) then each hero; points and achievement count in the heading; survival and story figures, with Share and Scan. Achievements, titles, stars and lost pages are shared.
+- **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved. Share image and Save image first ask "All characters or one?". The QR code always carries all the player's heroes. The screen is otherwise unchanged.
+- **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. `d[9]` lists the characters: `[[name,class,face[6],level,stage,done,best,waves,foes,bosses,runs]]`. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
+- **Scan:** camera with BarcodeDetector where supported, else jsQR (`src/ui/scan.js` serves both scanners). If the camera or scanner fails, tell the player to use the Camera app, whose link opens the card. Show the other player beside your own figures, and list their characters.
 - Players updating from an older version are credited with what their saves already show.
 
 ### Endless World achievements
@@ -610,7 +611,8 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 
 ```js
 // localStorage keys, each prefixed "ew_"
-heroes   // {list:[{id,c,name,face,title,form,cape,pet,pose,bg,done}], active, def}
+heroes   // {list:[{id,c,name,face,title,form,cape,pet,pose,bg,done,rec}], active, def}
+         // rec: {runs,waves,foes,bosses,elites,chests,revives,best,maps}, Survival and co-op, counted from v4.42.0
 story_h1 // one per hero: {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
 stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished

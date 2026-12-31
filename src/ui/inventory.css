@@ -6,8 +6,6 @@
 .bag nav button{flex:1;padding:5px 4px;font-size:12px;opacity:.65}
 .bag nav button small{display:block;font-size:9px;opacity:.7}
 .bag nav button.on{opacity:1;border-color:#3ee6c4;background:#1f4a55}
-.bag .dust{display:flex;align-items:center;gap:4px;font-weight:700;color:#c9b8ff;font-size:13px}
-.bag .dust svg{width:18px;height:18px}
 .bag #ix{width:36px;height:36px;padding:6px;flex:none}
 .bag .mid{flex:1;min-height:0;display:flex;gap:8px}
 .bag .grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));grid-auto-rows:50px;gap:5px;overflow-y:auto;touch-action:pan-y;align-content:start;padding:2px}

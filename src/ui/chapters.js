@@ -18,9 +18,13 @@ export const chaptersHtml=({chapters,levels,reach,now,stars,hard,level,back,endl
 // Swiping, the arrows, the dots and dragging with a mouse. Opens on the chapter being played.
 export function wireChapters(root,current){
   const row=root.querySelector('.chaps'),cards=[...row.children],dots=[...root.querySelectorAll('[data-chap]')];
-  const at=()=>{const mid=row.getBoundingClientRect().left+row.clientWidth/2;let best=0,d=1e9;cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),e=Math.abs(r.left+r.width/2-mid);if(e<d){d=e;best=i}});return best};
-  const go=(i,smooth=true)=>{const c=cards[Math.max(0,Math.min(cards.length-1,i))],r=c.getBoundingClientRect(),b=row.getBoundingClientRect();row.scrollBy({left:r.left+r.width/2-b.left-b.width/2,behavior:smooth?'smooth':'auto'})};
-  const mark=()=>{const i=at();dots.forEach((d,n)=>d.classList.toggle('on',n==i));root.querySelector('[data-step="-1"]').disabled=i==0;root.querySelector('[data-step="1"]').disabled=i==cards.length-1};
+  // the first and last cards sit against the edges, so the dots light every chapter in view, not one in the middle
+  const left=c=>c.offsetLeft-cards[0].offsetLeft;
+  const at=()=>{let best=0,d=1e9;cards.forEach((c,i)=>{const e=Math.abs(left(c)-row.scrollLeft);if(e<d){d=e;best=i}});return best};
+  const go=(i,smooth=true)=>{const c=cards[Math.max(0,Math.min(cards.length-1,i))];row.scrollTo({left:left(c),behavior:smooth?'smooth':'auto'})};
+  const atEnd=()=>row.scrollLeft>=row.scrollWidth-row.clientWidth-2;
+  const mark=()=>{const b=row.getBoundingClientRect();dots.forEach((d,n)=>{const r=cards[n].getBoundingClientRect(),seen=Math.min(r.right,b.right)-Math.max(r.left,b.left);d.classList.toggle('on',seen>r.width*.6)});
+    root.querySelector('[data-step="-1"]').disabled=row.scrollLeft<=2;root.querySelector('[data-step="1"]').disabled=atEnd()};
   root.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(at()+ +b.dataset.step));
   dots.forEach(d=>d.onclick=()=>go(+d.dataset.chap));
   row.onscroll=mark;

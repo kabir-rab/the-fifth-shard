@@ -33,11 +33,11 @@ await pg.click('#back');await wait(500);
 ok(await pg.$('.hcard'),w+': back returns to the characters');
 await pg.screenshot({path:'scheroes'+w+'.png'});
 // names: story and solo survival use the character's, co-op keeps yours
-await pg.locator('.hcard').nth(0).locator('[data-do="play"]').click();await wait(600);
+await pg.click('#back');await wait(400);await pg.click('#story');await wait(500);await pg.locator('.hcard').nth(0).locator(' .hsel').click();await wait(600);
 if(await pg.$('.cmap'))ok((await pg.textContent('.cmap header')).includes('Vex')&&(await pg.textContent('#newS'))=='Start again',w+': the story screen names the character');
 else{await pg.click('#tskip');await wait(800);ok(await ev(()=>Object.values(__t.G.p)[0].name)=='Vex',w+': the story uses the character name')}
-await ev(()=>__t.menu());await wait(500);await pg.click('#solo');await wait(500);await pg.click('.hpick [data-k="mage"]');await pg.click('#next');await wait(500);
+await ev(()=>__t.menu());await wait(500);await pg.click('#solo');await wait(500);await pg.locator('.pk .ph',{hasText:'Vex'}).click();await pg.click('.hpick [data-k="mage"]');await pg.click('#next');await wait(500);
 await pg.click('#next');await wait(1500);
-const nm=await ev(()=>__t.G&&Object.values(__t.G.p)[0].name);ok(nm=='Vex',w+': solo survival uses that character’s name ('+nm+')');
+const nm=await ev(()=>__t.G&&Object.values(__t.G.p)[0].name);ok(nm=='Vex',w+': solo survival uses the picked hero’s name ('+nm+')');
 await cx.close()}
 console.log('errors',errs);await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,600));process.exit(1)});

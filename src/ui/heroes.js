@@ -17,13 +17,13 @@ const act=(what,label,cls='')=>`<button data-do="${what}" class="${cls}" aria-la
 
 const progress=h=>!h.level?'New':`Level ${h.level}${h.done?' · Story done':h.stage!=null?` · Stage ${h.stage+1}/${h.stages}`:''}`;
 
-function card(h,sel){
+function card(h,sel,open){
   const name=esc(h.name),cls=CL[h.c]?.n||'';
   return `<article data-id="${esc(h.id)}" class="hcard${h.id==sel?' on':''}${h.isDefault?' main':''}" style="--c:${colour(h.c)}">
-<button class="hsel" aria-pressed="${h.id==sel}" aria-label="Select ${name}">
+<button class="hsel" aria-label="${open=='edit'?'Edit':'Play'} ${name}">
 <span class="hfig">${h.img?`<img src="${esc(h.img)}" alt="">`:emblem(h.c,'big')}${h.isDefault?'<em class="htag">Default</em>':''}${h.fixed?'<em class="hfix" title="This hero\'s look is fixed">Boss</em>':''}</span>
 <b>${name}</b><small>${emblem(h.c)}${esc(cls)}</small><small class="hprog">${progress(h)}</small></button>
-<div class="hacts">${act('play',`Play ${name}`,'go')}${act('edit',h.fixed?`Change cape, title, pose and backdrop of ${name}`:`Edit look of ${name}`)}${act('star',h.isDefault?`${name} is the default hero`:`Set ${name} as default`,h.isDefault?'star full':'star')}${act('remove',`Delete ${name}`,'bin')}</div></article>`;
+<div class="hacts">${act('edit',h.fixed?`Change cape, title, pose and backdrop of ${name}`:`Edit look of ${name}`)}${act('star',h.isDefault?`${name} is the default hero`:`Set ${name} as default`,h.isDefault?'star full':'star')}${act('remove',`Delete ${name}`,'bin')}</div></article>`;
 }
 
 const empty=n=>`<button data-slot="${n}" class="hnew" aria-label="Create hero">${svg(ICON.plus)}<b>Create hero</b><small>Empty slot</small></button>`;
@@ -38,19 +38,19 @@ const confirmBox=h=>`<div class="hask"><div class="hbox" role="dialog" aria-moda
 const fold=s=>String(s).trim().replace(/\s+/g,' ').toLocaleLowerCase();
 const matches=h=>fold(asking.typed)==fold(h.name);
 
-export function heroesScreen(ui,{back,cards,max,sel,on}){
+// open: what a tap on a card does, 'play' from Story or 'edit' from Your characters
+export function heroesScreen(ui,{back,cards,max,sel,open='play',on}){
   if(!document.querySelector('.heroes'))asking=null; // left the screen while asking
   const draw=()=>{
     const doomed=asking&&cards.find(h=>h.id==asking.id);
     if(!doomed)asking=null;
     ui(`<div class="heroes">${back}<header><h2>Heroes</h2><small>${cards.length} of ${max}</small></header>
-<div class="hgrid">${cards.map(h=>card(h,sel)).join('')}${Array.from({length:Math.max(0,max-cards.length)},(_,i)=>empty(cards.length+i)).join('')}</div>
+<div class="hgrid">${cards.map(h=>card(h,sel,open)).join('')}${Array.from({length:Math.max(0,max-cards.length)},(_,i)=>empty(cards.length+i)).join('')}</div>
 ${doomed?confirmBox(doomed):''}</div>`);
     const root=document.querySelector('.heroes');
     cards.forEach((h,i)=>{
       const el=root.querySelectorAll('.hcard')[i],go=(what,fn)=>el.querySelector(`[data-do="${what}"]`).onclick=fn;
-      el.querySelector('.hsel').onclick=()=>on.select(h.id);
-      go('play',()=>on.play(h.id));
+      el.querySelector('.hsel').onclick=()=>on[open](h.id);
       go('edit',()=>on.edit(h.id));
       go('star',()=>on.star(h.id));
       go('remove',()=>{asking={id:h.id,typed:''};draw();document.querySelector('#hname')?.focus()});
