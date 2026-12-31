@@ -4,7 +4,7 @@ const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 const pg=await b.newPage({viewport:{width:844,height:390}});pg.on('pageerror',e=>errs.push(e.message));
 const wait=ms=>pg.waitForTimeout(ms),t=f=>pg.evaluate(f);
 await pg.goto('file://'+__dirname+'/index.html');await wait(700);
-const open=async got=>{await pg.evaluate(g=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');localStorage.setItem('ew_ach',JSON.stringify({got:g}))},got);await pg.reload();await wait(800);await pg.click('#plate');await wait(400);await pg.click('[data-tab=pet]');await wait(200)};
+const open=async got=>{await pg.evaluate(g=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');localStorage.setItem('ew_ach',JSON.stringify({got:g}))},got);await pg.reload();await wait(800);await pg.evaluate(()=>__t.character());await wait(400);await pg.click('[data-tab=pet]');await wait(200)};
 await open({});ok(await pg.locator('.popt[data-pet][data-lock]').count()==6,'all six locked at first');
 await pg.click('.popt[data-pet="3"]',{force:true});await wait(200);ok((await pg.textContent('.lockpop')).includes('Hint'),'hidden pet gives only a hint');
 await open({hoard:1,snap:1,reaver:1});ok(await pg.locator('.popt[data-pet][data-lock]').count()==3,'three won, sprite, owl and mimic still locked');

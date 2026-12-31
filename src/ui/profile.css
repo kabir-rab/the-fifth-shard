@@ -41,3 +41,19 @@
 .pme{overflow-y:auto}
 #ui .prof .pme label{display:block;font-size:10px;color:#b9a8ff}#ui .prof .pme label input{display:block;box-sizing:border-box;margin:2px 0 0;padding:6px 7px;font-size:13px}
 .pclass{margin:0;text-align:center;font-size:12px;font-weight:800}.pclass .emblem{width:14px;height:14px;vertical-align:-3px}.pclass .emblem svg{width:74%;height:74%}
+
+/* the character screen: six tabs in two rows, and a slightly wider right column for stats and gear */
+.pchar .pwear{width:min(270px,36vw)}
+.pchar .pstage,.prof.pchar footer{left:30%;right:39%}
+.pchar .pwear nav{display:grid;grid-template-columns:repeat(3,1fr)}
+#ui .prof.pchar .pwear nav button{min-width:0;padding:5px 0}
+.pstat{min-width:0;padding:5px 4px;text-align:center;background:#171031ee;border:1px solid #3b2a70;border-radius:6px}
+.pstat small{display:block;font-size:9px;color:#b9a8ff;line-height:1.2}.pstat b{display:block;font-size:13px;overflow-wrap:anywhere}
+.pgear{grid-column:1/-1;display:flex;align-items:center;gap:7px;padding:5px 6px;background:#171031ee;border:1px solid #3b2a70;border-radius:6px}
+.pgear>img,.pgear>i{flex:none;width:34px;height:34px;object-fit:contain}.pgear>i{box-sizing:border-box;border:2px dashed;border-radius:6px}
+.pgear>div{min-width:0;overflow-wrap:anywhere;line-height:1.25}.pgear small,.pgear b,.pgear span{display:block}
+.pgear small{font-size:8px;text-transform:uppercase;color:#b9a8ff}.pgear b{font-size:11px}.pgear span{font-size:9px;color:#d8d0ff}
+
+/* on a tile the padlock sits in the middle, a bit larger */
+#ui .prof .popt .lockb{top:50%;left:50%;right:auto;translate:-50% -50%;width:28px;height:28px}
+#ui .prof .popt .lockb svg{width:17px;height:17px}

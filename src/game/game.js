@@ -39,6 +39,7 @@ import {blockArena,showArena} from './arena.js';
 import {outfit,figure} from '../ui/portrait.js';
 import {heroesScreen} from '../ui/heroes.js';
 import {profileScreen} from '../ui/profile.js';
+import {playerScreen as youScreen} from '../ui/player.js';
 import {morph} from '../ui/morph.js';
 import {drawHead,drawPet} from '../ui/character.js';
 import {MAPART} from './mapart.js';
@@ -434,7 +435,7 @@ function menu(msg){reset();setMap();
  on('#getNo',()=>{save('getNo',1);$('#getTip').classList.add('hide')});
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const leaveProfile=()=>{showBack(false);menu()};
- const profile=()=>profileScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
+ const profile=()=>youScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
  on('#editMe',()=>heroesPage());on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
  on('#get',()=>install(dialog));on('#mDaily',dailyScreen);on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>heroesPage());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
@@ -461,7 +462,13 @@ function drawLook(t){const l=picking,m=sync('av'+[l.c,l.wv,l.w,l.a,l.t,l.h,l.cp,
 // Fit the hero into the space a screen leaves for it
 function frameStage(el){const r=el.getBoundingClientRect(),tan=Math.tan(24*Math.PI/180),d=2.5*innerHeight/(2*tan*Math.max(60,r.height)),unit=2*d*tan/innerHeight,
  x=-(r.left+r.width/2-innerWidth/2)*unit,y=1.1+(r.top+r.height/2-innerHeight/2)*unit;cam.position.set(x,y,d);cam.lookAt(x,y,0)}
-const go={play,turnable,show:showLook,back:showBack,editLook:back=>{showBack(false);forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?roleOf(saveData().p):'knight',level:()=>saveData()?.p.lv||1,
+// What the character screen shows on its Stats and Gear tabs, from that hero's own save
+function heroSheet(h){
+ const p=migrate(RS.loadStory(h.id))?.p||mkPlayer('me',h.name,h.c,0);I.adopt(p);I.apply(p);preview3d();
+ const st=stats(p),eq=p.eq,role=roleOf(p),item=(k,type,d,bonus)=>{const it=eq[k],r=p[k+'r']|0;return{type:it?.set?SETS[it.set].n+' '+type.toLowerCase():type,name:p.gn[k]||I.START[k],bonus:bonus+enchanted(it),colour:hex(it?.set?SETS[it.set].col:RAR[r][1]),img:thumb({...d,r,set:it?.set,...(it?.set&&d.slot=='w'?{c:it.set}:{})})}};
+ return{stats:[['Level',p.lv],['Power',power(p)],['Health',st.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold],['Potions',p.pot]],
+  gear:[item('w','Weapon',{slot:'w',c:p.c,v:p.wv|0},`+${p.g.w}% damage`),item('a','Armour',{slot:'a'},`+${p.g.a} health`),item('h','Helmet',{slot:'h',c:role},`+${p.g.h|0} health, +${I.headCrit(p.g.h|0)}% crit`),item('t','Charm',{slot:'t'},`+${p.g.t/2}% crit`)]}}
+const go={sheet:heroSheet,play,turnable,show:showLook,back:showBack,editLook:back=>{showBack(false);forgetDraft();creatorScreen(ui,go,{done:back,back})},story:()=>saveData()?.p,setName:n=>{n=n.trim().slice(0,12);if(n){me.name=n;save('name',n)}},menu:()=>menu(),name:()=>me.name||'Hero',hero:()=>CL[load('hero')]?load('hero'):CL[saveData()?.p.c]?roleOf(saveData().p):'knight',level:()=>saveData()?.p.lv||1,
   mapName:m=>{const[id,d]=m.split(':');return(MAPS[id]?.n||id)+(d?' ('+d+')':'')}};
 // An installed app is already full screen; asking again only makes the phone repeat its full screen message
 function goFull(){if(leaving||document.hidden||window.matchMedia?.('(display-mode: fullscreen)').matches||navigator.standalone)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
@@ -481,7 +488,7 @@ function storyMap(){
   const now=levelIndex(s.level),last=LEVELS.length-1;
   // all twenty stages done: stage 20 is cleared, or the hero has gone back to an earlier one since
   const finished=!!endHero()&&s.reach>=last&&(now==last?s.phase=='done':!!starData()[starKey(LEVELS[last].id,s.hard)]);
-  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),tutorial:!P.tutorialDone(),endless:!!endHero(),finished}));
+  ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,who:RS.activeHero()?.name,back:backArrow(),tutorial:!P.tutorialDone(),endless:!!endHero(),finished}));
   wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
   on('#back',()=>heroesPage(RS.activeHero()?.id));on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('Start again',esc(RS.activeHero().name)+' goes back to level 1. Their gear and Endless World run are lost. Your stars are kept.',[['Start again',()=>{RS.restartHero(RS.activeHero().id);newStory()}],['Keep going']]));
@@ -501,7 +508,7 @@ function heroesPage(sel){
  const cards=RS.heroes().map(h=>{const story=migrate(RS.loadStory(h.id)),card={id:h.id,c:h.c,name:h.name,level:story?.p.lv||0,stage:story?levelIndex(story.level):null,stages:LEVELS.length,done:!!h.done,isDefault:h.id==own.id,fixed:RS.fixedLook(h.c),img:''};
   // the picture of the hero in their gear is drawn once, and the screen drawn again when it is ready
   const look={...P.avatar(h.c,story?.p,h),pt:0,pose:'stand'},key=JSON.stringify(look);
-  if(key in shots)card.img=shots[key];else figure(look).then(url=>{if(url){shots[key]=url;redraw()}});
+  if(key in shots)card.img=shots[key];else figure(look,{wide:true}).then(url=>{if(url){shots[key]=url;redraw()}});
   return card});
  heroesScreen(ui,{back:backArrow(),cards,max:RS.MAX_HEROES,sel,on:{
   select:id=>heroesPage(id),
@@ -643,7 +650,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden&&role=='host'&&peer
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
 function start(mode,who,stage=0){endClear();P.newRun();counted=null;input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;if(mode=='story'&&!RS.activeHero())RS.addHero({c:roleOf(who.me)||'knight',name:me.name||'Hero'});clearViews();ui('');$('#game').classList.remove('hide');
  G={diff,twist:null,daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
- Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
+ Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,role=='solo'&&mode=='wave'&&RS.activeHero()?.name||p.name,p.c,i));
  Object.values(G.p).forEach(I.adopt);for(const id in G.p){const from=who[id=='me'?'me':id],w=role=='solo'?P.worn():lobbyLook(from||{});Object.assign(G.p[id],w)}for(const id in bagSent)delete bagSent[id];{const mine=G.p[role=='solo'?'me':'h'];if(mine)mine.opt=bagOpt(mine.opt)}
   if(mode!='story')homeStalls(); // a story road moves the stalls
  if(mode=='story')enterStage();else if(mode=='end')enterWorld();else{setMap(G.map=pendingDaily?pendingDaily.map:mapId);if(pendingDaily?.twist=='nopotion')for(const p of Object.values(G.p))p.pot=0}hud()}

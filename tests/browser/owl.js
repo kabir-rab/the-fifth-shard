@@ -27,7 +27,7 @@ const pg=await b.newPage({viewport:{width:844,height:390}});pg.on('pageerror',e=
 const wait=ms=>pg.waitForTimeout(ms),t=f=>pg.evaluate(f);
 await pg.goto('file://'+__dirname+'/index.html');await wait(700);
 await t(()=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');localStorage.setItem('ew_ach',JSON.stringify({got:{perfect:1}}))});
-await pg.reload();await wait(800);await pg.click('#plate');await wait(400);await pg.click('[data-tab=pet]');await wait(200);
+await pg.reload();await wait(800);await pg.evaluate(()=>__t.character());await wait(400);await pg.click('[data-tab=pet]');await wait(200);
 await pg.click('.popt[data-pet="5"]');await wait(300);ok((await pg.textContent('.popt.on b'))=='Know-It-Owl','the owl is chosen and previewed');
 await t(()=>{__t.me.c='knight';__t.heroStep('story')});await wait(300);await pg.click('#next');await wait(300);await pg.click('#tskip');await wait(900);
 ok(await t(()=>__t.G.p.me.pt===5),'the owl comes along');

@@ -12,8 +12,8 @@ await p.click('[data-cat=all]');await wait(300);await p.click('[data-cat=all]');
 await p.click('#aTitles');await wait(400);await p.evaluate(()=>document.querySelector('.plist').scrollTop=90);await mark('.prof,.popt');const at=await p.evaluate(()=>document.querySelector('.plist').scrollTop);
 await p.click('.prof [data-title=slayer]');await wait(20);console.log('title pick: kept',await kept('.popt'),'scroll',at,'->',await p.evaluate(()=>document.querySelector('.plist').scrollTop),'anim',(await anims()).length,'wearing',await p.textContent('.popt.on b'));
 await p.click('.prof [data-title=""]');await wait(50);console.log('second pick works',await p.textContent('.popt.on b'));
-await p.click('.prof [data-tab=pose]');await wait(20);console.log('profile tab: screen kept',await kept('.prof'),'anim',(await anims()).join(' '));
-await p.click('#back');await p.click('#back');await p.click('#mStats');await wait(400);await p.screenshot({path:'s_stats.png'});await p.click('#back');
+await p.click('#back');await p.evaluate(()=>__t.character());await wait(400);await mark('.prof');await p.click('.prof [data-tab=pose]');await wait(20);console.log('character tab: screen kept',await kept('.prof'),'anim',(await anims()).join(' '));
+await p.evaluate(()=>__t.menu());await wait(300);await p.click('#mStats');await wait(400);await p.screenshot({path:'s_stats.png'});await p.click('#back');
 // survival run choice
 await p.click('#solo');await p.click('[data-k=mage]');await p.click('#next');await p.waitForSelector('.runs');await wait(600);
 await mark('.runs,.tabs button,.mcard,.skulls button,#next');await p.click('[data-map=forest]');await wait(20);console.log('map pick: cards',await kept('.mcard'),'anim',(await anims()).join(' '),'sel',await p.textContent('.mcard.sel b'));
