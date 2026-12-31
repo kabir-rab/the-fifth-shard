@@ -3,6 +3,32 @@
 Nothing here is built or promised yet. It records ideas discussed, so they are not lost.
 What the game does today is in [SPEC.md](SPEC.md).
 
+## Hero slots for story mode (agreed, not built; suggested as v4.40.0)
+**Heroes and saves**
+- Up to 4 hero slots. A hero can be deleted and a new one made in its place.
+- Each hero has its own level, XP, gear, bag, gold, dust, story progress, checkpoint and Endless World run.
+- Shared by all: achievements, titles and capes unlocked, pets unlocked, unlocked heroes and Heroic mode, best stars and daily tasks.
+- No shared stash between heroes, at least at first.
+- The current story save becomes the first hero, so nothing is lost.
+
+**Heroes screen** (one screen, opened from both Story and the main menu)
+- Each slot shows the hero in 3D with name, class, level and stage. An empty slot creates a new hero.
+- Actions are icons: play, edit look (pencil), set as default (star) and delete (bin).
+- The default hero is the one shown on the main menu.
+- Deleting asks for confirmation, for example by typing the hero's name.
+
+**Looks**
+- Each hero has its own look and feel, in place of the single one made at first start-up.
+- Some heroes, such as the boss playable ones, have a fixed look. They still have their own gear and pet.
+
+**Survival and co-op** are unchanged: everyone starts fresh.
+
+**Still to decide**
+- Whether two slots can hold the same class (suggested: yes).
+- Whether fixed-look heroes can still change cape, title, pose and backdrop.
+- Whether Paragon's look is fixed too.
+- Which look a player shows in survival and co-op (suggested: their hero of that class, otherwise the default hero's).
+
 ## Ideas, in suggested order
 1. **Dodge for melee heroes** (Knight, Rogue, Reaver): a chance to avoid a hit completely.
    - A new stat, shown with the others on the character screen.
