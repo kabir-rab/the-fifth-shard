@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.43.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.44.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -60,6 +60,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
 | Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; Export and Import of the save file (menu only, not in game); version. In game it links to help |
+| Share the game | A button at the top of the main menu: QR code, link, the share sheet where there is one, and Copy link. The address is read from the page, so it follows a change of domain |
 | Help | Six topics down the side (Controls, Heroes, Story, Survival, Loot, Rewards), each walked through with screenshots and pictures of the game's models. More detail holds the fine print; Play tutorial is always under the topics |
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
 
@@ -350,7 +351,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
-- **Heroes and looks** (`roster.js`): up to four heroes, two may share a class, which is fixed for the story. Each keeps their own name, face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, gear, story save, Endless run and Survival and co-op records (counted from v4.43.0). The title (with its form), unlocks, pet names, stars, lost pages, achievements and daily tasks are shared.
+- **Heroes and looks** (`roster.js`): up to four heroes, two may share a class, which is fixed for the story. Each keeps their own name, face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, gear, story save, Endless run and Survival and co-op records (counted from v4.42.0). The title (with its form), unlocks, pet names, stars, lost pages, achievements and daily tasks are shared.
 - **Survival and co-op heroes:** pick a hero (look, cape, pet), then any unlocked class. Start at level 1. A boss hero keeps its own class; a boss class gives the boss's look. Survival shows the hero's name; co-op shows the player name or alias.
 - **Player and Character:** Player (the name plate) holds what is about the person (player name, which hero stands for you, the title for all heroes); Character holds one hero (name, the looks above, Edit look except boss heroes, stats and view-only gear). Editing a hero is reached through Your characters. Class is fixed at creation. The first Share offers the Player screen once, with Skip.
 - **Stats screen:** a list on the left, All characters (totals) then each hero; points and achievement count in the heading; survival and story figures, with Share and Scan. Achievements, titles, stars and lost pages are shared.
@@ -612,7 +613,7 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 ```js
 // localStorage keys, each prefixed "ew_"
 heroes   // {list:[{id,c,name,face,title,form,cape,pet,pose,bg,done,rec}], active, def}
-         // rec: {runs,waves,foes,bosses,elites,chests,revives,best,maps}, Survival and co-op, counted from v4.43.0
+         // rec: {runs,waves,foes,bosses,elites,chests,revives,best,maps}, Survival and co-op, counted from v4.42.0
 story_h1 // one per hero: {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
 stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished

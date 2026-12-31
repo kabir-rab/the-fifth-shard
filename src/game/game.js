@@ -57,6 +57,7 @@ import * as THREE from 'three';
 import Peer from 'peerjs';
 import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
+import {shareGame} from '../ui/share.js';
 import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers,ROLES,MASTER,roleOf,gearOf,baseOf,BOSSHERO,HEAD} from './data.js';
 import * as T from './tasks.js';
 import * as RS from './roster.js';
@@ -438,7 +439,7 @@ function menu(msg){reset();setMap();
  const profile=()=>youScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
  on('#editMe',()=>heroesPage(undefined,'edit'));on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
- on('#get',()=>install(dialog));on('#mDaily',dailyScreen);on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>heroesPage(undefined,'play'));on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
+ on('#get',()=>install(dialog));on('#mDaily',dailyScreen);on('#shareGame',()=>shareGame(dialog));on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>heroesPage(undefined,'play'));on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
  if(!me.name||!P.face())ready(()=>menu()); // a new player gives a name and creates their hero first
 }
 // What the achievement and stats screens need to know about this player
