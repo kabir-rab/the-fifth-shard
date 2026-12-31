@@ -3,6 +3,20 @@
 Nothing here is built or promised yet. It records ideas discussed, so they are not lost.
 What the game does today is in [SPEC.md](SPEC.md).
 
+## Android and Apple store apps (not started)
+Today the game installs from the browser on both. For the app stores, wrap the same game with Capacitor, so there is one codebase and no rewrite.
+1. Pack every game file inside the app, so it runs offline from the first launch.
+2. Landscape only, notches, the Android Back button, camera permission for QR scanning, and no install prompts.
+3. Keep saves in the phone's own storage. Web players bring theirs across with Export and Import.
+4. Test speed, sound, co-op and QR on real phones.
+5. Release Android first, then iPhone. Keep the web version: store updates wait for review.
+
+Needed from the stores (checked December 2026, check again before starting):
+- **Google Play:** $25 once. A new personal account needs a closed test with at least 12 testers for 14 days before release.
+- **Apple:** $99 a year, and a Mac or cloud Mac to build. Review can reject an app that feels like a website, so add phone touches such as vibration and Game Center.
+
+First step when picked up: an Android test build installed straight onto a phone, which needs no account or fee.
+
 ## Hero slots for story mode (built in v4.40.0)
 Four heroes, each with their own level, gear, story progress and Endless World run. From v4.42.0 they also have their own Survival and co-op records, and you pick one for those modes. Details are in [SPEC.md](SPEC.md).
 Possible later: a shared stash to pass gear between heroes.

@@ -6,7 +6,7 @@ await pg.goto('file://'+__dirname+'/index.html');await wait(600);
 const seen=new Set();
 // fight controls, switches, page dots and the drag areas inside cards are the agreed exceptions
 const look=async n=>{await wait(500);const r=await ev(()=>{const out=[],sel='button,input:not([type=range]):not([type=checkbox]),select,.box,.plate,.hcard,.pstat,.pgear,.loot li,.slot,#stats div,#up,#tut,.bag .cell';
- const skip='#pad button,#pad *,.sw,[role=switch],.cdot,.dots button,.tickbox,.hsel,.efan button,[type=file],#joy';let n=0;
+ const skip='#pad button,#pad *,.sw,[role=switch],.cdot,.tickbox,.hsel,.efan button,[type=file],#joy';let n=0;
  for(const e of document.querySelectorAll(sel)){if(!e.offsetWidth||e.matches(skip)||getComputedStyle(e).visibility=='hidden')continue;n++;
   const s=getComputedStyle(e),c=[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius].map(parseFloat);
   if(!(c[0]>0&&c[0]<c[1]&&c[0]==c[2]&&c[1]==c[3]))out.push((e.id?'#'+e.id:e.tagName+'.'+e.className)+' '+c.join(','))}return{n,out:[...new Set(out)]}});

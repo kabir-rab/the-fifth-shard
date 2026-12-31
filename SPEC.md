@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.42.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.43.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -60,7 +60,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
 | Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; Export and Import of the save file (menu only, not in game); version. In game it links to help |
-| Help | Stepper of short pages with previous and next |
+| Help | Six topics down the side (Controls, Heroes, Story, Survival, Loot, Rewards), each walked through with screenshots and pictures of the game's models. More detail holds the fine print; Play tutorial is always under the topics |
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
 
 **HUD:** top left, portrait with level, name, health and XP bars, Power and gold, then teammates. Top centre, wave and countdown. Top right, settings, character, bag, leave. Left half, floating joystick. Bottom right, a large Attack button with abilities and potion on an arc from about 8 o'clock to 2 o'clock, each with an icon, a label and a cooldown sweep. The quest button on the right opens a panel that slides in and pauses solo play.
@@ -229,7 +229,7 @@ The Ashen King starts with the first shard's moves and wakes another at 75%, 50%
 
 ### Tutorial
 
-A new story opens the tutorial page, which leads to the lessons or straight to stage 1. Until the First Steps achievement is earned, the story map has a Tutorial button at its bottom left. The first page of How to play always has Play the tutorial, which asks before leaving a run. A replay does not touch the saved story and returns to the menu. Skippable at any time, 15 lessons each with its own goal (A.6), including a stone puzzle, carrying a crate, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
+A new story opens the tutorial page, which leads to the lessons or straight to stage 1. Until the First Steps achievement is earned, the story map has a Tutorial button at its bottom left. How to play always has Play tutorial under its topics, which asks before leaving a run. A replay does not touch the saved story and returns to the menu. Skippable at any time, 15 lessons each with its own goal (A.6), including a stone puzzle, carrying a crate, destroying a spare sword for dust, and visiting the Rune Forge. Show a small side card that shrinks after 7 seconds so the road stays clear, and highlight the button being taught. The hero cannot drop below 15% health.
 
 ### Puzzles
 
@@ -350,7 +350,7 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
-- **Heroes and looks** (`roster.js`): up to four heroes, two may share a class, which is fixed for the story. Each keeps their own name, face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, gear, story save, Endless run and Survival and co-op records (counted from v4.42.0). The title (with its form), unlocks, pet names, stars, lost pages, achievements and daily tasks are shared.
+- **Heroes and looks** (`roster.js`): up to four heroes, two may share a class, which is fixed for the story. Each keeps their own name, face, cape, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, gear, story save, Endless run and Survival and co-op records (counted from v4.43.0). The title (with its form), unlocks, pet names, stars, lost pages, achievements and daily tasks are shared.
 - **Survival and co-op heroes:** pick a hero (look, cape, pet), then any unlocked class. Start at level 1. A boss hero keeps its own class; a boss class gives the boss's look. Survival shows the hero's name; co-op shows the player name or alias.
 - **Player and Character:** Player (the name plate) holds what is about the person (player name, which hero stands for you, the title for all heroes); Character holds one hero (name, the looks above, Edit look except boss heroes, stats and view-only gear). Editing a hero is reached through Your characters. Class is fixed at creation. The first Share offers the Player screen once, with Skip.
 - **Stats screen:** a list on the left, All characters (totals) then each hero; points and achievement count in the heading; survival and story figures, with Share and Scan. Achievements, titles, stars and lost pages are shared.
@@ -612,7 +612,7 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 ```js
 // localStorage keys, each prefixed "ew_"
 heroes   // {list:[{id,c,name,face,title,form,cape,pet,pose,bg,done,rec}], active, def}
-         // rec: {runs,waves,foes,bosses,elites,chests,revives,best,maps}, Survival and co-op, counted from v4.42.0
+         // rec: {runs,waves,foes,bosses,elites,chests,revives,best,maps}, Survival and co-op, counted from v4.43.0
 story_h1 // one per hero: {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
 stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished

@@ -2,7 +2,7 @@ import {$,VER,save} from './data.js';
 import {cfg,applyGfx} from './render.js';
 import {applyVolume,sfx} from './audio.js';
 import {icon} from './icons.js';
-import {mountHelp} from './help.js';
+import {mountHelp,SAVING} from './help.js';
 import {morph} from '../ui/morph.js';
 import {exportSave,importSave} from '../ui/savefile.js';
 export function closeSettings(){$('#set').classList.add('hide')}
@@ -25,7 +25,7 @@ export function openSettings(onClose,view={}){
    +row('talk','Pet auto talk<small>Taps and skills still speak</small>',sw('spt',cfg.petTalk,'Pet auto talk'))+row('hash','Pet name label',sw('spn',cfg.petTag,'Pet name label'))
    +row('full','Full screen',sw('sf',document.fullscreenElement,'Full screen'))
    +(inGame?'':row('download','Save data<small id="snote">Everything in one file</small>','<div class="files"><button id="sexp">Export</button><button id="simp">Import</button></div>'))
-   +`<small>${VER}</small>`));
+   +`<details class="saving"><summary>Saving and updates</summary>${SAVING()}</details><small>${VER}</small>`));
   $('#sb').onclick=done;
   if(help){if(inGame)$('#sbk').onclick=()=>again(false);mountHelp(box.querySelector('.help'),tutorial);box.scrollTop=0;return}
   if(inGame)$('#sh').onclick=()=>again(true);
