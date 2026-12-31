@@ -28,6 +28,13 @@ await ev(()=>__t.menu());await wait(400);await ev(()=>__t.lobbyTest('host',1));a
 await ev(()=>{const G=__t.G,p=Object.values(G.p)[0];for(const e of G.en){e.x=p.x+1;e.z=p.z;e.cd=0}});
 await offer(10);await wait(200);a=await world();await wait(1500);c=await world();
 ok(a.foes==c.foes&&a.hp==c.hp&&a.timer==c.timer,'co-op: foes beside you neither move nor hit');
+await offer(10);await wait(150);
+const hp=()=>ev(()=>__t.G.en.reduce((n,e)=>n+e.hp,0));let before=await hp();
+await ev(()=>{const G=__t.G,p=Object.values(G.p)[0];p.u=8;p.cd=[0,0,0,0];p.in.a=true;for(const e of G.en){e.x=p.x+1;e.z=p.z}p.in.q.push(1)});await wait(900);
+ok(before>0&&await hp()==before,'co-op: foes cannot be hurt while a pick is open');
+await ev(()=>{const G=__t.G,p=Object.values(G.p)[0];delete p.offer;for(const e of G.en){e.x=p.x+1;e.z=p.z;e.slow=4}});await wait(900);
+ok(await hp()<before,'foes slowed by a skill can still be hurt');
+await ev(()=>{Object.values(__t.G.p)[0].in.a=false;Object.values(__t.G.p)[0].pk={}});
 await offer(.05);await wait(2000);c=await world();ok(!c.offer&&c.taken==1,'co-op: picks itself');
 await wait(800);ok((await world()).hp<a.hp||(await world()).foes!=c.foes,'co-op: the fight goes on');
 await cx.close()}

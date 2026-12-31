@@ -81,7 +81,7 @@ function loot(e){
  if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(I.KINDS));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=G.mode=='end'?W.gearRarity(v,G.tier):v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(I.KINDS))}
-function hurt(e,d,p,echo){if(e.hp<=0)return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
+function hurt(e,d,p,echo){if(e.hp<=0||frozen())return;if(e.boss&&G.mode=='story'&&waiting())return;e.idle=false;if(e.shield>0)d*=.3;if(e.tr==1)d*=.6;if(G.daily?.twist=='glass')d*=1.4;const crit=Math.random()<stats(p).crit;d*=crit?2:1;d=Math.round(d);p.sd=(p.sd||0)+Math.min(d,e.hp);e.hp-=d;if(pk(p,'vamp')&&!p.down)p.hp=Math.min(p.mhp,p.hp+d*.03*pk(p,'vamp'));if(pk(p,'frost')&&Math.random()<.15*pk(p,'frost'))e.slow=2.5;
  if(!echo&&pk(p,'chain')&&Math.random()<.2*pk(p,'chain'))G.en.filter(o=>o!==e&&o.hp>0&&dist(o,e)<6).slice(0,2).forEach(o=>{ev({t:'f',x:o.x,z:o.z,r:1.4,c:0x8fe9ff});hurt(o,d*.5,p,true)});
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(crit&&hasSet(p,'rogue',4))p.cd[0]=0;if(p.fr>0&&hasSet(p,'reaver',4))p.fr=Math.max(p.fr,4); // Nightbloom and Ashbringer
@@ -235,7 +235,8 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),held=f
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
   G.drops=G.drops.filter(d=>dist(p,d)>(p.pt==1&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
  if(!held)hazards(dt,alive);
- for(const f of G.zones){f.t-=dt;
+ for(const f of G.zones){if(held)break; // traps and fires wait too, so none is used up on a foe that cannot be hurt
+  f.t-=dt;
   if(f.fall>0&&(f.fall-=dt)<=0)ev({t:'f',k:'meteor',x:f.x,z:f.z,r:5*f.wide}); // a later fall of the same Meteor
   if((f.w-=dt)>0)continue;const o=G.p[f.own],wide=f.wide||1;
   if(f.trap){f.w=.2;if(!o)continue;if(G.en.some(e=>e.hp>0&&dist(f,e)<2.5)){ev({t:'f',k:'frost',x:f.x,z:f.z,r:4});G.en.filter(e=>dist(f,e)<4).forEach(e=>{e.slow=4;hurt(e,f.trap,o)});f.t=0}else if(f.seen++%4==0)ev({t:'f',k:'frost',x:f.x,z:f.z,r:1.2});continue}
@@ -249,7 +250,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),held=f
    if(e.boss){const story=G.mode=='story',low=e.hp<e.mhp*.4;if(low&&!e.enraged){e.enraged=true;e.sp*=1.2;say(e.name+' is enraged!',null,3);ev({t:'f',k:'fury',x:e.x,z:e.z,r:3})}e.cd=(story?(low?1.25:1.9)*(G.hard?.85:1):(low?1.6:2.4)*DIFF[G.diff].cd)*(e.fury>0?.6:1)*(e.pace||1);if(story)bossPhase(e,G,{say,ev});if(d<3)damage(t,e.dmg*.6,e);bossMove(e,t,alive);e.atk=.6}
    else if(sh){e.cd=G.mode=='wave'&&G.wave<8?2.3:1.9;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='wave'&&G.wave<8?1.1:.95;e.atk=.5;damage(t,e.dmg,e);leech(e);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
  for(const s of G.shots){if(held&&s.foe)continue;s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
-  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){const by=G.en.find(q=>q.id==s.own);damage(p,s.d,by);leech(by);s.life=0}}else{const e=G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
+  if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){const by=G.en.find(q=>q.id==s.own);damage(p,s.d,by);leech(by);s.life=0}}else{const e=!held&&G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
  G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||d.set||i>a.length-30);
  while(!held&&G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.lv.power*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
  if(G.over)return;
@@ -426,7 +427,7 @@ navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
  const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,left:(d=>d.tasks.length-d.done)(T.daily()),version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
  on('#getNo',()=>{save('getNo',1);$('#getTip').classList.add('hide')});
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const leaveProfile=()=>{showBack(false);menu()};

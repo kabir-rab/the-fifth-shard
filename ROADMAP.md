@@ -19,15 +19,28 @@ What the game does today is in [SPEC.md](SPEC.md).
 
 **Looks**
 - Each hero has its own look and feel, in place of the single one made at first start-up.
-- Some heroes, such as the boss playable ones, have a fixed look. They still have their own gear and pet.
+- Some heroes, such as the boss playable ones, have a fixed look: face and colours cannot be changed. Their cape, title and pose can. They have their own gear and pet.
+- Paragon stays as it is for now.
+
+**Classes:** two slots can hold the same class.
 
 **Survival and co-op** are unchanged: everyone starts fresh.
 
 **Still to decide**
-- Whether two slots can hold the same class (suggested: yes).
-- Whether fixed-look heroes can still change cape, title, pose and backdrop.
-- Whether Paragon's look is fixed too.
 - Which look a player shows in survival and co-op (suggested: their hero of that class, otherwise the default hero's).
+- Whether fixed-look heroes can change the backdrop.
+
+### Plan for hero slots
+| Block | What it does | Files | Needs |
+|---|---|---|---|
+| 0. Groundwork | Up to 4 hero records, a story save and Endless run for each, the current save moved into the first | new `src/game/roster.js` and its check script, `package.json` | nothing |
+| A. Saves in play | The game reads and writes the active hero's save | `src/game/game.js` | 0 |
+| B. Heroes screen | Four slots, icon actions, delete confirm | new `src/ui/heroes.js`, `src/ui/heroes.css` | 0 |
+| C. Looks per hero | Face, cape, title, pose and pet per hero, fixed looks; lost pages counted across heroes | `src/game/avatar.js`, `src/game/progress.js`, `src/ui/creator.js`, `src/ui/profile.js` | 0 |
+| D. Joining up | Story and the main menu pencil open the Heroes screen, default hero on the menu, survival and co-op look | `src/game/game.js`, `src/ui/menu.js` | A, B, C |
+| E. Finishing | Tests, help, docs, one version bump | `tests/`, `src/game/help.js`, docs | D |
+
+A, B and C can run in parallel after 0, as they share no files. D and E follow in order.
 
 ## Ideas, in suggested order
 1. **Dodge for melee heroes** (Knight, Rogue, Reaver): a chance to avoid a hit completely.
