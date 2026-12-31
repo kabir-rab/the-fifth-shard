@@ -13,7 +13,8 @@ await host.click('#next');ok((await host.textContent('.welcome .err')).includes(
 await host.fill('#nm','Drakwar');await host.press('#nm','Enter');await wait(300);
 ok(await host.$('.creator')&&!await host.$('#back'),'then creates a hero, with no way past');await host.click('#csave');await wait(400);ok(await host.isVisible('#story'),'menu after creating');
 await open(host,'?fresh');ok(!await host.$('.welcome'),'asked only once');
-await host.click('#solo');await wait(300);ok(!await host.$('#nm')&&!await host.$('#alias')&&await host.$('.hpick'),'survival goes straight to heroes');
+await host.click('#solo');await wait(300);ok(!await host.$('#nm')&&await host.$('.need #mk'),'survival asks for a hero first');
+await host.evaluate(()=>__t.hero());await host.evaluate(()=>__t.menu());await wait(300);await host.click('#solo');await wait(300);ok(!await host.$('#alias')&&await host.$('.hpick.pk'),'then survival goes straight to the pick screen');
 await host.click('#back');await wait(300);await host.click('#story');await wait(300);ok(!await host.$('#nm')&&await host.$('.heroes .hnew'),'story goes straight to heroes');
 await host.click('#back');await wait(300);await host.click('#multi');await wait(300);await host.click('#hostG');await wait(300);
 ok(await host.getAttribute('#alias','placeholder')=='Drakwar','alias offers the name');await host.screenshot({path:'alias.png'});
@@ -22,7 +23,8 @@ ok((await host.textContent('#ui')).includes('Drakwar'),'host lobby shows the nam
 const room=await host.evaluate(()=>window.__peer.id);
 const two=await phone();await open(two,'?fresh&join='+room);
 ok(await two.isVisible('.welcome'),'a new joiner is asked first');await two.fill('#nm','Samuel');await two.click('#next');await wait(400);await two.click('#csave');await wait(1200);
-ok(await two.$('.hpick'),'then picks a hero');await two.fill('#alias','drakwar');await two.click('[data-k=mage]');await two.click('#next');await wait(800);
+ok(await two.$('.need #mk'),'then is asked to create a hero');await two.click('#mk');await wait(400);await two.click('.hpick [data-k=knight]');await two.click('#next');await wait(500);await two.click('#csave');await wait(1500);
+ok(await two.$('.hpick.pk #alias'),'and carries on into the game they were joining');await two.fill('#alias','drakwar');await two.click('[data-k=mage]');await two.click('#next');await wait(800);
 ok((await two.textContent('#ui')).includes('That name is in use'),'duplicate alias refused');
 await two.fill('#alias','Shade');await two.click('[data-k=mage]');await two.click('#next');await wait(900);
 ok((await host.textContent('#ui')).includes('Shade'),'host sees the alias');

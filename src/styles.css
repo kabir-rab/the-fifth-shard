@@ -190,3 +190,5 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 
 /* an enchanted item worn, on the character screen */
 #sw.ench,#sa.ench,#st.ench,#shm.ench{box-shadow:inset 0 0 14px #b06cffaa,0 0 10px #b06cff88}
+/* asked for a first hero before survival or co-op */
+#ui .screen.need{justify-content:center;align-items:center}.need .box{width:min(360px,80vw);text-align:center;padding:18px;background:#1d1540;border:1px solid #6d58b8}.need p{font-size:13px;color:#cfc4ff}

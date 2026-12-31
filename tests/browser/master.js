@@ -7,7 +7,7 @@ const wait=ms=>pg.waitForTimeout(ms),t=f=>pg.evaluate(f);
 await pg.goto('file://'+__dirname+'/index.html');await wait(700);
 // ach is the saved achievement state; {gf:0} is a player already checked by this version, null a save from before it
 const seed=async(missing,ach={gf:0,surv:50},extra={})=>{await pg.evaluate(([ids,missing,ach,extra])=>{localStorage.clear();if(ach)localStorage.setItem('ew_ach',JSON.stringify(ach));for(const k in extra)localStorage.setItem('ew_'+k,JSON.stringify(extra[k]));localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');const s={},z={};for(const id of ids)for(const k of[id,'h:'+id]){s[k]=3;z[k]=1}if(missing)delete z['h:'+ids[7]];localStorage.setItem('ew_stars',JSON.stringify(s));localStorage.setItem('ew_puzzles',JSON.stringify(z));localStorage.setItem('ew_beaten','1')},[ids,missing,ach,extra]);await pg.reload();await wait(800)};
-const pick=async()=>{await t(()=>{__t.me.c=null;__t.heroStep('wave')});await wait(400)};
+const pick=async()=>{await t(()=>{__t.hero();__t.me.c=null;__t.heroStep('wave')});await wait(400)};
 const open=async()=>{await pick();return await pg.locator('.card[data-k=showoff]').count()==1};
 const how=async()=>{await pg.click('.card.secret',{force:true});await wait(200);return pg.textContent('.lockpop')};
 const ach=()=>t(()=>JSON.parse(localStorage.getItem('ew_ach')));
@@ -53,10 +53,10 @@ ok((await pg.textContent('[data-s="0"] small'))=='Meteor','mage abilities on the
 await wait(1600);await pg.keyboard.press('r');await wait(400);ok(await t(()=>__t.G.p.me.c=='rogue'),'R cycles on');
 await wait(1600);await pg.click('#shiftB');await pg.click('#forms [data-f="0"]');await wait(400);
 p=await t(()=>__t.G.p.me.cd[0]);ok(p>6&&p<9,'knight cooldown ran down while away '+p);
-ok((await pg.textContent('#me')).includes('Kab'),'hud fine');await pg.screenshot({path:'mhud.png'});
+ok((await pg.textContent('#me')).includes('Tess'),'hud fine');await pg.screenshot({path:'mhud.png'});
 // story: the owl solves the puzzle as the hero walks up
 await t(()=>__t.menu());await wait(400);
-await pg.evaluate(()=>{localStorage.removeItem('ew_puzzles');localStorage.setItem('ew_ach',JSON.stringify({got:{perfect:1},av:{asked:1},pet:5}))});await pg.reload();await wait(800);
+await pg.evaluate(()=>{localStorage.removeItem('ew_puzzles');localStorage.removeItem('ew_heroes');localStorage.setItem('ew_ach',JSON.stringify({got:{perfect:1},av:{asked:1},pet:5}))});await pg.reload();await wait(800);
 await t(()=>{__t.me.c='ranger';__t.heroStep('story')});await wait(300);await pg.click('#next');await wait(300);if(await pg.locator('#tskip').count())await pg.click('#tskip');await wait(900);
 ok(await t(()=>__t.G.p.me.pt===5),'the owl comes along');
 for(let s=0;s<4;s++){

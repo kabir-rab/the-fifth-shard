@@ -14,7 +14,7 @@ await ctx.exposeBinding('relay',async(_,m)=>{for(const p of pages)await p.evalua
 await ctx.addInitScript(FAKE);
 const open=async q=>{const p=await ctx.newPage();pages.push(p);p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+__dirname+'/join.html'+q);return p};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),text=p=>p.evaluate(()=>document.querySelector('#ui').innerText.replace(/\s+/g,' ').slice(0,200));
-const host=await open('');await host.waitForSelector('#story');await host.click('#multi');await host.click('#hostG');await host.click('[data-k=knight]');await host.click('#next');await wait(700);
+const host=await open('');await host.waitForSelector('#story');await host.evaluate(()=>__t.hero());await host.click('#multi');await host.click('#hostG');await host.click('[data-k=knight]');await host.click('#next');await wait(700);
 console.log('host:',await text(host));
 const room=await host.evaluate(()=>window.__peer.id);
 const two=await open('?join='+room);await wait(1200);console.log('joiner:',await text(two));

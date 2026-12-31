@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.41.2.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.42.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -100,6 +100,8 @@ Browser tests are described at the end. They use a stand-in for 3D, so play the 
 - **Sounds:** drop MP3 files in `public/audio/` (names in its README) to replace the synthesised ones.
 - **Scenery:** add the model under `public/models/scenery/<pack>/` and its name to `src/game/props.json`.
 - **Saved data:** keys start with `ew_`. Older saves must keep loading (see `migrate` in `src/story/index.js` and `adopt` in `src/game/inventory.js`).
+- **Hero records:** each hero in `ew_heroes` may have `rec`: `{runs,waves,foes,bosses,elites,chests,revives,best,maps}` (Survival and co-op, counted from v4.42.0). See `record` and `addRecord` in `src/game/roster.js`.
+- **Card code:** `d[9]` lists the player's characters: `[[name,class,face[6],level,stage,done,best,waves,foes,bosses,runs]]`.
 
 ## Co-op connection
 

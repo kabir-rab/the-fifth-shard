@@ -6,9 +6,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>{if(!c)console.log('FA
 const phone=async()=>{const ctx=await b.newContext({viewport:{width:780,height:360}});
   await ctx.exposeBinding('relay',async(_,m)=>{for(const p of pages)await p.evaluate(m=>window.__in(m),m).catch(()=>{})});await ctx.addInitScript(FAKE);
   const p=await ctx.newPage();pages.push(p);p.on('pageerror',e=>errs.push(e.message));return p};
-const open=async(p,q)=>{await p.goto('file://'+__dirname+'/join.html'+q);await wait(700)};
+const open=async(p,q)=>{await p.goto('file://'+__dirname+'/join.html'+q);await wait(700);await p.evaluate(()=>__t.hero())};
 const host=await phone();await open(host,'?t');
-await host.click('#multi');await wait(300);await host.screenshot({path:'coop.png'});
+await host.evaluate(()=>__t.hero());await host.click('#multi');await wait(300);await host.screenshot({path:'coop.png'});
 await host.click('#hostG');await wait(300);await host.click('#back');await wait(300);ok(await host.$('#hostG'),'back from heroes returns to host/join');
 await host.click('#hostG');await host.click('[data-k=knight]');await host.click('#next');await wait(700);
 const room=await host.evaluate(()=>window.__peer.id);ok(/^ew\d{6}$/.test(room),'six digit room '+room);
