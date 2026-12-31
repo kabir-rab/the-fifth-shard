@@ -1,4 +1,4 @@
-// How to play offers the tutorial: on its first page, from the menu and in the middle of a run
+// How to play: six topics down the side with pictures, and the tutorial button always there
 const {chromium}=require('playwright');
 (async()=>{
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:667,height:375},hasTouch:true,isMobile:true}),errs=[];
@@ -13,12 +13,17 @@ await t(()=>{localStorage.clear();localStorage.setItem('ew_face','[0,0,1,0,0,0]'
 
 // from the menu
 await pg.click('#how');await wait(300);
-ok(await reachable('#htut'),'button reachable on page 1');await pg.screenshot({path:'helptut1.png'});
-await pg.click('#set [data-go="1"]');await wait(200);ok(!await pg.$('#htut'),'no button on page 2');
-await pg.click('#set [data-go="-1"]');await wait(200);ok(await pg.$('#htut'),'button back on page 1');
-const pages=await t(()=>document.querySelectorAll('#set [data-p]').length);
-for(let i=1;i<pages;i++){await pg.click(`#set [data-p="${i}"]`);await wait(60);ok(!await pg.$('#htut'),'no button on page '+(i+1))}
-await pg.click('#set [data-p="0"]');await wait(200);
+const topics=await t(()=>document.querySelectorAll('#set [data-p]').length);ok(topics==6,'six topics '+topics);
+for(let i=0;i<topics;i++){await pg.click(`#set [data-p="${i}"]`);await wait(150);
+  ok(await reachable('#htut'),'tutorial button on topic '+i);ok(await reachable(`#set [data-p="${i}"]`),'side menu fits, topic '+i);
+  ok(await t(()=>[...document.querySelectorAll('#set .help img')].length>6&&[...document.querySelectorAll('#set .help img')].every(e=>e.complete&&e.naturalWidth>0)),'pictures load on topic '+i);
+  ok(await t(()=>{const p=document.querySelector('#set .page');return p.scrollWidth<=p.clientWidth+1}),'nothing spills sideways on topic '+i);
+  await pg.screenshot({path:'help'+i+'.png'});
+  await pg.click('#set [data-more]');await wait(150);ok(await t(()=>document.querySelector('#set .more').textContent.length>80),'more detail on topic '+i);
+  await pg.click('#set [data-more]');await wait(100);ok(!await pg.$('#set .more'),'less hides it')}
+await pg.click('#set [data-p="0"]');await wait(200);await pg.click('#set [data-go]');await wait(200);
+ok((await pg.textContent('#set .page h3')).includes('Heroes'),'Next walks on');
+await pg.click('#set [data-more]');await pg.click('#set [data-h="mage"]');await wait(150);ok((await pg.textContent('#set .more')).includes('Meteor'),'class abilities under Heroes');
 await pg.click('#htut');await wait(400);
 ok(!await pg.isVisible('#set'),'settings closed');ok(!await pg.isVisible('#dlg'),'nothing to confirm on the menu');
 ok(await pg.$('.hpick'),'with no hero yet, one is made first');await pg.click('.hpick [data-k="knight"]');await pg.click('#next');await wait(500);await pg.click('#csave');await wait(600);

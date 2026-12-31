@@ -7,7 +7,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.42.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.43.0**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -16,7 +16,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 1. Open the game and turn your phone sideways.
 2. The first time, tell the game your name, then **create your hero**. You can change your name on the Player screen, and a hero's look through **Your characters** on the menu.
 3. Pick **Story** (tap a hero to play, or make one in an empty slot), or **Survival** or **Co-op** (pick a hero, then a class). All of them need a hero.
-4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. Until you finish it, **Tutorial** stays at the bottom left of the story map. After that the button goes, and you can replay it from the first page of **How to play**. Your saved heroes are not changed.
+4. New to it? Starting a story opens the **tutorial** page. It takes about two minutes, and you can skip it. Until you finish it, **Tutorial** stays at the bottom left of the story map. After that the button goes, and you can replay it any time from **Play tutorial** in **How to play**. Your saved heroes are not changed.
 
 ### Install it (optional)
 
@@ -53,7 +53,7 @@ Your phone's Back button closes the open panel, or asks before you leave.
 
 ## Your heroes
 
-You have room for **four heroes**. Each has their own class, name, look, cape, pose, backdrop, pet, level, gear, bag, story progress, Endless World run and Survival and co-op records (counted from version 4.42.0). The class is fixed for the story.
+You have room for **four heroes**. Each has their own class, name, look, cape, pose, backdrop, pet, level, gear, bag, story progress, Endless World run and Survival and co-op records (counted from version 4.43.0). The class is fixed for the story.
 
 - **Story:** tap a hero's card to play them.
 - **Your characters** (the button on the menu): tap a card to open that hero's Character screen. This is where you change them.

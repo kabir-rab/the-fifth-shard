@@ -26,8 +26,8 @@ await p.click('#sw');await wait(500);await mark('#inv .bag,#inv nav button,#inv 
 await p.click('#inv [data-tab=m]');await p.click('#inv [data-id=potion]');console.log('bag detail',(await p.textContent('#inv aside b')));await p.screenshot({path:'s_bag.png'});await p.click('#ix');
 // settings and help
 await p.click('#setB');await wait(400);await mark('#setbox .opt');await p.click('#sn');await wait(20);console.log('toggle: rows kept',await kept('#setbox .opt'));await p.click('#sn');
-await p.click('#sh');await wait(300);await mark('.help .dots button,.help footer button');await p.click('.help [data-go="1"]');await wait(20);console.log('help next: kept',await kept('.help footer button'),'anim',(await anims()).join(' '),await p.textContent('.help h3'));
-await p.click('.help [data-go="1"]');await p.click('.help [data-p="3"]');await p.click('.help [data-h=mage]');console.log('help hero',(await p.textContent('.help .page')).slice(0,40));await p.click('#sbk');console.log('back to settings',await p.textContent('#setbox h2'));await p.click('#sb');
+await p.click('#sh');await wait(300);await mark('.help nav button,#htut');await p.click('.help [data-go="1"]');await wait(20);console.log('help next: kept',await kept('.help nav button'),'anim',(await anims()).join(' '),await p.textContent('.help h3'));
+await p.click('.help [data-more]');await p.click('.help [data-h=mage]');console.log('help hero',(await p.textContent('.help .more')).slice(0,40));await p.click('#sbk');console.log('back to settings',await p.textContent('#setbox h2'));await p.click('#sb');
 // lobby
 await p.evaluate(()=>__t.lobbyTest('host',2));await wait(900);await mark('.lslot.named,#go,#qr');await p.evaluate(()=>__t.lobbyTest('host',3));await wait(50);
 console.log('lobby join: kept',await kept('.lslot.named'),'go',await kept('#go'),'qr img',await p.locator('#qr img').count());
