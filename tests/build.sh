@@ -7,6 +7,7 @@ ESBUILD=${ESBUILD:-$R/node_modules/.bin/esbuild}
 rm -rf "$O"; mkdir -p "$O"
 cp "$T"/browser/* "$T"/page/* "$T/package.json" "$O"/
 cp -r "$R/src/story" "$R/src/game" "$R/src/ui" "$O"/
+cp -r "$R/public/cards" "$O"/
 cp "$R/src/net.js" "$R/src/seal.js" "$R/src/styles.css" "$O"/
 cd "$O"
 echo ';window.__t={enterStage,storyTick,start,load,save,menu,heroStep,mapStep,dialog,summary,get G(){return G},get V(){return V},me,lobbyTest(r,n){role=r;myId=r=="host"?"h":"x";room="abc";const all={h:{name:"Kab",c:"knight",ready:true},x:{name:"Sam",c:"mage",ready:true},y:{name:"Priya",c:"ranger"},z:{name:"Leo",c:"rogue"}};lobby=Object.fromEntries(Object.entries(all).slice(0,n||3));if(G)G=null;$("#game").classList.add("hide");lobbyScreen()}};' >> game/game.js

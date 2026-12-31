@@ -1,15 +1,20 @@
 #ui:has(>.home){background:linear-gradient(#120d24b3,#0000 24%,#0000 70%,#120d24d9)}
 .home{position:fixed;inset:0}
-.home header{position:absolute;left:max(12px,env(safe-area-inset-left));top:8px;right:150px}
+.home header{position:absolute;left:max(12px,env(safe-area-inset-left));top:8px;right:245px}
 .home .brand{height:48px;max-width:100%;object-fit:contain;object-position:left}
 .home .say{position:absolute;left:216px;top:14px;right:0;font-size:12px;text-shadow:0 1px 3px #000}
 .home .say.alert{background:#4a1424e8;border:1px solid #ff5470;border-radius:4px 14px 4px 14px;padding:6px 10px;top:8px}
 #ui .home #corner button{width:40px;height:40px;padding:0;display:grid;place-items:center}
+/* the daily tasks stand out in gold; the glow and the count of tasks left go once all are done */
+#ui .home #corner #mDaily{position:relative;width:auto;overflow:visible;display:flex;align-items:center;gap:5px;padding:0 11px;background:linear-gradient(#ffd36a,#ff8a2a);border-color:#ffe3a8;color:#261004}
+#mDaily.due{box-shadow:0 0 16px #ff9a2e99}
+#corner #mDaily svg{width:17px;height:17px}#mDaily b{font:800 11px Unbounded,sans-serif;text-transform:uppercase}
+#mDaily em{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;border-radius:9px;background:#ff5470;color:#fff;border:2px solid #120d24;font:800 10px/13px sans-serif;font-style:normal}
 .tiles{position:absolute;left:max(214px,30%);right:max(12px,env(safe-area-inset-right));top:62px;bottom:32px;display:flex;gap:10px;justify-content:flex-end}
-.tile{flex:1;max-width:190px;min-width:0;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:#171031ee;border:2px solid #6a5ab0;animation:rise .4s backwards}
+.tile{flex:1;max-width:190px;min-width:0;height:min(100%,350px);align-self:center;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:#171031ee;border:2px solid #6a5ab0;animation:rise .4s backwards}
 .tile:nth-child(2){animation-delay:.08s}.tile:nth-child(3){animation-delay:.16s}
 .tile.lead{border-color:#ffd36a;box-shadow:0 0 20px #ff9a2e55}
-.tile svg{flex:1 1 0;min-height:0;width:100%;background:#120d24}
+.tile img{flex:1 1 0;min-height:0;width:100%;object-fit:cover;object-position:50% 100%;background:#120d24;pointer-events:none}
 .tile b{font:800 15px Unbounded,sans-serif;text-transform:uppercase;padding:7px 9px 0}
 .tile small{font-weight:400;font-size:10.5px;color:#b9b0e0;padding:2px 9px 0;line-height:1.3}
 .tile em{font-style:normal;font-size:11px;color:#ffd36a;padding:5px 9px 8px}
