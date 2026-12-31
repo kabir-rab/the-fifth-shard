@@ -1,0 +1,10 @@
+/* Share the game: QR code beside the link and buttons */
+#dlg .box:has(.sharegame){width:min(520px,94vw);max-height:96vh;overflow:auto}
+.sharegame{display:flex;gap:16px;align-items:center;text-align:left}
+.sqr{width:min(170px,44vh);aspect-ratio:1;flex:none;background:#fff;border-radius:8px;overflow:hidden}
+.sqr img{width:100%;height:100%;display:block}
+.sharegame>div:last-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sharegame p{margin:0;font-size:13px}
+.sharegame .surl{width:100%;box-sizing:border-box;font-size:12px;padding:9px}
+.sharegame button{margin:0;padding:10px}
+.sharegame .ssend{background:#ffd36a;color:#1a1432}
