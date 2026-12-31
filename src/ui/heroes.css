@@ -26,8 +26,8 @@
 .hsel .hprog{color:#ffd36a}
 .hacts{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;padding:3px 0 5px}
 @container (max-width:146px){.hacts{display:grid;grid-template-columns:36px 36px}}
-#ui .heroes .hacts button{flex:none;width:36px;height:36px;min-height:36px;margin:0;padding:8px;display:grid;place-items:center;border-radius:10px}
-.heroes button>svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ui .heroes .hacts button{flex:none;width:36px;height:36px;min-height:36px;margin:0;padding:8px;display:grid;place-items:center;border-radius:4px 14px 4px 14px}
+.heroes button:not(.backb)>svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #ui .heroes .hacts .go{background:linear-gradient(#ffd36a,#ff8a2a);border-color:#ffe3a8;color:#261004}.hacts .go>svg{fill:currentColor}
 .hacts .star{color:#ffd36a}.hacts .star.full>svg{fill:currentColor}
 .hacts .bin{color:#ff8a9a}

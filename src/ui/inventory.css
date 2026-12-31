@@ -11,7 +11,7 @@
 .bag #ix{width:36px;height:36px;padding:6px;flex:none}
 .bag .mid{flex:1;min-height:0;display:flex;gap:8px}
 .bag .grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));grid-auto-rows:50px;gap:5px;overflow-y:auto;touch-action:pan-y;align-content:start;padding:2px}
-.bag .cell{position:relative;width:100%;height:50px;padding:3px;display:grid;place-items:center;border:2px solid var(--c,#3a2f66);border-radius:8px;background:radial-gradient(#3b2a70,#0a0818 75%);min-height:0}
+.bag .cell{position:relative;width:100%;height:50px;padding:3px;display:grid;place-items:center;border:2px solid var(--c,#3a2f66);border-radius:3px 10px 3px 10px;background:radial-gradient(#3b2a70,#0a0818 75%);min-height:0}
 .bag .cell img{width:100%;height:100%;object-fit:contain;min-height:0}
 .bag .cell svg{width:26px;height:26px;color:var(--c)}
 .bag .cell.none{border:1px dashed #3a2f66;background:#0a081866}
@@ -61,7 +61,7 @@
 /* class sets: the piece glows in its set's colour, and bonuses light up as they are earned */
 .bag .cell.setp{box-shadow:inset 0 0 12px var(--c),0 0 9px var(--c)}
 .bag .cell.setp.sel{box-shadow:0 0 0 2px #fff,0 0 12px var(--c)}
-.setinfo{text-align:left;border:1px solid var(--c);border-radius:8px;padding:4px 8px;font-size:11px;box-shadow:inset 0 0 12px -4px var(--c)}
+.setinfo{text-align:left;border:1px solid var(--c);border-radius:3px 10px 3px 10px;padding:4px 8px;font-size:11px;box-shadow:inset 0 0 12px -4px var(--c)}
 .setinfo b{display:block;color:var(--c);font-size:12px!important}
 .setinfo p{margin:2px 0;color:#8d84bd;line-height:1.35}
 .setinfo p em{font-style:normal;font-weight:800;margin-right:3px}

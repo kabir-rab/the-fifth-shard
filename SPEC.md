@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.41.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.41.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -366,7 +366,7 @@ Wayfarer (1, 5, 10, 25, 50 maps), Gatekeeper (5, 25, 100 gates), Road Warden (25
 
 ## 12. Look, sound and feel
 
-- Dark indigo base (`#120d24`), orange primary, teal highlight, rounded controls. Unbounded for headings, Sora for text. Rarity colours in A.1.
+- Dark indigo base (`#120d24`), orange primary, teal highlight, slanted corners (small top-left and bottom-right, large top-right and bottom-left) on every menu button, field, card and box. Kept round or square: the movement stick, attack, skill, potion and emote buttons, switches and slider knobs, page markers, checkboxes, small badges and tags, speech bubbles, pictures, and the quest log drawer (`tests/browser/shapes.js` checks this). Unbounded for headings, Sora for text. Rarity colours in A.1.
 - Animated title and menus. Distinct attack and ability animations per class. Frost leaves ice under slowed foes; fire leaves flames; bosses have clear tells.
 - Stage clear plays over the game, not in a dialog: title, four stars one by one, fanfare.
 - Townsfolk, guides and vendors speak in bubbles: a greeting, then cheekier lines on repeat visits (A.7).

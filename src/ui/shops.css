@@ -49,5 +49,5 @@
 #shop .stip{display:none}
 #shop.tipping>:not(.shead):not(.stip){display:none!important}
 #shop.tipping .stip{display:flex;flex-direction:column;gap:6px;padding:4px 2px;animation:popin .18s ease-out}
-#shop .stip p{margin:0;padding:6px 10px;border-radius:8px;background:#0005;border-left:3px solid var(--a);font-size:12px;text-align:left}
+#shop .stip p{margin:0;padding:6px 10px;border-radius:3px 10px 3px 10px;background:#0005;border-left:3px solid var(--a);font-size:12px;text-align:left}
 #shop .stip button{margin:2px 0 0}

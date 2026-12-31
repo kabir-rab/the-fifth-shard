@@ -16,5 +16,5 @@ await ev(()=>__t.menu());await wait(500);
 const kept=await ev(()=>{const p=__t.load('story').p;return[...(p.bag||[]),...Object.values(p.eq||{})].filter(i=>i&&i.set).map(i=>i.set)});
 ok(kept.length>0&&kept.every(x=>x=='knight'),'leaving keeps the set piece, even one left on the ground '+kept);
 const ach=await ev(()=>__t.load('ach',{}));ok(ach.flags?.glow,'the First Glow achievement counts it');ok((ach.lands||[]).length>0,'and the land counts too');
-ok((await ev(()=>window.VER||document.body.textContent)).includes('4.41.0'),'version shows');
+ok((await ev(()=>window.VER||document.body.textContent)).includes('4.41.1'),'version shows');
 console.log('errors',JSON.stringify(errs.slice(0,5)));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));console.log(errs.slice(0,5));process.exit(1)});

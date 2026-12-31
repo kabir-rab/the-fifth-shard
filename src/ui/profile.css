@@ -25,7 +25,7 @@
 .prof footer{position:absolute;left:32%;right:36%;bottom:8px;display:flex;gap:6px;justify-content:center}
 #ui .prof footer button{margin:0;padding:8px 18px;font-size:13px;white-space:nowrap}
 #ui .pheroes button.secret{opacity:.55}.pheroes .secret .face{display:grid;place-items:center;font-size:22px;color:#8d84bd}
-#ui .prof #pface{margin:4px 0 0;padding:5px 8px;font-size:11px;color:#3ee6c4}
+#ui .prof #pface{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;padding:6px 10px;font-size:11px;color:#3ee6c4}#pface svg{width:16px;height:16px}
 .pheroes small .emblem{width:11px;height:11px;vertical-align:-2px}.pheroes small .emblem svg{width:74%;height:74%}
 /* naming the pet */
 #ui .prof label.petname{grid-column:1/-1;width:100%;display:block;font-size:11px;color:#ffd257;margin-top:4px}#ui .prof .petname input{display:block;width:100%;box-sizing:border-box;margin:3px 0 0;padding:6px 8px;font-size:13px}#ui .prof small.petname{grid-column:1/-1;width:100%}
@@ -47,9 +47,9 @@
 .pchar .pstage,.prof.pchar footer{left:30%;right:39%}
 .pchar .pwear nav{display:grid;grid-template-columns:repeat(3,1fr)}
 #ui .prof.pchar .pwear nav button{min-width:0;padding:5px 0}
-.pstat{min-width:0;padding:5px 4px;text-align:center;background:#171031ee;border:1px solid #3b2a70;border-radius:6px}
+.pstat{min-width:0;padding:5px 4px;text-align:center;background:#171031ee;border:1px solid #3b2a70;border-radius:3px 10px 3px 10px}
 .pstat small{display:block;font-size:9px;color:#b9a8ff;line-height:1.2}.pstat b{display:block;font-size:13px;overflow-wrap:anywhere}
-.pgear{grid-column:1/-1;display:flex;align-items:center;gap:7px;padding:5px 6px;background:#171031ee;border:1px solid #3b2a70;border-radius:6px}
+.pgear{grid-column:1/-1;display:flex;align-items:center;gap:7px;padding:5px 6px;background:#171031ee;border:1px solid #3b2a70;border-radius:3px 10px 3px 10px}
 .pgear>img,.pgear>i{flex:none;width:34px;height:34px;object-fit:contain}.pgear>i{box-sizing:border-box;border:2px dashed;border-radius:6px}
 .pgear>div{min-width:0;overflow-wrap:anywhere;line-height:1.25}.pgear small,.pgear b,.pgear span{display:block}
 .pgear small{font-size:8px;text-transform:uppercase;color:#b9a8ff}.pgear b{font-size:11px}.pgear span{font-size:9px;color:#d8d0ff}

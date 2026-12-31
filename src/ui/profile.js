@@ -1,5 +1,6 @@
 // The character screen: the story hero in play. A 3D preview in the middle, who they are on the left, what they wear and carry on the right
 import {$,CL,esc} from '../game/data.js';
+import {icon} from '../game/icons.js';
 import * as A from '../game/achievements.js';
 import * as P from '../game/progress.js';
 import {activeHero,updateHero,fixedLook} from '../game/roster.js';
@@ -40,7 +41,7 @@ export function profileScreen(ui,back,go,opts={}){
         ||'<small class="pnote">No gear worn yet.</small>')+'<small class="pnote">Change gear from the bag during play.</small>'}};
   const mine=`<label>Character name<input id="hname" maxlength="12" value="${esc(h.name)}" autocomplete="off"></label><small class="pnote">Shown in story and solo play.</small>
 <p class="pclass">${emblem(h.c)} ${CL[h.c].n}</p>
-${fixedLook(h.c)?'<small class="pnote">Boss heroes keep their own face and colours. Cape, pose and backdrop can still change.</small>':'<button id="pface">Edit look</button>'}`;
+${fixedLook(h.c)?'<small class="pnote">Boss heroes keep their own face and colours. Cape, pose and backdrop can still change.</small>':`<button id="pface">${icon('hero')}<span>Edit look</span></button>`}`;
   ui(`<div class="prof pchar">${back}
 <header><h2>Character</h2><span class="pts">★ ${pts.toLocaleString('en-GB')}</span></header>
 <aside class="pme">${mine}</aside>
