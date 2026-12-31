@@ -53,6 +53,8 @@ Your phone's Back button closes the open panel, or asks before you leave.
 
 ## Your heroes
 
+<img src="public/help/pick.jpg" alt="Survival: pick a hero, then a class" width="480">
+
 You have room for **four heroes**. Each has their own class, name, look, cape, pose, backdrop, pet, level, gear, bag, story progress, Endless World run and Survival and co-op records (counted from version 4.43.0). The class is fixed for the story.
 
 - **Story:** tap a hero's card to play them.
@@ -91,6 +93,8 @@ In the story you start with no abilities and earn them as you go. In survival yo
 
 ## Story
 
+<img src="public/help/map.jpg" alt="The story map with its chapters and stages" width="480">
+
 **Twenty stages in five chapters.** On each stage, walk the winding road, finish a chain of three quests, beat what waits at the end, then talk to your guide.
 
 | Chapter | Name | Its boss |
@@ -112,6 +116,8 @@ In the story you start with no abilities and earn them as you go. In survival yo
 - **Boss scenes:** tap to continue, or **Skip**.
 
 ### On the road
+
+<img src="public/help/quest.jpg" alt="The quest log beside the game" width="480">
 
 | You see | What to do |
 |---|---|
@@ -145,6 +151,8 @@ Every stage has one, off to the side of the road. It is optional. Nothing change
 
 ## The three stalls
 
+<img src="public/help/stall.png" alt="A market stall" width="110">
+
 | Stall | For |
 |---|---|
 | Apothecary | Potions and a full heal |
@@ -174,6 +182,8 @@ Every pet also can chat in speech bubbles, leaves a trail, dances when you win, 
 
 ## Survival
 
+<img src="public/help/solo.jpg" alt="Choosing a survival map and difficulty" width="480">
+
 A new wave arrives every 60 seconds, **even if foes are still standing**. See how far you can get.
 
 - **Maps:** Sunken Crypt, Whisperwood and Ember Wastes.
@@ -187,11 +197,15 @@ A new wave arrives every 60 seconds, **even if foes are still standing**. See ho
 
 ## Daily tasks and boss heroes
 
+<img src="public/help/daily.jpg" alt="Daily tasks and the boss heroes to win" width="480">
+
 The gold **Daily** button at the top of the main menu counts the tasks left today. It gives you five tasks a day: some in the Endless World (story stages until it opens) and some in Survival, solo or co-op. A day counts when all five are done, and each lights one shard.
 
 **15 days in a row** wins a boss as a hero. Miss a day and the current 15 start again; heroes already won stay yours. In order: Gravemaw, Mother Cinder, Ironhide, Sable Arrow, The Drowned Knight, Nyx the Unseen, Vexra the Hollow and The Ashen King. Each has its own abilities, is a little stronger than the classes, and uses the gear of one of them. To play one in the story, start a new one.
 
 ## Co-op
+
+<img src="public/help/coop.jpg" alt="Host or join a co-op game" width="480">
 
 Two to four players, each with a different class.
 
@@ -211,12 +225,16 @@ Going back, or closing the game, takes you out of the lobby or run. A phone that
 
 ## Getting stronger
 
+<img src="public/help/chest.png" alt="Treasure chest" width="100"> <img src="public/help/sword.png" alt="Sword" width="100"> <img src="public/help/shield.png" alt="Shield" width="100">
+
 - **XP** is shared by the team. Each level adds 12% of your hero's base damage and health.
 - **Power** sums up your damage and health.
 - **Loot** comes in Common, Rare, Epic and Legendary. Bosses drop the best.
 - **Gold** buys potions and healing from the Apothecary, upgrades from the Smithy, and work at the Rune Forge.
 
 ## The Rune Forge
+
+<img src="public/help/forge.jpg" alt="The Rune Forge" width="480">
 
 The third stall. It is open in the story and during survival's vendor round. Dust has four kinds, one for each rarity: destroy spare gear in your bag to get it.
 
@@ -261,6 +279,8 @@ An enchanted item shows an **Enchanted** badge and glows. The enchantment stays 
 In co-op you can also set an **alias** while choosing your hero and class. Friends see it instead of your name.
 
 ## Achievements, titles and stats
+
+<img src="public/help/ach.jpg" alt="The achievements screen" width="480">
 
 - **Achievements** and **Stats** sit under your name on the main menu.
 - Growing goals have no end: **Tide Turner** gains a level every 25 waves.
