@@ -2,7 +2,7 @@
 import {RAR,esc,gearOf,baseOf} from '../game/data.js';
 import {icon,WIC} from '../game/icons.js';
 import {SETS,setCount} from '../game/sets.js';
-import {headCrit,key,worn,count,dustFrom,dustTotal,mat,MATS,SELL,SLOTS} from '../game/inventory.js';
+import {headCrit,key,worn,count,dustFrom,mat,MATS,SELL,SLOTS} from '../game/inventory.js';
 const MATIC={iron:'shield',bone:'atk',gem:'charm',core:'fury'};
 export const TABS=[['w','Weapons'],['h','Helmets'],['a','Armour'],['t','Charms'],['m','Misc']];
 export const hex=n=>'#'+n.toString(16).padStart(6,'0');
@@ -47,7 +47,7 @@ export function invHtml({p,tab,sel,sure,thumb,picks}){
     }else detail=`<b>Nothing worn yet</b><p>Loot you find lands here.</p>`;
   }
   return `<div class="bag">
-  <header><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}${k=='m'?'':`<small>${count(p,k)}/${SLOTS}</small>`}</button>`).join('')}</nav><span class="dust" title="Dust">${icon('nova')}${dustTotal(p)}</span><button id="ix" class="ib" aria-label="Close">${icon('close')}</button></header>
+  <header><nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}${k=='m'?'':`<small>${count(p,k)}/${SLOTS}</small>`}</button>`).join('')}</nav><button id="ix" class="ib" aria-label="Close">${icon('close')}</button></header>
   <div class="mid"><div class="grid" data-anim="${tab}">${grid}</div><aside>${detail}</aside></div>
   <footer><div class="frow1"><span>Equipment:</span><button data-opt="equip" class="${p.opt.equip?'on':''}">Auto-equip best: ${p.opt.equip?'on':'off'}</button><button data-do="best">Equip best now</button>${tab=='m'?'':`<button data-do="select" class="tickbox" role="checkbox" aria-checked="${!!picks}"><i></i>Multi-select</button>`}</div>
   <div class="fates"><span>At stalls:</span>${RAR.map(([n],r)=>{const f=fate(p.opt,r);return `<button data-opt="${r}" class="chip ${f}" style="--c:${hex(RAR[r][1])}" title="Tap to change: keep, sell (${SELL(r)} gold each) or turn to dust">${n}: ${f[0].toUpperCase()+f.slice(1)}</button>`}).join('')}</div></footer></div>`;
