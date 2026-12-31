@@ -26,7 +26,7 @@ await t(()=>__t.menu());await wait(300);await pg.click('#mAch');await wait(400);
 ok(await pg.locator('.acard').count()==11&&(await pg.textContent('.atabs .on'))=='Endless World','eleven Endless World cards');
 await pg.screenshot({path:'mimic_ach.png'});
 // profile: locked, then chosen and named
-await pg.click('#back');await wait(400);await pg.click('#editMe');await wait(400);await pg.click('[data-tab=pet]');await wait(200);
+await pg.click('#back');await wait(400);await pg.click('#plate');await wait(400);await pg.click('[data-tab=pet]');await wait(200);
 ok(await pg.locator('.popt[data-pet="6"][data-lock]').count()==0,'the Mimic is open');
 await pg.click('.popt[data-pet="6"]');await wait(200);ok((await pg.textContent('.popt.on b'))=='Grabby the Mimic','chosen');
 await pg.fill('#petn','Lootless');await pg.press('#petn','Enter');await wait(300);

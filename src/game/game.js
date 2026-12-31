@@ -36,7 +36,8 @@ import {CAPES,TITLES,titleName} from './achievements.js';
 import * as C from './card.js';
 import {achievementsScreen,statsScreen,playerScreen,pumpBanner,earnedHtml,titleHtml} from '../ui/achieve.js';
 import {blockArena,showArena} from './arena.js';
-import {outfit} from '../ui/portrait.js';
+import {outfit,figure} from '../ui/portrait.js';
+import {heroesScreen} from '../ui/heroes.js';
 import {profileScreen} from '../ui/profile.js';
 import {morph} from '../ui/morph.js';
 import {drawHead,drawPet} from '../ui/character.js';
@@ -57,6 +58,7 @@ import {peerOptions} from '../net.js';
 import QRCode from 'qrcode';
 import {VER,$,rnd,pick,clamp,dist,esc,load,save,CL,MOB,BOSSES,RAR,GEAR,BK,MAPS,EXTRA,unlocked,reward,REWARD_TEXT,gearTiers,ROLES,MASTER,roleOf,gearOf,baseOf,BOSSHERO,HEAD} from './data.js';
 import * as T from './tasks.js';
+import * as RS from './roster.js';
 import {IC,icon,WIC} from './icons.js';
 import {R,S,cam,sun,maxPR,size,G3,BOX,SPH,CYL,CONE,FLAT,TOR,ARC,RING,OCT,DISC,BODY,ROBE,mats,mat,part,PH,LIT,cache,dummy,col,bake,repaint,tex,restore,dataTex,soft,glows,glow,label,shadowMat,shadow,floor,crypt,flames,WN,weapon,limb,leg,arm,hero,BC,eyes,mobMesh,dropMesh,views,sync,FX,ring,AN,amats,addm,ARCG,ORB,anim,spark,burst,decal,radial,ice,scorch,patch,flame,numText,slash,pillar,effect,dress,attackPose,mobStatus,frame,nextFrame,lowerRes,stepFx,stone,grass,scenery,build,setMap} from './render.js';
 // ---------- Simulation (solo and host) ----------
@@ -361,7 +363,7 @@ const stageKey=()=>swapKey({mode:G.mode,tut:G.tut,level:G.lv?.id,hard:G.hard,see
 function swapPet(p,id,name){
   if(!trySwap(p,id,petName(name),stageKey(),G.en,G.over)||p.id!=myId)return;
   if(G.mode=='end')saveHero();
-  if(G.mode=='story'&&G.tut==null&&G.cp){Object.assign(G.cp.p,{pt:p.pt,pn:p.pn,psw:p.psw});save('story',G.cp)}
+  if(G.mode=='story'&&G.tut==null&&G.cp){Object.assign(G.cp.p,{pt:p.pt,pn:p.pn,psw:p.psw});RS.saveStory(G.cp)}
 }
 function preview3d(){if(!prev){const r=new THREE.WebGLRenderer({canvas:$('#pv'),alpha:true,antialias:true}),sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,160/190,.1,30),l=new THREE.DirectionalLight(0xffd2a8,.8);
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(160,190,false);c.position.set(0,1.7,4.3);c.lookAt(0,1.1,0);l.position.set(3,5,4);sc.add(l,new THREE.HemisphereLight(0xcfc4ff,0x302040,.9));prev={r,sc,c,h:null}}}
@@ -408,7 +410,7 @@ function charInfo(p){charPet(p);const tier=gearTiers(p),key=[p.c,p.wv|0,tier.w,t
    on('#cinv',()=>openInv());on('#cbest',()=>act(['best']));on('#cauto',()=>{const o={...(own?.opt||I.defaults()),equip:!auto};setBagOpt(o);if(o.equip)act(['best'])})}}
  for(const[id,k]of[['#sw','w'],['#sa','a'],['#st','t'],['#shm','h']])$(id).onclick=()=>openInv(k);
  drawHead(p);
- const saved=V.mode=='story'&&saveData();morph($('#rec'),(p.st?setHtml(roleOf(p),p.st.length):'')+(V.mode=='end'?`<div class="rec">Endless World: best foe level ${Math.max(load('endless',{}).lv|0,V.end.lv)}</div>`:saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml()));
+ const saved=V.mode=='story'&&saveData();morph($('#rec'),(p.st?setHtml(roleOf(p),p.st.length):'')+(V.mode=='end'?`<div class="rec">Endless World: best foe level ${Math.max(RS.loadEndless().lv|0,V.end.lv)}</div>`:saved?`<div class="rec">Auto-saved: stage ${levelIndex(saved.level)+1}, ${PHASE[saved.phase||'talk']}</div>`:recordsHtml()));
  morph($('#stats'),[['Power',p.pw],['Health',Math.ceil(p.hp)+'/'+p.mhp],['Damage',Math.round(st.dmg)],['Crit',Math.round(st.crit*100)+'%'],['Attacks/s',(1/CL[p.c].rate).toFixed(1)],['Speed',CL[p.c].sp],['XP',p.xp+'/'+p.lv*60],['Gold',p.gold]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''))}
 
 // ---------- Screens ----------
@@ -426,15 +428,16 @@ let offlineReady=false;const offlineText=()=>offlineReady?'✓ Ready to play off
 navigator.serviceWorker?.ready.then(()=>{offlineReady=true;const e=$('#off');if(e)e.textContent=offlineText()});
 import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
- const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c;
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,heroName:CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,left:(d=>d.tasks.length-d.done)(T.daily()),version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
+ if(RS.defaultHero())RS.setActive(RS.defaultHero().id); // reset() has saved the run of the hero who was playing
+ const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c,own=RS.activeHero();
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,who:own&&esc(own.name),heroName:(own&&own.name!=CL[kind].n?esc(own.name)+' · ':'')+CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,left:(d=>d.tasks.length-d.done)(T.daily()),version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
  on('#getNo',()=>{save('getNo',1);$('#getTip').classList.add('hide')});
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const leaveProfile=()=>{showBack(false);menu()};
  const profile=()=>profileScreen(ui,Object.assign(()=>leaveProfile(),{toString:()=>backArrow(),to:leaveProfile}),go);
- on('#editMe',profile);on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
+ on('#editMe',()=>heroesPage());on('#plate',profile);turnable($('.hstage'),()=>play(['wave','hi','joke','fight'][rnd(4)|0]));
  on('#mAch',()=>achievementsScreen(ui,backArrow(),go));on('#mStats',()=>statsScreen(ui,backArrow(),go));
- on('#get',()=>install(dialog));on('#mDaily',dailyScreen);on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>saveData()?storyMap():newStory());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
+ on('#get',()=>install(dialog));on('#mDaily',dailyScreen);on('#menuSet',()=>openSettings(()=>{},{tutorial:playTutorial}));on('#how',()=>openSettings(()=>{},{help:true,tutorial:playTutorial}));on('#story',()=>heroesPage());on('#solo',()=>heroStep('wave'));on('#multi',()=>navigator.onLine===false?dialog('You are offline','Playing with friends needs an internet connection. Story and solo survival work offline.',[['OK']]):coopStep())
  if(!me.name||!P.face())ready(()=>menu()); // a new player gives a name and creates their hero first
 }
 // What the achievement and stats screens need to know about this player
@@ -481,16 +484,37 @@ function storyMap(){
   ui(chaptersHtml({chapters:CHAPTERS,levels:LEVELS,reach:s.reach,now,stars:starData(),hard:s.hard,level:s.p.lv,back:backArrow(),tutorial:!P.tutorialDone(),endless:!!endHero(),finished}));
   wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
-  on('#back',()=>menu());on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('New game','This replaces your current hero. Your stars are kept.',[['Start again',newStory],['Keep my hero']]));
+  on('#back',()=>heroesPage(RS.activeHero()?.id));on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('Start again',esc(RS.activeHero().name)+' goes back to level 1. Their gear and Endless World run are lost. Your stars are kept.',[['Start again',()=>{RS.restartHero(RS.activeHero().id);newStory()}],['Keep going']]));
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const i=+b.dataset.level;
     if(i==now)return playStage(s,i);
     dialog('Stage '+(i+1)+': '+LEVELS[i].name,(i<now?'Play this stage again':'Go to this stage')+' with your level '+s.p.lv+' hero? Progress inside stage '+(now+1)+' starts over.',[['Play',()=>playStage(s,i)],['Cancel']])});
   document.querySelector(finished?'#endB':'.cmap .node.now')?.scrollIntoView?.({inline:'center',block:'nearest'});
 }
 // Once Heroic is unlocked, a new story asks which way to play it
-function newStory(){pendingHard=false;if(!load('beaten'))return heroStep('story');const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
+function newStory(){pendingHard=false;const h=RS.activeHero();if(!h)return heroesPage();me.c=h.c;if(!load('beaten'))return tutorialPage();const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
  ui(`<div class="menu screen">${backArrow()}<h2>Choose your story</h2><div class="modes"><button id="mNormal">${icon('quest')}<b>Normal</b><small>The story as you know it.</small><em>★ ${total('')} of ${most}</em></button><button id="mHeroic" class="heroic">${icon('fury')}<b>Heroic</b><small>Tougher mobs that hit harder. Bosses cast faster and drain your life. Better chest loot.</small><em>★ ${total('h:')} of ${most}</em></button></div></div>`);
- const go=h=>{pendingHard=h;heroStep('story')};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>menu())}
+ const go=hard=>{pendingHard=hard;tutorialPage()};on('#mNormal',()=>go(false));on('#mHeroic',()=>go(true));on('#back',()=>heroesPage(h.id))}
+// ---------- Heroes: up to four for the story, each with its own save ----------
+function heroesPage(sel){
+ showBack(false);clearViews();const own=RS.defaultHero();sel=heroSel=RS.hero(sel)?sel:own?.id;
+ const redraw=()=>{if($('#ui > .heroes'))heroesPage(heroSel)};
+ const cards=RS.heroes().map(h=>{const story=migrate(RS.loadStory(h.id)),card={id:h.id,c:h.c,name:h.name,level:story?.p.lv||0,stage:story?levelIndex(story.level):null,stages:LEVELS.length,done:!!h.done,isDefault:h.id==own.id,fixed:RS.fixedLook(h.c),img:''};
+  // the picture of the hero in their gear is drawn once, and the screen drawn again when it is ready
+  const look={...P.avatar(h.c,story?.p,h),pt:0,pose:'stand'},key=JSON.stringify(look);
+  if(key in shots)card.img=shots[key];else figure(look).then(url=>{if(url){shots[key]=url;redraw()}});
+  return card});
+ heroesScreen(ui,{back:backArrow(),cards,max:RS.MAX_HEROES,sel,on:{
+  select:id=>heroesPage(id),
+  play:id=>{RS.setActive(id);me.c=RS.hero(id).c;saveData()?storyMap():newStory()},
+  edit:id=>{RS.setActive(id);const leave=()=>{showBack(false);heroesPage(id)};profileScreen(ui,Object.assign(()=>leave(),{toString:()=>backArrow(),to:leave}),go)},
+  star:id=>{RS.setDefault(id);heroesPage(id)},
+  remove:id=>{RS.removeHero(id);heroesPage()},
+  create:()=>createHero()}});
+ on('#back',()=>menu());
+}
+const shots={};let heroSel;
+// pick a class and a name, then make their face; then(id) is where to go after
+function createHero(then=heroesPage){if(RS.full())return heroesPage();ready(()=>heroStep('create',undefined,then))}
 // Asked once, the first time the game is opened. It can be changed later in the profile
 // anything still missing about the player is asked for, then they carry on
 function ready(next){if(!me.name)return welcome(()=>ready(next));if(!P.face()){forgetDraft();return creatorScreen(ui,go,{done:next})}next()}
@@ -503,17 +527,19 @@ const taken=()=>Object.entries(lobby).filter(([id])=>id!=myId).map(x=>x[1]);
 import {heroPickHtml,heroStats,heroSkills} from '../ui/heropick.js';
 // when the fourth ability arrives: in the story it is the fifth reward
 const fourthHow=()=>{const i=LEVELS.findIndex(l=>l.unlock?.boss==5||l.unlock?.goal==5);return `Story: beat stage ${i+1}, ${LEVELS[i].name}. Survival: reach wave 15.`};
-function heroStep(mode,err){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
+function heroStep(mode,err,then){const mp=mode=='host'||mode=='join',free=k=>P.heroOpen(k)&&!taken().some(p=>p.c==k);// in co-op your own hero is picked for you, unless a friend has taken it
  let sel=mp&&!me.c&&P.avatarHero()&&free(P.avatarHero())?P.avatarHero():me.c&&free(me.c)?me.c:Object.keys(CL).find(free);me.c=sel;
- ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,secretHow:P.secretHow,go:mp?'Join lobby':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:null}));
- const alias=$('#alias');if(alias){alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
+ ui(heroPickHtml({fc:P.worn().fc,back:backArrow(),steps:mp?steps(1):'',err,sel,free,open:P.heroOpen,secretHow:P.secretHow,go:mp?'Join lobby':mode=='create'?'Create':'Start',alias:mp?{value:esc(load('alias','')),name:esc(me.name||'Hero')}:mode=='create'?{label:'Name',value:'',name:'Hero name'}:null}));
+ const alias=$('#alias');if(alias){if(mp)alias.oninput=()=>save('alias',alias.value.trim().slice(0,12));alias.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')alias.blur()}}
  $('#ui').classList.add('pick');
- play('stand');turn=0;const show=()=>{const w=P.worn();picking=sel?{c:sel,fc:w.fc,cp:w.cp,pose:'stand',wv:0,w:0,a:0,t:0,h:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel,fourthHow()):''};show();
- on('#look',()=>go.editLook(()=>heroStep(mode)));
+ play('stand');turn=0;const show=()=>{const w=P.worn(RS.lookFor(sel)||undefined);picking=sel?{c:sel,fc:w.fc,cp:mode=='create'?0:w.cp,pose:'stand',wv:0,w:0,a:0,t:0,h:0}:null;$('.hpick').style.setProperty('--c',classColour(sel));$('#who').innerHTML=sel?heroStats(sel):'';$('#skills').innerHTML=sel?heroSkills(sel,fourthHow()):''};show();
+ on('#look',()=>go.editLook(()=>heroStep(mode,undefined,then)));if(mode=='create')$('#look').classList.add('hide'); // the face comes after
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=me.c=b.dataset.k;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x==b));show()});
- on('#back',()=>mode=='story'&&load('beaten')?newStory():mode=='host'?coopStep():menu());
- on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.');
-  save('hero',sel);
+ on('#back',()=>mode=='create'?heroesPage():mode=='host'?coopStep():menu());
+ on('#next',()=>{if(!sel||taken().some(p=>p.c==sel))return heroStep(mode,'Pick a free hero.',then);
+  if(mode=='create'){const h=RS.addHero({c:sel,name:($('#alias').value.trim()||CL[sel].n).slice(0,12),face:RS.fixedLook(sel)?null:P.face()});if(!h)return heroesPage();
+   return RS.fixedLook(sel)?then(h.id):go.editLook(()=>then(h.id))}
+  save('hero',sel);if(RS.lookFor(sel))RS.setActive(RS.lookFor(sel).id); // survival and co-op wear that hero's look
   if(mode=='host')host();else if(mode=='join'){hostConn.send({t:'set',name:coName(),c:sel,...P.worn()});ui(backArrow('Cancel')+'<h2>Joining…</h2>');on('#back',()=>menu())}else if(mode=='wave')mapStep();else tutorialPage()})}
 
 // ---------- Multiplayer (host is the authority) ----------
@@ -615,7 +641,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden&&role=='host'&&peer
 
 // ---------- Game flow ----------
 const clearViews=()=>{views.forEach(m=>S.remove(m));views.clear()};
-function start(mode,who,stage=0){endClear();P.newRun();counted=null;input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;clearViews();ui('');$('#game').classList.remove('hide');
+function start(mode,who,stage=0){endClear();P.newRun();counted=null;input.q=[];const diff=pendingDaily?'normal':diffId;bestBefore=load(bestKey(diff),0);dailyBefore=dailyBest();if(mode!='wave')pendingDaily=null;if(mode=='story'&&!RS.activeHero())RS.addHero({c:roleOf(who.me)||'knight',name:me.name||'Hero'});clearViews();ui('');$('#game').classList.remove('hide');
  G={diff,twist:null,daily:pendingDaily,best0:0,things:[],special:null,hold:0,mode,p:{},en:[],shots:[],drops:[],zones:[],haz:[],ev:[],pend:[],nid:0,wave:0,timer:3,shopT:0,stage,tut:mode=='story'&&pendingTut?0:null,kills:0,got:0,spawnT:0,phase:'talk',over:false};
  Object.entries(who).forEach(([id,p],i)=>G.p[role=='solo'?'me':id]=mkPlayer(role=='solo'?'me':id,p.name,p.c,i));
  Object.values(G.p).forEach(I.adopt);for(const id in G.p){const from=who[id=='me'?'me':id],w=role=='solo'?P.worn():lobbyLook(from||{});Object.assign(G.p[id],w)}for(const id in bagSent)delete bagSent[id];{const mine=G.p[role=='solo'?'me':'h'];if(mine)mine.opt=bagOpt(mine.opt)}
@@ -624,18 +650,18 @@ function start(mode,who,stage=0){endClear();P.newRun();counted=null;input.q=[];c
 // ---------- The Endless World ----------
 // Opens after the story, for the same hero. What they find and learn there is theirs to keep.
 // A run is a row of maps, each laid out from a seed (world.js). It is remembered, so leaving carries on where it was
-const FAR=1e8,endHero=()=>load('beaten')&&saveData()||null;
+const FAR=1e8,endHero=()=>RS.activeHero()?.done&&saveData()||null;
 function playEndless(){const s=endHero();if(!s)return storyMap();ready(()=>{reset();start('end',{me:{...me,c:roleOf(s.p)}})})}
 const closeStall=()=>{for(const s of SHOPS){s.x=s.z=FAR;s.g.position.set(FAR,0,FAR)}G.stall=null};
 const spawnPoint=()=>G.cpn?{x:G.w.gates[G.cpn-1].x,z:G.w.gates[G.cpn-1].z-4}:G.w.start;
 const wipe=()=>Object.assign(G,{en:[],pend:[],shots:[],drops:[],haz:[],zones:[],live:{},streamT:0});
 function enterWorld(){$('#game').classList.add('endless');
   const p=G.p.me,s=saveData();delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(s.p)),{in:p.in});
-  I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
+  I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn(),{name:RS.activeHero()?.name||p.name});
   p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,hurtT:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
   Object.assign(G,{tier:1,secs:0,made:0,saveT:15,bkSaved:0,lv0:p.lv});
   hideStage();if(npc){S.remove(npc);npc=null}setMap('crypt'); // nothing of the story is left standing
-  const run=load('endless',{}).run;
+  const run=RS.loadEndless().run;
   p.psw=run?.psw; // the run keeps its own count of pet changes, apart from the story's
   if(run&&!run.done){Object.assign(G,{secs:run.secs|0,kills:run.kills|0,bk:run.bk|0,bkSaved:run.bk|0,tier:run.tier||1});buildMap(run.n,run.seed,run)}
   else buildMap(run?run.n+1:0);
@@ -667,9 +693,9 @@ function pocketSets(){const p=G?.p.me;if(!p||G.mode!='end')return;const left=G.d
 function saveHero(){
   const s=G?.mode=='end'&&G.w&&saveData(),p=s&&G.p.me;if(!p)return;
   pocketSets();
-  const{in:_,psw,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),psw:s.p.psw,down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};save('story',s);
-  const best=load('endless',{}),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier,psw};
-  save('endless',{lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
+  const{in:_,psw,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),psw:s.p.psw,down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};RS.saveStory(s);
+  const best=RS.loadEndless(),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier,psw};
+  RS.saveEndless({lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
 }
 addEventListener('pagehide',saveHero);addEventListener('visibilitychange',()=>{if(document.hidden)saveHero()});
 // Where a foe of the Endless World appears, and how strong it is
@@ -829,11 +855,11 @@ function dailyScreen(){
 let pendingHard=false,pendingTut=false,pendingDaily=null,bestBefore=0,dailyBefore=0;
 const PHASE={talk:'start',quest:'on the road',boss:'at the boss',done:'boss defeated'},quest=()=>G.lv.goals[Math.min(G.step,2)];
 // The saved story, with saves from older versions brought up to date
-const saveData=()=>migrate(load('story')),savedStars=()=>migrateStars(load('stars',{})),starData=()=>withPuzzleStars(savedStars(),load('puzzles',{})),starKey=(id,hard)=>(hard?'h:':'')+id;
+const saveData=()=>migrate(RS.loadStory()),savedStars=()=>migrateStars(load('stars',{})),starData=()=>withPuzzleStars(savedStars(),load('puzzles',{})),starKey=(id,hard)=>(hard?'h:':'')+id;
 // A boss with something to say cannot be hurt or provoked until it has said it
 const waiting=()=>!!G.lv.talk&&!G.flags.spoke;
 function thing(type,x,z,extra={}){const o={id:++G.nid,type,x,z,t:0,...extra};G.things.push(o);return o}
-function autosave(quiet){const p=G.p.me;if(!p||G.tut!=null)return;G.reach=Math.max(G.reach|0,G.stage);G.cp={level:G.lv.id,reach:G.reach,phase:G.phase,step:G.step,camp:G.camp,hard:G.hard,deaths:G.deaths,flags:{...G.flags},p:JSON.parse(JSON.stringify(p))};save('story',G.cp);if(!quiet)ev({t:'m',text:'Progress saved',col:0})}
+function autosave(quiet){const p=G.p.me;if(!p||G.tut!=null)return;G.reach=Math.max(G.reach|0,G.stage);G.cp={level:G.lv.id,reach:G.reach,phase:G.phase,step:G.step,camp:G.camp,hard:G.hard,deaths:G.deaths,flags:{...G.flags},p:JSON.parse(JSON.stringify(p))};RS.saveStory(G.cp);if(!quiet)ev({t:'m',text:'Progress saved',col:0})}
 const near=(p,o,r)=>dist(p,o)<r;
 function camp(at,n){const pool=G.lv.mobs,from=Math.max(0,Math.round(G.lv.power));for(let i=0;i<n;i++)spawn(pool[(i+from)%pool.length],1+G.lv.power*.35,null,at,true)}
 function elite(at,name,k=G.lv.mobs.at(-1)){const e=spawn(k,1+G.lv.power*.35,null,at,true);e.elite=name;e.hp=e.mhp=e.mhp*7;e.dmg*=MOB[k].hp>=140?.85:1.35;return e} // brutes already hit hard
@@ -1011,14 +1037,14 @@ function endTutorial(){save('tutorial',1);pendingTut=false;if(practice){practice
 let practice=false;
 // asked for from How to play, on the menu or in the middle of a run
 function playTutorial(){
-  const go=()=>{menu();ready(()=>tutorialPage(saveData()))};
+  const go=()=>{menu();ready(()=>RS.activeHero()?tutorialPage(saveData()):createHero(()=>newStory()))};
   closeSettings();
   if(!G)return go();
   dialog('Play the tutorial?','This leaves your current run.',[['Stay',()=>paused=false],['Play tutorial',go]]);
 }
 function tutorialPage(saved){
   ui(tutorialHtml({back:backArrow(),skip:saved?'':'Skip to stage 1'}));
-  on('#back',saved?storyMap:()=>menu());
+  on('#back',saved?storyMap:()=>heroesPage(RS.activeHero()?.id));
   on('#tgo',()=>{goFull();practice=!!saved;pendingTut=true;pendingHard=false;if(saved){me.c=roleOf(saved.p);me.name=me.name||'Hero'}start('story',{me})});
   on('#tskip',()=>{pendingTut=false;start('story',{me})});
 }
@@ -1040,7 +1066,7 @@ function enterStage(load){
   const s=G.lv=LEVELS[G.stage],L=showStage(s),p=G.p.me;G.L=L;G.reach=Math.max(load?.reach|0,load?G.stage:G.reach|0);
   Object.assign(G,{haz:[],zones:[],en:[],pend:[],shots:[],drops:[],things:[],kills:0,got:0,k0:0,hold:0,queue:[],hunted:false,over:false,phase:load?.phase||'talk',step:load?.step||0,camp:load?.camp??-1,flags:{...load?.flags},deaths:load?.deaths||0,hard:load?load.hard:pendingHard});
   if(load){delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(load.p)),{in:p.in})}
-  I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn());
+  I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn(),{name:RS.activeHero()?.name||p.name});
   if(p.psw&&p.psw.k!==stageKey())delete p.psw; // another stage starts its count afresh
   p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,hurtT:0,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
@@ -1127,7 +1153,7 @@ function talk(){
   if(G.tut!=null)return G.tut<STEPS.length-1?dialog(who,'Finish the lesson first, then come and see me.',[['OK']]):dialog(who,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
   if(G.phase=='talk')dialog(who,s.hi[0],[['Tell me more',()=>dialog(who,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
   else if(G.phase=='done'){
-    if(G.stage==LEVELS.length-1){save('beaten',1);return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}${earnedHtml()}<br>Heroic mode is now open. Pick it when you start a new story.`,[['Story map',()=>{menu();storyMap()}],['Main menu',()=>menu()]])}
+    if(G.stage==LEVELS.length-1){save('beaten',1);RS.markDone();return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}${earnedHtml()}<br>Heroic mode is now open. Pick it when you start a new story.`,[['Story map',()=>{const id=RS.activeHero()?.id;menu();RS.setActive(id);storyMap()}],['Main menu',()=>menu()]])}
     dialog(who,'You did it. The shard is ours, and the road goes on.'+earnedHtml(),[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
   }else if(G.phase=='quest')dialog(who,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
   else dialog(who,`✓ <b>All quests complete.</b> ${foe(s)} waits just ahead.`,[['I am ready']]);
@@ -1356,7 +1382,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(prev.pet){prev.pet.visible=pet;movePet(prev.pet,{x:0,z:0},t,1);prev.pet.rotation.y=Math.sin(t*.8)*.7}
   prev.c.position.set(0,pet?1:1.7,pet?2.6:4.3);prev.c.lookAt(0,pet?.55:1.1,0);prev.r.render(prev.sc,prev.c)}}
 bubbleHooks.snap=()=>P.flag('snap');
-T.setup(()=>!!endHero());menu();requestAnimationFrame(loop);
+T.setup(()=>RS.anyDone());menu();requestAnimationFrame(loop);
 // Count what has happened, and announce it when nothing more important is on screen
 setInterval(()=>{if(V&&G?.tut==null){const me=bagOwner()||V.p.find(p=>p.id==myId);if(me)countSet(me);P.observe(V,me);tally(V)}
   pumpBanner(!!G?.cine||clearing||!$('#dlg').classList.contains('hide')||!!$('#load'),sfx)},250);

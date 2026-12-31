@@ -79,7 +79,7 @@ const paid=await t(async()=>{const g=__t.G,p=g.p.me,z=g.pz,n=z.v.length,sleep=ms
 ok(paid.solved&&paid.flag==1&&paid.gold>=150&&paid.mats.d1>=12&&paid.saved==1,'puzzle pays '+JSON.stringify(paid));
 // practice from the story map leaves the save alone
 const before=await t(()=>localStorage.getItem(Object.keys(localStorage).find(k=>/story/.test(k))));
-await t(()=>__t.menu());await wait(300);await pg.click('#story');await wait(300);
+await t(()=>__t.menu());await wait(300);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(300);
 // until the tutorial is done its button sits in the bottom left corner, clear of everything else
 const corner=()=>t(()=>{const box=s=>document.querySelector(s)?.getBoundingClientRect(),a=box('#tutB'),n=box('#newS'),c=box('#cont'),d=box('.cmap .cpages'),r=x=>x&&[x.left,x.top,x.right,x.bottom].map(Math.round);
   return{ok:!!a&&a.left<=24&&innerHeight-a.bottom<=24&&a.right<n.left&&a.top>=d.bottom&&n.right<c.left&&innerWidth-c.right<=24&&c.bottom<=innerHeight,tut:r(a),newS:r(n),cont:r(c),dots:r(d)}});
@@ -91,7 +91,7 @@ ok(await t(()=>!!document.querySelector('#story')),'back at the menu');
 ok(before===await t(()=>localStorage.getItem(Object.keys(localStorage).find(k=>/story/.test(k)))),'save untouched');
 // with the First Steps achievement the button is gone, and the other two stay on the right
 await t(()=>{const a=JSON.parse(localStorage.getItem('ew_ach'))||{};a.flags={...a.flags,tut:1};localStorage.setItem('ew_ach',JSON.stringify(a));localStorage.setItem('ew_name','"Tess"')});
-await pg.reload();await wait(800);await pg.click('#story');await wait(300);
+await pg.reload();await wait(800);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(300);
 ok(await t(()=>!!document.querySelector('#cont')&&!document.querySelector('#tutB')),'no tutorial button once done');
 await size(667,375);
 ok(await t(()=>{const n=document.querySelector('#newS').getBoundingClientRect(),c=document.querySelector('#cont').getBoundingClientRect();return n.left>innerWidth/3&&innerWidth-c.right<=24}),'the others stay bottom right');

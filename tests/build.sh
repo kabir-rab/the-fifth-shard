@@ -12,6 +12,7 @@ cp "$R/src/net.js" "$R/src/seal.js" "$R/src/styles.css" "$O"/
 cd "$O"
 echo ';window.__t={enterStage,storyTick,start,load,save,menu,heroStep,mapStep,dialog,summary,get G(){return G},get V(){return V},me,lobbyTest(r,n){role=r;myId=r=="host"?"h":"x";room="abc";const all={h:{name:"Kab",c:"knight",ready:true},x:{name:"Sam",c:"mage",ready:true},y:{name:"Priya",c:"ranger"},z:{name:"Leo",c:"rogue"}};lobby=Object.fromEntries(Object.entries(all).slice(0,n||3));if(G)G=null;$("#game").classList.add("hide");lobbyScreen()}};' >> game/game.js
 echo ';window.__t.endless=P.endless;' >> game/game.js
+echo ';{const L=load,V=save,mine=()=>RS.heroes().length;window.__t.load=(k,d)=>k=="story"&&mine()?RS.loadStory():k=="endless"&&mine()?RS.loadEndless():L(k,d);window.__t.save=(k,v)=>{if(k=="story"&&mine())return RS.saveStory(v);if(k=="endless"&&mine())return RS.saveEndless(v);V(k,v);if(k=="beaten")RS.markDone()}}' >> game/game.js
 "$ESBUILD" game/game.js --bundle --platform=neutral --format=cjs --external:three --external:'three/*' --external:peerjs --external:qrcode --external:jsqr --outfile=run.js --log-level=warning && sed -i -E 's/__toESM\((require\("(three[^"]*|peerjs|qrcode|jsqr)"\))(, 1)?\)/\1/g' run.js && sed -i '1i const exports={},module={exports};' run.js && sed -i -E 's/import_qrcode[0-9]*\.default\.toDataURL\(/(async()=>"data:image\/gif;base64,R0lGODlhAQABAIAAAP\/\/\/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==")(/' run.js
 sed -i '1i "use strict";' run.js
 python3 - <<'PY'

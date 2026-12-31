@@ -64,12 +64,12 @@ await t(()=>{__t.G.cine=null});await pg.keyboard.press('1');await wait(300);
 await pg.reload();await wait(900);
 ok((await pg.textContent('#plate')).includes('Nyx'),'menu names the boss');
 await pg.screenshot({path:'bhmenu.png'});
-await pg.click('#story');await wait(500);await pg.click('#cont');await wait(1200);
+await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(500);await pg.click('#cont');await wait(1200);
 p=await t(()=>{const p=__t.G?.p.me;return p&&{c:p.c,bh:p.bh}});ok(p&&p.bh=='nyx'&&p.c=='rogue','continue keeps Nyx '+JSON.stringify(p));
 ok((await pg.textContent('[data-s="0"] small')).includes('Shadow step'),'its abilities are back');
 
 // profile: won heroes and the next one, and it can be worn
-await seed(['gravemaw']);await pg.click('#editMe');await wait(500);
+await seed(['gravemaw']);await pg.click('#plate');await wait(500);
 ok(await pg.locator('.pheroes button[data-h=gravemaw]').count()==1&&await pg.locator('.pheroes .bosslock').count()==1&&await pg.locator('.pheroes button[data-h=cinder]').count()==0,'profile: won and next only');
 await pg.click('.pheroes [data-h=gravemaw]');await wait(400);await pg.screenshot({path:'bhprofile.png'});
 ok(await pg.locator('.pheroes [data-h=gravemaw].on').count()==1,'profile wears the boss');

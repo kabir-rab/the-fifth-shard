@@ -13,5 +13,5 @@ for(let i=0;i<ids.length;i++)for(const [phase,step] of [['talk',0],['quest',0],[
 await p.evaluate(()=>{__t.G.stage=14;__t.enterStage({level:'bells',reach:14,phase:'quest',step:1,camp:0,flags:{},deaths:0,hard:false,p:__t.G.p.me});document.querySelector('#dlg').classList.add('hide')});
 await p.waitForTimeout(600);await p.click('#qbtn');await p.waitForTimeout(700);await p.screenshot({path:'quest.png'});
 await p.evaluate(()=>{__t.save('story',{level:'gate',reach:18,phase:'talk',step:0,camp:-1,flags:{},deaths:0,hard:false,p:__t.G.p.me});__t.menu()});
-await p.click('#story');await p.waitForTimeout(800);await p.screenshot({path:'map20.png'});
+await p.click('#story');await p.click('.hcard.main [data-do="play"]');await p.waitForTimeout(800);await p.screenshot({path:'map20.png'});
 console.log('bad',JSON.stringify(bad),'errors',errs.slice(0,5));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)});

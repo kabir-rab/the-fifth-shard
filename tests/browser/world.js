@@ -8,21 +8,21 @@ await ev(()=>{localStorage.removeItem('ew_beaten');__t.me.c='knight';__t.start('
 await ev(()=>{const p=__t.G.p.me;p.lv=12;p.gold=500;p.u=9;__t.G.stage=19;__t.G.camp=-1;__t.enterStage()});await wait(500);
 await ev(()=>__t.menu());await wait(500);ok((await pg.textContent('.modetag'))=='Normal','a stage says it is Normal');
 ok((await pg.textContent('#toast')).includes('Stage 20 · Normal mode'),'and says so as it loads');
-await ev(()=>__t.menu());await wait(300);await pg.click('#story');await wait(600);
+await ev(()=>__t.menu());await wait(300);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(600);
 ok(await pg.locator('.endchap #endB[aria-disabled]').count()==1,'locked card until the story is finished');
 ok((await pg.textContent('.cmap h2')).includes('Normal mode'),'the map says Normal mode');
-await ev(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await wait(600);
+await ev(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(600);
 const foot=await ev(()=>[...document.querySelectorAll('.cmap footer button')].map(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));ok(foot.length==3&&foot.every(Boolean),'three buttons fit on the story map '+foot);
 ok((await pg.textContent('#cont'))=='Continue: stage 20','stage 20 not yet cleared, so Continue stays on it');
-await ev(()=>{const s=__t.load('story');s.phase='done';s.hard=true;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await wait(900);
+await ev(()=>{const s=__t.load('story');s.phase='done';s.hard=true;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(900);
 ok((await pg.textContent('#cont'))=='Continue: Endless World','all stages done: Continue goes to the Endless World');
 ok((await pg.textContent('.cmap h2')).includes('Heroic mode'),'the map says Heroic mode');
 const card=await ev(()=>{const r=document.querySelector('#endB').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>100});ok(card,'the map opens on the Endless card');
 await pg.screenshot({path:'world-card'+w+'.png'});
 await pg.click('#cont');await wait(900);ok(await ev(()=>__t.G.mode=='end'),'Continue enters it');ok(await pg.locator('.modetag').count()==0,'no stage mode tag there');
-await ev(()=>__t.menu());await wait(300);await pg.click('#story');await wait(600);
+await ev(()=>__t.menu());await wait(300);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(600);
 await pg.click('[data-level="0"]');await wait(300);await pg.click('#dlg button:has-text("Play")');await wait(900);ok((await pg.textContent('.modetag'))=='Heroic','a heroic stage says Heroic');
-await ev(()=>{const s=__t.load('story');s.hard=false;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await wait(600);
+await ev(()=>{const s=__t.load('story');s.hard=false;__t.save('story',s);__t.menu()});await wait(400);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(600);
 await pg.screenshot({path:'world-map'+w+'.png'});
 await pg.click('#endB');await wait(2000);
 let s=await ev(()=>{const G=__t.G,p=G.p.me;return{mode:G.mode,lv:p.lv,gold:p.gold,at:Math.hypot(p.x,p.z),foes:G.en.length,hp:p.hp,map:G.w.n,groups:G.w.groups.length,total:G.w.total,gates:G.w.gates.length,pz:G.w.puzzles.length}});
@@ -112,7 +112,7 @@ ok(!s.down&&s.hp&&s.gold==4321&&s.d<8&&s.dead>0&&s.fell==1&&s.solved>=2,'back at
 const before=await ev(()=>({seed:__t.G.w.seed,dead:JSON.stringify(__t.G.dead),opened:__t.G.opened.length}));
 await ev(()=>__t.menu());await wait(600);
 ok(await ev(()=>__t.load('story').p.gold==4321&&__t.load('endless').lv>=2),'leaving keeps what was gained');
-await pg.click('#story');await wait(500);await pg.click('#endB');await wait(1200);
+await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(500);await pg.click('#endB');await wait(1200);
 s=await ev(()=>{const G=__t.G;return{seed:G.w.seed,dead:JSON.stringify(G.dead),opened:G.opened.length,cpn:G.cpn,gold:G.p.me.gold,solved:G.solved.length}});
 ok(s.seed==before.seed&&s.dead==before.dead&&s.opened==before.opened&&s.cpn==1&&s.gold==4321&&s.solved>=2,'carries on where it was '+JSON.stringify(s));
 // second checkpoint, the boss gate, the boss, and on to the next map

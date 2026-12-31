@@ -14,7 +14,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pg=await b.newPage({viewport:{width:844,height:390}});pg.on('pageerror',e=>errs.push(e.message));
 const t=(f,a)=>pg.evaluate(f,a);
 await pg.goto('file://'+__dirname+'/petswap.html');await wait(700);await t(seed,ACH);await pg.reload();await wait(800);
-const me=()=>t(()=>{const p=__t.V.p.find(p=>p.id=='me'),s=__pets.swap(p);return{pt:p.pt,pn:p.pn,left:s.left,why:s.why,pets:s.pets,saved:JSON.parse(localStorage.getItem('ew_ach')).pet}});
+const me=()=>t(()=>{const p=__t.V.p.find(p=>p.id=='me'),s=__pets.swap(p);return{pt:p.pt,pn:p.pn,left:s.left,why:s.why,pets:s.pets,saved:(h=>h?h.list.find(x=>x.id==h.active).pet:JSON.parse(localStorage.getItem('ew_ach')).pet)(JSON.parse(localStorage.getItem('ew_heroes')))}});
 const pick=async id=>{await t(i=>__pets.pick(i),id);return me()};
 const calm=()=>t(()=>{const G=__t.G;G.en=[];G.pend=[];G.haz=[];G.p.me.hurtT=0});
 await t(()=>{__t.me.c='knight';__t.heroStep('story')});await wait(300);await pg.click('#next');await wait(300);await pg.click('#tskip');await wait(900);
@@ -40,19 +40,19 @@ await pg.click('#bagB');await wait(300); // paused, so that going down does not 
 await t(()=>{__t.G.p.me.down=true});await wait(200);ok((await me()).why=='combat','a downed hero cannot');await t(()=>{__t.G.p.me.down=false});await wait(200);
 await calm();await wait(200);s=await pick(4);ok(s.pt==4&&s.pn=='Bruno'&&s.left==0&&s.why=='spent','second change, then none left '+[s.pt,s.pn,s.left,s.why,JSON.stringify(s.pets.filter(q=>q.open).map(q=>q.id))]);
 s=await pick(2);ok(s.pt==4,'a third is refused');
-await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await wait(400);await pg.click('#cont');await wait(900);
+await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(400);await pg.click('#cont');await wait(900);
 s=await me();ok(s.pt==4&&s.left==0,'leaving and carrying on does not give them back '+[s.pt,s.left]);
 await t(()=>{__t.G.stage=0;__t.enterStage(__t.load('story'))});await wait(400);ok((await me()).left==0,'nor does trying the stage again');
 await t(()=>{__t.G.stage++;__t.G.camp=-1;__t.enterStage()});await wait(400);ok((await me()).left==2,'the next stage starts afresh');
 await calm();await pick(3);ok((await me()).left==1,'one used on stage 2');
 // the Endless World keeps its own count, with the run
-await t(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await wait(400);await pg.click('#endB');await wait(900);
+await t(()=>{__t.save('beaten',1);__t.menu()});await wait(500);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(400);await pg.click('#endB');await wait(900);
 await calm();await wait(200);ok((await me()).left==2,'a new map has two');await pick(2);await calm();s=await pick(4);ok(s.left==0,'both used in the Endless World');
 ok(await t(()=>__t.load('endless').run.psw.n==2&&__t.load('story').p.psw.n==1),'saved with the run, and the story count is left alone');
-await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await wait(400);await pg.click('#endB');await wait(900);
+await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(400);await pg.click('#endB');await wait(900);
 ok((await me()).left==0,'leaving the run does not give them back');
 await calm();await t(()=>__pets.bossDown());await wait(400);ok((await me()).left==2,'the next map starts afresh');
-await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await wait(400);await pg.click('#cont');await wait(900);
+await t(()=>{__t.menu()});await wait(500);await pg.click('#story');await pg.click('.hcard.main [data-do="play"]');await wait(400);await pg.click('#cont');await wait(900);
 ok((await me()).left==1,'back in the story, its count is as it was');
 // Survival: ten waves at a time
 await t(()=>{__t.menu();__t.me.c='knight';__t.start('wave',{me:__t.me});window.__calm=setInterval(()=>{const G=__t.G;if(G){G.en=[];G.pend=[];G.timer=3}},30)});await wait(600);
@@ -72,7 +72,7 @@ await host.evaluate(seed,{got:{snap:1,reaver:1},pet:3,petNames:{3:'Caw',4:'Teddy
 const two=await open('?join='+room);await wait(1200);await two.fill('#alias','Sam');await two.click('[data-k=mage]');await two.click('#next');await wait(800);
 await two.click('#ready');await wait(600);await host.click('#go');await wait(900);
 await host.evaluate(()=>{setInterval(()=>{const G=__t.G;if(G&&!window.__fight){G.en=[];G.pend=[];G.haz=[];G.timer=3}},30)});await wait(900);
-const theirs=()=>two.evaluate(()=>{const p=__t.V.p.find(p=>p.id!='h'),s=__pets.swap(p);return{pt:p.pt,pn:p.pn,left:s.left,why:s.why,open:s.pets.filter(q=>q.open).map(q=>q.id).join(),saved:JSON.parse(localStorage.getItem('ew_ach')).pet}});
+const theirs=()=>two.evaluate(()=>{const p=__t.V.p.find(p=>p.id!='h'),s=__pets.swap(p);return{pt:p.pt,pn:p.pn,left:s.left,why:s.why,open:s.pets.filter(q=>q.open).map(q=>q.id).join(),saved:(h=>h?h.list.find(x=>x.id==h.active).pet:JSON.parse(localStorage.getItem('ew_ach')).pet)(JSON.parse(localStorage.getItem('ew_heroes')))}});
 const hosted=()=>host.evaluate(()=>{const p=Object.values(__t.G.p).find(p=>p.id!='h');return{pt:p.pt,pn:p.pn,n:p.psw?.n|0}});
 let s=await theirs();ok(s.pt==3&&s.left==2&&s.why==''&&s.open=='3,4','the friend sees their own two changes '+JSON.stringify(s));
 await two.evaluate(()=>__pets.pick(4));await wait(900);s=await theirs();let h=await hosted();

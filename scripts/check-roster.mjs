@@ -1,0 +1,25 @@
+// Hero slots: the old save moves into the first slot, four at most, each with its own saves
+const box={};
+globalThis.localStorage={getItem:k=>k in box?box[k]:null,setItem:(k,v)=>{box[k]=String(v)},removeItem:k=>{delete box[k]}};
+const R=await import('../src/game/roster.js');
+let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL '+m)}};
+const put=(k,v)=>box['ew_'+k]=JSON.stringify(v),get=k=>JSON.parse(box['ew_'+k]??'null');
+ok(R.heroes().length==0&&!('ew_heroes'in box),'a new player has no heroes and nothing is written');
+put('name','Kab');put('story',{level:'x',reach:3,p:{c:'mage',lv:7}});put('endless',{lv:4});put('beaten',1);put('face',[1,2,3,0,0,0]);put('ach',{cape:2,title:'t',pet:1,av:{pose:'wave',bg:'forest'}});
+const h=R.heroes()[0];
+ok(h&&h.c=='mage'&&h.name=='Kab'&&h.done==1&&h.cape==2&&h.pose=='wave'&&h.bg=='forest','the old save becomes the first hero, looks and all');
+ok(R.loadStory().p.lv==7&&R.loadEndless().lv==4&&get('story').p.lv==7,'its story and Endless run move with it, the old keys stay');
+const two=R.addHero({c:'mage',name:'Second'});
+ok(two&&two.id!=h.id&&R.activeHero()==two&&R.defaultHero().id==h.id&&!R.loadStory(),'two of one class, the new one starts fresh');
+R.saveStory({p:{lv:1}});ok(R.loadStory(h.id).p.lv==7,'saving one hero leaves the other');
+R.addHero({c:'knight',name:'C'});R.addHero({c:'cinder',name:'D'});
+ok(R.heroes().length==4&&!R.addHero({c:'rogue',name:'E'}),'four slots at most');
+ok(R.fixedLook('cinder')&&!R.fixedLook('mage')&&!R.fixedLook('showoff'),'only boss heroes have a fixed look');
+R.setDefault(two.id);ok(R.lookFor('knight').name=='C'&&R.lookFor('mage').id==two.id&&R.lookFor('rogue').id==two.id,'survival and co-op look');
+R.restartHero(h.id);ok(!R.loadStory(h.id)&&!R.hero(h.id).done&&!R.anyDone(),'restarting clears that hero only');
+R.removeHero(two.id);ok(R.heroes().length==3&&R.defaultHero()&&!('ew_story_'+two.id in box),'deleting frees the slot and picks another default');
+const again=R.addHero({c:'rogue',name:'F'});ok(again.id==two.id&&!R.loadStory(again.id),'a reused slot starts empty');
+for(const x of[...R.heroes()])R.removeHero(x.id);ok(R.heroes().length==0,'all deleted stays deleted');
+ok(R.addHero({c:'knight',name:'G'}).cape==2,'a first hero keeps the cape the player wears');R.removeHero(R.activeHero().id);
+delete box.ew_heroes;ok(R.heroes().length==1,'an older save file, imported, is moved across again');
+console.log(bad?bad+' failed':'roster ok');process.exit(bad?1:0);
