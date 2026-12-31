@@ -17,7 +17,7 @@ for(const[w,h,touch]of[[844,390,true],[667,375,true],[1280,720,false]]){
   await check('#skills .later','wave 15','fourth ability');
   await press('.hpick header h2');await wait(150);ok(!await pop(),w+' tapping elsewhere closes it');
   // profile: every locked choice explains itself and changes nothing
-  await t(()=>__t.menu());await wait(400);await press('#editMe');await wait(500);
+  await t(()=>__t.menu());await wait(400);await press('#plate');await wait(500);
   const before=await t(()=>localStorage.getItem('ew_ach'));
   await check('.pheroes .secret','Heroic','profile secret');
   await check('.popt[data-cape="1"]','100 ★','cape');

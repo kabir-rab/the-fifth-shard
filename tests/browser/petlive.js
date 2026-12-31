@@ -5,7 +5,7 @@ const pg=await b.newPage({viewport:{width:844,height:390}});pg.on('pageerror',e=
 const wait=ms=>pg.waitForTimeout(ms),t=f=>pg.evaluate(f);
 await pg.goto('file://'+__dirname+'/index.html');await wait(700);
 await t(()=>{localStorage.clear();localStorage.setItem('ew_name','"Kab"');localStorage.setItem('ew_face','[0,0,1,0,0,0]');localStorage.setItem('ew_ach',JSON.stringify({got:{hoard:1,snap:1,reaver:1},pet:3}))});
-await pg.reload();await wait(800);await pg.click('#editMe');await wait(400);await pg.click('[data-tab=pet]');await wait(300);
+await pg.reload();await wait(800);await pg.click('#plate');await wait(400);await pg.click('[data-tab=pet]');await wait(300);
 ok((await pg.textContent('.popt.on small')).includes('lost pages'),'crow says what it does');
 await pg.fill('#petn','<b>Pecky</b> the great');await pg.press('#petn','Enter');await wait(300);
 ok(await pg.inputValue('#petn')==='<b>Pecky</b>','name kept, cut to 12, shown as text');

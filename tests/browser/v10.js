@@ -5,10 +5,10 @@ const cdp=await ctx.newCDPSession(p);
 await p.goto('file://'+__dirname+'/index.html');await p.waitForSelector('#story');
 await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ew_stalls','{"Rune Forge":1,"Apothecary":1,"Smithy":1}');__t.save('name','Kab')});await p.reload();await p.waitForSelector('#story');
 // locked rewards
-await p.click('#editMe');console.log('locked heroes',await p.locator('.pheroes .secret').count());await p.click('[data-tab=pet]');console.log('pet locked',await p.locator('.popt:disabled').count());await p.click('#back');
+await p.click('#plate');console.log('locked heroes',await p.locator('.pheroes .secret').count());await p.click('[data-tab=pet]');console.log('pet locked',await p.locator('.popt:disabled').count());await p.click('#back');
 // story with a saved game part way through: swipe the chapters
 await p.evaluate(()=>{const st={};__t.save('story',{level:'ashfall',reach:0,phase:'talk',step:0,camp:-1,flags:{},deaths:0,p:{c:'knight',lv:3,xp:0,gold:900,pot:2,g:{w:0,a:0,t:0},gn:{},b:{},x:0,z:0,in:{}}})});
-await p.click('#story');await p.waitForSelector('.cmap');await shot('x_map');
+await p.click('#story');await p.click('.hcard.main [data-do="play"]');await p.waitForSelector('.cmap');await shot('x_map');
 const left=()=>p.evaluate(()=>Math.round(document.querySelector('.chaps').scrollLeft));
 const swipe=async(sel,dist)=>{const r=await p.locator(sel).first().boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dist*i/10,y}]});await wait(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(900)};
 const a=await left();await swipe('.chap .node',-240);const c=await left();console.log('swipe from a stage button: scroll',a,'->',c,'dot',await p.evaluate(()=>[...document.querySelectorAll('.cdot')].findIndex(d=>d.classList.contains('on'))));
@@ -32,8 +32,8 @@ for(const i of[0,1]){await p.evaluate(i=>{const G=__t.G,s=G.L.shops[i];G.p.me.x=
 // every Heroic star
 await p.evaluate(()=>__t.menu());await p.evaluate(()=>{const ids=['ashfall'];const s={};window.__ids=null});
 await p.evaluate(ids=>{const s={};for(const id of ids){s[id]=3;s['h:'+id]=3}__t.save('stars',s)},require('./ids.json'));
-await p.reload();await p.waitForSelector('#editMe');await p.click('#editMe');console.log('unlocked: secret left',await p.locator('.pheroes .secret').count(),'heroes',await p.locator('.pheroes button').count());
-await p.click('.prof [data-h=reaver]');await p.click('[data-tab=pet]');console.log('pet options open',await p.locator('.popt:not(:disabled)').count());await shot('x_prof');await p.click('#pdone');console.log('plate',await p.textContent('#plate'));
+await p.reload();await p.waitForSelector('#editMe');await p.click('#plate');console.log('class picker on a hero profile',await p.locator('.pheroes').count());
+await p.click('[data-tab=pet]');console.log('pet options open',await p.locator('.popt:not(:disabled)').count());await shot('x_prof');await p.click('#pdone');console.log('plate',await p.textContent('#plate'));
 await p.evaluate(()=>{__t.me.c='';__t.me.name='Kab';__t.heroStep('story')});await wait(300);await shot('x_pick');console.log('pick cards',await p.locator('.faces .card').count());
 // survival with the Reaver and the pet
 await p.evaluate(()=>{__t.me.c='reaver';__t.start('wave',{me:__t.me})});await wait(900);

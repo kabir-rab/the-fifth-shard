@@ -2,6 +2,7 @@
 import {load,save,CL} from './data.js';
 import {heroWon,daily,DAYS} from './tasks.js';
 import {stats} from './records.js';
+import {heroes,activeHero,updateHero,loadStory} from './roster.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
@@ -17,8 +18,10 @@ function get(){
   state={c:{},pages:[],safe:[],heroes:[],flags:{},got:{},titles:[],unseen:[],title:'',form:0,cape:0,av:{},...old};
   // Someone who played before this update is credited with what their saves already show
   if(!old){
-    const s=migrate(load('story'));
-    state.pages=(s?.p?.inv?.pages||[]).map(q=>q.id);
+    // every hero's story counts; with no heroes, whatever the single old save holds
+    const saves=heroes().map(h=>loadStory(h.id));
+    if(!saves.length)saves.push(load('story'));
+    state.pages=[...new Set(saves.flatMap(s=>(migrate(s)?.p?.inv?.pages||[]).map(q=>q.id)))];
     check(true);
   }
   // Paragon needs the stars and wave 50. A finished run from before counts by its saved best.
@@ -94,12 +97,16 @@ export const unseenIds=()=>get().unseen.filter(id=>get().got[id]&&list.some(a=>a
 export const unseen=()=>unseenIds().length;
 export function view(id){const s=get(),i=s.unseen.indexOf(id);if(i>=0){s.unseen.splice(i,1);keep()}}
 export const titles=()=>{get();return state.titles};
-// the face the player created (null until they have)
-export const face=()=>clean(load('face',null));
-export const setFace=f=>{const v=clean(f);if(v)save('face',v);return v};
-export const worn=()=>{const s=get();return{fc:face()||[...DEFAULT],tt:s.titles.includes(s.title)?s.title:'',f:s.form?1:0,cp:A.CAPES[s.cape]&&points()>=A.CAPES[s.cape][2]?s.cape:0,pt:petFor(s.pet,petOpen),pn:petName(s.petNames?.[petFor(s.pet,petOpen)])}};
+// Each story hero has a look of their own. With no heroes yet, the player's one look is used
+const ownFace=()=>clean(load('face',null));
+// the face of the hero in play, or else the one the player created (null until they have)
+export const face=()=>clean(activeHero()?.face)||ownFace();
+export const setFace=f=>{const v=clean(f);if(!v)return v;const h=activeHero();if(h)updateHero(h.id,{face:v});if(!h||!ownFace())save('face',v);return v};
+export const worn=(h=activeHero())=>{const s=get(),o=h||s,pt=petFor(o.pet,petOpen);return{fc:clean(h?.face)||ownFace()||[...DEFAULT],tt:s.titles.includes(o.title)?o.title:'',f:o.form?1:0,cp:A.CAPES[o.cape]&&points()>=A.CAPES[o.cape][2]?o.cape:0,pt,pn:petName(s.petNames?.[pt])}};
 export function namePet(kind,name){const s=get();s.petNames={...s.petNames,[kind]:petName(name)};keep()}
-export function wear(change){Object.assign(get(),change);keep()}
+// Splits a change into the part a hero keeps (the named fields) and the rest
+const toHero=(change,fields)=>{const h=activeHero();if(!h)return change;const own={},rest={};for(const k in change)(fields.includes(k)?own:rest)[k]=change[k];if(Object.keys(own).length)updateHero(h.id,own);return rest};
+export function wear(change){const rest=toHero(change,['cape','title','form','pet']);Object.assign(get(),rest);keep()}
 
 // Heroic rewards, read from the saved stars: the companion, and the secret hero
 // the Sprite opens with Heroic mode itself, the others with their hidden achievement
@@ -115,14 +122,15 @@ export function secretHow(k){
   const done=LEVELS.filter(l=>(all['h:'+l.id]|0)>=3).length;return `Earn three stars on every stage in Heroic mode. ${done} of ${LEVELS.length} stages have them.`}
 export const heroOpen=k=>!!CL[k]&&(CL[k].bossHero?heroWon(k):CL[k].master?masterOpen():!CL[k].secret||secretOpen());
 
-// The player's chosen look. Until they pick a hero it follows whichever they last played.
-export const setAvatar=change=>{const s=get();s.av={...s.av,...change};keep()};
+// The player's chosen look. A story hero has a class, pose and backdrop of their own and wears the gear of
+// their own story. With no heroes, the class is the one picked here, or else follows whichever was last played.
+export const setAvatar=change=>{const{c,...rest}=change,s=get();s.av={...s.av,...toHero(activeHero()?rest:change,['pose','bg'])};keep()};
 export const avatarAsked=()=>!!get().av?.asked;
-export function avatar(lastHero,story){
-  const a=get().av||{},back=BACKS.find(b=>b[0]==a.bg);
-  return{pt:worn().pt,c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:worn().cp,fc:worn().fc,...gearFrom(story)};
+export function avatar(lastHero,story,h=activeHero()){
+  const a=h||get().av||{},back=BACKS.find(b=>b[0]==a.bg),w=worn(h);
+  return{pt:w.pt,c:h?h.c:HEROES.includes(a.c)&&heroOpen(a.c)?a.c:heroOpen(lastHero)?lastHero:'knight',pose:POSES.some(p=>p[0]==a.pose)?a.pose:'stand',bg:back&&points()>=back[2]?back[0]:BACKS[0][0],cp:w.cp,fc:w.fc,...gearFrom(h?loadStory(h.id)?.p:story)};
 }
-export const avatarHero=()=>HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?get().av.c:'';
+export const avatarHero=(h=activeHero())=>h?h.c:HEROES.includes(get().av?.c)&&heroOpen(get().av.c)?get().av.c:'';
 // Things that happen in the Endless World and with class sets, for achievements. Events:
 // 'map' {fell:boolean}  a map cleared; 'gate' a gate boss beaten; 'patrol' a patrol beaten; 'puzzle' a map puzzle solved;
 // 'ambush' an elite ambush set off; 'terrain' id  first foe beaten on a terrain ('woods'|'ember'|'barrows'|'frost');

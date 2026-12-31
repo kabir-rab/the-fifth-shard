@@ -14,7 +14,7 @@ await host.fill('#nm','Drakwar');await host.press('#nm','Enter');await wait(300)
 ok(await host.$('.creator')&&!await host.$('#back'),'then creates a hero, with no way past');await host.click('#csave');await wait(400);ok(await host.isVisible('#story'),'menu after creating');
 await open(host,'?fresh');ok(!await host.$('.welcome'),'asked only once');
 await host.click('#solo');await wait(300);ok(!await host.$('#nm')&&!await host.$('#alias')&&await host.$('.hpick'),'survival goes straight to heroes');
-await host.click('#back');await wait(300);await host.click('#story');await wait(300);ok(!await host.$('#nm')&&await host.$('.hpick'),'story goes straight to heroes');
+await host.click('#back');await wait(300);await host.click('#story');await wait(300);ok(!await host.$('#nm')&&await host.$('.heroes .hnew'),'story goes straight to heroes');
 await host.click('#back');await wait(300);await host.click('#multi');await wait(300);await host.click('#hostG');await wait(300);
 ok(await host.getAttribute('#alias','placeholder')=='Drakwar','alias offers the name');await host.screenshot({path:'alias.png'});
 await host.click('[data-k=knight]');await host.click('#next');await wait(700);

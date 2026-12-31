@@ -19,7 +19,7 @@ const cards=shownHeroes(open);
 // with many cards the row scrolls: bring the chosen one into sight
 globalThis.requestAnimationFrame?.(()=>document.querySelector('.hpick .card.sel')?.scrollIntoView?.({inline:'nearest',block:'nearest'}));
 return `<div class="hpick">${back}
-<button id="look">${icon('hero')}<span>Edit look</span></button><header><h2>Choose your class</h2>${steps}${alias?`<label class="alias">Alias <input id="alias" maxlength="12" value="${alias.value}" placeholder="${alias.name}" autocomplete="off"></label>`:''}${err?`<div class="err">${err}</div>`:''}</header>
+<button id="look">${icon('hero')}<span>Edit look</span></button><header><h2>Choose your class</h2>${steps}${alias?`<label class="alias">${alias.label||'Alias'} <input id="alias" maxlength="12" value="${alias.value}" placeholder="${alias.name}" autocomplete="off"></label>`:''}${err?`<div class="err">${err}</div>`:''}</header>
 <aside id="who"></aside><aside id="skills"></aside><div class="ring"></div>
 <div class="faces${cards.length>6?' many':''}">${cards.map(([k,c])=>open(k)?`<button class="card ${sel==k?'sel':''}" data-k="${k}" style="--c:${colour(k)}" ${free(k)?'':'disabled'}><span>${face(k,'',fc)}${emblem(k)}</span><b>${free(k)?SHORT[k]||c.n:'Taken'}</b></button>`:`<button class="card ${c.bossHero?'bosslock':'secret'}" ${lockAttrs(c.bossHero?'Boss hero':'Secret class',secretHow(k))}><span><i>?</i></span><b>???</b>${LOCK}</button>`).join('')}</div>
 <button class="primary" id="next">${go}</button></div>`};

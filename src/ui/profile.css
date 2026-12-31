@@ -36,3 +36,8 @@
 .plist>.pnote{grid-column:1/-1}
 #ui .pheroes button.bosslock{opacity:.55}.pheroes .bosslock .face{display:grid;place-items:center;font-size:22px;color:#8d84bd}
 .pheroes,.pheroes *{touch-action:pan-y}
+
+/* a story hero's own profile: two named boxes in place of the class picker */
+.pme{overflow-y:auto}
+#ui .prof .pme label{display:block;font-size:10px;color:#b9a8ff}#ui .prof .pme label input{display:block;box-sizing:border-box;margin:2px 0 0;padding:6px 7px;font-size:13px}
+.pclass{margin:0;text-align:center;font-size:12px;font-weight:800}.pclass .emblem{width:14px;height:14px;vertical-align:-3px}.pclass .emblem svg{width:74%;height:74%}

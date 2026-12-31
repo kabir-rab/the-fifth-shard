@@ -6,7 +6,7 @@ await p.goto('file://'+__dirname+'/index.html');await p.waitForSelector('#story'
 await p.evaluate(()=>{localStorage.clear();__t.save('name','Drakwar')});await p.reload();await p.waitForSelector('#editMe');await shot('v_menu');
 console.log('stage',JSON.stringify(await box('.hstage')),'plate',JSON.stringify(await box('#plate')),'mbtns',JSON.stringify(await box('.mbtns')),'edit',JSON.stringify(await box('#editMe')));
 const s=await box('.hstage');await p.mouse.click(s.x+s.width/2,s.y+s.height/2);await p.mouse.move(s.x+40,s.y+80);await p.mouse.down();await p.mouse.move(s.x+140,s.y+80);await p.mouse.up();console.log('still menu',!!await p.$('.home'));
-await p.click('#editMe');await p.waitForSelector('.prof');await shot('v_prof');
+await p.click('#plate');await p.waitForSelector('.prof');await shot('v_prof');
 await p.evaluate(()=>window.__p=document.querySelector('.prof'));
 await p.click('.prof [data-h=mage]');await p.click('.prof [data-cape="0"]');
 for(const t of ['title','pose','bg','cape']){await p.click(`.prof [data-tab=${t}]`);await shot('v_tab_'+t);console.log(t,await p.locator('.popt').count(),'locked',await p.locator('.popt:disabled').count())}

@@ -21,6 +21,7 @@ for(let i=1;i<pages;i++){await pg.click(`#set [data-p="${i}"]`);await wait(60);o
 await pg.click('#set [data-p="0"]');await wait(200);
 await pg.click('#htut');await wait(400);
 ok(!await pg.isVisible('#set'),'settings closed');ok(!await pg.isVisible('#dlg'),'nothing to confirm on the menu');
+ok(await pg.$('.hpick'),'with no hero yet, one is made first');await pg.click('.hpick [data-k="knight"]');await pg.click('#next');await wait(500);await pg.click('#csave');await wait(600);
 ok(await pg.$('.tpage'),'tutorial page from the menu');await pg.screenshot({path:'helptut2.png'});
 await pg.click('#tgo');await wait(400);ok(await t(()=>__t.G.tut===0),'tutorial starts from the menu');
 

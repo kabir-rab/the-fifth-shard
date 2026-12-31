@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.39.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.40.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -42,12 +42,13 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Screen | Contents |
 |---|---|
 | Loading | Logo, progress bar. Checks for a new version when online; downloads it and reloads. Offers retry if start-up fails |
-| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Profile), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
+| Main menu | Logo, the player's own hero in 3D on a glowing platform (drag to turn, tap to move, pencil opens Heroes; the Story card names the default hero and their stage), three picture cards (Story, Survival, Co-op; `public/cards/*.jpg`, rendered from the game's models, cropped from the bottom, at most 350 px high), name plate with title (also opens Profile), Achievements (with new-count badge) and Stats under it; top right, a gold Daily button (shard and word) with a bubble counting the tasks left today (bubble and glow gone when all are done), then icons for help, install and settings, offline status, version |
 | Welcome | Shown once, on the first visit, before anything else: name, up to 12 characters, required, then Create your hero. A lobby link is followed afterwards. No other mode asks for a name |
 | Create your hero | Shown after the name on the first visit (no way past), and from **Edit look**. Tabs on the left: Hair (5), Hair colour (8), Skin (6), Face (none, goatee, full beard), Eyes (4), Earring. Live 3D person with no hat, cape or weapon in the middle; choices on the right; Surprise me; Save hero. Back discards |
 | Class | Stats bars on the left, abilities on the right (fourth marked unlocked later), a card per class below showing the player's own face in that outfit with its symbol and colour (the secret one as ??? until earned), 3D preview on a ring in the class colour, Edit look. In co-op, taken classes are disabled |
-| Story choice | Normal or Heroic, only after the story has been finished once |
-| Story map | Five chapter columns with a node per stage and its stars; continue, replay, new game |
+| Heroes | Opened by Story and by the menu pencil (`ui/heroes.js`). Four slots: a picture of the hero in their gear, name, class, level and stage, a Default tag, and icons play, edit (opens that hero's profile), star (default) and bin (type the name to confirm). Empty slots create a hero: class screen with a name field, then Create your hero (skipped for boss heroes, whose look is fixed) |
+| Story choice | Normal or Heroic for a new or restarted hero, once any hero has finished the story |
+| Story map | Five chapter columns with a node per stage and its stars; continue, replay, start this hero again (level, gear and Endless run are lost) |
 | Run choice | Tabs for Usual play (three map cards with pictures and best wave, difficulty as 1 to 3 skulls) and Daily challenge. The arena turns behind it |
 | Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start |
 | Profile | 3D hero in the middle; name and four heroes on the left; tabs Cape, Title, Pose, Backdrop, Pet on the right. Changes save at once; locked choices say how to earn them |
@@ -284,7 +285,7 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 
 Solo only. It uses the story hero with level, gear, bag, gold and abilities.
 
-- **Getting in:** the story map has an Endless World card after chapter 5, with the four lands blended into one picture. It is locked until stage 20 has been finished. Once the current story's twenty stages are done, the map opens on the card and Continue goes there.
+- **Getting in:** the story map has an Endless World card after chapter 5, with the four lands blended into one picture. It is locked until that hero has finished stage 20. Once the current story's twenty stages are done, the map opens on the card and Continue goes there.
 - **Story mode shown:** the story map header says Normal mode or Heroic mode. Each stage says which as it loads and keeps a small tag at the top of the screen.
 
 - **A run:** an unlimited chain of seeded maps. Each starts at a village, has three stretches of winding road with one or two paths that leave it and rejoin, passes through three of the four lands (woods, ember, barrows, frost) and ends at a boss gate. The land changes gradually, and its edges bound walking.
@@ -348,7 +349,8 @@ Bosses use the hero classes' styles plus their own moves, alternating between th
 - When earned: a banner at the top with sparks, chime and vibration; queue several; hold it during scenes, dialogs, stage clear and loading; never pause play. List what was earned after a stage or run.
 - Titles show before the name everywhere, including overhead. Some have two forms (Lord or Lady).
 - Cape colours unlock by total ★ and replace the armour tint.
-- **Profile:** hero (the last one played until chosen), cape, title, pose (Stand, Wave, Hi, Joke, Fight) and backdrop (two arenas free, the third at 300 ★). The look wears the saved story hero's weapon and gear tiers. Co-op preselects its hero if free. The first Share offers the profile once, with Skip.
+- **Heroes and looks** (`roster.js`): up to four story heroes, two may share a class. Each keeps face, cape, title, pose (Stand, Wave, Hi, Joke, Fight), backdrop (two arenas free, the third at 300 ★), chosen pet, story save and Endless run. Unlocks, pet names, stars, achievements and daily tasks are shared. Survival and co-op start fresh and wear the look of the hero of that class (default first), else the default hero's.
+- **Profile:** edits one hero (the default from the menu plate): player name, hero name, the above, and Edit look (not for boss heroes). It wears that hero's gear. Co-op preselects the default hero's class if free. The first Share offers the profile once, with Skip.
 - **Stats screen:** survival and story totals, with Share and Scan.
 - **Share:** a 1200 × 720 picture with the full-length hero in their pose and backdrop, name, title, figures, top badges and a QR code, sent through the system share sheet or saved.
 - **Card code:** the page address with `?card=` and base64url JSON, including pose, backdrop and gear tiers. Cards without them still open. **Treat it as hostile:** limit length, allow only known heroes, titles, capes and badges, strip control characters and clamp numbers.
@@ -607,10 +609,12 @@ export const TIP={kill:'Clear the camp beyond the last gate you passed.',relic:'
 
 ```js
 // localStorage keys, each prefixed "ew_"
-story    // {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
+heroes   // {list:[{id,c,name,face,title,form,cape,pet,pose,bg,done}], active, def}
+story_h1 // one per hero: {level, reach, phase, step, camp, hard, deaths, flags, p: hero with bag}
 stars    // {levelId: 1-3, "h:levelId": 1-3}  (puzzle stars come from `puzzles`)
 beaten   // 1 once stage 20 is finished
-endless  // {lv, secs, bosses}: best of the Endless World
+endless_h1 // one per hero: {lv, secs, bosses, run}
+// Old `story` and `endless` keys are moved into hero h1 the first time, and left in place
 tutorial // 1 once done
 name, alias, hero, diff, cfg, bag  // preferences
 face     // [hair style, hair colour, skin, facial hair, eyes, earring], indexes; none until created
