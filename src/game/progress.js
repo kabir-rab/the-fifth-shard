@@ -2,7 +2,7 @@
 import {load,save,CL} from './data.js';
 import {heroWon,daily,DAYS} from './tasks.js';
 import {stats} from './records.js';
-import {heroes,activeHero,defaultHero,updateHero,loadStory} from './roster.js';
+import {heroes,activeHero,defaultHero,updateHero,loadStory,addRecord} from './roster.js';
 import * as A from './achievements.js';
 import {HEROES,POSES,BACKS,PETS,petFor,petName,gearFrom} from './avatar.js';
 import {clean,DEFAULT} from './looks.js';
@@ -75,15 +75,17 @@ export function observe(V,me){
   if(at==seen)return;seen=at;
   const s=get();
   run=run||{elk:0,chk:0,sr:0,fell:false};
-  s.c.chests=(s.c.chests|0)+Math.max(0,(V.chk|0)-run.chk);run.chk=V.chk|0;
+  const chests=Math.max(0,(V.chk|0)-run.chk);s.c.chests=(s.c.chests|0)+chests;run.chk=V.chk|0;
   s.c.gold=Math.max(s.c.gold|0,me.gold|0);s.c.dust=Math.max(s.c.dust|0,dustTotal(me));
   if(items.some(it=>it.r==3))s.flags.legend=1;
   for(const q of pages)if(!s.pages.includes(q.id))s.pages.push(q.id);
   if(V.mode=='wave'){
     // the vendors only come once a tenth wave is beaten; kept at once, so leaving the run afterwards still counts
     s.surv=Math.max(s.surv|0,V.shop>0&&V.wave%10==0?V.wave|0:clearedBy(V.wave));
-    s.c.elites=(s.c.elites|0)+Math.max(0,(V.elk|0)-run.elk);run.elk=V.elk|0;
-    s.c.revives=(s.c.revives|0)+Math.max(0,(me.sr|0)-run.sr);run.sr=me.sr|0;
+    const elites=Math.max(0,(V.elk|0)-run.elk),revives=Math.max(0,(me.sr|0)-run.sr);
+    s.c.elites=(s.c.elites|0)+elites;run.elk=V.elk|0;
+    s.c.revives=(s.c.revives|0)+revives;run.sr=me.sr|0;
+    if(chests||elites||revives)addRecord({chests,elites,revives});
     run.fell=run.fell||!!me.down;
     if(!run.fell)s.c.untouched=Math.max(s.c.untouched|0,V.wave|0);
     if(V.wave>=10){if(!me.ms&&!me.bh&&!CL[me.c]?.secret&&!s.heroes.includes(me.c))s.heroes.push(me.c);if(V.p.length>=4)s.flags.full=1}

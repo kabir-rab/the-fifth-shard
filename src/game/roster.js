@@ -52,6 +52,17 @@ export function removeHero(id){
   if(cache.active==id)cache.active=cache.def;
   keep();
 }
+// Survival and co-op records of one hero. Counted from v4.42.0; the player's totals are kept separately
+export const record=h=>({runs:0,waves:0,foes:0,bosses:0,elites:0,chests:0,revives:0,best:0,maps:{},...h?.rec});
+// add: counts to add. run: {map,entry} for the best run on an arena, kept when it goes further than the last
+export function addRecord(add,best=0,run=null,id=activeHero()?.id){
+  const h=hero(id);if(!h)return;
+  const r=record(h);
+  for(const k in add)r[k]=(r[k]|0)+Math.max(0,add[k]|0);
+  r.best=Math.max(r.best|0,best|0);
+  if(run&&run.entry.wave>=(r.maps[run.map]?.wave||0))r.maps={...r.maps,[run.map]:run.entry};
+  updateHero(id,{rec:r});
+}
 export const loadStory=(id=activeHero()?.id)=>id?load('story_'+id,null):null;
 export const saveStory=(data,id=activeHero()?.id)=>{if(id&&hero(id))save('story_'+id,data)};
 export const loadEndless=(id=activeHero()?.id)=>id?load('endless_'+id,{}):{};
