@@ -98,7 +98,7 @@ function hurt(e,d,p,echo){if(e.hp<=0||frozen())return;if(e.boss&&G.mode=='story'
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
 // by is the foe that struck, for the Dawnwarden shield to throw the hit back at
-function damage(p,d,by){if(p.down)return;p.hurtT=5;if(G.daily?.twist=='glass')d*=1.4;if(p.sh>0&&by?.hp>0&&hasSet(p,'knight',4))hurt(by,d,p,true);p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.sw){p.sw=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
+function damage(p,d,by){if(p.down)return;p.hurtT=5;if(G.daily?.twist=='glass')d*=1.4;if(p.sh>0&&by?.hp>0&&hasSet(p,'knight',4))hurt(by,d,p,true);p.hp-=d*(p.sh>0?.25:1);if(G.tut!=null)p.hp=Math.max(p.hp,p.mhp*.15);if(p.hp<=0&&p.u>=8&&!p.wind){p.wind=true;p.hp=p.mhp*.4;say('Second Wind!',p.id,3)}if(p.hp<=0){p.hp=0;p.down=true;say(p.name+' is down',null,0)}}
 const nearest=(p,r)=>G.en.reduce((b,e)=>{const d=dist(p,e);return e.hp>0&&d<r?(r=d,e):b},null);
 function shoot(p,a,d,foe){if(!foe)ev({t:'s',n:p.c=='mage'?'bolt':'arrow'});G.shots.push({id:++G.nid,x:p.x,z:p.z,vx:Math.sin(a)*(foe?8:20),vz:Math.cos(a)*(foe?8:20),d,life:foe?3:.6,foe,own:p.id,k:p.c,pierce:foe?0:pk(p,'reach'),hit:[]})}
 const chestAt=(o,r)=>G.things?.find(q=>(q.type=='chest'&&!q.on||SMASH[q.type])&&dist(o,q)<r+(q.fin?1:0));
@@ -637,7 +637,7 @@ async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+(10000
     if(why)return send(c,{t:'no',why,l:lobby});lobby[id]={name,c:d.c,...lobbyLook(d)};cast({t:'lobby',l:lobby});lobbyScreen()}
    if(d.t=='emote'&&!G)hostEmote(id,d.e|0);
    if(d.t=='ready'&&!G&&lobby[id]?.c){lobby[id].ready=!!d.v;cast({t:'lobby',l:lobby});lobbyScreen()}
-   if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>I.validAction(n)||Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32)))}});
+   if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>I.validAction(n)||Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32||n>=40&&n<40+ROLES.length)))}});
   c.on('close',()=>dropPlayer(c.peer))})}
 import {lobbyHtml,placeSlots,slotX} from '../ui/lobby.js';
 let sheet=null,fan=false; // kept here so an open panel survives the lobby redrawing when someone joins
@@ -707,7 +707,7 @@ const wipe=()=>Object.assign(G,{en:[],pend:[],shots:[],drops:[],haz:[],zones:[],
 function enterWorld(){$('#game').classList.add('endless');
   const p=G.p.me,s=saveData();delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(s.p)),{in:p.in});
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn(),{name:RS.activeHero()?.name||p.name});
-  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,hurtT:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:0,wind:false,cd:[0,0,0,0],acd:0,sh:0,fr:0,hurtT:0,down:false,slow:0,burn:0,sd:0,sk:0});p.mhp=stats(p).mhp;p.hp=p.mhp;
   Object.assign(G,{tier:1,secs:0,made:0,saveT:15,bkSaved:0,lv0:p.lv});
   hideStage();if(npc){S.remove(npc);npc=null}setMap('crypt'); // nothing of the story is left standing
   const run=RS.loadEndless().run;
@@ -742,7 +742,7 @@ function pocketSets(){const p=G?.p.me;if(!p||G.mode!='end')return;const left=G.d
 function saveHero(){
   const s=G?.mode=='end'&&G.w&&saveData(),p=s&&G.p.me;if(!p)return;
   pocketSets();
-  const{in:_,psw,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),psw:s.p.psw,down:false,carry:false,sw:false,cdk:kept.ms?{}:undefined};RS.saveStory(s);
+  const{in:_,psw,...kept}=p;s.p={...JSON.parse(JSON.stringify(kept)),psw:s.p.psw,down:false,carry:false,sw:0,wind:false,cdk:kept.ms?{}:undefined};RS.saveStory(s);
   const best=RS.loadEndless(),run={seed:G.w.seed,n:G.w.n,from:G.w.from,cp:Math.min(2,G.cpn),done:false,dead:G.dead,opened:G.opened,solved:G.solved,amb:G.amb,lands:G.lands,fell:G.fell,secs:Math.floor(G.secs),kills:G.kills,bk:G.bk|0,tier:G.tier,psw};
   RS.saveEndless({lv:Math.max(best.lv|0,G.tier),secs:Math.max(best.secs|0,Math.floor(G.secs)),bosses:Math.max(best.bosses|0,G.bk|0),run});
 }
@@ -1117,7 +1117,7 @@ function enterStage(load){
   if(load){delete p.eq;delete p.up;delete p.inv;Object.assign(p,JSON.parse(JSON.stringify(load.p)),{in:p.in})}
   I.adopt(p);p.opt=bagOpt(p.opt);Object.assign(p,P.worn(),{name:RS.activeHero()?.name||p.name});
   if(p.psw&&p.psw.k!==stageKey())delete p.psw; // another stage starts its count afresh
-  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:false,cd:[0,0,0,0],down:false,hurtT:0,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
+  p.u=p.u??0;Object.assign(p,{carry:false,busy:0,sw:0,wind:false,cd:[0,0,0,0],down:false,hurtT:0,slow:0,burn:0,mhp:stats(p).mhp});p.hp=p.mhp;
   const late=G.phase=='boss'||G.phase=='done',from=G.camp>=0?L.pts[[3,5,7][G.camp]]:late?L.entrance:L.start;p.x=from.x;p.z=from.z;
   SHOPS.forEach((q,i)=>{q.x=L.shops[i].x;q.z=L.shops[i].z;q.g.position.set(q.x,0,q.z)});
   [3,5,7].forEach((k,i)=>{thing('fire',L.fires[i].x,L.fires[i].z,{n:i,on:G.camp>=i});if(!late&&i>=G.step)thing('gate',L.pts[k].x,L.pts[k].z,{n:i})});
@@ -1268,17 +1268,22 @@ function summary(s){tally(V);const d=s.daily,before=d?dailyBefore:bestBefore,har
   [...(role=='solo'?[['Play again',()=>{reset();pendingDaily=d;start('wave',{me})}]]:[]),['Main menu',()=>menu()]]);
  countUp($('#dlg'))}
 // Perk cards sit at the top; solo waits for the choice, groups keep fighting
-let perkKey='';
-function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?.offer,show=!!o||!!rw&&!clearing;e.classList.toggle('hide',!show);$('#game').classList.toggle('picking',show);
+let perkKey='',picked=null;
+// A guest's tap takes a moment to reach the host, and news sent before then still offers the same cards. They stay
+// hidden meanwhile, and come back if the host has not taken the pick after three seconds
+const sendPick=(code,key)=>{input.q.push(code);picked={key,at:performance.now()}};
+function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?.offer,key=o?o.join()+V.wave:rw&&!clearing?'rw'+V.wave:'';
+ if(picked&&(picked.key!=key||performance.now()-picked.at>3000))picked=null;
+ const show=!!key&&!picked;e.classList.toggle('hide',!show);$('#game').classList.toggle('picking',show);
  e.classList.remove('hurry','taken');
  if(!show){perkKey='';return}
- if(rw){const key='rw'+V.wave;if(key!=perkKey){perkKey=key;const[r,dry]=rw,list=[[WIC[p.c],RAR[r][0]+' item','Upgrades your weakest slot'],['nova','Extra perk','Pick one more'],dry?['coin','Gold','Spend it with the vendors']:['potion','3 potions','Stock up']];
+ if(rw){if(key!=perkKey){perkKey=key;const[r,dry]=rw,list=[[WIC[p.c],RAR[r][0]+' item','Upgrades your weakest slot'],['nova','Extra perk','Pick one more'],dry?['coin','Gold','Spend it with the vendors']:['potion','3 potions','Stock up']];
    e.innerHTML=`<b>Boss reward</b><small></small><div>${list.map(([ic,n,d],i)=>`<button data-rw="${i}" ${i?'':`style="--glow:#${RAR[r][1].toString(16).padStart(6,'0')}"`}>${icon(ic)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
-   e.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{if(role=='solo'&&G){G.p.me.in.q.length=0;chooseReward(G.p.me,+b.dataset.rw)}else input.q.push(30+ +b.dataset.rw);e.classList.add('hide')})}
-  e.querySelector('small').textContent=role=='solo'?'':' Picks the item in '+Math.max(0,Math.ceil(p.rwT))+'s';return}const key=o.join()+V.wave;
+   e.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{if(role=='solo'&&G){G.p.me.in.q.length=0;chooseReward(G.p.me,+b.dataset.rw)}else sendPick(30+ +b.dataset.rw,key);e.classList.add('hide')})}
+  e.querySelector('small').textContent=role=='solo'?'':' Picks the item in '+Math.max(0,Math.ceil(p.rwT))+'s';return}
  if(key!=perkKey){perkKey=key;const ranged=CL[p.c].rng>5;
   e.innerHTML=`<b>Choose a perk</b><small></small><i class="drain"><i></i></i><div>${o.map((n,i)=>{const k=PERKS[n],have=(p.pk||{})[k.id]|0;return`<button data-perk="${i}">${i?'':'<em>Auto pick</em>'}${icon(k.ic)}<b>${ranged&&k.r||k.n}${have?' '+(have+1):''}</b><small>${ranged&&k.rd||k.d}</small></button>`}).join('')}</div>`;
-  e.querySelectorAll('[data-perk]').forEach(b=>b.onclick=()=>{if(p.offerT<=0||V.p.find(q=>q.id==myId)?.offerT<=0)return;if(role=='solo'&&G){G.p.me.in.q.length=0;choosePerk(G.p.me,+b.dataset.perk)}else input.q.push(20+ +b.dataset.perk);e.classList.add('hide')})}
+  e.querySelectorAll('[data-perk]').forEach(b=>b.onclick=()=>{if(p.offerT<=0||V.p.find(q=>q.id==myId)?.offerT<=0)return;if(role=='solo'&&G){G.p.me.in.q.length=0;choosePerk(G.p.me,+b.dataset.perk)}else sendPick(20+ +b.dataset.perk,key);e.classList.add('hide')})}
  const left=Math.max(0,p.offerT),done=p.offerT<=0,first=PERKS[o[0]];
  e.classList.toggle('hurry',!done&&left<=3);e.classList.toggle('taken',done);
  e.querySelector('small').textContent=done?' Time up: '+(CL[p.c].rng>5&&first.r||first.n)+' picked':' Picks itself in '+Math.ceil(left)+'s';
