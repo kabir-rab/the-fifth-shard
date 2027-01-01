@@ -79,9 +79,11 @@ function spawn(k,scale,boss,at,idle){const a=rnd(6.28),e={id:++G.nid,k,x:Math.co
 function bound(o){if(G.mode=='end'){if(G.w)W.block(G.w,o,G.open,G.limit)}else if(G.mode=='story'){keepOnRoad(G.L,o);if(G.gateZ!=null&&o.z<G.gateZ+1)o.z=G.gateZ+1}else{o.x=clamp(o.x,-21,21);o.z=clamp(o.z,-21,21);blockArena(G.map,o,o.k===undefined?0:o.id%2?.07:-.07)}return o}
 function drop(x,z,r,slot){G.drops.push({...bound({x,z}),id:++G.nid,r,slot,c:pick(Object.values(G.p)).c,v:rnd(3)|0,life:slot=='q'?1e9:40})}
 function matDrop(x,z,m){drop(x,z,0,'m');G.drops.at(-1).m=m}
+const allHad=d=>Object.keys(G.p).every(id=>d.had.includes(id));
 function loot(e){
  const q=Math.random(),at=()=>[e.x+rnd(3)-1.5,e.z+rnd(3)-1.5];
- if(e.boss){matDrop(...at(),'core');matDrop(...at(),'gem');matDrop(...at(),'iron')}else if(e.tr||e.elite){if(q<.35)matDrop(...at(),'gem');else matDrop(...at(),'iron')}else if(q<.09)matDrop(...at(),'bone');else if(q<.15)matDrop(...at(),'iron');
+ if(e.boss){matDrop(...at(),'core');Object.assign(G.drops.at(-1),{had:[],life:1e9}); // one each: it waits until every player has taken it
+ matDrop(...at(),'gem');matDrop(...at(),'iron')}else if(e.tr||e.elite){if(q<.35)matDrop(...at(),'gem');else matDrop(...at(),'iron')}else if(q<.09)matDrop(...at(),'bone');else if(q<.15)matDrop(...at(),'iron');
  if(e.boss){for(let i=0;i<3+Object.keys(G.p).length;i++)drop(e.x+rnd(4)-2,e.z+rnd(4)-2,Math.random()<.65?2:3,pick(I.KINDS));for(let i=0;i<5;i++)drop(e.x+rnd(5)-2.5,e.z+rnd(5)-2.5,0,'c');return}
  if(Math.random()<.35)drop(e.x+rnd(2)-1,e.z+rnd(2)-1,0,'c');
  if(Math.random()>.2)return;const v=Math.random(),r=G.mode=='end'?W.gearRarity(v,G.tier):v<.03?3:v<.12?2:v<.38?1:0;drop(e.x,e.z,r,Math.random()<.3?'p':pick(I.KINDS))}
@@ -237,7 +239,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),held=f
   if(p.busy>0){p.busy-=dt}else if(m>.15){const k=c.sp*(p.carry?.85:1)*(p.u>=6?1.15:1)*(1+.12*pk(p,'speed'))*(p.slow>0?.55:1)*dt/Math.max(1,m);p.x+=p.in.x*k;p.z+=p.in.z*k;bound(p);p.r=Math.atan2(p.in.x,p.in.z)}
   if(p.in.a&&p.acd<=0&&!p.carry){p.acd=c.rate*(p.fr>0?.5:1);p.n=(p.n|0)+1;const rng=c.rng<=5?c.rng*(1+.25*pk(p,'reach')):c.rng,t=nearest(p,rng+1)||chestAt(p,rng+1);if(t)p.r=Math.atan2(t.x-p.x,t.z-p.z);
    if(c.rng>5)shoot(p,p.r,stats(p).dmg);else{ev({t:'f',k:'slash',x:p.x,z:p.z,a:p.r,r:p.c=='knight'||p.c=='reaver'?rng:2*rng/c.rng,c:p.fr>0?0xff3a5a:p.c=='knight'?0x9fd0ff:p.c=='reaver'?0xff6a2a:0xff5d8f,d:p.n%2?1:-1,cr:p.wr>1});G.en.filter(e=>dist(p,e)<rng+(e.boss?1:0)).forEach(e=>hurt(e,stats(p).dmg,p));const box=chestAt(p,rng+.6);if(box)strike(p,box)}}
-  G.drops=G.drops.filter(d=>dist(p,d)>(p.pt==1&&'cpm'.includes(d.slot)?FETCH:REACH)||(take(p,d),false))}
+  G.drops=G.drops.filter(d=>{if(dist(p,d)>(p.pt==1&&'cpm'.includes(d.slot)?FETCH:REACH)||d.had?.includes(p.id))return true;take(p,d);d.had?.push(p.id);return !!d.had&&!allHad(d)})}
  if(!held)hazards(dt,alive);
  for(const f of G.zones){if(held)break; // traps and fires wait too, so none is used up on a foe that cannot be hurt
   f.t-=dt;
@@ -255,7 +257,7 @@ function update(dt){const P=Object.values(G.p),alive=P.filter(p=>!p.down),held=f
    else if(sh){e.cd=G.mode=='wave'&&G.wave<8?2.3:1.9;e.atk=.5;shoot(e,a,e.dmg,1)}else if(d<1.6){e.cd=G.mode=='wave'&&G.wave<8?1.1:.95;e.atk=.5;damage(t,e.dmg,e);leech(e);const fx=MOB[e.k].fx;if(fx)t[fx]=2}}}
  for(const s of G.shots){if(held&&s.foe)continue;s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;
   if(s.foe){const p=alive.find(p=>dist(p,s)<.8);if(p){const by=G.en.find(q=>q.id==s.own);damage(p,s.d,by);leech(by);s.life=0}}else{const e=!held&&G.en.find(e=>e.hp>0&&!s.hit.includes(e.id)&&dist(e,s)<(e.boss?1.8:.8));if(e&&G.p[s.own]){s.hit.push(e.id);hurt(e,s.d,G.p[s.own]);if(s.pierce>0)s.pierce--;else s.life=0}const box=s.life>0&&G.p[s.own]&&chestAt(s,1.1);if(box){strike(G.p[s.own],box);s.life=0}}}
- G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.slot=='q'||d.set||i>a.length-30);
+ G.shots=G.shots.filter(s=>s.life>0);G.en=G.en.filter(e=>e.hp>0);G.drops=G.drops.filter(d=>(d.life-=dt)>0).filter((d,i,a)=>d.had?!allHad(d):d.slot=='q'||d.set||i>a.length-30); // a player who left is not waited for
  while(!held&&G.pend.length&&G.en.length<32){const v=G.pend.pop();trait(spawn(v%100,1+(G.mode=='story'?G.lv.power*.35:G.wave*.07+G.wave*G.wave*.004)),v/100|0)}
  if(G.over)return;
  if(G.mode=='wave'){if(held){}else if(G.shopT>0){if((G.shopT-=dt)<=0){G.shopT=0;newWave()}}else{const busy=waveTick(dt,alive);G.timer-=dt;const clear=!G.en.length&&!G.pend.length;
@@ -1395,7 +1397,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.aim].join(),()=>thingMesh(o),o,o.y||0);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='escort')m.rotation.y=o.r||0;if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
    if(o.type=='chest'&&!o.on){const close=focus&&Math.hypot(o.x-focus.position.x,o.z-focus.position.z)<4.5;m.rotation.z=o.shake>0?Math.sin(t*45)*.2:close&&Math.sin(t*3)>0?Math.sin(t*22)*.06:0;m.scale.setScalar(o.shake>0?1.12:1);if(m.userData.hint)m.userData.hint.visible=!!close;if(o.type=='crate'){if(G?.carry===o.id){m.position.x=o.x;m.position.z=o.z;m.rotation.y=o.r}else m.rotation.y=0}if(m.userData.sel)m.userData.sel.visible=G?.useId===o.id&&G.carry!==o.id}}
-  for(const d of V.dr){const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
+  for(const d of V.dr){if(d.had?.includes(myId))continue; // already taken: gone from this screen
+   const u=sync('d'+d.id,()=>dropMesh(d),d).userData.s;u.rotation.y=t*2;u.position.y=.75+Math.sin(t*3+d.id)*.12}}
  else if(inLobby){Object.entries(lobby).forEach(([id,p],i)=>{if(!p.c)return;const m=sync('l'+id+p.c+p.name+p.fc,()=>hero(p.c,p.fc),{x:slotX(i,cam.aspect),z:0});capeOn(m,p.cp);const a=emotes[id],k=a?(performance.now()-a.at)/1000:9;m.rotation.y=Math.sin(t+i)*.25;m.rotation.z=0;
   if(a?.fresh){a.fresh=false;m.userData.emote?.(a.e,EMOTE_TIME);if(a.e=='fight')burst(m.position.x,0,CL[p.c].col,18,3,3,7,1)}
   const u=m.userData;if(u.arm){u.arm.rotation.z=0;u.arm.rotation.x=0}

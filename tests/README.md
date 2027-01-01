@@ -5,7 +5,7 @@ There are two kinds, and neither needs a server or an internet connection once t
 | Kind | Where | What it does | Time |
 |---|---|---|---|
 | Checks (14) | `scripts/check-*.mjs` | Test the rules and data in plain Node. Every build runs them | Seconds |
-| Browser tests (46) | `tests/browser/*.js` | Play the game's screens in headless Chromium | About 17 minutes |
+| Browser tests (47) | `tests/browser/*.js` | Play the game's screens in headless Chromium | About 17 minutes |
 
 ## Tools you need
 
@@ -101,6 +101,7 @@ A new check goes in `scripts/check-NAME.mjs`, and in the `check` line of `packag
 | `ach` | Achievements, titles and capes, starting as a player from an older version |
 | `all` | Story: every stage at every quest step, checking each one loads and draws without errors |
 | `av` | Main menu and Player screen: the first share offers the profile once, and the layout |
+| `bosscore` | A boss core in co-op: one each, never twice, and it waits for everyone |
 | `bosshero` | The eight bosses as heroes: locked and won in the picker and profile, playable in story and survival, abilities, save and continue, and nothing counted as one of the classes they borrow from |
 | `capes` | Six capes, each with its own crest |
 | `charscreen` | The character screen: one window for Hero and Pet, a header that stays, and changing pet |
