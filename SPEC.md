@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.47.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.48.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -210,7 +210,13 @@ A finale is a named boss, a list of bosses fought in turn (heal 50% and gain a p
 
 ### Saving, stars, falling
 
-Save after accepting, each objective, each campfire, chest, page and boss. Falling offers a restart from the last save. Four stars per stage. Up to three are saved from the fight (cleared; chest and page both found; never fell), keeping the best per stage, separately for Heroic. The fourth is for solving the stage's puzzle (`puzzles` save) and counts once the stage is cleared, so earlier solves count. Finishing stage 20 unlocks Heroic. A story map allows replaying any stage reached.
+Save after accepting, each objective, each campfire, chest, page and boss. Falling offers a restart from the last save. Four stars per stage. Up to three are saved from the fight (cleared; chest and page both found; never fell), keeping the best per stage, separately for Heroic. The fourth is for solving the stage's puzzle (`puzzles` save) and counts once the stage is cleared, so earlier solves count. Finishing stage 20 unlocks Heroic and opens Endless World for that hero (see Ending). A story map allows replaying any stage reached.
+
+### Ending
+
+When the last boss falls, the story is marked finished at once and an ending film plays (`story/ending.js` holds its words), every time, with Skip: the King drops to his knees as the five shards tear loose, he, Elder Mira and the hero speak, he breaks into embers and the shards join into one Ember. Mira's words follow the last choice (guard spared or armoury seized), and Heroic adds a line. Then the stage clear plays, and the ending message opens by itself; talking to Mira later shows it again without the film. The message offers **Keep exploring** (stay on the stage, for a chest or puzzle left behind; Elder Mira repeats the message), Story map and Main menu.
+
+The message follows the choice and the mode. Normal, first clear on the account: Heroic mode is now open. Normal with Heroic already open: try the story again on Heroic. Heroic: Heroic is conquered, with the Heroic stars still to find, or that every one is found. All say Endless World is open for this hero.
 
 ### Difficulty
 

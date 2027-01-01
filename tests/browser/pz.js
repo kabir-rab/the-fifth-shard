@@ -1,14 +1,18 @@
 // Every stage's puzzle, played only through the buttons; walking over things changes nothing
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),pg=await b.newPage({viewport:{width:844,height:390}}),errs=[];
-pg.on('pageerror',e=>errs.push(e.message));
+pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.text().startsWith('FAIL'))console.log(m.text())});
 await pg.goto('file://'+__dirname+'/index.html');await pg.waitForTimeout(700);
 const t=(f,a)=>pg.evaluate(f,a),ok=(c,m)=>{if(!c)console.log('FAIL',m)};
 await t(()=>{localStorage.clear();__t.me.name='Tess';__t.me.c='knight';__t.heroStep('story')});await pg.waitForTimeout(200);
 await pg.click('#next');await pg.waitForTimeout(300);await pg.click('#tskip');await pg.waitForTimeout(600);
 await t(()=>{
   window.sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  window.go=async(x,z)=>{const p=__t.G.p.me;p.x=x;p.z=z;p.hp=p.mhp;p.busy=0;for(const e of __t.G.en)e.hp=0;await sleep(90)};
+  // clearing stage 20 on the way ends the story: skip the film, wait for the last message and keep exploring
+  window.past=async()=>{const q=s=>document.querySelector(s),skip=q('#cine .skip');if(!skip)return;skip.click();
+    for(let n=0;n<150;n++){const b=[...document.querySelectorAll('#dlg:not(.hide) button')].find(b=>b.textContent=='Keep exploring');if(b){b.click();return}await sleep(100)}
+    console.error('FAIL no Keep exploring after the film')};
+  window.go=async(x,z)=>{await past();const p=__t.G.p.me;p.x=x;p.z=z;p.hp=p.mhp;p.busy=0;for(const e of __t.G.en)e.hp=0;await sleep(90);await past()};
   window.tap=async()=>{const p=__t.G.p.me;p.busy=0;document.querySelector('#use').click();await sleep(90)};
   window.label=()=>{const b=document.querySelector('#use');return b.classList.contains('hide')?'':b.textContent};
 });

@@ -2,7 +2,8 @@ import {skeletonMesh} from './models.js';
 import {speak,updateBubbles,clearBubbles,bubbleHooks} from './bubbles.js';
 import {DIFF,bestKey,TRAITS,MAPTWIST,PERKS,MAPMOB,SPECIAL,SPECIAL_NAME,TWISTS,seeded,dailyFor,dailyBest,saveDaily,offerFor} from './survival.js';
 import {STEPS,enterStep,stepDone} from './tutorial.js';
-import {KING,toughen,bossPhase,dressKing} from './king.js';
+import {KING,toughen,bossPhase,dressKing,kingEnd} from './king.js';
+import {endingScript,endingMessage} from '../story/ending.js';
 import {playCutscene,stopCutscene,skipCutscene} from '../ui/cutscene.js';
 import {TIP,thingMesh} from './campaign.js';
 import {CHAPTERS,LEVELS,levelIndex,foe,migrate,migrateStars,storyXp,withPuzzleStars,MAX_STARS} from '../story/index.js';
@@ -92,6 +93,7 @@ function hurt(e,d,p,echo){if(e.hp<=0||frozen())return;if(e.boss&&G.mode=='story'
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(crit&&hasSet(p,'rogue',4))p.cd[0]=0;if(p.fr>0&&hasSet(p,'reaver',4))p.fr=Math.max(p.fr,4); // Nightbloom and Ashbringer
  if(G.mode=='end')wildKill(e,p);if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr||e.elite)G.ek=(G.ek|0)+1;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
+ if(e.boss==KING)G.kingBody=e; // kept for the film of his end
  if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:MOB[e.k].xp||[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):G.mode=='end'?Math.round(base*W.foeScale(G.tier).xp):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
@@ -1189,18 +1191,44 @@ function storyTick(dt,alive){
     G.phase='done';G.haz=[];G.pend=[];G.en=[];
     const side=!!(G.flags.chest&&G.flags.lore),safe=!G.deaths,got=1+(side?1:0)+(safe?1:0),all=savedStars(),k=starKey(G.lv.id,G.hard);all[k]=Math.max(all[k]||0,got);save('stars',all);
     G.reach=Math.max(G.reach|0,Math.min(LEVELS.length-1,G.stage+1));
-    task('stage');ev({t:'clear',stage:G.stage,hard:G.hard,side,safe,pz:!!load('puzzles',{})[k]});if(safe)P.safeStage(G.lv.id);if(G.stage==LEVELS.length-1&&!G.flags.drank)P.flag('nopot');P.check();if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
-    autosave();say('Speak to '+G.lv.guide.name,null,3);
+    const ended=G.stage==LEVELS.length-1;if(ended){G.flags.opened=load('beaten')?0:1;save('beaten',1);RS.markDone()} // kept at once, should the film be cut off
+    task('stage');ev({t:'clear',film:ended,stage:G.stage,hard:G.hard,side,safe,pz:!!load('puzzles',{})[k]});if(safe)P.safeStage(G.lv.id);if(G.stage==LEVELS.length-1&&!G.flags.drank)P.flag('nopot');P.check();if(G.lv.unlock?.boss)unlock(G.lv.unlock.boss);
+    autosave();if(!ended)say('Speak to '+G.lv.guide.name,null,3);
   }
 }
 const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.id,h)]||0),0),all=LEVELS.length*MAX_STARS;return `★ ${n(false)} of ${all}`+(n(true)?` · Heroic ★ ${n(true)} of ${all}`:'')};
+function showEnding(){
+  const p=G.p.me,a=starData(),m=endingMessage({name:p.name,level:p.lv,mercy:!!G.flags.mercy,hard:G.hard,firstOpen:!!G.flags.opened,
+    heroicStars:LEVELS.reduce((n,l)=>n+(a[starKey(l.id,true)]||0),0),max:LEVELS.length*MAX_STARS});
+  dialog(m.title,`<div class="ending">${m.body}<br><br>${starText()}${earnedHtml()}</div>`,[['Keep exploring'],['Story map',()=>{const id=RS.activeHero()?.id;menu();RS.setActive(id);storyMap()}],['Main menu',()=>menu()]]);
+}
+// The Ashen King's end: a short film where he fell, then the stars, then the last message
+function endFilm(cleared){
+  const game=G,p=G.p.me,was={x:p.x,z:p.z,r:p.r},k={...(G.kingBody||{id:++G.nid,k:2,boss:KING,x:G.L.end.x,z:G.L.end.z,ph:3}),hp:1,mhp:1,atk:0,slow:0,burn:0,shield:0,tele:0};
+  const cast=blocking(k,G.L.pts[7]),face=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
+  const far={x:cast.g.x+cast.f.x*5,z:cast.g.z+cast.f.z*5},near={x:cast.h.x-cast.f.x*1.8,z:cast.h.z-cast.f.z*1.8};
+  closeInv();paused=true;atk=false;joy=null;for(const key in keys)keys[key]=0;closeShop();toggleQuest(false);clearBubbles();
+  npc.position.set(far.x,0,far.z);npc.rotation.y=face(far,cast.b);p.x=cast.h.x;p.z=cast.h.z;p.r=face(cast.h,cast.b);k.r=face(cast.b,cast.h);
+  const now=performance.now(),cine=G.cine={cast,shot:'establish',at:now,king:k,stage:'kneel',stageAt:now,end:1,walk:null,to:cast.g};
+  playCutscene($('#game'),endingScript({hero:p.name,mercy:!!G.flags.mercy,hard:G.hard}),{names:{king:KING,npc:G.lv.guide.name,hero:p.name},
+    onBeat:beat=>{cine.shot=beat.shot;cine.at=performance.now();
+      if(beat.fx=='walk'){cine.walk=cine.at;npc.userData.emote?.('wave',1.5)}
+      if(beat.fx=='step'){p.x=near.x;p.z=near.z}
+      if(beat.fx=='break'||beat.fx=='whole'){cine.stage=beat.fx;cine.stageAt=cine.at;const end=beat.fx=='whole';
+        ring(k.x,k.z,end?9:6,end?0xffd040:0xff6a2a);burst(k.x,k.z,end?0xffe58a:0xff8a3a,end?40:60,4,6,8,1);sfx(end?'star':'boss')}},
+    onEnd:()=>{
+      if(G!==game)return;blend={at:performance.now(),pos:cam.position.clone(),turn:cam.quaternion.clone()};
+      G.cine=null;paused=false;G.kingBody=null;const m=views.get('e'+k.id);if(m){S.remove(m);views.delete('e'+k.id)}
+      Object.assign(p,was);npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
+      stageClear(cleared);afterEnding(showEnding)}});
+}
 function talk(){
   if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
   if(G.tut!=null&&G.tut>=STEPS.length-1)P.flag('tut');
   if(G.tut!=null)return G.tut<STEPS.length-1?dialog(who,'Finish the lesson first, then come and see me.',[['OK']]):dialog(who,'Well done. A yellow <b style="color:#ffd21a">!</b> means someone has a quest. A silver <b>?</b> means it is in progress, so talk again for a hint. A green <b style="color:#3dff7a">✓</b> means it is complete.',[['Begin Stage 1',endTutorial],['Look around']]);
   if(G.phase=='talk')dialog(who,s.hi[0],[['Tell me more',()=>dialog(who,s.hi[1],[['Accept quest',()=>{G.phase='quest';startStep();autosave()}],['Not yet']])],['Not yet']]);
   else if(G.phase=='done'){
-    if(G.stage==LEVELS.length-1){save('beaten',1);RS.markDone();return dialog('The Ember is whole',`${esc(p.name)}, level ${p.lv}. ${G.flags.mercy?'Your mercy is remembered in every village.':'They remember your strength, and fear it a little.'}<br><br>${starText()}${earnedHtml()}<br>Heroic mode is now open. Pick it when you start a new story.`,[['Story map',()=>{const id=RS.activeHero()?.id;menu();RS.setActive(id);storyMap()}],['Main menu',()=>menu()]])}
+    if(G.stage==LEVELS.length-1)return showEnding();
     dialog(who,'You did it. The shard is ours, and the road goes on.'+earnedHtml(),[['Travel to the next stage',()=>{G.stage++;G.camp=-1;enterStage()}]]);
   }else if(G.phase=='quest')dialog(who,`Remember: ${quest()[2].toLowerCase()}.<br><br><b>Hint:</b> ${TIP[quest()[0]]}`,[['On my way']]);
   else dialog(who,`✓ <b>All quests complete.</b> ${foe(s)} waits just ahead.`,[['I am ready']]);
@@ -1219,8 +1247,10 @@ function stageClear(e){endClear();clearing=true;$('#game').classList.add('cleari
  d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
 function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
+// The last message has its own wait: endClear cancels the timers above when the banner goes, and it must still come
+function afterEnding(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))setTimeout(wait,300);else fn()};wait()}
 function events(list){for(const e of list){
- if(e.t=='clear'){petWins++;stageClear(e)}
+ if(e.t=='clear'){petWins++;e.film?endFilm(e):stageClear(e)}
  if(e.t=='b'){chestFx(e);sfx(e.broke?'meteor':'hit')}
  if(e.t=='over'&&!V.daily)track(V,myId);
  if(!e.to||e.to==myId)sfx(e.t=='f'?(e.cr&&e.k=='num'?'crit':FXS[e.k]):e.t=='w'?'warn':e.t=='u'?(e.name?'upgrade':'level'):e.t=='a'?'level':e.t=='over'?'lose':e.t=='s'?e.n:'');
@@ -1393,6 +1423,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(V){for(const p of V.p){const m=sync('p'+p.id,()=>{const h=hero(roleOf(p),p.fc);if(V.p.length>1){label(h,p.name,2.6,titleName(p.tt,p.f),TITLES[p.tt]?.color,p.bh||p.c);const ring=part(h,RING,CL[p.bh||p.c].col,0,.05,0,1.05,1.05,1,1);ring.rotation.x=-Math.PI/2}return h},p);capeOn(m,p.cp);const tw=gearTiers(p).w,key=p.c+','+(p.wv|0)+','+tw+','+setW(p);m.userData.setForm?.(p.c);if(m.userData.key!=key){m.userData.key=key;arm(m,[p.c,p.wv|0,tw,setW(p)])}dress(m,p);m.rotation.y=p.r;if(m.userData.hero)m.userData.hero(m,p);else{m.rotation.z=p.down?1.5:0;pose(m,0);attackPose(m,p)}mobStatus(m,{x:p.x,z:p.z,fz:p.slow>0,bn:p.burn>0});if(p.fr>0&&Math.random()<.2)spark(p.x,.3,p.z,0xff2a4a,.5,0,2.5,0,.5);if(p.id==myId)focus=m}
   for(const p of V.p)if(p.pt)runPet(p,t,dt);
   for(const e of V.en){const m=sync('e'+e.id,()=>(cfg.q!='low'&&skeletonMesh(e,BK))||mobMesh(e),e,e.k==3&&!e.boss?.25+Math.sin(t*3+e.id)*.15:0);m.rotation.y=e.r||0;if(e.boss==KING)dressKing(m,e,t);if(e.tr&&!m.userData.trait){const c=m.userData.trait=part(m,RING,TRAITS[e.tr].col,0,.12,0,1.3,1.3,1,1);c.rotation.x=-Math.PI/2}m.userData.bar.scale.x=Math.max(.01,e.hp/e.mhp);m.userData.bar.visible=!G?.cine;mobStatus(m,e);if(e.sd&&Math.random()<.3)spark(e.x+rnd(3)-1.5,rnd(3),e.z+rnd(3)-1.5,0x4aa3ff,.7,0,1,0,.4);if(m.userData.skel){m.userData.update(m,e,dt,focus);continue}pose(m,Math.hypot(e.x-(focus?.position.x??99),e.z-(focus?.position.z??99))<2.5?Math.max(0,Math.sin(t*5+e.id)):0)}
+  const c=G?.cine;if(c?.king){const k=c.king,m=sync('e'+k.id,()=>(cfg.q!='low'&&skeletonMesh(k,BK))||mobMesh(k),k);m.rotation.y=k.r;
+   if(!m.userData.shards)dressKing(m,k,t);if(m.userData.bar)m.userData.bar.visible=false;if(m.userData.skel)m.userData.update(m,k,dt,focus);
+   kingEnd(m,c.stage,(performance.now()-c.stageAt)/1000,t);
+   if(c.walk){const u=Math.min(1,(performance.now()-c.walk)/2200),from={x:c.to.x+c.cast.f.x*5,z:c.to.z+c.cast.f.z*5};npc.position.set(from.x+(c.to.x-from.x)*u,0,from.z+(c.to.z-from.z)*u)}}
   for(const q of V.sh){const c=q.foe?0xff3b6b:q.k=='mage'?0xb06cff:0xffe08a,arrow=q.k=='ranger',o=sync('s'+q.id,()=>{const g=new THREE.Group();if(arrow)g.add(bake('arrow',()=>[[CYL,0xc9a14a,0,0,0,.08,1.1,.08,1.57],[CONE,0xffffff,0,0,.65,.22,.3,.22,1.57],[FLAT,0x55d66b,0,0,-.5,.3,.3,.04,1.57]],LIT));else{part(g,SPH,0xffffff,0,0,0,.3,.3,.3,1);glow(g,c,0,0,0,1.6)}return g},q,1);o.rotation.y=q.a;if(Math.random()<(arrow?.2:.5))spark(o.position.x,1,o.position.z,c,arrow?.25:.45,0,0,0,.3)}
   for(const o of (V.mode=='wave'?V.th:G?.things)||[])if(o.type!='trap'&&o.type!='ambush'){const m=sync('t'+o.id+(o.on?'on':'')+(o.fl?'fl':'')+[o.v,o.aim].join(),()=>thingMesh(o),o,o.y||0);
    if(o.type=='lava')m.scale.set(o.r,1,o.r);if(o.type=='escort')m.rotation.y=o.r||0;if(o.type=='grave')m.rotation.z=o.shake>0?Math.sin(t*45)*.2:0;
