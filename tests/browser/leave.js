@@ -1,4 +1,4 @@
-// A new player is asked for a name once. Co-op has an optional alias, nowhere else asks.
+// Leaving: the co-op alias, joining by code and what each player is told
 const{chromium}=require('playwright');
 const fs=require('fs'),FAKE=fs.readFileSync(__dirname+'/join.js','utf8').match(/const FAKE=`([\s\S]*?)`;/)[1];
 (async()=>{const b=await chromium.launch(),errs=[],pages=[];

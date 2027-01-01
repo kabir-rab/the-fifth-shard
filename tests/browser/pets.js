@@ -1,3 +1,4 @@
+// Pets: locked and won states, then a story with a pet where each stall can be opened
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 (async()=>{const b=await chromium.launch(),errs=[];

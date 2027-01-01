@@ -1,3 +1,4 @@
+// Enchanting at the Rune Forge: worn gear says it is enchanted, and the screens fit
 const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),pg=await b.newPage({viewport:{width:667,height:340}}),errs=[];pg.on('pageerror',e=>errs.push(e.message));
 const ok=(c,m)=>console.log((c?'ok ':'FAIL ')+m),wait=ms=>pg.waitForTimeout(ms),t=(f,a)=>pg.evaluate(f,a);

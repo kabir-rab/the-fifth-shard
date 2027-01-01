@@ -1,3 +1,4 @@
+// Every locked choice shows a padlock, explains how to win it and changes nothing
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 (async()=>{const b=await chromium.launch(),errs=[];

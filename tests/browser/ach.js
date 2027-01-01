@@ -1,3 +1,4 @@
+// Achievements, titles and capes, starting as a player from an older version
 const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:720,height:340},acceptDownloads:true}),errs=[];p.on('pageerror',e=>errs.push(e.message));
 const wait=ms=>p.waitForTimeout(ms),shot=async n=>{await wait(500);await p.screenshot({path:n+'.png'})};

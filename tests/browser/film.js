@@ -1,3 +1,4 @@
+// The boss cutscene at the end of each chapter plays through
 const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:720,height:340}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+__dirname+'/index.html');await p.waitForSelector('#story');

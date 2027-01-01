@@ -1,3 +1,4 @@
+// The hero creator: every choice fits and can be tapped, and nothing is saved before Save
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 (async()=>{const b=await chromium.launch(),errs=[];

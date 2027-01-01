@@ -1,3 +1,4 @@
+// The bag for a friend in co-op (builds on join.js)
 const fs=require('fs');let src=fs.readFileSync(__dirname+'/join.js','utf8');
 src=src.slice(0,src.indexOf("console.log('errors'"));
 src+=`
