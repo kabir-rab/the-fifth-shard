@@ -12,8 +12,10 @@ await t(()=>{
   window.past=async()=>{const q=s=>document.querySelector(s),skip=q('#cine .skip');if(!skip)return;skip.click();
     for(let n=0;n<150;n++){const b=[...document.querySelectorAll('#dlg:not(.hide) button')].find(b=>b.textContent=='Keep exploring');if(b){b.click();return}await sleep(100)}
     console.error('FAIL no Keep exploring after the film')};
-  window.go=async(x,z)=>{await past();const p=__t.G.p.me;p.x=x;p.z=z;p.hp=p.mhp;p.busy=0;for(const e of __t.G.en)e.hp=0;await sleep(90);await past()};
-  window.tap=async()=>{const p=__t.G.p.me;p.busy=0;document.querySelector('#use').click();await sleep(90)};
+  // a reward won a stage earlier pops up once its banner has gone: close it, as a player would
+  window.reward=()=>{const d=document.querySelector('#dlg:not(.hide)');if(d&&/Unlocked/.test(d.textContent))d.querySelector('button').click()};
+  window.go=async(x,z)=>{await past();reward();const p=__t.G.p.me;p.x=x;p.z=z;p.hp=p.mhp;p.busy=0;for(const e of __t.G.en)e.hp=0;await sleep(90);await past();reward()};
+  window.tap=async()=>{reward();const p=__t.G.p.me;p.busy=0;document.querySelector('#use').click();await sleep(90)};
   window.label=()=>{const b=document.querySelector('#use');return b.classList.contains('hide')?'':b.textContent};
 });
 const seen={};

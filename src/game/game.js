@@ -1220,7 +1220,7 @@ function endFilm(cleared){
       if(G!==game)return;blend={at:performance.now(),pos:cam.position.clone(),turn:cam.quaternion.clone()};
       G.cine=null;paused=false;G.kingBody=null;const m=views.get('e'+k.id);if(m){S.remove(m);views.delete('e'+k.id)}
       Object.assign(p,was);npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
-      stageClear(cleared);afterEnding(showEnding)}});
+      stageClear(cleared);afterClear(showEnding)}});
 }
 function talk(){
   if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
@@ -1246,9 +1246,9 @@ function stageClear(e){endClear();clearing=true;$('#game').classList.add('cleari
  const stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe],['Puzzle solved',e.pz]].sort((a,b)=>b[1]-a[1]);
  d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
-function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
-// The last message has its own wait: endClear cancels the timers above when the banner goes, and it must still come
-function afterEnding(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))setTimeout(wait,300);else fn()};wait()}
+// Shows fn once the stage-clear banner and any open message have gone. It waits on a timer of its own: endClear
+// cancels the banner's timers when it ends, and a reward or the last message must still come
+function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))setTimeout(wait,300);else fn()};if(clearing)setTimeout(wait,300);else fn()}
 function events(list){for(const e of list){
  if(e.t=='clear'){petWins++;e.film?endFilm(e):stageClear(e)}
  if(e.t=='b'){chestFx(e);sfx(e.broke?'meteor':'hit')}
