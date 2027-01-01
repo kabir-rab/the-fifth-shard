@@ -74,7 +74,9 @@ const pz=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTime
     }else{
       let right,wrong;
       if(z.kind=='weights'){const all=z.v.map((_,k)=>k);for(let m=1;m<1<<z.v.length;m++)if(all.reduce((t,k)=>t+(m>>k&1?z.v[k]:0),0)==z.target){right=all.filter(k=>m>>k&1).map(k=>[k,at.plate]);break}
-        let sum=0;for(const k of all){if(sum+z.v[k]==z.target)continue;await carry(k,at.plate);sum+=z.v[k];if(sum>z.target)break}
+        // an order of loading that goes over the target without ever landing on it
+        const over=(sum,used)=>{for(const k of all){if(used.includes(k)||sum+z.v[k]==z.target)continue;if(sum+z.v[k]>z.target)return[...used,k];const r=over(sum+z.v[k],[...used,k]);if(r)return r}};
+        for(const k of over(0,[]))await carry(k,at.plate);
         r.most=count();r.foes=G.en.length;for(const k of all)if(z.on[k]){const o=things('crate').find(o=>o.i==k);await go(o.x,o.z+.4);await tap();await go(at.homes[k].x,at.homes[k].z-1.2);p.r=0;await tap()}}
       else{right=z.sol.map((pad,c)=>[c,at.pads[pad]]);const bad=[...z.sol];[bad[0],bad[1]]=[bad[1],bad[0]];
         for(let c=0;c<z.n;c++)await carry(c,at.pads[bad[c]]);r.most=count();r.foes=G.en.length;
@@ -86,7 +88,7 @@ const pz=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTime
     out.push(r)}
   return out});
 ok(pz.every(r=>r.set&&r.card&&r.solved&&r.gift),'puzzles solved and paid '+JSON.stringify(pz));
-ok(pz.every(r=>r.most>=1&&r.most<=3),'mistakes draw foes, three times at most');
+ok(pz.every(r=>r.most>=1&&r.most<=3),'mistakes draw foes, three times at most '+JSON.stringify(pz.map(r=>[r.most,r.foes])));
 ok(pz.every(r=>/foes/.test(r.text)),'the card warns of it');
 // a chest opens with a blow
 const chest=await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms)),c=G.w.chests.find(c=>c.puzzle===undefined),gold=p.gold;
@@ -126,7 +128,8 @@ await pg.click('#dlg button:has-text("Back to the checkpoint")');await wait(700)
 ok(await ev(()=>{window.__frail=0;const G=__t.G;return G.cpn==2&&G.boss==0&&!G.en.some(e=>e.boss)&&G.p.me.z>G.w.gates[2].z&&!G.things.some(o=>o.type=='gate'&&o.z==G.w.gates[2].z)}),'falling to the boss opens its gate again');
 await ev(async()=>{const G=__t.G,p=G.p.me,g=G.w.gates[2];p.x=g.x;p.z=g.z-5});await wait(700);
 await ev(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms));
-  for(let i=0;i<60&&G.boss==1;i++){const e=G.en.find(e=>e.boss);if(e){e.hp=1;e.shield=0;p.x=e.x;p.z=e.z+2;p.r=Math.PI;dispatchEvent(new KeyboardEvent('keydown',{key:'j'}))}await sl(150)}
+  for(let i=0;i<60&&G.boss==1;i++){const e=G.en.find(e=>e.boss);if(e){e.boss='The Ashen King'; // always the King here: his death must not stop the map moving on
+      e.hp=1;e.shield=0;p.x=e.x;p.z=e.z+2;p.r=Math.PI;dispatchEvent(new KeyboardEvent('keydown',{key:'j'}))}await sl(150)}
   dispatchEvent(new KeyboardEvent('keyup',{key:'j'}))});await wait(600);
 // no portal and no loading: the hero stays where the boss fell, and the next map is already the one underfoot
 s=await ev(s=>{const G=__t.G,p=G.p.me,M=G.w;return{n:M.n,seed:M.seed!=s,cpn:G.cpn,dead:Object.keys(G.dead).length,lv:G.tier,run:__t.load('endless').run.n,inArena:Math.hypot(p.x-M.from.x,p.z-M.from.z)<20,next:G.nx.n,entering:G.entering}},before.seed);

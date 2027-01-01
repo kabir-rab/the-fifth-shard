@@ -55,7 +55,11 @@ for(const[name,how,check] of[
   say(how.mercy===false?ARMS.test(seen.text):MERCY.test(seen.text),name+': Mira speaks to the last choice');
   say(await p.waitForSelector('#clear:not(.hide)',{timeout:4000}).then(()=>true,()=>false),name+': then the stage clear');
   const msg=await dlg(p).catch(()=>'');say(!!msg&&check(msg),name+': then the right message, by itself: '+msg.slice(0,60));
-  await p.evaluate(()=>{document.querySelector('#dlg').classList.add('hide');document.querySelector('#talk').click()});
+  await p.click('#dlg button:has-text("Keep exploring")').catch(()=>{});await p.waitForTimeout(300);
+  say(await p.evaluate(()=>{const g=__t.G;return document.querySelector('#dlg').classList.contains('hide')&&!document.querySelector('#game').classList.contains('hide')&&g.stage==19&&g.phase=='done'&&!g.cine}),name+': Keep exploring closes the message and stays on stage 20');
+  const moved=await p.evaluate(async()=>{const me=__t.G.p.me;for(const key of'adws'){const x=me.x,z=me.z;dispatchEvent(new KeyboardEvent('keydown',{key}));await new Promise(r=>setTimeout(r,300));dispatchEvent(new KeyboardEvent('keyup',{key}));if(Math.hypot(me.x-x,me.z-z)>.2)return true}return false});
+  say(moved,name+': and the game is not paused');
+  await p.evaluate(()=>document.querySelector('#talk').click());
   const twice=await dlg(p).catch(()=>'');say(!await p.$('#cine')&&!!twice&&check(twice),name+': Mira repeats it without the film');
   await ctx.close();
 }

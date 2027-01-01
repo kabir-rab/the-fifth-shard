@@ -93,7 +93,7 @@ function hurt(e,d,p,echo){if(e.hp<=0||frozen())return;if(e.boss&&G.mode=='story'
  if(p.u>=4)p.hp=Math.min(p.mhp,p.hp+d*.04);ev({t:'f',k:'num',x:e.x,z:e.z,v:d,cr:crit});
  if(e.hp>0)return;if(crit&&hasSet(p,'rogue',4))p.cd[0]=0;if(p.fr>0&&hasSet(p,'reaver',4))p.fr=Math.max(p.fr,4); // Nightbloom and Ashbringer
  if(G.mode=='end')wildKill(e,p);if(!e.boss&&MOB[e.k].boom)hazard(e.x,e.z,3,.8,e.dmg);if(e.tr==3)hazard(e.x,e.z,3.5,.9,e.dmg*1.5);if(e.tr&&Math.random()<.25)drop(e.x,e.z,1,pick(I.KINDS));loot(e);G.kills++;if(e.tr||e.elite)G.ek=(G.ek|0)+1;if(e.tr)G.elk=(G.elk|0)+1;p.sk=(p.sk||0)+1;if(e.elite&&G.mode=='wave')drop(e.x,e.z,G.wave>20?2:1,pick(I.KINDS));
- if(e.boss==KING)G.fallen=e; // kept for the film of his end
+ if(e.boss==KING)G.kingBody=e; // kept for the film of his end
  if(e.boss)G.bk=(G.bk|0)+1;const base=e.boss?150:MOB[e.k].xp||[12,10,25,16,16,18,25,20,20][e.k],xp=G.mode=='story'?Math.round(base*storyXp(G.stage)):G.mode=='end'?Math.round(base*W.foeScale(G.tier).xp):base;ev({t:'f',k:'xp',x:e.x,z:e.z,v:xp});
  gainXp(xp)}
 function gainXp(xp){for(const q of Object.values(G.p)){q.xp+=xp;while(q.xp>=q.lv*60){q.xp-=q.lv*60;q.lv++;q.mhp=stats(q).mhp;q.hp=q.mhp;say('Level '+q.lv+'! Damage and health up',q.id,3);ev({t:'u',to:q.id,x:q.x,z:q.z,c:0xffd040})}}}
@@ -1200,11 +1200,11 @@ const starText=()=>{const a=starData(),n=h=>LEVELS.reduce((t,l)=>t+(a[starKey(l.
 function showEnding(){
   const p=G.p.me,a=starData(),m=endingMessage({name:p.name,level:p.lv,mercy:!!G.flags.mercy,hard:G.hard,firstOpen:!!G.flags.opened,
     heroicStars:LEVELS.reduce((n,l)=>n+(a[starKey(l.id,true)]||0),0),max:LEVELS.length*MAX_STARS});
-  dialog(m.title,`<div class="ending">${m.body}<br><br>${starText()}${earnedHtml()}</div>`,[['Story map',()=>{const id=RS.activeHero()?.id;menu();RS.setActive(id);storyMap()}],['Main menu',()=>menu()]]);
+  dialog(m.title,`<div class="ending">${m.body}<br><br>${starText()}${earnedHtml()}</div>`,[['Keep exploring'],['Story map',()=>{const id=RS.activeHero()?.id;menu();RS.setActive(id);storyMap()}],['Main menu',()=>menu()]]);
 }
 // The Ashen King's end: a short film where he fell, then the stars, then the last message
 function endFilm(cleared){
-  const game=G,p=G.p.me,was={x:p.x,z:p.z,r:p.r},k={...(G.fallen||{id:++G.nid,k:2,boss:KING,x:G.L.end.x,z:G.L.end.z,ph:3}),hp:1,mhp:1,atk:0,slow:0,burn:0,shield:0,tele:0};
+  const game=G,p=G.p.me,was={x:p.x,z:p.z,r:p.r},k={...(G.kingBody||{id:++G.nid,k:2,boss:KING,x:G.L.end.x,z:G.L.end.z,ph:3}),hp:1,mhp:1,atk:0,slow:0,burn:0,shield:0,tele:0};
   const cast=blocking(k,G.L.pts[7]),face=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
   const far={x:cast.g.x+cast.f.x*5,z:cast.g.z+cast.f.z*5},near={x:cast.h.x-cast.f.x*1.8,z:cast.h.z-cast.f.z*1.8};
   closeInv();paused=true;atk=false;joy=null;for(const key in keys)keys[key]=0;closeShop();toggleQuest(false);clearBubbles();
@@ -1218,9 +1218,9 @@ function endFilm(cleared){
         ring(k.x,k.z,end?9:6,end?0xffd040:0xff6a2a);burst(k.x,k.z,end?0xffe58a:0xff8a3a,end?40:60,4,6,8,1);sfx(end?'star':'boss')}},
     onEnd:()=>{
       if(G!==game)return;blend={at:performance.now(),pos:cam.position.clone(),turn:cam.quaternion.clone()};
-      G.cine=null;paused=false;G.fallen=null;const m=views.get('e'+k.id);if(m){S.remove(m);views.delete('e'+k.id)}
+      G.cine=null;paused=false;G.kingBody=null;const m=views.get('e'+k.id);if(m){S.remove(m);views.delete('e'+k.id)}
       Object.assign(p,was);npc.position.set(G.giver.x,0,G.giver.z);npc.rotation.y=0;
-      stageClear(cleared);afterClear(showEnding)}});
+      stageClear(cleared);afterEnding(showEnding)}});
 }
 function talk(){
   if(!G||G.mode!='story')return;const p=G.p.me,s=G.lv,who=s.guide.name;
@@ -1246,7 +1246,9 @@ function stageClear(e){endClear();clearing=true;$('#game').classList.add('cleari
  const stars=[['Stage cleared',true],['Side rewards',e.side],['No falls',e.safe],['Puzzle solved',e.pz]].sort((a,b)=>b[1]-a[1]);
  d.innerHTML=`<small>Stage ${e.stage+1}${e.hard?' · Heroic':''}</small><h1>STAGE CLEAR</h1><div class="stars">${stars.map(([n,on],i)=>`<span class="${on?'on':''}" style="animation-delay:${.7+i*.45}s"><b>★</b><small>${n}</small></span>`).join('')}</div>`;
  d.classList.remove('hide');sfx('clear');stars.forEach(([,on],i)=>on&&clearT.push(setTimeout(()=>sfx('star'),900+i*450)));clearT.push(setTimeout(endClear,4800))}
-function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))setTimeout(wait,300);else fn()};if(clearing)setTimeout(wait,300);else fn()}
+function afterClear(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))clearT.push(setTimeout(wait,300));else fn()};if(clearing)setTimeout(wait,300);else fn()}
+// The last message has its own wait: endClear cancels the timers above when the banner goes, and it must still come
+function afterEnding(fn){const game=G,wait=()=>{if(G!==game)return;if(clearing||!$('#dlg').classList.contains('hide'))setTimeout(wait,300);else fn()};wait()}
 function events(list){for(const e of list){
  if(e.t=='clear'){petWins++;e.film?endFilm(e):stageClear(e)}
  if(e.t=='b'){chestFx(e);sfx(e.broke?'meteor':'hit')}
