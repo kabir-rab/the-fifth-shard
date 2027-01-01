@@ -3,7 +3,7 @@
 #cine .cbar{position:absolute;left:0;right:0;background:#07040f;display:block}
 #cine .top{top:0;height:11%;animation:cinetop .5s ease-out}
 #cine .talk{bottom:0;min-height:27%;padding:10px max(24px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:linear-gradient(#07040fcc,#07040f);border-top:2px solid var(--c,#ffd040);text-align:center;animation:cinebot .5s ease-out}
-#cine[data-who=king]{--c:#ff6a2a}#cine[data-who=npc]{--c:#3ee6c4}
+#cine[data-who=king]{--c:#ff6a2a}#cine[data-who=npc]{--c:#3ee6c4}#cine[data-who=hero]{--c:#8fb4ff}
 #cine b{font:800 15px Unbounded,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--c)}
 #cine p{margin:6px auto 2px;max-width:560px;font-size:15px;line-height:1.45;min-height:3em}
 #cine small{font-size:10px;color:#b9b0e0;animation:fadein 1s infinite alternate}
@@ -18,5 +18,6 @@
 #cine[data-who=title] .ctitle.on{display:block;animation:cinetitle .9s .2s cubic-bezier(.2,.8,.2,1) both}
 #cine .ctitle small{display:block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#ffd040;animation:none}
 #cine .ctitle h2{margin:4px 0 0;font:800 30px/1.1 Unbounded,sans-serif;text-transform:uppercase;border-left:4px solid #ffd040;padding-left:12px}
+#cine .ctitle h2:empty{display:none}
 @keyframes cinefade{from{opacity:.85}to{opacity:0}}
 @keyframes cinetitle{from{opacity:0;transform:translateX(-40px)}}

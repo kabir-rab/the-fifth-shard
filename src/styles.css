@@ -201,3 +201,7 @@ button{font-size:13px;transition:transform .15s,background-color .2s,border-colo
 #sw.ench,#sa.ench,#st.ench,#shm.ench{box-shadow:inset 0 0 14px #b06cffaa,0 0 10px #b06cff88}
 /* asked for a first hero before survival or co-op */
 #ui .screen.need{justify-content:center;align-items:center}.need .box{width:min(360px,80vw);text-align:center;padding:18px;background:#1d1540;border:1px solid #6d58b8}.need p{font-size:13px;color:#cfc4ff}
+/* the last message of the story is long: it fits a phone held sideways, and scrolls if it must */
+#dlg .box:has(.ending){width:min(620px,94vw);max-height:96vh;overflow:auto;padding-top:12px;padding-bottom:10px}
+#dlg .box:has(.ending) h2{margin:0 0 6px;font-size:18px}
+.ending{font-size:13px;line-height:1.4}
