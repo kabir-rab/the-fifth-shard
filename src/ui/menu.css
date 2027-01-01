@@ -8,7 +8,7 @@
 /* the daily tasks stand out in gold; the glow and the count of tasks left go once all are done */
 #ui .home #corner #mDaily{position:relative;width:auto;overflow:visible;display:flex;align-items:center;gap:5px;padding:0 11px;background:linear-gradient(#ffd36a,#ff8a2a);border-color:#ffe3a8;color:#261004}
 #mDaily.due{box-shadow:0 0 16px #ff9a2e99}
-#corner #mDaily svg{width:17px;height:17px}#mDaily b{font:800 11px Unbounded,sans-serif;text-transform:uppercase}
+#corner #mDaily svg{width:14px;height:20px}#mDaily b{font:800 11px Unbounded,sans-serif;text-transform:uppercase}
 #mDaily em{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;border-radius:9px;background:#ff5470;color:#fff;border:2px solid #120d24;font:800 10px/13px sans-serif;font-style:normal}
 .tiles{position:absolute;left:max(214px,30%);right:max(12px,env(safe-area-inset-right));top:62px;bottom:32px;display:flex;gap:10px;justify-content:flex-end}
 .tile{flex:1;max-width:190px;min-width:0;height:min(100%,350px);align-self:center;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:#171031ee;border:2px solid #6a5ab0;animation:rise .4s backwards}

@@ -44,7 +44,10 @@ export function heroesScreen(ui,{back,cards,max,sel,open='play',on}){
   const draw=()=>{
     const doomed=asking&&cards.find(h=>h.id==asking.id);
     if(!doomed)asking=null;
-    ui(`<div class="heroes">${back}<header><h2>Heroes</h2><small>${cards.length} of ${max}</small></header>
+    // from Story the screen says what to do; from Your characters it is just the list
+    const full=cards.length>=max,title=open!='play'?'Heroes':cards.length?'Pick your hero':'Create your hero';
+    const hint=open!='play'?'':!cards.length?'Tap an empty slot to begin · ':full?'Tap a hero to play, or delete one to make room · ':'Tap a hero to play, or create a new one · ';
+    ui(`<div class="heroes">${back}<header><h2>${title}</h2><small>${hint}${cards.length} of ${max}</small></header>
 <div class="hgrid">${cards.map(h=>card(h,sel,open)).join('')}${Array.from({length:Math.max(0,max-cards.length)},(_,i)=>empty(cards.length+i)).join('')}</div>
 ${doomed?confirmBox(doomed):''}</div>`);
     const root=document.querySelector('.heroes');
