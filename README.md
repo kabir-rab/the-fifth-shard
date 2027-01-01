@@ -253,7 +253,7 @@ The third stall. It is open in the story and during survival's vendor round. Dus
 | Pale, Azure, Violet, Ember dust | Destroying Common, Rare, Epic, Legendary gear |
 | Iron scrap, bone shard | Foes and chests |
 | Soul gem | Elites, chests and bosses |
-| Boss core | Bosses |
+| Boss core | Bosses. In co-op each player picks up their own from the same spot, and it waits until everyone has |
 
 An enchanted item shows an **Enchanted** badge and glows. The enchantment stays on that item if you swap it for another, and destroying it does not refund the cost. Each stall explains itself on your first visit, and its **?** button shows that again.
 

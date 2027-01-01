@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.44.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.45.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -113,7 +113,7 @@ The player earns numbered rewards from the chapter data (`unlock`): 1 to 3 the c
 
 **Other gear:** a story chest gives Epic (Legendary on Heroic); a survival chest gives Rare, Epic after wave 8, Legendary after wave 20; elite-pack foes in survival always drop gear.
 
-Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. Weapons come in three designs per class.
+Drops lie for 40 seconds, at most 30 at once, and are picked up on contact. A boss core is the exception: it does not expire, each player takes one, and it stays until every player in the run has theirs. Weapons come in three designs per class.
 
 **Item models** (`src/game/items.js`): Misc pictures and ground drops use KayKit models in `public/models/items`, sharing the pack textures already shipped, some repainted by hue (potion and dusts from bottles and a pot, iron from stone blocks, bone from the skeleton's head, lost page from a spellbook). Soul gem and boss core are built in code. Primitive shapes and icons remain as the fallback if a file fails to load.
 
