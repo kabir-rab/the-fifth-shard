@@ -434,7 +434,7 @@ import {menuHtml} from '../ui/menu.js';
 function menu(msg){reset();setMap();
  if(RS.defaultHero())RS.setActive(RS.defaultHero().id); // reset() has saved the run of the hero who was playing
  const saved=saveData(),look=P.avatar(go.hero(),go.story()),kind=look.c,own=RS.activeHero();
- ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,who:own&&esc(own.name),heroName:(own&&own.name!=CL[kind].n?esc(own.name)+' · ':'')+CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),kills:records().kills,left:(d=>d.tasks.length-d.done)(T.daily()),version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
+ ui(menuHtml({msg,save:saved&&{...saved,stage:levelIndex(saved.level)},stages:LEVELS.length,name:esc(me.name||'Hero'),title:titleHtml(P.worn().tt,P.worn().f),news:P.unseen(),kind,who:own&&esc(own.name),heroName:(own&&own.name!=CL[kind].n?esc(own.name)+' · ':'')+CL[kind].n,level:saved&&roleOf(saved.p)==kind?saved.p.lv:0,best:load('best',0),left:(d=>d.tasks.length-d.done)(T.daily()),version:VER,offline:offlineText(),install:canInstall(),tip:!load('getNo',0)}));
  on('#getNo',()=>{save('getNo',1);$('#getTip').classList.add('hide')});
  showLook(look);play(look.pose=='stand'?'wave':look.pose); // the player's own hero stands beside the tiles
  const leaveProfile=()=>{showBack(false);menu()};
