@@ -1,13 +1,17 @@
 // Draws an Endless World map: ground that changes from one land to the next, roads, and the scenery that bounds them.
 // The map is built in strips as the hero comes near, and strips left behind are thrown away.
 import * as THREE from 'three';
-import {S,BOX,SPH,CYL,CONE,OCT,DISC,bake,cache,glow,floor,crypt,grass} from './render.js';
+import {S,G3,PH,BOX,SPH,CYL,CONE,OCT,DISC,bake,cache,glow,floor,crypt,grass} from './render.js';
 import {decor,hasScenery} from './scenery.js';
 import {THEMES,HEIGHT} from './story.js';
 import {TERRAINS,nearest,mixAt,terrainAt,landId,edge,seeded} from './world.js';
 
 const STRIP=32,STEP=4,THEME={woods:'forest',ember:'ash',barrows:'crypt',frost:'frost'};
-const strips=new Map(),colour=new THREE.Color(),other=new THREE.Color();
+const strips=new Map(),QUAD=G3('Plane',1,1);
+// Roads and verges are paint on the ground. Pieces stacked at almost the same height flicker on a phone, so paint
+// takes no part in the depth test: it is drawn straight after the ground, in the order listed, and all else goes over it
+let paint=null;
+const colour=new THREE.Color(),other=new THREE.Color();
 let map=null,ahead=null,earth=null,doors=[],made=0;
 // this map and the one beyond it are drawn as one land
 const owner=z=>ahead&&z<edge(ahead)?ahead:map,all=key=>[...map[key],...ahead?ahead[key]:[]];
@@ -28,16 +32,17 @@ const hex=(z,key,k=1)=>blend(owner(z),z,key).multiplyScalar(k).getHex();
 const verge=(z,k)=>{const M=owner(z);return blend(M,z,'ground',new THREE.Color()).multiplyScalar(1.12).lerp(blend(M,z,'road'),k).getHex()};
 // everything flat or built by hand in this strip: roads, water, bridges, gateways and cave mouths
 function built(z0){
-  const list=[],here=z=>z>=z0&&z<z0+STRIP;
+  const list=[],verges=[],shut=[],plazas=[],roads=[],joints=[],pools=[],lava=[],here=z=>z>=z0&&z<z0+STRIP;
   all('segs').forEach((s,i)=>{const dx=s.bx-s.ax,dz=s.bz-s.az,len=Math.hypot(dx,dz),n=Math.ceil(len/2.5),turn=Math.atan2(-dz,dx),wide=s.r*1.45;
-    for(let k=0;k<n;k++){const t=(k+.5)/n,z=s.az+dz*t;if(here(z))list.push([BOX,hex(z,'road',s.lock===undefined?1:.72),s.ax+dx*t,.008+(i%7)*.001,z,len/n+.3,.02,wide,0,turn,0],
-      [BOX,verge(z,.5),s.ax+dx*t,.002+(i%5)*.0002,z,len/n+.6,.008,wide+2.2,0,turn,0])}
-    if(here(s.bz))list.push([DISC,hex(s.bz,'road',s.lock===undefined?1:.72),s.bx,.027+(i%5)*.0004,s.bz,wide,wide,1,-Math.PI/2])});
-  for(const c of all('circles'))if(!c.ghost&&here(c.z))list.push([DISC,verge(c.z,.45),c.x,.007,c.z,c.r*1.95,c.r*1.95,1,-Math.PI/2],[DISC,hex(c.z,'road',.86),c.x,.016,c.z,c.r*1.7,c.r*1.7,1,-Math.PI/2]);
+    for(let k=0;k<n;k++){const t=(k+.5)/n,z=s.az+dz*t;if(!here(z))continue;const x=s.ax+dx*t;
+      verges.push([QUAD,verge(z,.5),x,.01,z,len/n+.6,wide+2.2,1,-Math.PI/2,0,turn]);
+      (s.lock===undefined?roads:shut).push([QUAD,hex(z,'road',s.lock===undefined?1:.72),x,.01,z,len/n+.3,wide,1,-Math.PI/2,0,turn])}
+    if(here(s.bz))(s.lock===undefined?joints:shut).push([DISC,hex(s.bz,'road',s.lock===undefined?1:.72),s.bx,.01,s.bz,wide,wide,1,-Math.PI/2])});
+  for(const c of all('circles'))if(!c.ghost&&here(c.z)){verges.push([DISC,verge(c.z,.45),c.x,.01,c.z,c.r*1.95,c.r*1.95,1,-Math.PI/2]);plazas.push([DISC,hex(c.z,'road',.86),c.x,.01,c.z,c.r*1.7,c.r*1.7,1,-Math.PI/2])}
   all('ribbons').forEach((f,i)=>{for(let z=f.z0;z>f.z1;z-=3){if(!here(z))continue;const x=f.x+Math.sin(z*.17+i)*2.2;if(nearest(owner(z),x,z,true).ex<2.6)continue;
     if(f.terrain=='barrows')list.push([OCT,0x5d5280,x,1,z,3.4,3.6+Math.sin(z),3.6,0,z,0],[OCT,0x8c7cb0,x+1,.4,z+1.4,1.6,1.4,1.6,0,z*2,0]);
-    else{list.push([DISC,TERRAINS[f.terrain].edge,x,.018+(z%2)*.001,z,4.6,4.6,1,-Math.PI/2]);
-      if(f.terrain=='ember')list.push([OCT,0x2a1c20,x+2.3,.2,z,1,.7,1.2,0,z,0],[DISC,0xffc23a,x,.03,z+1,1.6,1.6,1,-Math.PI/2]);
+    else{pools.push([DISC,TERRAINS[f.terrain].edge,x,.01,z,4.6,4.6,1,-Math.PI/2]);
+      if(f.terrain=='ember'){list.push([OCT,0x2a1c20,x+2.3,.2,z,1,.7,1.2,0,z,0]);lava.push([DISC,0xffc23a,x,.01,z+1,1.6,1.6,1,-Math.PI/2])}
       else list.push([OCT,f.terrain=='frost'?0xf2f7ff:0x7a8a78,x-2.4,.2,z,1,.6,1,0,z,0])}}});
   for(const M2 of[map,ahead])M2?.gates.forEach((g,i)=>{if(!here(g.z))return;const boss=i==2,h=boss?5.2:3.8;
     for(const d of[-7,7])list.push([BOX,0x8d86a8,g.x+d,h/2,g.z,1.3,h,1.3],[CONE,boss?0xb3262e:0xc9a14a,g.x+d,h+.6,g.z,1.6,1.2,1.6]);
@@ -47,11 +52,11 @@ function built(z0){
   for(const c of all('caves'))if(here(c.z)){const t=TERRAINS[terrainAt(owner(c.z),c.z)].road,d=c.side;
     list.push([OCT,0x54485c,c.x+d*1.4,1.2,c.z,5,5,8,0,0,0],[OCT,0x655a70,c.x,.9,c.z-3,3,4,3,0,.6,0],[OCT,0x655a70,c.x,.9,c.z+3,3,4,3,0,1.1,0],[BOX,0x07040c,c.x-d*.4,1.2,c.z,.8,2.6,2.8],[BOX,t,c.x-d*.2,2.8,c.z,1.4,.6,4])}
   if(!hasScenery())for(const h of all('houses'))if(here(h.z))list.push([BOX,0xb89a78,h.x,1.2,h.z,3.4,2.4,3,0,h.a,0],[CONE,0x8a3a30,h.x,3.2,h.z,5,1.8,4.6,0,h.a,0],[BOX,0x4a2c18,h.x+Math.sin(h.a)*1.52,.8,h.z+Math.cos(h.a)*1.52,.9,1.6,.1,0,h.a,0]);
-  return list;
+  return{solid:list,verges,road:[...shut,...plazas,...roads,...joints,...pools,...lava]};
 }
 // what grows and lies beside the road. The same strip always comes out the same
 function scatter(z0){
-  const r=seeded(owner(z0).seed*31+Math.round(z0)),items=[],list=[],hd=hasScenery(),houses=all('houses'),caves=all('caves'),ribbons=all('ribbons'),gates=all('gates');
+  const r=seeded(owner(z0).seed*31+Math.round(z0)),items=[],list=[],spill=[],hd=hasScenery(),houses=all('houses'),caves=all('caves'),ribbons=all('ribbons'),gates=all('gates');
   if(hd)for(const h of houses)if(h.z>=z0&&h.z<z0+STRIP)items.push({n:h.n,x:h.x,z:h.z,h:HEIGHT(h.n),r:2.8,a:h.a});
   const taken=p=>houses.some(h=>Math.hypot(h.x-p.x,h.z-p.z)<4.2)||caves.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<5.5)||
     ribbons.some(f=>p.z<=f.z0+2&&p.z>=f.z1-2&&Math.abs(p.x-f.x)<5)||gates.some(g=>Math.abs(g.z-p.z)<2.5&&Math.abs(g.x-p.x)<9);
@@ -59,7 +64,7 @@ function scatter(z0){
   for(const s of all('segs')){const dx=s.bx-s.ax,dz=s.bz-s.az,len=Math.hypot(dx,dz)||1,w=s.r*.72;
     for(let d=1;d<len;d+=2.6){const t=d/len,z=s.az+dz*t;if(z<z0||z>=z0+STRIP)continue;
       for(const side of[-1,1]){const out=w+.5+r()*r()*2.6,size=2.1-(out-w)*.5,x=s.ax+dx*t-dz/len*side*out,pz=z+dx/len*side*out;
-        if(nearest(owner(pz),x,pz,true).ex>-1.2)list.push([DISC,verge(pz,.35+r()*.4),x,.009+r()*.002,pz,size,size,1,-Math.PI/2])}}}
+        if(nearest(owner(pz),x,pz,true).ex>-1.2)spill.push([DISC,verge(pz,.35+r()*.4),x,.01,pz,size,size,1,-Math.PI/2])}}}
   const west=Math.min(map.bounds.x0,ahead.bounds.x0),east=Math.max(map.bounds.x1,ahead.bounds.x1);
   for(let x=west;x<=east;x+=3.7)for(let z=z0;z<z0+STRIP;z+=3.7){
     const p={x:x+r()*2.4-1.2,z:z+r()*2.4-1.2},pick=r(),size=r(),turn=r(),M=owner(p.z),ex=nearest(M,p.x,p.z,true).ex;
@@ -74,14 +79,16 @@ function scatter(z0){
     else if(pick<.55)list.push([BOX,0x8d86a8,p.x,.6,p.z,.9,1.2,.3,0,turn*3,0],[SPH,0x8d86a8,p.x,1.2,p.z,.9,.7,.3,0,turn*3,0]);
     else list.push([CYL,0x5d5280,p.x,h*1.2,p.z,.9,h*2.4,.9],[CYL,0x8c7cb0,p.x,h*2.4,p.z,1.4,.3,1.4]);
   }
-  return{items,list};
+  return{items,list,spill};
 }
 function strip(k){
   const z0=k*STRIP,g=new THREE.Group(),free=[];
-  const floorGeo=ground(z0);g.add(new THREE.Mesh(floorGeo,earth));free.push(()=>floorGeo.dispose());
-  const own=(tag,list)=>{if(!list.length)return;const key='wild'+made+++tag,mesh=bake(key,()=>list);g.add(mesh);free.push(()=>{mesh.geometry.dispose();delete cache[key]})};
-  own('flat',built(z0));
-  const{items,list}=scatter(z0);own('props',list);
+  const floorGeo=ground(z0);const floorMesh=new THREE.Mesh(floorGeo,earth);floorMesh.renderOrder=-3;g.add(floorMesh);free.push(()=>floorGeo.dispose());
+  const own=(tag,list,order=0,mat)=>{if(!list.length)return;const key='wild'+made+++tag,mesh=bake(key,()=>list,mat);mesh.renderOrder=order;g.add(mesh);free.push(()=>{mesh.geometry.dispose();delete cache[key]})};
+  const{solid,verges,road}=built(z0),{items,list,spill}=scatter(z0);
+  if(!paint){paint=PH.clone();paint.depthTest=paint.depthWrite=false}
+  own('verge',[...verges,...spill],-2,paint);own('road',road,-1,paint);
+  own('flat',solid);own('props',list);
   const models=decor(items);if(models){g.add(models);free.push(()=>models.children.forEach(m=>m.geometry.dispose()))}
   for(const f of all('ribbons'))if(f.terrain=='ember')for(let z=f.z0;z>f.z1;z-=12)if(z>=z0&&z<z0+STRIP)glow(g,0xff5a10,f.x,.6,z,5);
   for(const b of all('gates'))if(b.z>=z0&&b.z<z0+STRIP)for(const d of[-7,7])glow(g,0xffa040,b.x+d,3,b.z+1,2.5);
