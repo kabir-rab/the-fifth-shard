@@ -1,3 +1,4 @@
+// Co-op with two pretend phones: a stand-in connection library relays messages between two pages
 // two "phones": a pretend connection library relays messages between two pages
 const{chromium}=require('playwright');
 const FAKE=`(()=>{const peers={},on={};let n=0;

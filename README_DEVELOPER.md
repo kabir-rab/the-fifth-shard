@@ -1,6 +1,6 @@
 # The Fifth Shard: developer guide
 
-**Version 4.44.0.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
+**Version 4.44.1.** For players, see [README.md](README.md). For the full design and rules, see [SPEC.md](SPEC.md).
 
 ## Stack
 
@@ -37,7 +37,7 @@ To test on a phone, run `npm run dev -- --host` and open the shown address on th
 1. In the repository, set **Settings → Pages → Source** to **GitHub Actions**.
 2. Push to `main`, or run the **Deploy** workflow by hand from the Actions tab.
 
-`.github/workflows/deploy.yml` installs, builds and publishes `dist/`. A failed check stops the publish.
+`.github/workflows/deploy.yml` installs, builds and publishes `dist/`. A failed check stops the publish. `tests.yml` runs the tests and publishes nothing.
 
 ## Layout
 
@@ -46,27 +46,33 @@ src/
   main.jsx, App.jsx     start-up, loading screen, static markup
   net.js, seal.js       connection settings and the relay key
   update.js             update check on the loading screen
+  styles.css            shared styles (each screen also has its own in ui/)
   game/
     game.js             simulation, networking, screen flow, main loop
     data.js             version, heroes, mobs, bosses, maps, storage helpers
     survival.js         perks, difficulties, special waves, daily challenge
     world.js, wilds.js  Endless World: map generator and rules (pure), its land (3D)
     sets.js, setgear.js class sets: rules (pure) and their look (3D)
-    inventory.js        bag rules (no drawing, no game state)
-    achievements.js     achievement, title and cape rules (pure)
-    progress.js         this device's counts and unlocks
-    card.js             stats card encoding for share and scan
-    avatar.js           the player's chosen look (pure)
+    items.js, inventory.js   item data, bag rules (pure)
     craft.js            forge, enchant and refine rules (pure)
     puzzles.js          stone puzzle rules (pure)
-    stalls.js, pet.js   the three stalls and the companion
+    achievements.js, crests.js   achievement, title and cape rules, cape crests
+    tasks.js            daily tasks and the heroes they win (pure)
+    progress.js         this device's counts and unlocks
+    roster.js           the four hero slots and their saves
     records.js          survival records and the install button
-    render.js, models.js, scenery.js, assets.js    3D
-    story.js, campaign.js, king.js, tutorial.js, arena.js
+    card.js, backup.js  share card encoding, export and import
+    avatar.js, looks.js the chosen look and the choices for it
+    stalls.js, pet.js, petmind.js, petswap.js   stalls and companions
+    story.js, quest.js, campaign.js, king.js, tutorial.js, arena.js
+    settings.js, help.js     Settings and How to play
+    render.js, models.js, scenery.js, assets.js, headgear.js, regalia.js, mapart.js   drawing
+    audio.js, emotes.js, bubbles.js, icons.js
   story/                the story as data (see its README)
   ui/                   one .js and .css per screen
-public/                 icons, models, help picture, relay.json, seal.html, audio/
+public/                 icons, models, cards, help pictures, relay.json, seal.html, audio/
 scripts/                build checks
+tests/                  browser tests (see tests/README.md)
 ```
 
 ## How it fits together
@@ -78,26 +84,17 @@ scripts/                build checks
 - Draw screens that can redraw with `morph` (`src/ui/morph.js`), not `innerHTML`. Give list items an id or `data-` key, mark a tabbed area with `data-anim`, and mark script-filled boxes with `data-keep`.
 - The build is strict ES modules. An undeclared variable throws at run time, so test the built game, not only the source.
 
-## Checks
+## Checks and tests
 
-`npm run build` runs these first:
+`npm run check` runs the 14 scripts in `scripts/`, and `npm run build` runs it first, so a failed check stops a release. `npm test` runs the browser tests, which use a stand-in for 3D, so play the changed parts by hand before merging.
 
-| Script | Checks |
-|---|---|
-| `scripts/check-levels.mjs` | Story data is complete and playable |
-| `scripts/check-inventory.mjs` | Bag rules |
-| `scripts/check-achievements.mjs` | Goals, titles, saved looks, and share cards including hostile input |
-| `scripts/check-puzzles.mjs` | Every puzzle that can be dealt has an answer, and clue puzzles only one |
-| `scripts/check-world.mjs` | Endless World: 250 generated maps can be walked from village to boss |
-| `scripts/check-sets.mjs` | Class set rules |
-
-Browser tests are described at the end. They use a stand-in for 3D, so play the changed parts by hand before merging.
+The tools you need, setup, every check and test, and how to add one are in **[tests/README.md](tests/README.md)**.
 
 ## Common changes
 
 - **Version:** update `VER` in `src/game/data.js`, `version` in `package.json` and both READMEs. The menu shows `VER`.
 - **Add a stage or chapter:** see [src/story/README.md](src/story/README.md). Never change a released level `id`, because saves use it.
-- **Sounds:** drop MP3 files in `public/audio/` (names in its README) to replace the synthesised ones.
+- **Sounds:** drop MP3 files in `public/audio/` (names in `public/audio/README.txt`) to replace the synthesised ones.
 - **Scenery:** add the model under `public/models/scenery/<pack>/` and its name to `src/game/props.json`.
 - **Saved data:** keys start with `ew_`. Older saves must keep loading (see `migrate` in `src/story/index.js` and `adopt` in `src/game/inventory.js`).
 - **Hero records:** each hero in `ew_heroes` may have `rec`: `{runs,waves,foes,bosses,elites,chests,revives,best,maps}` (Survival and co-op, counted from v4.42.0). See `record` and `addRecord` in `src/game/roster.js`.
@@ -119,18 +116,5 @@ Phones first try to connect directly, using public STUN servers. Some Wi-Fi and 
 ## Licences
 
 Code: [MIT](LICENSE). QR reading: [jsQR](https://github.com/cozmo/jsQR), Apache 2.0. Models: KayKit packs, CC0 (licence files are beside them in `public/models/`).
-
-## Browser tests
-`sh tests/run.sh` builds the game into `tests/.out` and runs every test in `tests/browser`. Name some to run only those: `sh tests/run.sh inv coop`. A full run takes about 10 minutes.
-
-First time:
-
-    npm ci
-    npm install --no-save playwright
-    npx playwright install chromium
-
-The tests use a stand-in for the 3D engine and for the network, so they check screens and rules. They do not check how anything looks in 3D, sound, speed, real phones or real co-op. `tests/page/*.html` is a copy of the markup in `src/App.jsx`: update it when that markup changes. The tests are not part of the deploy.
-
-Some tests (ach, all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read `tests/.out/out_NAME.txt`.
 
 Ideas not yet built are in [ROADMAP.md](ROADMAP.md).

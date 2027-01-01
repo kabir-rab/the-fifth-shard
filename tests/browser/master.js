@@ -1,3 +1,4 @@
+// The Master of All reward: how old and new saves are marked, and the Know-It-Owl
 const {chromium}=require('playwright');
 const ids=require('./ids.json');
 const ok=(c,m)=>console.log(c?'ok':'FAIL',m);

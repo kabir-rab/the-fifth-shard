@@ -7,7 +7,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.44.0**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.44.1**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -316,4 +316,4 @@ On a device that can install the game, an arrow on the main menu points to the *
 Characters, weapons, animations, scenery and most item models are from [KayKit](https://www.kaylousberg.com) packs by Kay Lousberg (CC0). QR codes are read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) where the browser has no reader. The game is released under the [MIT licence](LICENSE).
 
 ---
-Building or changing the game? See the [developer guide](README_DEVELOPER.md) and the [specification](SPEC.md).
+Building or changing the game? See the [developer guide](README_DEVELOPER.md), the [tests](tests/README.md) and the [specification](SPEC.md).

@@ -1,3 +1,4 @@
+// The tutorial page, the puzzle and dust lessons, the stalls and a story puzzle
 // Tutorial page, the puzzle and dust lessons, stalls in one theme, a story puzzle
 const fs=require('fs');const {chromium}=require('playwright');
 (async()=>{

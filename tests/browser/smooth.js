@@ -1,3 +1,4 @@
+// Redraws keep the screen in place instead of flashing or replaying animations
 const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:720,height:340}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
 const wait=ms=>p.waitForTimeout(ms),mark=s=>p.evaluate(s=>document.querySelectorAll(s).forEach(e=>e._same=1),s),kept=s=>p.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e._same).length+'/'+document.querySelectorAll(s).length,s);

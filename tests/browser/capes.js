@@ -1,3 +1,4 @@
+// Six capes, each with its own crest
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log(c?'ok':'FAIL',m);
 (async()=>{const b=await chromium.launch(),errs=[];

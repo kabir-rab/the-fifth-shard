@@ -1,3 +1,4 @@
+// Locked rewards in the class and pet pickers, and swiping the story chapters
 const{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:720,height:340},hasTouch:true}),p=await ctx.newPage();globalThis.errs=[];const errs=globalThis.errs;p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
 const wait=ms=>p.waitForTimeout(ms),shot=async n=>{await wait(500);await p.screenshot({path:n+'.png'})};
