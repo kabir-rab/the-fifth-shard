@@ -17,6 +17,50 @@ Needed from the stores (checked December 2026, check again before starting):
 
 First step when picked up: an Android test build installed straight onto a phone, which needs no account or fee.
 
+### To prepare for the stores
+Facts and sizes checked January 2027; check again before submitting.
+
+**Accounts**
+- [ ] Google Play developer account ($25 once, ID check) and Apple Developer Program ($99 a year). Personal accounts show your legal name.
+- [ ] A support email that can be public, and the EU trader declaration (Apple asks for it even if you skip the EU).
+- [ ] A Mac or cloud Mac for the iPhone build.
+
+**Decide once**
+- [ ] Store name (30 characters at most): check "The Fifth Shard" is free in both stores.
+- [ ] App ID, for example `com.kabirrab.fifthshard`. It cannot be changed later.
+- [ ] Price (free or paid), countries, and the age group it is for. Aiming at under-13s brings stricter rules.
+
+**Legal and forms**
+- [ ] Privacy policy on a public page, linked from both listings and inside the app. It must cover: saves kept on the phone; camera used only to scan QR codes; co-op using outside servers (PeerJS, Metered relay, Google and Cloudflare STUN), which see players' IP addresses; no ads or tracking.
+- [ ] Support page with a way to contact you.
+- [ ] Google data safety form and Apple app privacy answers, matching the policy.
+- [ ] Age rating questionnaire in both (fantasy violence).
+- [ ] Credits screen in the app: KayKit art and the code libraries with their licences.
+
+**Store text**
+- [ ] Short description (Google, 80 characters) and subtitle (Apple, 30 characters).
+- [ ] Full description (4,000 characters at most) and "What's new".
+- [ ] Apple keywords (100 characters) and promotional text (170).
+
+**Pictures and video**
+- [ ] App icon: 512 x 512 for Google, 1024 x 1024 for Apple.
+- [ ] Google feature graphic, 1024 x 500.
+- [ ] Landscape screenshots from real phones: at least 2 for Google; iPhone and iPad 13-inch sets for Apple (up to 10 each). Suggested shots: a boss fight, co-op with four, hero pick, pets, Endless World.
+- [ ] A 30-second gameplay clip (trailer and store preview).
+
+**Testing and release**
+- [ ] At least 12 testers for Google's 14-day closed test. Invite more than 12 in case some drop out.
+- [ ] TestFlight testers for iPhone.
+- [ ] A note for Apple's reviewer: how to try co-op with one phone, and what makes it more than a website.
+
+**Getting found**
+- [ ] A landing page with screenshots, the clip, both store badges and a press kit (logo, pictures, short text).
+- [ ] Game sites: itch.io first; web portals such as CrazyGames or Poki if their rules suit.
+- [ ] Communities: Reddit (r/WebGames, r/playmygame, r/AndroidGaming, r/iosgaming), reading each one's self-promotion rules.
+- [ ] Short videos on YouTube Shorts and TikTok; a Product Hunt launch.
+- [ ] Ask small mobile-game reviewers and YouTubers to try it.
+- [ ] Google Play pre-registration and Apple pre-orders, to collect interest before release.
+
 ## Hero slots for story mode (built in v4.40.0)
 Four heroes, each with their own level, gear, story progress and Endless World run. From v4.42.0 they also have their own Survival and co-op records, and you pick one for those modes. Details are in [SPEC.md](SPEC.md).
 Possible later: a shared stash to pass gear between heroes.
