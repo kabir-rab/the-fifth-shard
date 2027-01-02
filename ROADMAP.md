@@ -61,6 +61,30 @@ Facts and sizes checked January 2027; check again before submitting.
 - [ ] Ask small mobile-game reviewers and YouTubers to try it.
 - [ ] Google Play pre-registration and Apple pre-orders, to collect interest before release.
 
+### Store achievements: Google Play Games and Apple Game Center (not started)
+The web game cannot award these; they need the store apps above. Its own achievements stay as they are, on the web and in the apps. Open choices below are left undecided until this is picked up. Limits checked January 2027; check again before starting.
+
+**One list for both stores**
+- [ ] To be decided: which of the game's achievements to mirror, and which steps of the ones that keep growing. Apple allows 100 achievements, 100 points each and 1,000 points in total; Google allows more (400, and 2,000 points, in fives from 5 to 200), so one list inside Apple's limits serves both.
+- [ ] Have at least 10, with 4 that anyone can earn in the first hour (Google's Level Up programme, which is optional).
+- [ ] A unique name, a description and a picture for each. Apple also asks for separate wording before and after it is earned. To be decided: which stay hidden.
+- [ ] Never rename an ID after release.
+
+**Set up**
+- [ ] Google: a Play Games Services entry in Play Console, the achievements listed there, and the sign-in settings for the Android app.
+- [ ] Apple: turn on Game Center for the app and list the achievements in App Store Connect. They are reviewed with the app.
+
+**Build**
+- [ ] One plugin for both (try the community `capacitor-game-connect`; check it works with the current Capacitor first).
+- [ ] One place in the game that reports an unlock or progress to the store, doing nothing on the web.
+- [ ] Send achievements already earned the first time a player signs in.
+- [ ] Play the game fully when the player is signed out or offline, and send what was earned later.
+- [ ] To be decided: how four heroes share one store account.
+- [ ] Add it to the privacy policy and the store data forms.
+
+**Test**
+- [ ] Android: tester accounts on a real phone. iPhone: TestFlight with a sandbox Game Center account.
+
 ## Next expansion: the Sky Isles (not started)
 Working title. A new story on flying islands, with flying mounts, possibly dragons. The background and the opening are in [the background story](docs/story/BACKGROUND.md).
 
