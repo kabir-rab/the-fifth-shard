@@ -59,12 +59,16 @@
 .bk-mark svg{width:15px;height:15px;fill:none;stroke:var(--faded);stroke-width:2}
 .bk-name{flex:1;min-width:0}.bk-name small{display:block;font-size:11.5px;font-weight:400;font-style:italic}
 
-/* the two buttons, in the margins beside the book */
+/* the buttons, in the margins beside the book */
 #book .bk-btn{position:absolute;top:8px;width:38px;height:38px;padding:0;display:grid;place-items:center;font:700 16px/1 sans-serif;color:#f3e3bd;background:#3a1a10;border:1px solid #b28f4b;border-radius:4px 14px 4px 14px}
 #book .bk-btn[hidden]{display:none}
 #book .bk-close{right:max(6px,env(safe-area-inset-right))}
 #book .bk-toc{left:max(6px,env(safe-area-inset-left))}
-.bk-toc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bk-toc svg,.bk-rew svg,.bk-fwd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* page turning, halfway down either side. The game's buttons shrink when pressed, which must not move these */
+#book .bk-rew,#book .bk-fwd{top:calc(50% - 22px);height:44px}
+#book .bk-rew{left:max(6px,env(safe-area-inset-left))}
+#book .bk-fwd{right:max(6px,env(safe-area-inset-right))}
 
 /* tap zones over the outer part of each page; on the contents they keep clear of the rows */
 .bk-prev,.bk-next{position:absolute;top:0;bottom:0;width:14%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}

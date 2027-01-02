@@ -26,6 +26,8 @@ export function openBook({pages = [], art = () => '', title = '', owner = '', at
   root.setAttribute('aria-label', title || 'Story book');
   root.innerHTML = `<button class="bk-btn bk-toc" aria-label="Contents" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11"/></svg></button>
     <button class="bk-btn bk-close" aria-label="Close the book" title="Close">✕</button>
+    <button class="bk-btn bk-rew" aria-label="Turn back a page" title="Back a page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="bk-btn bk-fwd" aria-label="Turn the page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="bk-book"><div class="bk-half bk-left"></div><div class="bk-half bk-right"></div>
     <div class="bk-prev" aria-label="Previous page"></div><div class="bk-next" aria-label="Next page"></div></div>`;
   const $ = s => root.querySelector(s);
@@ -70,6 +72,9 @@ export function openBook({pages = [], art = () => '', title = '', owner = '', at
     $('.bk-toc').hidden = cur < 2;
     $('.bk-prev').hidden = cur === 0;
     $('.bk-next').hidden = cur === 0 || cur === last;
+    $('.bk-rew').hidden = cur === 0;
+    // only while there is something left to read: locked pages can still be swiped to
+    $('.bk-fwd').hidden = !pages.some((p, i) => i + 2 > cur && !p.locked);
   }
 
   // ends a turn at once, so the next one starts from a clean book
@@ -154,8 +159,8 @@ export function openBook({pages = [], art = () => '', title = '', owner = '', at
     else if (hit('.bk-toc')) turn(1);
     else if (hit('[data-go]')) turn(+hit('[data-go]').dataset.go);
     else if (hit('.bk-cover')) turn(1);
-    else if (hit('.bk-next')) turn(cur + 1);
-    else if (hit('.bk-prev')) turn(cur - 1);
+    else if (hit('.bk-next, .bk-fwd')) turn(cur + 1);
+    else if (hit('.bk-prev, .bk-rew')) turn(cur - 1);
   });
   addEventListener('keydown', key, true);
 
