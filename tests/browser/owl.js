@@ -32,4 +32,12 @@ await pg.click('.popt[data-pet="5"]');await wait(300);ok((await pg.textContent('
 await t(()=>{__t.me.c='knight';__t.heroStep('story')});await wait(300);await pg.click('#next');await wait(300);await pg.click('#tskip');await wait(900);
 ok(await t(()=>__t.G.p.me.pt===5),'the owl comes along');
 await pg.keyboard.down('ArrowUp');await wait(800);await pg.keyboard.up('ArrowUp');await wait(400);
+// the Endless World has puzzles too: walk up to each on the map and it solves them all
+await t(()=>{__t.me.c='knight';__t.start('end',{me:__t.me})});await wait(1200);
+const end=await t(async()=>{const G=__t.G,p=G.p.me,sl=ms=>new Promise(r=>setTimeout(r,ms)),out=[];G.cpn=9;p.pt=5;
+  for(const q of G.w.puzzles){const gold=p.gold;
+    for(let n=0;n<40&&!G.solved.includes(q.id);n++){p.x=q.x;p.z=q.z+5;p.hp=p.mhp=1e9;for(const e of G.en)e.hp=0;await sl(100)}
+    out.push([q.kind,G.solved.includes(q.id),p.gold>gold])}
+  return out});
+ok(end.length>1&&end.every(r=>r[1]&&r[2]),'it solves every puzzle in the Endless World, and each pays '+JSON.stringify(end));
 console.log('errors',JSON.stringify(errs));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});
