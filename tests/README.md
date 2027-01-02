@@ -42,7 +42,7 @@ sh tests/run.sh inv coop          # only these browser tests
 
 Each test prints `ok` or `FAIL`. Its full output is in `tests/.out/out_NAME.txt`, beside any screenshots it took.
 
-Some tests (ach, all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read the output file.
+Some tests (all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read the output file.
 
 ## On GitHub
 

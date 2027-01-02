@@ -70,6 +70,7 @@ src/
     audio.js, emotes.js, bubbles.js, icons.js
   story/                the story as data (see its README)
   ui/                   one .js and .css per screen
+docs/story/             reading copies of the story book and background
 public/                 icons, models, cards, help pictures, relay.json, seal.html, audio/
 scripts/                build checks
 tests/                  browser tests (see tests/README.md)
@@ -92,7 +93,7 @@ The tools you need, setup, every check and test, and how to add one are in **[te
 
 ## Common changes
 
-- **Version:** update `VER` in `src/game/data.js`, `version` in `package.json` and both READMEs. The menu shows `VER`.
+- **Version:** update `VER` in `src/game/data.js`, `version` in `package.json` and `package-lock.json`, the SPEC.md header, both READMEs and `tests/browser/joined.js`. The menu shows `VER`.
 - **Add a stage or chapter:** see [src/story/README.md](src/story/README.md). Never change a released level `id`, because saves use it.
 - **Sounds:** drop MP3 files in `public/audio/` (names in `public/audio/README.txt`) to replace the synthesised ones.
 - **Scenery:** add the model under `public/models/scenery/<pack>/` and its name to `src/game/props.json`.

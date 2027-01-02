@@ -21,7 +21,7 @@ A 3D action RPG in the browser, played in landscape on phones and computers.
 - three.js 0.128.0, PeerJS 1.5.4, qrcode 1.5.4, jsqr 1.4.0 (loaded only when a scan needs it), `@fontsource/sora` (400, 700) and `@fontsource/unbounded` (800).
 - `localStorage` for saves, Web Audio for sound, Wake Lock, Fullscreen, Vibration, Web Share and BarcodeDetector where available. Each must fail quietly.
 - GitHub Actions: Node 22, `npm install`, `npm run build`, publish `dist/`; also runnable by hand.
-- Build checks before Vite: story data, bag rules, achievement rules and share cards.
+- Build checks before Vite: the scripts in `scripts/` (see tests/README.md).
 
 ### Assets
 
@@ -53,8 +53,8 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Lobby | Four places across the middle with heroes visible, join code (opens large) with copy link, emote fan, Ready up, and for the host a map and difficulty sheet and Start. Hero and class cannot be changed here: leave and join again |
 | Player | Opened by the name plate (`ui/player.js`). Player name and which hero stands for you on the left, that hero in 3D, titles on the right |
 | Character | Opened from Your characters (`ui/profile.js`). Name, class and Edit look on the left, the hero in 3D, tabs Cape, Pose, Backdrop, Pet, Stats, Gear on the right. Changes save at once; locked choices say how to earn them |
-| HUD | See below |
-| Character | Turning 3D hero with gear slots around it, stats, and survival records |
+| HUD | See **HUD** under this table |
+| Character (in game) | Turning 3D hero with gear slots around it, stats, and survival records |
 | Bag | Tabs Weapons, Helmets, Armour, Charms, Misc; grid and detail panel; auto options. No dust total in the header: dust amounts are on the Misc tab |
 | Shop | One shared panel for all three stalls: header with icon, name, one-line purpose, gold and close. Apothecary has two tiles, Smithy a list, Rune Forge tabs. Each has one accent colour. The tutorial card hides while a shop is open |
 | Tutorial page | Four short cards (fighting, loot and dust, the three stalls, puzzles), Start tutorial, and Skip to stage 1 for a new story |
@@ -274,7 +274,7 @@ One optional puzzle per stage, 14 units to the side of the seventh road point, o
 | Every 10th wave | A random boss. When all foes are dead: reward choice (20 s) and a 45 s vendor round |
 | Every 5th wave | Choose 1 of 3 perks; each stacks to 3. 10 s to pick, solo and co-op, with foes, their shots, hazards, spawns and the wave clock frozen until everyone has picked. Foes cannot be hurt during this freeze (player shots pass through, traps and fires wait); foes slowed or frozen by a skill can be. The first card is marked Auto pick, pulses in the last 3 s, flashes for 1 s at zero, then is taken. Solo also stops the hero and the clock stops while a menu is open |
 | Waves ending 3, 6, 8 (from 6) | Elite pack; hold the shrine; treasure rush (40 s timer, three chests) |
-| Every 3rd wave without a boss or special | A chest: 25 + 4 × wave gold for all, gear for the breaker |
+| Every 3rd wave (a treasure rush has three chests of its own) | A chest: 25 + 4 × wave gold for all, gear for the breaker |
 | Waves ending 4 or 9 (from 9) | Map danger: graves (crypt), vines and fog (forest), spreading lava (wastes) |
 | From wave 12 | Some foes get a coloured ring: shielded, swift, volatile or draining |
 
@@ -482,12 +482,6 @@ export const TWISTS={
   fast:['Stampede','Foes move 30% faster'],
   boss:['Big game','A boss every 5 waves']};
 
-export const TWISTS={
-  nopotion:['No potions','Potions are disabled'],
-  swarm:['Swarm','Half as many foes again, each a little weaker'],
-  glass:['Glass cannon','You deal and take 40% more damage'],
-  fast:['Stampede','Foes move 30% faster'],
-  boss:['Big game','A boss every 5 waves']};
 // Difficulty levels, elite traits and each map's twist
 export const DIFF={normal:{n:'Normal',hp:1,dmg:1,cd:1,elite:.08,col:'#3ee6c4'},heroic:{n:'Heroic',hp:1.2,dmg:1.15,cd:.9,elite:.14,col:'#ff9a2e'},nightmare:{n:'Nightmare',hp:1.4,dmg:1.3,cd:.8,elite:.22,col:'#ff4d5e'}};
 export const bestKey=d=>!d||d=='normal'?'best':'best_'+d;
@@ -535,10 +529,21 @@ export function catalogue(chapterNames){
     grow('chests','collector','chest','Treasure Nose','Break # chests','chests',[5,20,50],50),
     once('legend','collector','star','Legend Found','Find your first Legendary item','silver','legend'),
     once('dust','collector','flask','Dust Keeper','Hold 500 enchanting dust','gold','dust',500),
-    once('hoard','collector','coin','Dragon Hoard','Hold 1,000 gold at once','silver','gold',1000,true),
-    once('snap','collector','talk','Just One More Word','Pester someone until they snap','bronze','snap',1,true),
+    once('hoard','collector','coin','Dragon Hoard','Hold 1,000 gold at once and gain a Hoard Drake','silver','gold',1000,true),
+    once('snap','collector','talk','Just One More Word','Pester someone until they snap and gain a Grumpy Crow','bronze','snap',1,true),
     grow('medic','coop','heart','Field Medic','Revive # friends','revives',[5,15,30],30),
-    once('full','coop','wave','Full House','Reach wave 10 with four players','gold','full')];
+    once('full','coop','wave','Full House','Reach wave 10 with four players','gold','full'),
+    {...grow('wayfarer','world','map','Wayfarer','','maps',[1,5,10,25,50],0),text:n=>n==1?'Clear your first Endless World map':'Clear '+n+' Endless World maps'},
+    once('mimic','world','chest','It Followed Me Home','Clear 10 Endless World maps and gain Grabby the Mimic','gold','maps',10),
+    grow('gatekeeper','world','gate','Gatekeeper','Beat # gate bosses','gates',[5,25,100],0),
+    grow('warden','world','shield','Road Warden','Beat # patrols','patrols',[25,100,500],0),
+    grow('riddles','world','book','Riddle Breaker','Solve # map puzzles','solved',[5,25,50],0),
+    once('lands','world','wave','Four Lands','Beat foes in the woods, the ember lands, the barrows and the frost','silver','lands',4),
+    once('unscathed','world','heart','Unscathed','Clear a whole map without falling','silver','unscathed'),
+    once('glow','world','shard','First Glow','Find your first set piece','silver','glow'),
+    once('radiance','world','star','Full Radiance','Wear all four set pieces','ember','worn',4),
+    once('odds','world','coin','Against All Odds','Get a set piece from a normal foe','ember','odds',1,true),
+    once('wrong','world','skull','Wrong Answer','Set off 5 elite puzzle ambushes','bronze','ambushes',5,true)];
 }
 // Titles go before the name. Some come in two forms.
 export const TITLES={
@@ -568,7 +573,7 @@ export const CAPES=[['As worn',null,0],['Crimson',0xd42a3a,100],['Emerald',0x1fb
 10. **Stone puzzle.** Stand by a stone and tap Press (or E). It also flips the stones beside it. Light them all.
 11. **Carry crates.** Tap Pick up, carry a crate to the gold plate and tap Drop. Your weapon is put away while you carry.
 12. **Dust.** A blunt sword is in your bag. Open the bag, tap it and choose Destroy. Gear gives dust of its rarity.
-13. **Three stalls.** Apothecary heals. Smithy upgrades. The Rune Forge spends your dust. Visit the Rune Forge, then close it.
+13. **Three stalls.** Apothecary heals. Smithy upgrades. The Rune Forge spends your dust. At the Forge, tap Enchant on your weapon, then close it.
 14. **Danger circles.** Traps and boss attacks show a red circle. Move out before it fills.
 15. **Quests.** Follow the road to Elder Mira, under the yellow !, and tap Talk.
 
@@ -635,6 +640,7 @@ face     // [hair style, hair colour, skin, facial hair, eyes, earring], indexes
 // Save file: {game:'the-fifth-shard', format:1, version, saved, data:{key: stored string}}, every ew_ key.
 // Import checks the whole file, asks first, removes all ew_ keys, writes the file's, then reloads.
 // Other origin data is untouched; a failed write puts the old save back.
+puzzles, stalls, pick, getNo  // story puzzles solved, stalls visited, last class or hero picked, install prompt dismissed
 stats    // {runs, waves, kills, bosses, best: {"map" or "map:diff": record}}
 best, best_heroic, best_nightmare, daily
 ach      // counts, levels reached, titles, pages, chosen title, cape, look (av) and pet

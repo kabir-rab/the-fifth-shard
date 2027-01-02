@@ -7,7 +7,7 @@
 
 # The Fifth Shard
 
-A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.44.1**
+A 3D action RPG you play in your phone or desktop browser. Recover the shards in a 20-stage story, or see how many waves you can survive with up to three friends. Finish the story to open the never-ending world. **Version 4.49.2**
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
@@ -54,6 +54,8 @@ Your phone's Back button closes the open panel, or asks before you leave.
 | Abilities | 1, 2, 3, and 4 for the fourth |
 | Potion | Q |
 | Press, pick up or drop | E |
+| Paragon: next class | R |
+| Story book: turn pages | Arrow keys |
 | Bag | I |
 | Close bag or character screen | Escape |
 
@@ -155,6 +157,14 @@ Every stage has one, off to the side of the road. It is optional. Nothing change
 
 **First solve of a stage:** an Epic or Legendary item, 12 dust, 6 iron, 3 soul gems, a boss core, gold, 3 potions and XP. Playing the stage again pays a smaller reward. Heroic counts separately.
 
+**The story book.** The book button on the story map opens your hero's tale, with pictures. Swipe, press the arrows or use the arrow keys to turn the pages. More pages open as you clear stages 4, 8, 12, 16 and 20.
+
+**The ending.** Beating the Ashen King plays a short film. Then choose **Keep exploring**, **Story map** or **Main menu**.
+
+## Endless World
+
+Finish the story to open it for that hero, from the story map. Maps follow one another, each with patrols, puzzles, two checkpoints and a boss gate. Some have a stall. If you fall you return to the last checkpoint. Solving a puzzle opens a shortcut or a chest, and too many mistakes draw an ambush. Class set pieces drop only here: wear two or four for bonuses. The run saves as you play.
+
 ## The three stalls
 
 <img src="public/help/stall.png" alt="A market stall" width="110">
@@ -242,7 +252,7 @@ Going back, or closing the game, takes you out of the lobby or run. A phone that
 
 <img src="public/help/forge.jpg" alt="The Rune Forge" width="480">
 
-The third stall. It is open in the story and during survival's vendor round. Dust has four kinds, one for each rarity: destroy spare gear in your bag to get it.
+The third stall. It is open in the story, during survival's vendor round, and when it is the stall on an Endless World map. Dust has four kinds, one for each rarity: destroy spare gear in your bag to get it.
 
 | Tab | What it does |
 |---|---|
