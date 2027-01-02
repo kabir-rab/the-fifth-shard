@@ -33,7 +33,8 @@ const SYNTH={swing:()=>noise(.14,600,.25,2400),arrow:()=>noise(.1,3000,.18,900),
   meteor:()=>{noise(.8,900,.5,60);tone(120,.7,'sawtooth',.2,30)},warn:()=>arp([440,440],.14,.1,'square',.08),wave:()=>arp([196,262,392],.12,.35,'sawtooth',.1),boss:()=>arp([110,104,98,73],.22,.5,'sawtooth',.18),
   clear:()=>{arp([523,523,523,659,784,1047],.11,.3,'square',.09);[523,659,784,1047].forEach(f=>tone(f,1.1,'triangle',.11,f,ctx.currentTime+.66));noise(.9,5000,.08,9000,ctx.currentTime+.66)},
   star:()=>{arp([1319,1760,2637],.05,.35,'sine',.16);noise(.12,7000,.06)},
-  lose:()=>arp([392,330,262,196],.2,.5,'triangle',.18),click:()=>tone(660,.04,'triangle',.1)};
+  lose:()=>arp([392,330,262,196],.2,.5,'triangle',.18),click:()=>tone(660,.04,'triangle',.1),
+  page:()=>noise(.24,1800,.14,5200)};
 export function sfx(n){
   if(!ctx||cfg.sfx===false||!SYNTH[n])return;
   const now=performance.now();if(now-(lastPlayed[n]||0)<70)return;lastPlayed[n]=now;

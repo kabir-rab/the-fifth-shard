@@ -37,3 +37,7 @@
 .cmap .endcard em{display:block;font-style:normal;font-size:11px;color:#d8d0ff}
 .cmap .endcard.locked .land{filter:grayscale(.85) brightness(.55)}
 #ui .cmap .endcard.now{border-color:#3ee6c4;box-shadow:0 0 14px #3ee6c4aa}
+/* the story book: one small button in the corner, with a dot while it has pages not yet seen */
+#ui .cmap #bookB{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:42px;height:36px;min-width:0;margin:0;padding:0;display:grid;place-items:center;color:#ffd36a}
+#bookB svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#bookB.new::after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#3ee6c4;box-shadow:0 0 6px #3ee6c4}

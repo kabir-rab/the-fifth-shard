@@ -1,0 +1,75 @@
+/* The story book: a leather cover, then parchment spreads. Above the game's screens and dialogs. */
+#book{
+  --h:min(100vh - 16px,(100vw - 100px)/1.5,560px);
+  --w:min(100vw - 100px,var(--h)*1.6);
+  --fs:clamp(11.5px,var(--h)*.037,18px);
+  --leather:#4a2417;--gold:#e2bd6a;--ink:#33231a;--faded:#7a6248;
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;outline:0;
+  background:#07050fe8;color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",ui-serif,"Noto Serif",Georgia,serif;
+  animation:bk-in .2s ease-out}
+@supports(height:1dvh){#book{--h:min(100dvh - 16px,(100vw - 100px)/1.5,560px)}}
+@keyframes bk-in{from{opacity:0}}
+
+.bk-book{position:relative;width:var(--w);height:var(--h);perspective:1800px;transition:transform .45s cubic-bezier(.4,.1,.3,1)}
+#book[data-spread="0"] .bk-book{transform:translateX(-25%)}
+.bk-half,.bk-leaf{position:absolute;top:0;bottom:0;width:50%}
+.bk-left{left:0}.bk-right{left:50%}
+.bk-leaf{left:50%;z-index:2;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.bk-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk-back{transform:rotateY(180deg)}
+/* the shade that crosses a page as it lifts */
+.bk-face>i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#0007,#0001 45%,#fff2 70%,#0004)}
+.bk-back>i{transform:scaleX(-1)}
+
+/* a page: parchment, the leather board showing round its outer edges, shadow into the spine */
+.bk-page{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border:5px solid var(--leather);padding:calc(var(--h)*.03) calc(var(--w)*.026) 18px}
+.bk-lpage{border-right:0;border-radius:10px 0 0 10px;background:linear-gradient(270deg,#5a38154d,#5a381512 7%,#0000 18%),radial-gradient(130% 100% at 50% 45%,#f6ead0 55%,#e0c99c)}
+.bk-rpage{border-left:0;border-radius:0 10px 10px 0;background:linear-gradient(90deg,#5a381559,#5a381514 7%,#0000 18%),radial-gradient(130% 100% at 50% 45%,#f6ead0 55%,#e0c99c)}
+.bk-no{position:absolute;bottom:4px;font-size:10px;color:var(--faded)}
+.bk-lpage .bk-no{left:12px}.bk-rpage .bk-no{right:12px}
+
+/* cover */
+.bk-cover{align-items:center;justify-content:space-between;gap:8px;text-align:center;cursor:pointer;color:var(--gold);padding:calc(var(--h)*.08) 14px calc(var(--h)*.07);border:0;border-radius:3px 12px 12px 3px;
+  background:linear-gradient(90deg,#0009,#fff1 5%,#0000 8%),radial-gradient(120% 90% at 55% 40%,#6e3a22,#3a1a10);
+  box-shadow:0 14px 40px #000a,inset -4px -4px 0 #0005}
+.bk-cover::before{content:"";position:absolute;inset:10px 10px 10px 16px;border:1px solid var(--gold);outline:3px double #e2bd6a66;outline-offset:-7px;border-radius:2px 8px 8px 2px;pointer-events:none}
+.bk-title{font-size:calc(var(--h)*.075);font-weight:700;line-height:1.15;letter-spacing:.03em;text-shadow:0 2px 2px #0008}
+.bk-emblem{flex:1;min-height:0;width:70%}.bk-emblem svg{width:100%;height:100%;display:block}
+.bk-owner{font-size:var(--fs);font-style:italic;overflow-wrap:anywhere}
+.bk-cover:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}
+
+/* picture page */
+.bk-pic{flex:1;min-height:0;position:relative}
+.bk-pic svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* words page */
+.bk-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;overscroll-behavior:contain;scrollbar-width:thin}
+#book .bk-scroll,#book .bk-scroll *,#book .bk-list,#book .bk-list *{touch-action:pan-y}
+.bk-words{margin:auto 0;font-size:var(--fs);line-height:1.36;overflow-wrap:break-word}
+.bk-words p+p{margin-top:.45em}
+.bk-head{flex:none;text-align:center;font-weight:700;font-size:calc(var(--fs)*1.35);line-height:1.2;color:#6b2d17;margin-bottom:.45em}
+.bk-unwritten{text-align:center;font-style:italic;color:var(--faded)}
+
+/* contents */
+.bk-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:4px;padding:0 6px}
+#book .bk-row{flex:0 1 44px;min-height:34px;display:flex;align-items:center;gap:8px;width:100%;padding:2px 8px;text-align:left;font-family:inherit;font-weight:700;font-size:var(--fs);line-height:1.2;color:var(--ink);background:#8a5a2418;border:1px solid #8a5a2466;border-radius:3px 11px 3px 11px}
+#book .bk-row:disabled{opacity:1;color:var(--faded);background:none;border-style:dashed;cursor:default;transform:none}
+.bk-mark{flex:none;width:18px;display:grid;place-items:center;color:#6b2d17}
+.bk-mark svg{width:15px;height:15px;fill:none;stroke:var(--faded);stroke-width:2}
+.bk-name{flex:1;min-width:0}.bk-name small{display:block;font-size:11.5px;font-weight:400;font-style:italic}
+
+/* the two buttons, in the margins beside the book */
+#book .bk-btn{position:absolute;top:8px;width:38px;height:38px;padding:0;display:grid;place-items:center;font:700 16px/1 sans-serif;color:#f3e3bd;background:#3a1a10;border:1px solid #b28f4b;border-radius:4px 14px 4px 14px}
+#book .bk-btn[hidden]{display:none}
+#book .bk-close{right:max(6px,env(safe-area-inset-right))}
+#book .bk-toc{left:max(6px,env(safe-area-inset-left))}
+.bk-toc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* tap zones over the outer part of each page; on the contents they keep clear of the rows */
+.bk-prev,.bk-next{position:absolute;top:0;bottom:0;width:14%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bk-prev{left:0}.bk-next{right:0}
+.bk-prev[hidden],.bk-next[hidden]{display:none}
+#book[data-spread="1"] .bk-prev,#book[data-spread="1"] .bk-next{width:calc(var(--w)*.026 + 5px)}
+
+@media(prefers-reduced-motion:reduce){#book,.bk-book{animation:none;transition:none}}

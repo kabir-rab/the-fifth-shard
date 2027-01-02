@@ -81,7 +81,8 @@ Working title. A new story on flying islands, with flying mounts, possibly drago
 - [ ] Check speed on low-end phones, and load the expansion only when it is played, to keep the first download small.
 
 **Telling the background story in the game**
-- [ ] Show it in the game: an opening film for a new hero, and pages in a story book that unlock as stages are cleared, so the ending is not given away.
+- [x] A story book on the story map, with pages that unlock as stages are cleared (v4.49.0).
+- [ ] An opening film for a new hero.
 
 ## Hero slots for story mode (built in v4.40.0)
 Four heroes, each with their own level, gear, story progress and Endless World run. From v4.42.0 they also have their own Survival and co-op records, and you pick one for those modes. Details are in [SPEC.md](SPEC.md).
