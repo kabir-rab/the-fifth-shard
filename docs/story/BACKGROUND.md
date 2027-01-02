@@ -1,6 +1,6 @@
 # The Fifth Shard: the background story
 
-The history behind the game. **It gives away the ending.**
+The history behind the game. **It gives away the ending.** The illustrated version is [the story book](STORYBOOK.md).
 
 ## The Ember
 The valley was never warm by nature. Its winters are long and its nights are deep, and in the first days the dark came right down to the doors. The founders answered it with the Ember, and from it every hearth was lit. What they understood, and later generations forgot, is that the Ember was only the first flame. The dark was held back by the hearths themselves, by people keeping them and lighting each other's.

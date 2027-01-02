@@ -11,7 +11,7 @@ A 3D action RPG you play in your phone or desktop browser. Recover the shards in
 
 **[Play now](https://kabir-rab.github.io/the-fifth-shard/)**
 
-Read the story: [the story book](STORYBOOK.md), with pictures (it gives away the ending).
+Read the story: [the story book](docs/story/STORYBOOK.md), with pictures (it gives away the ending).
 
 ## Start playing
 

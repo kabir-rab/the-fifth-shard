@@ -2,7 +2,7 @@
 
 *The tale of Kab*
 
-<p align="center"><img src="docs/storybook/cover.svg" width="360" alt="The five shards around the Ember"></p>
+<p align="center"><img src="pictures/cover.svg" width="360" alt="The five shards around the Ember"></p>
 
 > This is the book from the game, told here about Kab the Knight. In the game it uses your own hero's name, class and last choice, and pages open as you clear stages. **Reading it here gives away the ending.**
 
@@ -22,7 +22,7 @@
 
 ## The First Flame
 
-<p align="center"><img src="docs/storybook/ember.svg" width="360" alt="The First Flame"></p>
+<p align="center"><img src="pictures/ember.svg" width="360" alt="The First Flame"></p>
 
 Settle in, Kab. Every Knight should hear how it all began.
 
@@ -34,7 +34,7 @@ The dark stayed away as long as neighbours kept their fires and lit each other's
 
 ## The Good King
 
-<p align="center"><img src="docs/storybook/king.svg" width="360" alt="The Good King"></p>
+<p align="center"><img src="pictures/king.svg" width="360" alt="The Good King"></p>
 
 Before anyone had heard of Kab, there was a good king. His people loved him, and scouts' lanterns guided him home from war.
 
@@ -44,7 +44,7 @@ Then he grew afraid of the dark. No fire seemed bright enough, and he began to b
 
 ## The Cold Night
 
-<p align="center"><img src="docs/storybook/breaking.svg" width="360" alt="The Cold Night"></p>
+<p align="center"><img src="pictures/breaking.svg" width="360" alt="The Cold Night"></p>
 
 One night the king broke the Ember into five shards. He gave four away to keepers, and the last he kept for himself.
 
@@ -56,7 +56,7 @@ The valley needed someone, Kab. It did not know it yet.
 
 ## A Stranger in Ashfall
 
-<p align="center"><img src="docs/storybook/dead.svg" width="360" alt="A Stranger in Ashfall"></p>
+<p align="center"><img src="pictures/dead.svg" width="360" alt="A Stranger in Ashfall"></p>
 
 One grim night the dead walked into Ashfall, where Elder Mira was guarding the village's last good well.
 
@@ -68,7 +68,7 @@ Up the road came Kab, a Knight. They brought a sword, a shield and a steady hear
 
 ## The Sunken Crypt
 
-<p align="center"><img src="docs/storybook/crypt.svg" width="360" alt="The Sunken Crypt"></p>
+<p align="center"><img src="pictures/crypt.svg" width="360" alt="The Sunken Crypt"></p>
 
 Kab saw Old Bram safely home, quieted the graveyard and won past the Bone Warden.
 
@@ -80,7 +80,7 @@ The first shard was won! But the second lay out in Whisperwood, where the roots 
 
 ## The Walking Wood
 
-<p align="center"><img src="docs/storybook/wood.svg" width="360" alt="The Walking Wood"></p>
+<p align="center"><img src="pictures/wood.svg" width="360" alt="The Walking Wood"></p>
 
 In Whisperwood, Kab hung the scouts' lanterns again, freed the caged and outran a raging fire.
 
@@ -92,7 +92,7 @@ Mother Cinder had kept the valley's hearths once. When she fell, the second shar
 
 ## The Frozen Road
 
-<p align="center"><img src="docs/storybook/mountain.svg" width="360" alt="The Frozen Road"></p>
+<p align="center"><img src="pictures/mountain.svg" width="360" alt="The Frozen Road"></p>
 
 Kab took back the ford, guarded Brannoc's forge, toppled Ironhide and outran an avalanche.
 
@@ -104,7 +104,7 @@ Beyond Frostgate, Sable Arrow had been hoarding summer. She lost, and the third 
 
 ## Under the Water
 
-<p align="center"><img src="docs/storybook/water.svg" width="360" alt="Under the Water"></p>
+<p align="center"><img src="pictures/water.svg" width="360" alt="Under the Water"></p>
 
 Kab led Archivist Pell to safety, calmed the Drowned Knight and stood firm as the great bell tolled.
 
@@ -116,7 +116,7 @@ The fourth shard woke from its watery sleep.
 
 ## The Last Hearth
 
-<p align="center"><img src="docs/storybook/throne.svg" width="360" alt="The Last Hearth"></p>
+<p align="center"><img src="pictures/throne.svg" width="360" alt="The Last Hearth"></p>
 
 Kab freed a guard from the keep, beat Vexra and faced the Ashen King. A royal guard was spared.
 
@@ -128,7 +128,7 @@ The king knelt. The Ember was made whole and shared, hearth to hearth, and the v
 
 ## A Tale Not Yet Told
 
-<p align="center"><img src="docs/storybook/isles.svg" width="360" alt="A Tale Not Yet Told"></p>
+<p align="center"><img src="pictures/isles.svg" width="360" alt="A Tale Not Yet Told"></p>
 
 This tale has not been told yet.
 

@@ -62,7 +62,7 @@ Facts and sizes checked January 2027; check again before submitting.
 - [ ] Google Play pre-registration and Apple pre-orders, to collect interest before release.
 
 ## Next expansion: the Sky Isles (not started)
-Working title. A new story on flying islands, with flying mounts, possibly dragons. The background and the opening are in [STORY.md](STORY.md).
+Working title. A new story on flying islands, with flying mounts, possibly dragons. The background and the opening are in [the background story](docs/story/BACKGROUND.md).
 
 **Story**
 - [ ] New chapters that follow the ending of the valley story, on the same hero, level, gear and bag.
