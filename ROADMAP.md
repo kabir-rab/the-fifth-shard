@@ -62,12 +62,12 @@ Facts and sizes checked January 2027; check again before submitting.
 - [ ] Google Play pre-registration and Apple pre-orders, to collect interest before release.
 
 ### Store achievements: Google Play Games and Apple Game Center (not started)
-The web game cannot award these; they need the store apps above. Its own achievements stay as they are, on the web and in the apps. Limits checked January 2027; check again before starting.
+The web game cannot award these; they need the store apps above. Its own achievements stay as they are, on the web and in the apps. Open choices below are left undecided until this is picked up. Limits checked January 2027; check again before starting.
 
 **One list for both stores**
-- [ ] Pick which of the game's achievements to mirror, and which steps of the ones that keep growing. Apple allows 100 achievements, 100 points each and 1,000 points in total; Google allows more (400, and 2,000 points, in fives from 5 to 200), so one list inside Apple's limits serves both.
+- [ ] To be decided: which of the game's achievements to mirror, and which steps of the ones that keep growing. Apple allows 100 achievements, 100 points each and 1,000 points in total; Google allows more (400, and 2,000 points, in fives from 5 to 200), so one list inside Apple's limits serves both.
 - [ ] Have at least 10, with 4 that anyone can earn in the first hour (Google's Level Up programme, which is optional).
-- [ ] A unique name, a description and a picture for each. Apple also asks for separate wording before and after it is earned. Choose which stay hidden.
+- [ ] A unique name, a description and a picture for each. Apple also asks for separate wording before and after it is earned. To be decided: which stay hidden.
 - [ ] Never rename an ID after release.
 
 **Set up**
@@ -79,7 +79,7 @@ The web game cannot award these; they need the store apps above. Its own achieve
 - [ ] One place in the game that reports an unlock or progress to the store, doing nothing on the web.
 - [ ] Send achievements already earned the first time a player signs in.
 - [ ] Play the game fully when the player is signed out or offline, and send what was earned later.
-- [ ] Decide how four heroes share one store account (proposed: the first hero to earn it unlocks it).
+- [ ] To be decided: how four heroes share one store account.
 - [ ] Add it to the privacy policy and the store data forms.
 
 **Test**
