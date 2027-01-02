@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.49.2.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.49.3.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -61,7 +61,7 @@ Also: logo (SVG), app icons 192 and 512, a maskable 512, Apple touch icon, favic
 | Quest log, perk and reward cards, dialog, stage clear, results | Overlays |
 | Settings | Graphics Auto, Low, Med, High; damage numbers; music and effects switches with volume; vibration; full screen; Export and Import of the save file (menu only, not in game); version. In game it links to help |
 | Share the game | A button at the top of the main menu: QR code, link, the share sheet where there is one, and Copy link. The address is read from the page, so it follows a change of domain |
-| Help | Six topics down the side (Controls, Heroes, Story, Survival, Loot, Rewards), each walked through with screenshots and pictures of the game's models. More detail holds the fine print; Play tutorial is always under the topics |
+| Help | Seven topics down the side (Controls, Heroes, Story, Survival, Endless, Loot, Rewards), each walked through with screenshots and pictures of the game's models. More detail holds the fine print; Play tutorial is always under the topics |
 | Achievements, Titles, Stats, Share, Scan, Player | See section 11 |
 
 **HUD:** top left, portrait with level, name, health and XP bars, Power and gold, then teammates. Top centre, wave and countdown. Top right, settings, character, bag, leave. Left half, floating joystick. Bottom right, a large Attack button with abilities and potion on an arc from about 8 o'clock to 2 o'clock, each with an icon, a label and a cooldown sweep. The quest button on the right opens a panel that slides in and pauses solo play.
@@ -512,7 +512,7 @@ export function catalogue(chapterNames){
     grow('bosses','survival','crown','Kingslayer','Beat # survival bosses','bosses',[1,10,25],25),
     grow('elites','survival','skull','Elite Hunter','Defeat # ringed elites','elites',[10,50,100],100),
     once('untouched','survival','shield','Untouchable','Reach wave 20 without falling','gold','untouched',20),
-    once('heroes','survival','star','Master of Arms','Reach wave 10 with all four heroes','gold','heroes',4),
+    once('heroes','survival','star','Master of Arms','Reach wave 10 with all four basic classes','gold','heroes',4),
     once('first','story','book','First Steps','Finish the tutorial','bronze','tut'),
     ...chapterNames.map((n,i)=>once('ch'+i,'story','shard',n,'Finish chapter '+(i+1),i<2?'silver':'gold','ch'+i,4)),
     once('king','story','crown','Ashfall Restored','Defeat the Ashen King','gold','king',20),

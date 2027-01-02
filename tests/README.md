@@ -117,7 +117,7 @@ A new check goes in `scripts/check-NAME.mjs`, and in the `check` line of `packag
 | `film` | The boss cutscene at the end of each chapter plays through |
 | `gettip` | The browser offers the install after the menu is already up |
 | `helm` | The fourth gear slot: a helmet on the character screen, in the bag and at the forge |
-| `helptut` | How to play: six topics down the side with pictures, and the tutorial button always there |
+| `helptut` | How to play: seven topics down the side with pictures, and the tutorial button always there |
 | `heroes` | Hero slots: the old save becomes the first hero; four slots, each with its own story; icons; delete; looks |
 | `hud` | The health panel keeps its width, sits small in the corner; the pencil clears the cards |
 | `inv` | The bag in a story: pick up, auto equip, stack, and speak to a vendor |
