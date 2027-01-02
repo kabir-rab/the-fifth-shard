@@ -1,6 +1,6 @@
 # The Fifth Shard: specification
 
-**Describes version 4.49.0.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
+**Describes version 4.49.1.** This is the brief for building the game again from an empty folder. Sections 1 to 14 give the requirements. Appendix A holds the exact data, copied from the code. Where a number is in both, Appendix A wins.
 
 ## 1. Product
 
@@ -219,7 +219,7 @@ When the last boss falls, the story is marked finished at once and an ending fil
 The message follows the choice and the mode. Normal, first clear on the account: Heroic mode is now open. Normal with Heroic already open: try the story again on Heroic. Heroic: Heroic is conquered, with the Heroic stars still to find, or that every one is found. All say Endless World is open for this hero.
 
 ### Story book
-A book button in the corner of the story map opens a full-screen book: a cover with the hero's name, contents, then one spread per page (picture left, words right). Swipe, tap a page's outer part or use the arrow keys to turn. It is written about the story hero by name and class, and the throne page follows the last choice.
+A book button in the corner of the story map opens a full-screen book: a cover with the hero's name, contents, then one spread per page (picture left, words right). Swipe, press the buttons beside the book, tap a page's outer part or use the arrow keys to turn. The next button shows only while there is an open page still ahead. It is written about the story hero by name and class, and the throne page follows the last choice.
 Pages open as that hero clears stages: four from the start, then at 4, 8, 12, 16 and 20 (the last also opens the tale of what comes after). The button wears a dot while there are pages not yet seen, and the book opens where it was left. Text is in `story/book.js`, pictures in `ui/book-art.js`, the viewer in `ui/book.js`.
 
 ### Difficulty
