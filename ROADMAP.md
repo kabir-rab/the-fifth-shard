@@ -61,6 +61,28 @@ Facts and sizes checked January 2027; check again before submitting.
 - [ ] Ask small mobile-game reviewers and YouTubers to try it.
 - [ ] Google Play pre-registration and Apple pre-orders, to collect interest before release.
 
+## Next expansion: the Sky Isles (not started)
+Working title. A new story on flying islands, with flying mounts, possibly dragons. The background and the opening are in [STORY.md](STORY.md).
+
+**Story**
+- [ ] New chapters that follow the ending of the valley story, on the same hero, level, gear and bag.
+- [ ] New guides, foes and bosses, with an opening and an ending film.
+- [ ] Decide when it opens (proposed: once the valley story is finished).
+
+**Flying mounts (dragons)**
+- [ ] Earn the first dragon in the story; more through bosses or achievements.
+- [ ] Flying between islands, with take-off and landing places.
+- [ ] Decide: can you fight while mounted, do mounts level up, and are they looks only or do they add abilities?
+- [ ] Decide how mounts work beside pets, and in co-op (one dragon each).
+
+**The islands**
+- [ ] New map type: separate islands with gaps, bridges and falls, and new scenery.
+- [ ] Dragon and island art, free to use like the current art, or made for the game.
+- [ ] Check speed on low-end phones, and load the expansion only when it is played, to keep the first download small.
+
+**Telling the background story in the game**
+- [ ] Show it in the game: an opening film for a new hero, and pages in a story book that unlock as stages are cleared, so the ending is not given away.
+
 ## Hero slots for story mode (built in v4.40.0)
 Four heroes, each with their own level, gear, story progress and Endless World run. From v4.42.0 they also have their own Survival and co-op records, and you pick one for those modes. Details are in [SPEC.md](SPEC.md).
 Possible later: a shared stash to pass gear between heroes.
