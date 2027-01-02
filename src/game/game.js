@@ -996,7 +996,7 @@ function owlSolves(p){
 // The carried crate rides in front of the hero
 function puzzleTick(dt,p){
   // the Know-It-Owl thinks for a moment as you walk up, then does the whole thing
-  const owl=p.pt==5&&G.mode=='story'&&G.tut==null&&G.pz&&!G.pz.solved&&!p.down&&!G.cine&&!clearing&&dist(p,G.pzAt)<9;
+  const owl=p.pt==5&&(G.mode=='story'&&G.tut==null||G.mode=='end')&&G.pz&&!G.pz.solved&&!p.down&&!G.cine&&!clearing&&dist(p,G.pzAt)<9;
   G.owl=owl?(G.owl||0)+dt:0;if(G.owl>1.4)return owlSolves(p);
   if(G.carry==null)return;
   const o=carried();if(!o||p.down)return dropCrate(p,true);
