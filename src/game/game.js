@@ -498,10 +498,24 @@ function storyMap(){
   wireChapters($('#ui .cmap'),finished?CHAPTERS.length:LEVELS[now].chapter);
   on('#tutB',()=>tutorialPage(s));on('#endB',()=>{if(endHero())playEndless()});
   on('#back',()=>heroesPage(RS.activeHero()?.id));on('#cont',()=>finished?playEndless():playStage(s,now));on('#newS',()=>dialog('Start again',esc(RS.activeHero().name)+' goes back to level 1. Their gear and Endless World run are lost. Your stars are kept.',[['Start again',()=>{RS.restartHero(RS.activeHero().id);newStory()}],['Keep going']]));
+  wireBook(s,finished);
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const i=+b.dataset.level;
     if(i==now)return playStage(s,i);
     dialog('Stage '+(i+1)+': '+LEVELS[i].name,(i<now?'Play this stage again':'Go to this stage')+' with your level '+s.p.lv+' hero? Progress inside stage '+(now+1)+' starts over.',[['Play',()=>playStage(s,i)],['Cancel']])});
   document.querySelector(finished?'#endB':'.cmap .node.now')?.scrollIntoView?.({inline:'nearest',block:'nearest'});
+}
+// The story book, written about this hero. The map's button wears a dot while there are pages not yet seen,
+// and the book opens where it was last left
+let shutBook=null;
+function wireBook(s,finished){
+  const h=RS.activeHero();if(!h)return;
+  const key='book-'+h.id,kept=load(key,{}),cls=roleOf(s.p),m=s.flags?.mercy,
+    pages=bookPages({name:h.name,kind:s.p.c,className:CL[cls].n,cleared:finished?LEVELS.length:s.reach|0,mercy:m==null?undefined:!!m}),
+    open=pages.filter(p=>!p.locked).length,kind=cls=='showoff'?cls:s.p.c,b=$('#bookB');
+  b.classList.toggle('new',open>(kept.open|0));
+  b.onclick=()=>{b.classList.remove('new');let at=kept.at|0;save(key,Object.assign(kept,{open}));
+    shutBook=openBook({pages,art:(id,o)=>bookArt(id,{...o,kind}),title:'The Fifth Shard',owner:h.name,at,
+      onPage:n=>save(key,Object.assign(kept,{at:n})),onClose:()=>{shutBook=null},sound:()=>sfx('page')})};
 }
 // Once Heroic is unlocked, a new story asks which way to play it
 function newStory(){pendingHard=false;const h=RS.activeHero();if(!h)return heroesPage(undefined,'play');me.c=h.c;if(!load('beaten'))return tutorialPage();const all=starData(),total=h=>LEVELS.reduce((n,l)=>n+(all[h+l.id]||0),0),most=LEVELS.length*MAX_STARS;
@@ -640,6 +654,9 @@ async function host(){sheet=null;fan=false;role='host';myId='h';room='ew'+(10000
    if(d.t=='in'&&G?.p[id]){const i=G.p[id].in;i.x=clamp(+d.x||0,-1,1);i.z=clamp(+d.z||0,-1,1);i.a=!!d.a;i.q.push(...(d.q||[]).slice(0,4).filter(n=>I.validAction(n)||Number.isInteger(n)&&(n>=0&&n<=4||n>=10&&n<=14||n>=20&&n<=22||n>=30&&n<=32||n>=40&&n<40+ROLES.length)))}});
   c.on('close',()=>dropPlayer(c.peer))})}
 import {lobbyHtml,placeSlots,slotX} from '../ui/lobby.js';
+import {bookPages} from '../story/book.js';
+import {bookArt} from '../ui/book-art.js';
+import {openBook} from '../ui/book.js';
 let sheet=null,fan=false; // kept here so an open panel survives the lobby redrawing when someone joins
 function lobbyScreen(){if(G)return;const h=role=='host',url=location.href.split(/[?#]/)[0]+'?join='+room;
  ui(lobbyHtml({code:showCode(room),canShare:!!navigator.share,back:backArrow('Leave lobby'),isHost:h,myId,lobby,mapName:MAPS[h?mapId:lobbyMap].n,diffName:DIFF[h?diffId:lobbyDiff].n+(hasRelay?'':' · Direct only'),maps:h?mapCards():'',diffs:h?diffSeg():'',sheet,fan}));
@@ -1291,7 +1308,7 @@ function drawPerks(p){const e=$('#perks'),rw=!p?.offer&&p?.rw,o=clearing?null:p?
 
 // ---------- Input, HUD, loop ----------
 const keys={},input={x:0,z:0,a:0,q:[]};let joy=null,atk=false;
-onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k));if(k=='r'&&!e.repeat&&e.target.tagName!='INPUT'){const p=V?.p.find(p=>p.id==myId);if(p?.ms)shiftTo((ROLES.indexOf(p.c)+1)%ROLES.length)}};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='escape'){shutBook?shutBook():invOpen?closeInv():charOpen&&closeChar()}if(k=='e'&&!e.repeat&&e.target.tagName!='INPUT')use();if(k=='i'&&!e.repeat&&V&&!G?.cine&&e.target.tagName!='INPUT')invOpen?closeInv():openInv();if('123q4'.includes(k)&&!e.repeat)input.q.push('123q4'.indexOf(k));if(k=='r'&&!e.repeat&&e.target.tagName!='INPUT'){const p=V?.p.find(p=>p.id==myId);if(p?.ms)shiftTo((ROLES.indexOf(p.c)+1)%ROLES.length)}};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const stick=$('#stick'),knob=stick.firstChild;
 $('#c').onpointerdown=e=>{if(fuss(e.clientX,e.clientY))return;if(e.clientX<innerWidth/2){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stick.style.left=e.clientX-55+'px';stick.style.bottom=innerHeight-e.clientY-55+'px'}};
 onpointermove=e=>{if(joy?.id!=e.pointerId)return;let x=(e.clientX-joy.x)/45,y=(e.clientY-joy.y)/45,m=Math.max(1,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m;knob.style.transform=`translate(${joy.dx*35}px,${joy.dy*35}px)`};
@@ -1316,7 +1333,8 @@ addEventListener('popstate',()=>{
  if(leaving||history.state?.guard)return;
  guard();
  const shown=s=>!$(s).classList.contains('hide'),d=$('#dlg');
- if(G?.cine)skipCutscene();
+ if(shutBook)shutBook();
+ else if(G?.cine)skipCutscene();
  else if(shown('#inv'))closeInv();
  else if(shown('#char'))closeChar();
  else if(shown('#set'))$('#sb').click();
