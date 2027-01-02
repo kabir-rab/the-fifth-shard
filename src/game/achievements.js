@@ -35,7 +35,7 @@ export function catalogue(chapterNames){
     grow('bosses','survival','crown','Kingslayer','Beat # survival bosses','bosses',[1,10,25],25),
     grow('elites','survival','skull','Elite Hunter','Defeat # ringed elites','elites',[10,50,100],100),
     once('untouched','survival','shield','Untouchable','Reach wave 20 without falling','gold','untouched',20),
-    once('heroes','survival','star','Master of Arms','Reach wave 10 with all four heroes','gold','heroes',4),
+    once('heroes','survival','star','Master of Arms','Reach wave 10 with all four basic classes','gold','heroes',4),
     once('first','story','book','First Steps','Finish the tutorial','bronze','tut'),
     ...chapterNames.map((n,i)=>once('ch'+i,'story','shard',n,'Finish chapter '+(i+1),i<2?'silver':'gold','ch'+i,4)),
     once('king','story','crown','Ashfall Restored','Defeat the Ashen King','gold','king',20),

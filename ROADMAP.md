@@ -1,6 +1,6 @@
 # The Fifth Shard: ideas and plan
 
-Nothing here is built or promised yet. It records ideas discussed, so they are not lost.
+Ideas and plans, recorded so they are not lost. Items marked built or ticked are in the game; nothing else here is promised.
 What the game does today is in [SPEC.md](SPEC.md).
 
 ## Android and Apple store apps (not started)
@@ -121,11 +121,8 @@ Possible later: a shared stash to pass gear between heroes.
 3. **Gear with special effects:** more reason to choose between items than the higher number. Class sets are covered by the endgame below.
 4. **Build choices in story mode:** let players shape their hero there too.
 5. **Endgame: a never-ending world** (built solo in v4.28.0, rebuilt as road maps with class sets in v4.30.0; opens after the story; same hero, level, gear and bag).
-   - The map keeps generating as you move, and the land changes on the way, for example forest into lava.
-   - Foes keep levelling up the longer and further you go. No level limit.
-   - A boss appears every 3 minutes or after a set number of kills, whichever comes first (proposed: 150 kills).
-   - Shops appear at random.
-   - This is where class sets are farmed. Set pieces glow and drop rarely. Players only get drops for their own class.
+   - As built: road maps one after another, each using three of the four lands, with two checkpoints and a boss gate. Some maps have a stall.
+   - Class sets are farmed here. Players only get drops for their own class.
 6. **Boss rush:** the story bosses one after another, with a short breather between, and a guaranteed Legendary at the end.
 
 ### Class sets (built in v4.30.0)

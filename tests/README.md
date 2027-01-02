@@ -42,7 +42,7 @@ sh tests/run.sh inv coop          # only these browser tests
 
 Each test prints `ok` or `FAIL`. Its full output is in `tests/.out/out_NAME.txt`, beside any screenshots it took.
 
-Some tests (ach, all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read the output file.
+Some tests (all, av, coop, film, inv, inv2, inv3, join, smooth, v10) print what they saw as well as any crash. The runner fails them on a crash or a page error, but a wrong value needs a person to read the output file.
 
 ## On GitHub
 
@@ -117,7 +117,7 @@ A new check goes in `scripts/check-NAME.mjs`, and in the `check` line of `packag
 | `film` | The boss cutscene at the end of each chapter plays through |
 | `gettip` | The browser offers the install after the menu is already up |
 | `helm` | The fourth gear slot: a helmet on the character screen, in the bag and at the forge |
-| `helptut` | How to play: six topics down the side with pictures, and the tutorial button always there |
+| `helptut` | How to play: seven topics down the side with pictures, and the tutorial button always there |
 | `heroes` | Hero slots: the old save becomes the first hero; four slots, each with its own story; icons; delete; looks |
 | `hud` | The health panel keeps its width, sits small in the corner; the pencil clears the cards |
 | `inv` | The bag in a story: pick up, auto equip, stack, and speak to a vendor |

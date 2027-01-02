@@ -1,4 +1,4 @@
-// How to play: six topics down the side with pictures, and the tutorial button always there
+// How to play: seven topics down the side with pictures, and the tutorial button always there
 const {chromium}=require('playwright');
 (async()=>{
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:667,height:375},hasTouch:true,isMobile:true}),errs=[];
@@ -13,7 +13,7 @@ await t(()=>{localStorage.clear();localStorage.setItem('ew_face','[0,0,1,0,0,0]'
 
 // from the menu
 await pg.click('#how');await wait(300);
-const topics=await t(()=>document.querySelectorAll('#set [data-p]').length);ok(topics==6,'six topics '+topics);
+const topics=await t(()=>document.querySelectorAll('#set [data-p]').length);ok(topics==7,'seven topics '+topics);
 for(let i=0;i<topics;i++){await pg.click(`#set [data-p="${i}"]`);await wait(150);
   ok(await reachable('#htut'),'tutorial button on topic '+i);ok(await reachable(`#set [data-p="${i}"]`),'side menu fits, topic '+i);
   ok(await t(()=>[...document.querySelectorAll('#set .help img')].length>6&&[...document.querySelectorAll('#set .help img')].every(e=>e.complete&&e.naturalWidth>0)),'pictures load on topic '+i);
